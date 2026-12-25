@@ -225,7 +225,7 @@ const KPAL=(mad,k)=>{const ink='#10122e';return{
   wound:[ink,k.wound||'#59e0c8',k.wound||'#59e0c8','#fff3cd'],hat:[ink,k.hat||'#d6b98c',k.hat||'#d6b98c','#fff3cd']};};
 /* m: calm, raise (slam), down (the blow), toll, walk, daze */
 function keeperDraw(k,m,f,mad){
-  const B=bossPad(132,152,66,128,0.9),up=[0,0,1.2,1.2][f],step=m==='walk'?[4,0,-4,0][f]:0,ty=(m==='down'?16:m==='daze'?8:m==='raise'?-5:m==='walk'?4:0)-up,sw=m==='toll'?[-7,0,7,0][f]:m==='daze'?[-3,0,3,0][f]:0,open=m==='toll'||m==='raise'||m==='down'||mad;
+  const B=bossPad(132,152,66,128,0.9),shy=m==='bare'||m==='gone',up=[0,0,1.2,1.2][f],step=m==='walk'?[4,0,-4,0][f]:0,ty=(m==='down'?16:m==='daze'||shy?8:m==='raise'?-5:m==='walk'?4:0)-up,sw=m==='toll'?[-7,0,7,0][f]:m==='daze'?[-3,0,3,0][f]:0,open=m==='toll'||m==='raise'||m==='down'||mad;
   /* the hump of its back, grown over with coral and the ribs of a boat */
   B.blob('hide',4,-42+ty,36,27,{lo:-0.08});
   if(k.guard==='magic')for(const [x,y,a,b,r] of [[-14,-62,-24,-88,6],[2,-66,2,-96,7],[20,-62,32,-90,6],[33,-52,50,-70,5]])crystal(B,'hide',x,y+ty,a,b+ty,r);
@@ -241,7 +241,7 @@ function keeperDraw(k,m,f,mad){
   if(k.scar>1)B.line('hide',3,[[-14,-36+ty],[-8,-28+ty],[-11,-22+ty],[-5,-14+ty]],1);
   if(k.scar>2){B.tube('bone',[[26,-50+ty,1.4],[42,-68+ty,1.4],[54,-82+ty,1.4]],{cast:1});B.tube('bone',[[48,-85+ty,1],[54,-81+ty,1.6],[59,-76+ty,1]],{cast:0});}
   /* arms, much too long */
-  const A={calm:[[-28,-46],[-45,-26],[-42,2]],walk:[[-28,-44],[-48,-30],[-50,-8+step]],toll:[[-28,-46],[-46,-40],[-32,-62]],raise:[[-28,-48],[-47,-66],[-25,-86]],down:[[-28,-34],[-47,-26],[-27,-14]],daze:[[-28,-40],[-42,-18],[-46,8]]}[m];
+  const A={calm:[[-28,-46],[-45,-26],[-42,2]],walk:[[-28,-44],[-48,-30],[-50,-8+step]],toll:[[-28,-46],[-46,-40],[-32,-62]],raise:[[-28,-48],[-47,-66],[-25,-86]],down:[[-28,-34],[-47,-26],[-27,-14]],daze:[[-28,-40],[-42,-18],[-46,8]]}[shy?'daze':m];
   const hands=[];
   for(const s of [-1,1]){const Q=A.map(([x,y],i)=>[-s*x,y+(i<2?ty:m==='toll'||m==='raise'?ty:m==='walk'&&s>0?-2*step:0),[9,6.4,4.6][i]]);B.tube('hide',Q);if(s<0&&k.wound)gash(B,(Q[0][0]+Q[1][0])/2,(Q[0][1]+Q[1][1])/2,0);
     if(k.guard==='slash'){const x=Q[1][0]*0.6+Q[2][0]*0.4,y=Q[1][1]*0.6+Q[2][1]*0.4;B.poly('bell',[[x-9,y-6],[x+9,y-6],[x+8,y+7],[x-8,y+7]]);B.poly('bell',[[x+s*8,y-4],[x+s*17,y-9],[x+s*8,y+4]],{cast:0});}
@@ -251,9 +251,14 @@ function keeperDraw(k,m,f,mad){
   /* for the blow it takes the bell off: what is under it has never seen light */
   if(m==='raise'){keeperHead(B,k,ty,mad);keeperBell(B,k,m,mad,sw,-2,-84+ty);}
   else if(m==='down'){keeperHead(B,k,ty,mad);keeperBell(B,k,m,mad,0,0,4);}
+  else if(shy){keeperShy(B,ty,f);if(m==='bare')keeperBell(B,k,'down',0,0,30,13);}
   else keeperBell(B,k,m,mad,sw,-2,-46+ty);
   for(const [x,y,s] of hands)for(const e of [-1,1,0])B.tube('bone',[[x+s*2,y+e*4.5,2.4],[x-s*7,y+e*6,2],[x-s*14,y+e*4.5+2,0.7]],{cast:1});
   return B.done(KPAL(mad,k));}
+/* without the bell: two shy eyes that blink, and a small mouth */
+function keeperShy(B,ty,f){const x=-1,y=-46+ty;B.blob('hide',x,y+5,19,18,{});B.blob('hide',x,y+11,13,10,{lv:2,cast:0,bare:1});
+  for(const s of [-1,1]){B.tube('hide',[[x+s*13,y-6,3],[x+s*21,y-12,2.4],[x+s*25,y-7,1.2]],{cast:0});const e=x+s*8;if(f===3)B.line('hide',0,[[e-4,y+4],[e,y+6],[e+4,y+4]],1);else{B.blob('glow',e,y+3,5.4,6,{lv:0,bare:1,cast:0});B.blob('glow',e,y+4,4,4.4,{lv:2,bare:1,cast:0});B.blob('glow',e-1,y+2.4,1.6,1.6,{lv:3,bare:1,cast:0});}}
+  B.line('hide',0,[[x-4,y+15],[x-1,y+17],[x+2,y+17],[x+5,y+15]],1);}
 function keeperHead(B,k,ty,mad){const x=-1,y=-42+ty;
   B.blob('hide',x,y+4,17,20,{});B.blob('glow',x,y+12,13,13,{lv:0,cast:0});B.blob('glow',x,y+17,6,6,{lv:2,bare:1,cast:0});B.blob('glow',x,y+18,3,3,{lv:3,bare:1,cast:0});
   fangs(B,[[-9,9,2],[-4,12,2.2],[1,8,1.8],[6,13,2.3],[10,8,1.8]].map(([a,l,w])=>[x+a,y+12-Math.sqrt(1-a*a/196)*12,l,w]),1);fangs(B,[[-7,9,2],[-2,7,1.8],[4,11,2.2],[9,7,1.8]].map(([a,l,w])=>[x+a,y+12+Math.sqrt(1-a*a/196)*12,l,w]),-1,2);
@@ -326,7 +331,7 @@ function drawMother(b){
 const KMODES=['calm','toll','raise','walk','daze','down'];
 function drawKeeper(b){
   const a=b.atk,k=lookOf(b),mad=b.enraged?1:0,t=a&&a.type;if(t==='slam')b.fist=time+0.35;
-  const m=b.stag>0?'daze':!a&&b.fist>time?'down':t==='slam'?'raise':t==='toll'?'toll':t==='walk'&&a.phase!=='tele'?'walk':'calm',f=beat(4,m==='daze'?3:m==='toll'||m==='walk'?8:mad?7:4),shake=t==='slam'||(t==='walk'&&a.phase==='tele')?[0,PS][beat(2,12)]:0;
+  const m=b.sit?(b.bare===1?'bare':b.bare?'gone':b.sit===2?'calm':'daze'):b.stag>0?'daze':!a&&b.fist>time?'down':t==='slam'?'raise':t==='toll'?'toll':t==='walk'&&a.phase!=='tele'?'walk':'calm',f=beat(4,m==='daze'||b.sit?3:m==='toll'||m==='walk'?8:mad?7:4),shake=t==='slam'||(t==='walk'&&a.phase==='tele')?[0,PS][beat(2,12)]:0;
   shadow(b.x,b.y+b.r*0.6,b.r*2.4,b.r*0.7);if(t==='walk'&&a.phase==='tele'&&a.dx!==undefined)lane(b,a.dx,a.dy,340,0.2);if(t==='slam'&&a.r)spot(a,'255,93,115');
   if(b.hurtT>0)cx.filter='brightness(1.7)';putBoss(bossPic('keeper',k,m+f+mad,()=>keeperDraw(k,m,f,mad)),b.x+shake,b.y);cx.filter='none';
   bossAhead('keeper',k,()=>[0,1].flatMap(e=>KMODES.flatMap(q=>[0,1,2,3].map(n=>[q+n+e,()=>keeperDraw(k,q,n,e)]))));
@@ -356,7 +361,7 @@ const putBoss0=(a,x,y)=>cx.drawImage(a.c,(Math.round(x/PS)-a.ox)*PS,(Math.round(
 /* in a boss fight the view leans towards the boss, so its face is not under the health bar. It never pushes you under the bar or
    behind the item button, and where the whole hall fits on the screen it only moves sideways */
 const BCAM={x:0,y:0,t:0};
-function bossCam(vw,vh,h){const b=scene==='dungeon'&&D&&D.boss&&D.boss.alive?D.boss:null,k=Math.min(1,Math.max(0,time-BCAM.t)*2.5),bar=(land()?54:138)/zoom;BCAM.t=time;let x=0,y=0;
+function bossCam(vw,vh,h){const b=scene==='dungeon'&&D&&D.boss&&(D.boss.alive||D.boss.sit)?D.boss:null,k=Math.min(1,Math.max(0,time-BCAM.t)*2.5),bar=(land()?54:138)/zoom;BCAM.t=time;let x=0,y=0;
   if(b&&dist(P,b)<vw*0.5+vh*0.5+160){x=clamp((b.x-P.x)*0.45,-vw*0.2,vw*0.2);if(h>=vh)y=b.y>P.y+40?clamp((b.y-P.y)*0.35,0,vh*0.12):clamp(b.y-b.r*5.4-bar-(P.y-20-vh/2),-vh*0.24,0);}
   BCAM.x+=(x-BCAM.x)*k;BCAM.y+=(y-BCAM.y)*k;
   if(Math.abs(BCAM.x)>1){const x0=camX,q=camX+BCAM.x;camX=BCAM.x>0?Math.max(x0,Math.min(q,P.x-70/zoom)):Math.min(x0,Math.max(q,P.x-(land()?vw*0.64:vw-64/zoom)));}

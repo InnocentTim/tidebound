@@ -43,7 +43,7 @@ document.addEventListener('visibilitychange',()=>{if(!firstTap)keepAwake();});
 for(const n of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{setTimeout(resize,60);setTimeout(()=>{resize();if($('#topbar'))updateTopbar();},350);if(panelFn===openMenu||panelFn===openSettings)refresh();});
 /* ---------- one short notice at a time, in the free strip at the top, never over the player ---------- */
 let toastOn='';
-function drawToast(){const t=$('#toast'),s=toastMsg&&!(FISHING&&FISHING.phase==='reel')?toastMsg.s:'';
+function drawToast(){const t=$('#toast'),s=toastMsg&&!INTRO&&!(FISHING&&FISHING.phase==='reel')?toastMsg.s:'';
   if(s!==toastOn){toastOn=s;if(s)t.textContent=s;t.classList.toggle('on',!!s);}
   if(!s)return;const L=land();let x0=8,x1=W-8,y=8,full=0;
   if(buildMode){x1=L?W-300:W-8;}

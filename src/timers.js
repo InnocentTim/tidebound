@@ -21,7 +21,7 @@ Object.assign(SFX,{
 function logIt(e,s){S.log.unshift({e,s,d:S.day,m:Math.round(S.min)});if(S.log.length>40)S.log.length=40;}
 function forgeStart(kind,id){const it=GEAR[kind].t[id],t=forgeSecs(kind,it);pay(it.cost,disc(it.gold));S.forgeJob={kind,id,ready:Date.now()+t*1000,total:t};SFX.hammer();setTimeout(SFX.hammer,220);setTimeout(SFX.hammer,440);logIt('🔨',`Marco started on your ${it.n}.`);save();}
 let newsHeld=0,tickT=0,remindT=0,badgeN=-1;
-function growBy(sec){let n=0;const cr=S.deco.filter(o=>o.t==='scarecrow');for(const p of S.plots.concat(farBeds)){if(!p.c||!p.w||plotReady(p))continue;const c=CROPS[p.c];p.d=Math.min(c.secs,p.d+sec*growRate(p,cr));if(plotReady(p)){n++;p.w=false;p.seen=0;}}return n;}
+function growBy(sec){let n=0;const cr=S.deco.filter(o=>o.t==='scarecrow');for(const p of S.plots.concat(farBeds)){if(p.c&&!p.w&&!plotReady(p)&&underGlass(p))p.w=true;if(!p.c||!p.w||plotReady(p))continue;const c=CROPS[p.c];p.d=Math.min(c.secs,p.d+sec*growRate(p,cr));if(plotReady(p)){n++;p.w=false;p.seen=0;}}return n;}
 function cropNames(ps){const m={};for(const p of ps)m[p.c]=(m[p.c]||0)+1;return Object.keys(m).map(c=>`${ITEMS[c].e} ${m[c]} ${ITEMS[c].n}`).join(', ');}
 function tickTimers(dt){
   tickT+=dt;if(tickT<0.25)return;const gap=tickT;tickT=0;

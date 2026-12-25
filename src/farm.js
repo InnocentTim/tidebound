@@ -22,7 +22,7 @@ function freeNear(x,y){const a=Math.floor(x/T),b=Math.floor(y/T);for(let r=0;r<1
 const bigBlock=k=>{const x=Math.floor(k/1000),y=k%1000,a=[[0,0],[1,0],[0,1],[1,1]].map(([i,j])=>BEDAT.get(gk(x+i,y+j)));return a.includes(undefined)?null:a;};
 /* does something water this bed by itself? */
 function wateredAt(h,x,y){for(const o of h.deco){const w=DECO[o.t].wr;if(w&&Math.abs(o.x-x)<=w&&Math.abs(o.y-y)<=w)return true;}return false;}
-const autoWater=i=>S.rain||wateredAt(S,S.plots[i].x,S.plots[i].y);
+const autoWater=i=>S.rain||wateredAt(S,S.plots[i].x,S.plots[i].y)||underGlass(S.plots[i]);
 function sprinkleAll(h){const l=h.deco.filter(o=>DECO[o.t].wr);if(!l.length)return 0;let n=0;for(const p of h.deco){if(p.t!=='soil'||!p.c||p.w||plotReady(p))continue;if(l.some(o=>Math.abs(o.x-p.x)<=DECO[o.t].wr&&Math.abs(o.y-p.y)<=DECO[o.t].wr)){p.w=true;n++;}}return n;}
 const sprinkN=()=>S.deco.filter(o=>DECO[o.t].wr).length+(S.bulbs.sprink0||0)+(S.bulbs.sprink20||0);
 /* a fenced yard with beds in blocks of three by three. fields: how many beds in each block, 8 leaves the middle for a sprinkler */

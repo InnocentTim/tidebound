@@ -37,7 +37,9 @@ const nearBed=()=>scene==='island'?S.deco.find(o=>DECO[o.t].sleep&&dist(P,{x:(o.
 /* ---------- what bosses and the market give ---------- */
 /* a boss you have beaten can be fought again straight from the stairs, once a day each */
 const bossAgain=()=>Object.keys(S.bossAt||{}).map(Number).sort((a,b)=>a-b);
-const bossRest=f=>(S.bossAt||{})[f]===S.day;
+/* a beaten boss is back the next day, but never sooner than ten real minutes after the win, however often you go to bed */
+const BOSSREST=600,bossLeft=f=>{const t=(S.bossT||{})[f],n=Date.now();return t&&t<=n?Math.max(0,BOSSREST-(n-t)/1000):0;};
+const bossRest=f=>(S.bossAt||{})[f]===S.day||bossLeft(f)>0;
 const TRADEMAX={scale:1,ink:2,lantern:2},TRADEMS=30*60000;
 function tradeLeft(m){if(!TRADEMAX[m])return 99;const t=S.tr&&S.tr[m];return t&&Date.now()-t[0]<TRADEMS&&Date.now()>=t[0]?Math.max(0,TRADEMAX[m]-t[1]):TRADEMAX[m];}
 function tradeDone(m,k){if(!TRADEMAX[m])return;S.tr=S.tr||{};const l=tradeLeft(m),t=S.tr[m];if(l===TRADEMAX[m])S.tr[m]=[Date.now(),k];else t[1]+=k;}

@@ -258,7 +258,7 @@ function openForge(tab){tab=tab&&tab!=='tune'?tab:'gear';
   };openPanel("Marco's Forge",build,()=>openForge(tab));}
 const openBench=openForge;
 function openElevator(){openPanel('The Grotto',b=>{note(b,`${S.maxFloor?`Deepest floor reached: <b>B${S.maxFloor}</b>.`:'Nobody has gone down since the tide turned.'} Bosses wait on B5, B10, B15 and B20, then the endless Abyss. Clear a floor to open the way down. Blue portals take you home.`);
-  dgRow(b);for(const f of bossAgain().slice(-5)){const bk=bossKind(f),r=bossRest(f);row(b,{icon:'👑',title:`Fight again: ${MOBN[bk]} (B${f})`,sub:r?'Beaten today. It is back tomorrow, or on your way down.':'Straight to the boss, once a day. Bosses pay better than anything else.',dim:r,btns:[{l:'Fight',off:r,f:()=>{closePanel();coEnter(f);}}]});}
+  dgRow(b);for(const f of bossAgain().slice(-5)){const bk=bossKind(f),r=bossRest(f);row(b,{icon:'👑',title:`Fight again: ${MOBN[bk]} (B${f})`,sub:r?(S.bossAt[f]!==S.day?`Still resting, back in ${clock(bossLeft(f))}. Or you meet it on your way down.`:'Beaten today. It is back tomorrow, or on your way down.'):'Straight to the boss, once a day. Bosses pay better than anything else.',dim:r,btns:[{l:'Fight',off:r,f:()=>{closePanel();coEnter(f);}}]});}
   for(const f of elevatorFloors())row(b,{icon:'🕳️',title:`Start at B${f}`,sub:`${themeFor(f).name}<br><span class="${S.level>=wantLv(f)&&myTier()>=wantTier(f)?'okc':'noc'}">Good from level ${wantLv(f)} with tier ${wantTier(f)} gear</span>`,btns:[{l:'Go',f:()=>{closePanel();coEnter(f);}}]});
   note(b,`You are level <b>${S.level}</b> with tier <b>${myTier()}</b> weapon and armor.`);const nb=Math.ceil((S.maxFloor+0.1)/5)*5,bk=bossKind(nb);if(knowsR(bk))note(b,`Next boss, B${nb}: <b>${MOBN[bk]}</b>. ${reactTag(WEAKR[bk])} (${reactHow(WEAKR[bk])}) breaks its guard.`);
   if(P.hp<maxHp()*0.7)note(b,'⚠️ You are hurt. Eat something first!','warn');});}
@@ -438,7 +438,7 @@ function openFullHelp(){openPanel('Full screen',b=>{note(b,'This app keeps its o
 setHome(S);coInit();clInit();
 let last=performance.now();
 function loop(now){const dt=clamp((now-last)/1000,0,0.05);last=now;time+=dt;
-  if(paused&&toastMsg&&!coBusy()){toastMsg.t-=dt;if(toastMsg.t<=0)toastMsg=null;}
+  if(paused&&toastMsg&&!INTRO&&!coBusy()){toastMsg.t-=dt;if(toastMsg.t<=0)toastMsg=null;}
   try{padTick(dt);holdTick(dt);houseTick(dt);farmHoldTick(dt);toolTick(dt);handTick();planTick();finTick();if(started)barnTick(dt);if(started)tickTimers(dt);coTick(dt);if(started&&(!paused||coBusy())&&!buildMode&&!sleepFade){if(freezeT>0&&!coBusy())freezeT-=dt;else{let k=1;if(SLOWMO>0){SLOWMO-=dt;if(!coBusy())k=0.35;}update(dt*k);}}else if(!paused){updateCommon(dt);buildWalk(dt);}
     cx.setTransform(DPR,0,0,DPR,0,0);const dn=drawWorld();drawHUD(dn);drawHold();updateMusic(dt);}catch(err){console.error(err);}
   requestAnimationFrame(loop);}

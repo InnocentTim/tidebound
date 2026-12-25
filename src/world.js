@@ -141,7 +141,7 @@ function deathLine(b,src){const m=S.mem[b.kind],L=BOSSLINES[b.kind];let top=null
 function checkLearn(b,s){if(!DMG_SKILLS.includes(s)||b.learned.includes(s)||b.learned.length>=2)return;if(fightUse[s]>=6){b.learned.push(s);bossSay(b,BOSSLINES[b.kind].learn(SK[s].name));b.stanceT=Math.min(b.stanceT,1.5);}}
 function endFightMemory(b){const m=S.mem[b.kind];let best=null,bv=0;for(const s in fightDmg)if(fightDmg[s]>bv){bv=fightDmg[s];best=s;}if(best)m.feared=best;}
 function bossDefeated(b){
-  b.alive=false;fighting=false;const m=S.mem[b.kind];m.wins++;(S.bossAt=S.bossAt||{})[D.floor]=S.day;endFightMemory(b);const first=m.wins===1,cyc=Math.floor((D.floor-1)/10);let sub;
+  b.alive=false;fighting=false;const m=S.mem[b.kind];m.wins++;(S.bossAt=S.bossAt||{})[D.floor]=S.day;(S.bossT=S.bossT||{})[D.floor]=Date.now();endFightMemory(b);const first=m.wins===1,cyc=Math.floor((D.floor-1)/10);let sub;
   if(b.kind==='warden'){const ns=2+cyc+(first?1:0);add('scale',ns);add('core',2);earn(1200+500*cyc);sub=`+${ns} 🐉 · +2 🪨 · +${1200+500*cyc}g`;if(first){S.furn.trophy_warden=(S.furn.trophy_warden||0)+1;sub+=' · Warden Trophy';}}
   else if(b.kind==='keeper'){const nb=5+cyc;add('bronze',nb);add('scale',5+cyc);add('heart',1);earn(6500+800*cyc);sub=`+${nb} ${ITEMS.bronze.e} · +${5+cyc} 🐉 · +1 💙 · +${6500+800*cyc}g`;}
   else if(b.kind==='mother'){add('lantern',5);add('ink',5);add('scale',4+cyc);earn(5000+800*cyc);sub=`+5 🏮 · +5 🫧 · +${4+cyc} 🐉 · +${5000+800*cyc}g`;if(first){S.furn.trophy_mother=(S.furn.trophy_mother||0)+1;sub+=' · Lantern Trophy';}}
@@ -411,7 +411,7 @@ function update(dt){
   if(scene==='island')updateNPCs(dt);kidTick(dt);
   if(FISHING){updateFishing(dt);P.moving=false;return;}
   saveT+=dt;if(saveT>20){saveT=0;save();}
-  questT+=dt;if(questT>1){questT=0;checkQuests();if(scene!=='dungeon'&&deepDue())taleStart('kiki','deep');}
+  questT+=dt;if(questT>1){questT=0;checkQuests();millTick();if(scene!=='dungeon'&&deepDue())taleStart('kiki','deep');}
   if(S.mk&&scene==='island'&&island.stove){chimneyT-=dt;if(chimneyT<=0){chimneyT=0.35;parts.push({x:island.stove.x+14,y:island.stove.y-38,vx:rnd(-5,5),vy:-26,life:2,max:2,col:'rgba(220,220,220,0.5)',size:6,grav:-4,smoke:1});}}
 
   let mx=0,my=0;
