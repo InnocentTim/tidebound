@@ -5172,7 +5172,7 @@ function walkIn(dt){if(buildMode||paused||dead||!P.moving||P.hp<=0||sleepFade>0|
   if(scene==='island'){for(const d of homeDoors()){const s=d.r||0,a=s===1?P.x-d.x:s===3?d.x-P.x:P.y-d.y,b=s&1?P.y-d.y:P.x-d.x,v=s===1?-P.fx:s===3?P.fx:-P.fy;if(Math.abs(b)<18&&a>-20&&a<18&&v>0.6)go=()=>goHouse(false,d);}}
   else if(scene==='house'){const R=room();if(P.fy>0.6&&P.y>=R.h-P.r-1.5&&Math.abs(P.x-R.door.x)<24)go=()=>goIsland();}
   DOORW=go?DOORW+dt:0;if(DOORW>0.07){DOORW=0;SFX.door();go();return true;}}
-function goIsland(at){const h=at||spawnPoint();scene='island';zoom=1;buildMode=false;P.x=h.x;P.y=h.y;proj=[];parts=[];D=null;fighting=false;P.down=0;if(CO.run)coLeave();updateTopbar();save();}
+function goIsland(at){const h=at||spawnPoint();scene='island';zoom=1;buildMode=false;P.x=h.x;P.y=h.y;proj=[];parts=[];D=null;fighting=false;P.down=0;touchOff();if(CO.run)coLeave();updateTopbar();save();}
 function goHouse(nearBed,door){if(door)S.lastDoor=[Math.round(door.x),Math.round(door.y)];scene='house';const R=room();proj=[];parts=[];D=null;
   const bed=S.placed.find(p=>p.t==='bed');
   if(nearBed&&bed){const r=furnRect(bed);P.x=r.x+r.w+18;P.y=r.y+r.h/2;if(P.x>R.w-20)P.x=r.x-18;}else{P.x=R.door.x;P.y=R.h-34;}
@@ -5288,7 +5288,7 @@ function hit(t,base,skill,mul){
   SFX.hit();popText(t.x+rnd(-10,10),t.y-t.r,String(Math.round(d))+(crit?'!':''),crit?'#ffd166':ek>1?'#ffe08a':ek<1?'#ced4da':'#fff',crit);
   if(t.hp<=0)mobDie(t);else{breakOff(t,skill);applyEl(t,el,d);}
 }
-function mobDie(t){if(t.died)return;t.died=true;if(D&&D.dg&&S.dg&&S.dg.k==='el'&&t.lel===S.dg.el)D.dg.k++;t.hp=Math.min(0,t.hp);const m=MOBS[t.t];if(t.t==='mender'){emit(t.x,t.y,16,['#80ed99','#ffffff'],200,0.6,4,300);SFX.gel();return;}D.kc=(D.kc||0)+1;const RK1=RNK[t.rk]||{loot:1,gold:1,xp:1};let n=1+(Math.random()<0.3?1:0);if(pot('pluck')&&Math.random()<0.3)n*=2;n*=RK1.loot;add(m.drop,n);const g=Math.round(RK1.gold*(m.gold*(1+depOf(D.floor)*0.3)*(1+(mobHpK()-1)*0.25)+rnd(0,3))*(S.lucky?1.25:1));earn(g);gainXP(Math.round(RK1.xp*m.xp*(1+0.1*depOf(D.floor))*(1+(mobHpK()-1)*0.25)));S.stats.kills++;
+function mobDie(t){if(t.died)return;t.died=true;if(D&&D.dg&&S.dg&&S.dg.k==='el'&&t.lel===S.dg.el)D.dg.k++;t.hp=Math.min(0,t.hp);const m=MOBS[t.t];if(t.t==='mender'){emit(t.x,t.y,16,['#80ed99','#ffffff'],200,0.6,4,300);SFX.gel();return;}if(!called(t))D.kc=(D.kc||0)+1;const RK1=RNK[t.rk]||{loot:1,gold:1,xp:1};let n=1+(Math.random()<0.3?1:0);if(pot('pluck')&&Math.random()<0.3)n*=2;n*=RK1.loot;add(m.drop,n);const g=Math.round(RK1.gold*(m.gold*(1+depOf(D.floor)*0.3)*(1+(mobHpK()-1)*0.25)+rnd(0,3))*(S.lucky?1.25:1));earn(g);gainXP(Math.round(RK1.xp*m.xp*(1+0.1*depOf(D.floor))*(1+(mobHpK()-1)*0.25)));S.stats.kills++;
   popText(t.x,t.y-12,`+${n}${ITEMS[m.drop].e} +${g}g`,'#9be564');emit(t.x,t.y,16,t.t==='slime'?['#7bd389','#b7efc5']:['#ffffff','#adb5bd',SK.slash.col],200,0.6,4,300);SFX.gel();
   foeDied(t);
   if(!D.boss&&!D.cleared&&D.kc>=D.need){D.cleared=true;toast(noDown(D.floor)?'The treasure of the mountain is open!':'The way down is open! Find the purple portal.');SFX.portal();}}
@@ -7058,7 +7058,7 @@ function drawNanaBench(){const b=island.nbench;shadow(b.x,b.y+9,42,7);drawArt(de
      they have; everyone else runs the same monsters locally and is corrected ten times a second. Dodging is judged on your own
      screen, so it stays fair with a slow connection. If the leader leaves, the next player takes over.
    Everything that arrives from others is checked before use. */
-const BUILD='1.34',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
+const BUILD='1.34.1',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
 const EMOTES=['👋','❤️','😂','👍','❗','🍲'];
 const E36=(v,w)=>clamp(Math.round(v)||0,0,Math.pow(36,w)-1).toString(36).padStart(w,'0'),D36=(s,i,w)=>{const n=parseInt(s.substr(i,w),36);return isFinite(n)?n:0;};
 const num=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d;
@@ -8245,6 +8245,8 @@ function rollRank(m,R){const d=depOf(D.floor),k=(1+Math.min(d,30)/60)*(pot('pluc
   if(v<e)return rankUp(m,2,E,AFP[Math.floor(p*AFP.length)].slice());if(v<e+0.04*k)return rankUp(m,1,E,[AFK[Math.floor(p*AFK.length)]]);return m;}
 /* called once when a floor is made. Everybody on it rolls the same */
 function foesIn(){D.kc=0;D.ec=[];if(D.boss)return;D.spots=D.mobs.map(m=>({x:m.x,y:m.y}));const R=rand((D.seed%1e9)+4242),pl=P.pots;P.pots=CO.run?[]:pl;for(const m of D.mobs)rollRank(m,R);P.pots=pl;}
+/* brought by a calling foe: it does not come back and does not count. Friends only know it by its place in the list */
+const called=m=>!!m.add||!!D.spots&&D.mobs.indexOf(m)>=D.spots.length;
 const leftN=()=>Math.max(0,D.need-(D.kc||0));
 const rankMulEl=(t,el)=>t.rel===el?EL_DOWN:OPPEL[t.rel]===el?EL_UP:0;
 /* how much gets through its skin */
@@ -8257,12 +8259,12 @@ function rankLoot(t){const q=RNK[t.rk],f=depOf(D.floor),l=f<6?['gel','shell','wi
   if(Math.random()<(t.rk===2?0.5:0.06))charmFound(t.rel);}
 function charmFound(e){S.charm=S.charm||{};const n=charms(e);if(n>=CHMAX){earn(800);toast(`You have all five ${ELS[e].n} charms, so this one was sold for 800g.`);return;}S.charm[e]=n+1;showBanner(`${ELS[e].n.toUpperCase()} CHARM`,`${ELS[e].e} ${ELS[e].n} hits ${Math.round((n+1)*CHUP*100)}% harder, for good`,ELS[e].col);logIt(ELS[e].e,`Found a ${ELS[e].n} charm (${n+1} of ${CHMAX}).`);save();}
 /* the elements spelled out: what monsters fall behind when they die */
-function foeDied(t){if(has(t,'volatile'))ecPut(t.x,t.y,t.r+56,1.1,t.rel,Math.round(t.dmg*1.1));if(t.rk)rankLoot(t);if(!t.add&&!D.boss)t.rsT=50+Math.random()*30;}
+function foeDied(t){if(has(t,'volatile'))ecPut(t.x,t.y,t.r+56,1.1,t.rel,Math.round(t.dmg*1.1));if(t.rk)rankLoot(t);if(!called(t)&&!D.boss)t.rsT=50+Math.random()*30;}
 
 /* ---------- they come back ---------- */
 const away1=s=>Math.abs(s.x-P.x)>W/2/zoom+50||Math.abs(s.y-P.y)>H/2/zoom+60||!los(P,s);
 function comeBack(dt){if(D.boss||coGuest()||!D.spots||D.tre)return;const all=[P,...(CO.run?mates():[])];
-  for(let i=0;i<D.mobs.length;i++){const o=D.mobs[i];if(o.hp>0||!(o.rsT>0))continue;o.rsT-=dt;if(o.rsT>0)continue;
+  for(let i=0;i<D.mobs.length;i++){const o=D.mobs[i];if(o.hp>0||called(o))continue;if(!(o.rsT>0)){/* it fell before this player came */o.rsT=50+Math.random()*30;continue;}o.rsT-=dt;if(o.rsT>0)continue;
     let q=null;for(let k=0;k<12&&!q;k++){const s=pick(D.spots);if(away1(s)&&all.every(a=>{const d=dist(a,s);return d>(a===P?430:620)||d>300&&!los(a,s);})&&Math.hypot(s.x-D.exit.x,s.y-D.exit.y)>360&&!D.mobs.some(m=>m.hp>0&&dist(m,s)<50))q=s;}
     if(!q){o.rsT=4;continue;}
     const types=D.th.mobs||floorMobTypes(D.floor),m=makeMob(pick(types),q.x,q.y,mobScale(depOf(D.floor)));m.gen=((o.gen||0)+1)%36;D.mobs[i]=m;D.scaled=-1;rollRank(m,Math.random);}}
@@ -8569,7 +8571,7 @@ function helloDraw(){const h=$('#hello');if(!HELLO.on||!h||started)return;h.inne
   if(now){const q=plInfo(now),b=el('button','hgo');b.appendChild(facePic(q));b.appendChild(el('span','',`<b>${now.cf?'Choose a version':'Continue'}</b><small>${esc(q.n||'Farmer')} · ${q.c?CLASSES[q.c].n+' · ':''}level ${q.l} · day ${q.d}</small>`));b.onclick=()=>{audio();helloGo();};card.appendChild(b);
     const r=el('div','actions');r.appendChild(B(PLIST.length>1?`👥 Characters (${PLIST.length})`:'👥 Characters','ghost',openPlayers));r.appendChild(B('🌱 New character','ghost',openSignIn));card.appendChild(r);}
   else{const tr=trashOf();if(tr)card.appendChild(B(`↩ Bring back ${esc(tr.sum.n||'Farmer')}`,'ghost',()=>{trashBack();helloDraw();}));card.appendChild(el('p','','An island of your own, a sea full of secrets, and something old waking up below.'));card.appendChild(B('🌱 Start your island','big',openSignIn));card.appendChild(B('I already have an island','ghost',openBring));}
-  card.appendChild(el('div','where',plWhere()));if(ON&&CL.st!=='wait'){const r=el('div','actions');r.appendChild(B(ON.btn(),'ghost',ON.open));if(ON.ask&&ON.canInst())r.appendChild(B('📲 Install app','ghost',ON.inst));card.appendChild(r);}h.appendChild(card);h.appendChild(el('div','ver','v1.34 alpha'));if(typeof PAD!=='undefined'&&PAD.on&&!vis('#modal'))padKeep(h);}
+  card.appendChild(el('div','where',plWhere()));if(ON&&CL.st!=='wait'){const r=el('div','actions');r.appendChild(B(ON.btn(),'ghost',ON.open));if(ON.ask&&ON.canInst())r.appendChild(B('📲 Install app','ghost',ON.inst));card.appendChild(r);}h.appendChild(card);h.appendChild(el('div','ver','v1.34.1 alpha'));if(typeof PAD!=='undefined'&&PAD.on&&!vis('#modal'))padKeep(h);}
 /* go on with the player on screen. An island that also lives in the account waits a moment for news from there */
 function helloGo(n){const e=plNow();if(!e){openSignIn();return;}if(CL.st==='wait'&&e.sync&&!(n>12)){const t=$('.hgo b');if(t)t.textContent='Looking for your newest day…';clearTimeout(HELLO.t);HELLO.t=setTimeout(()=>{if(!started)helloGo((n||0)+1);},400);return;}if(e.cf){clAsk(startGame);return;}startGame();}
 /* step one of a new island: where it is kept. The account is the one of Claude itself, so there is no password to make up or lose */
@@ -9037,10 +9039,12 @@ function hbPush(){if(HBK)return;try{history.pushState({tb:1},'');HBK=true;}catch
 function backStep(){if(vis('#modal')){if(HELLO.making&&!started){const k=[...document.querySelectorAll('#modal .btn.ghost')].find(b=>b.textContent==='Back');if(k)k.click();else $('#modal .px:last-child').click();}else goBack();return true;}
   if(pendN()){planNo();return true;}if(buildMode){endBuild();return true;}if(handOn()){handOff();return true;}if(FISHING){fishStop();return true;}return false;}
 addEventListener('popstate',()=>{if(!HBK)return;HBK=false;if(backStep()){hbPush();return;}if(started&&time-HBQ>3){HBQ=time;toast('Press back once more to leave the game.');setTimeout(()=>{if(started)hbPush();},3000);}});
+/* which weapon you own has the right element, even if it is a lower one */
+function weakHave(k){const w=[WEAK[k][0],WEAK[k][2]],ok=id=>w.includes(gearEl('weapon',id)),l=S.weapons.filter(id=>WEAPONS[id]&&(!WEAPONS[id].cls||WEAPONS[id].cls===S.cls)&&ok(id));if(!l.length)return'';const id=ok(S.weapon)?S.weapon:bestGear(WEAPONS,l,'dmg',S.cls);return ` <b>Your ${WEAPONS[id].n}</b> has ${elTag(gearEl('weapon',id))}${id===S.weapon?', a good choice':', try it'}.`;}
 function showDeath(who,msg){const d=$('#death');d.style.display='flex';d.innerHTML='';const box=el('div','dbox');box.appendChild(el('div','dt','YOU BLACKED OUT'));
   if(who)box.appendChild(el('div','dw',`${who}:`));box.appendChild(el('div','dm',`“${msg}”`));
   if(who){const k=Object.keys(BOSSLINES).find(q=>BOSSLINES[q].name===who);box.appendChild(el('div','da',`Attempt #${S.mem[k].attempts}`));}
-  if(who){const k=Object.keys(BOSSLINES).find(q=>BOSSLINES[q].name===who);box.appendChild(el('div','da',k==='titan'?`💡 ${{slam:'Fists up means: get OUT of the circle.',toll:'Chest open means: get INTO the circle.'}[P.lastHitBy]||'Stand on the edge of the circle, then one step in or out is enough.'} At half health hit each Mender once. The shield needs the reaction it shows, and the wells lend you the elements.`:`💡 ${who} is weak to <b>${elTag(WEAK[k][0])}</b> and resists ${elTag(WEAK[k][1])}. <b>${reactTag(WEAKR[k])}</b> (${reactHow(WEAKR[k])}) breaks its guard. ${OPENINGS[k]}`));}
+  if(who){const k=Object.keys(BOSSLINES).find(q=>BOSSLINES[q].name===who);box.appendChild(el('div','da',k==='titan'?`💡 ${{slam:'Fists up means: get OUT of the circle.',toll:'Chest open means: get INTO the circle.'}[P.lastHitBy]||'Stand on the edge of the circle, then one step in or out is enough.'} At half health hit each Mender once. The shield needs the reaction it shows, and the wells lend you the elements.`:`💡 ${who} is weak to <b>${elTag(WEAK[k][0])}</b> and <b>${elTag(WEAK[k][2])}</b>, and resists ${elTag(WEAK[k][1])} and ${elTag(WEAK[k][3])}.${weakHave(k)} <b>${reactTag(WEAKR[k])}</b> (${reactHow(WEAKR[k])}) breaks its guard. ${OPENINGS[k]}`));}
   box.appendChild(el('div','da','You will lose 10% of your gold. Items are kept.'));
   const bt=el('button','btn big','Respawn');bt.style.opacity='0';bt.disabled=true;setTimeout(()=>{bt.style.opacity='1';bt.disabled=false;},900);bt.onclick=()=>{d.style.display='none';respawn();};box.appendChild(bt);d.appendChild(box);}
 function openEnding(){openPanel('The tide is bound',b=>{note(b,`<div class="ending">🌊 <b>TIDEBOUND</b> 🌊<br><br>The Tide Serpent sinks into the deep, and the sea goes quiet for the first time in a hundred years. Mira says the fishermen are already singing about a farmer with a ${WEAPONS[S.weapon].n}.<br><br>Days: <b>${S.day}</b> · Deaths: <b>${S.stats.deaths}</b> · Warden attempts: <b>${S.mem.warden.attempts}</b> · Serpent attempts: <b>${S.mem.serpent.attempts}</b><br><br>The Grotto keeps going below B10. Down there, they remember everything.</div>`);

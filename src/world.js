@@ -73,7 +73,7 @@ function walkIn(dt){if(buildMode||paused||dead||!P.moving||P.hp<=0||sleepFade>0|
   if(scene==='island'){for(const d of homeDoors()){const s=d.r||0,a=s===1?P.x-d.x:s===3?d.x-P.x:P.y-d.y,b=s&1?P.y-d.y:P.x-d.x,v=s===1?-P.fx:s===3?P.fx:-P.fy;if(Math.abs(b)<18&&a>-20&&a<18&&v>0.6)go=()=>goHouse(false,d);}}
   else if(scene==='house'){const R=room();if(P.fy>0.6&&P.y>=R.h-P.r-1.5&&Math.abs(P.x-R.door.x)<24)go=()=>goIsland();}
   DOORW=go?DOORW+dt:0;if(DOORW>0.07){DOORW=0;SFX.door();go();return true;}}
-function goIsland(at){const h=at||spawnPoint();scene='island';zoom=1;buildMode=false;P.x=h.x;P.y=h.y;proj=[];parts=[];D=null;fighting=false;P.down=0;if(CO.run)coLeave();updateTopbar();save();}
+function goIsland(at){const h=at||spawnPoint();scene='island';zoom=1;buildMode=false;P.x=h.x;P.y=h.y;proj=[];parts=[];D=null;fighting=false;P.down=0;touchOff();if(CO.run)coLeave();updateTopbar();save();}
 function goHouse(nearBed,door){if(door)S.lastDoor=[Math.round(door.x),Math.round(door.y)];scene='house';const R=room();proj=[];parts=[];D=null;
   const bed=S.placed.find(p=>p.t==='bed');
   if(nearBed&&bed){const r=furnRect(bed);P.x=r.x+r.w+18;P.y=r.y+r.h/2;if(P.x>R.w-20)P.x=r.x-18;}else{P.x=R.door.x;P.y=R.h-34;}
@@ -189,7 +189,7 @@ function hit(t,base,skill,mul){
   SFX.hit();popText(t.x+rnd(-10,10),t.y-t.r,String(Math.round(d))+(crit?'!':''),crit?'#ffd166':ek>1?'#ffe08a':ek<1?'#ced4da':'#fff',crit);
   if(t.hp<=0)mobDie(t);else{breakOff(t,skill);applyEl(t,el,d);}
 }
-function mobDie(t){if(t.died)return;t.died=true;if(D&&D.dg&&S.dg&&S.dg.k==='el'&&t.lel===S.dg.el)D.dg.k++;t.hp=Math.min(0,t.hp);const m=MOBS[t.t];if(t.t==='mender'){emit(t.x,t.y,16,['#80ed99','#ffffff'],200,0.6,4,300);SFX.gel();return;}D.kc=(D.kc||0)+1;const RK1=RNK[t.rk]||{loot:1,gold:1,xp:1};let n=1+(Math.random()<0.3?1:0);if(pot('pluck')&&Math.random()<0.3)n*=2;n*=RK1.loot;add(m.drop,n);const g=Math.round(RK1.gold*(m.gold*(1+depOf(D.floor)*0.3)*(1+(mobHpK()-1)*0.25)+rnd(0,3))*(S.lucky?1.25:1));earn(g);gainXP(Math.round(RK1.xp*m.xp*(1+0.1*depOf(D.floor))*(1+(mobHpK()-1)*0.25)));S.stats.kills++;
+function mobDie(t){if(t.died)return;t.died=true;if(D&&D.dg&&S.dg&&S.dg.k==='el'&&t.lel===S.dg.el)D.dg.k++;t.hp=Math.min(0,t.hp);const m=MOBS[t.t];if(t.t==='mender'){emit(t.x,t.y,16,['#80ed99','#ffffff'],200,0.6,4,300);SFX.gel();return;}if(!called(t))D.kc=(D.kc||0)+1;const RK1=RNK[t.rk]||{loot:1,gold:1,xp:1};let n=1+(Math.random()<0.3?1:0);if(pot('pluck')&&Math.random()<0.3)n*=2;n*=RK1.loot;add(m.drop,n);const g=Math.round(RK1.gold*(m.gold*(1+depOf(D.floor)*0.3)*(1+(mobHpK()-1)*0.25)+rnd(0,3))*(S.lucky?1.25:1));earn(g);gainXP(Math.round(RK1.xp*m.xp*(1+0.1*depOf(D.floor))*(1+(mobHpK()-1)*0.25)));S.stats.kills++;
   popText(t.x,t.y-12,`+${n}${ITEMS[m.drop].e} +${g}g`,'#9be564');emit(t.x,t.y,16,t.t==='slime'?['#7bd389','#b7efc5']:['#ffffff','#adb5bd',SK.slash.col],200,0.6,4,300);SFX.gel();
   foeDied(t);
   if(!D.boss&&!D.cleared&&D.kc>=D.need){D.cleared=true;toast(noDown(D.floor)?'The treasure of the mountain is open!':'The way down is open! Find the purple portal.');SFX.portal();}}

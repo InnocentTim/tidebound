@@ -42,8 +42,10 @@ const big=await a.evaluate("JSON.stringify(coSnap()).length");ok(big<3000,'the m
 /* a gap in the connection */
 await p.context().setOffline(true);await zz(2500);await p.context().setOffline(false);await zz(3500);ok(await p.evaluate("scene==='dungeon'&&!!CO.run&&mates().length===3"),'Ben comes back after a gap',await p.evaluate("[scene,mates().length,GRP.st]"));ok(await a.evaluate('mates().length===3'),'and the others still have him');
 ok((await Promise.all(all.map(q=>q.evaluate('CO.lead')))).filter(Boolean).length===1,'one leader');
-/* the leader closes the game */
+/* the leader closes the game, and everything on the floor has fallen */
+await a.evaluate('(()=>{for(const m of D.mobs)if(m.hp>0){m.hp=0;mobDie(m);}})()');await zz(500);
 await a.close();await until(p,'mates().length===2','Anna is gone: three left',9000);await zz(3500);const L=await Promise.all(G.map(q=>q.evaluate('CO.lead')));ok(L.filter(Boolean).length===1,'one of the three leads now',L);ok((await Promise.all(G.map(q=>q.evaluate('CO.run.f+":"+D.seed')))).every((v,i,l)=>v===l[0]),'still on one floor');
+{const ld=G[L.indexOf(true)]||p,ot=G.find(q=>q!==ld);await ld.evaluate('(()=>{for(const m of D.mobs)delete m.rsT;})()');await until(ld,'D.mobs.filter(m=>!(m.hp>0)&&!called(m)).every(m=>m.rsT>0)','the new leader knows that the fallen come back, also those from before it came');await ld.evaluate('(()=>{for(const m of D.mobs)if(m.rsT>0)m.rsT=0.1;})()');await until(ld,'D.mobs.some(m=>m.hp>0)','and they do',9000);await until(ot,'D.mobs.some(m=>m.hp>0)','the others see them');}
 for(const q of G)await q.evaluate("goIsland()");}
 if(P3&&!P2){/* the Reef Titan: a shield that takes one reaction, made by two guests, counted by the leader */
 const RD='S.bossAt=S.bossAt||{};S.bossT=S.bossT||{};delete S.bossAt[RAIDF];delete S.bossT[RAIDF];S.mem.serpent.wins=Math.max(1,S.mem.serpent.wins||0);window.W0=(S.mem.titan||{}).wins||0;window.MF=S.maxFloor;';for(const q of all)await q.evaluate(RD);

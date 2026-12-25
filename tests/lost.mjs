@@ -10,5 +10,7 @@ const run=async(n,f,how)=>{const e0=errs.length;await p.evaluate(`S.bossAt={};S.
   await p.evaluate(`P.inv=0;P.shieldT=0;P.dashT=0;hurt(1e6,${JSON.stringify(how)})`);const t=p.locator('#death button',{hasText:'Respawn'});let seen=true;try{await t.click({timeout:4000});}catch(e){seen=false;}await zz(150);
   const s=await p.evaluate("[scene,dead,P.hp>0]");ok(seen&&s[0]==='island'&&!s[1]&&s[2]&&errs.length===e0,`${n} (${how}): Respawn works`,[seen,s,errs.slice(e0)]);if(!seen){await p.evaluate("document.querySelector('#death').style.display='none';respawn()").catch(()=>{});}};
 try{for(const[k,f]of [['warden','5'],['serpent','10'],['mother','15'],['keeper','20'],['titan','RAIDF']]){const real=await p.evaluate(`bossKind(${f})`);ok(real===k,`floor ${f} is the ${k}`,real);for(const how of [src[k][0],src[k][src[k].length-1]])await run(k,f,how);}
-await run('a monster on B3','3','crab');await run('a monster in Fire Mountain','LV0','cinder');}catch(x){ok(false,'stopped: '+x.message.slice(0,400));}
+await run('a monster on B3','3','crab');await run('a monster in Fire Mountain','LV0','cinder');
+/* what a monster's element did to you stays in the Grotto */
+await p.evaluate("coEnter(3);for(const e in TOUCH)P[TOUCH[e][0]]=30;goIsland()");await zz(200);const left=await p.evaluate("Object.keys(TOUCH).filter(e=>P[TOUCH[e][0]]>0)");ok(!left.length,'at home nothing of it is left',left);}catch(x){ok(false,'stopped: '+x.message.slice(0,400));}
 console.log(errs.length?[...new Set(errs)].join('\n'):'no page errors');console.log(bad?bad+' FAILED':'ALL OK');await b.close();process.exit(bad?1:0);

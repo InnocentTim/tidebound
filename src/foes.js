@@ -26,6 +26,8 @@ function rollRank(m,R){const d=depOf(D.floor),k=(1+Math.min(d,30)/60)*(pot('pluc
   if(v<e)return rankUp(m,2,E,AFP[Math.floor(p*AFP.length)].slice());if(v<e+0.04*k)return rankUp(m,1,E,[AFK[Math.floor(p*AFK.length)]]);return m;}
 /* called once when a floor is made. Everybody on it rolls the same */
 function foesIn(){D.kc=0;D.ec=[];if(D.boss)return;D.spots=D.mobs.map(m=>({x:m.x,y:m.y}));const R=rand((D.seed%1e9)+4242),pl=P.pots;P.pots=CO.run?[]:pl;for(const m of D.mobs)rollRank(m,R);P.pots=pl;}
+/* brought by a calling foe: it does not come back and does not count. Friends only know it by its place in the list */
+const called=m=>!!m.add||!!D.spots&&D.mobs.indexOf(m)>=D.spots.length;
 const leftN=()=>Math.max(0,D.need-(D.kc||0));
 const rankMulEl=(t,el)=>t.rel===el?EL_DOWN:OPPEL[t.rel]===el?EL_UP:0;
 /* how much gets through its skin */
@@ -38,12 +40,12 @@ function rankLoot(t){const q=RNK[t.rk],f=depOf(D.floor),l=f<6?['gel','shell','wi
   if(Math.random()<(t.rk===2?0.5:0.06))charmFound(t.rel);}
 function charmFound(e){S.charm=S.charm||{};const n=charms(e);if(n>=CHMAX){earn(800);toast(`You have all five ${ELS[e].n} charms, so this one was sold for 800g.`);return;}S.charm[e]=n+1;showBanner(`${ELS[e].n.toUpperCase()} CHARM`,`${ELS[e].e} ${ELS[e].n} hits ${Math.round((n+1)*CHUP*100)}% harder, for good`,ELS[e].col);logIt(ELS[e].e,`Found a ${ELS[e].n} charm (${n+1} of ${CHMAX}).`);save();}
 /* the elements spelled out: what monsters fall behind when they die */
-function foeDied(t){if(has(t,'volatile'))ecPut(t.x,t.y,t.r+56,1.1,t.rel,Math.round(t.dmg*1.1));if(t.rk)rankLoot(t);if(!t.add&&!D.boss)t.rsT=50+Math.random()*30;}
+function foeDied(t){if(has(t,'volatile'))ecPut(t.x,t.y,t.r+56,1.1,t.rel,Math.round(t.dmg*1.1));if(t.rk)rankLoot(t);if(!called(t)&&!D.boss)t.rsT=50+Math.random()*30;}
 
 /* ---------- they come back ---------- */
 const away1=s=>Math.abs(s.x-P.x)>W/2/zoom+50||Math.abs(s.y-P.y)>H/2/zoom+60||!los(P,s);
 function comeBack(dt){if(D.boss||coGuest()||!D.spots||D.tre)return;const all=[P,...(CO.run?mates():[])];
-  for(let i=0;i<D.mobs.length;i++){const o=D.mobs[i];if(o.hp>0||!(o.rsT>0))continue;o.rsT-=dt;if(o.rsT>0)continue;
+  for(let i=0;i<D.mobs.length;i++){const o=D.mobs[i];if(o.hp>0||called(o))continue;if(!(o.rsT>0)){/* it fell before this player came */o.rsT=50+Math.random()*30;continue;}o.rsT-=dt;if(o.rsT>0)continue;
     let q=null;for(let k=0;k<12&&!q;k++){const s=pick(D.spots);if(away1(s)&&all.every(a=>{const d=dist(a,s);return d>(a===P?430:620)||d>300&&!los(a,s);})&&Math.hypot(s.x-D.exit.x,s.y-D.exit.y)>360&&!D.mobs.some(m=>m.hp>0&&dist(m,s)<50))q=s;}
     if(!q){o.rsT=4;continue;}
     const types=D.th.mobs||floorMobTypes(D.floor),m=makeMob(pick(types),q.x,q.y,mobScale(depOf(D.floor)));m.gen=((o.gen||0)+1)%36;D.mobs[i]=m;D.scaled=-1;rollRank(m,Math.random);}}
