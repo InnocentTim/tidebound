@@ -25,7 +25,7 @@ function coBossTarget(b){const dq=decoy(b);if(dq&&!b.atk)return dq;if(!CO.run)re
 function flowOf(q){if(q===P||!q.id)return D.flow;const now=time;if(!q.flow||now-q.flowT>0.35||q.flowS!==D.seed){q.flow=flowMap(Math.floor(q.x/T),Math.floor(q.y/T));q.flowT=now;q.flowS=D.seed;}return q.flow;}
 
 /* ---------- the room ---------- */
-async function coInit(){try{const c=window.claude,room=c&&c.use?await c.use('room'):null;if(!room){CO.state='none';return;}
+async function coInit(){if(ON){CO.state='none';return;}/* on the website GRP hands over the room */try{const c=window.claude,room=c&&c.use?await c.use('room'):null;if(!room){CO.state='none';return;}
     CO.room=room;CO.state='on';const bad=()=>{CO.state='none';CO.room=null;CO.peers.clear();if(CO.visit)coLeaveVisit();updateTopbar();};
     room.onPeers(()=>{},bad);updateTopbar();}catch(e){CO.state='none';}}
 function readPeers(){const list=CO.room.peers(),seen=new Set();for(const p of list){if(p.kind==='agent')continue;if(p.sameTab){CO.id=p.peer;continue;}const q=p.presence;if(!q||q.b===undefined)continue;seen.add(p.peer);let o=CO.peers.get(p.peer);
@@ -134,7 +134,7 @@ function coRun(dt){if(scene!=='dungeon'||!D){coLeave();return;}
   if(best&&CO.lead&&(best.run.e>CO.run.e||(best.run.e===CO.run.e&&best.id<CO.id))){CO.lead=false;}
   if(!CO.lead){
     if(best){CO.noLead=0;CO.leader=best;if(best.run.s!==CO.run.s){if(dead)return;CO.run=Object.assign({},best.run);coFloor();showBanner(`B${CO.run.f}`,`${best.nm} leads the way`,`rgb(${D.th.acc})`);return;}CO.run.e=best.run.e;coApply(best);}
-    else{CO.noLead+=dt;const ids=[CO.id,...mates().map(o=>o.id)].sort();if(CO.noLead>0.6+ids.indexOf(CO.id)*0.8){CO.lead=true;CO.run.e++;CO.log=[];CO.ack={};if(D.boss&&D.boss.alive){D.boss.aid=(D.boss.gid||0)+1;D.boss.atkT=1.5;}}}
+    else{CO.noLead+=dt;const ids=[CO.id,...mates().map(o=>o.id)].sort();if(CO.noLead>0.6+ids.indexOf(CO.id)*0.8){CO.lead=true;/* alone because the own line is down: whoever still has the group stays its leader */CO.run.e+=CO.room.up===false?-0.5:1;CO.log=[];CO.ack={};if(D.boss&&D.boss.alive){D.boss.aid=(D.boss.gid||0)+1;D.boss.atkT=1.5;}}}
   }else{for(const o of mates()){coApplyHits(o);if(o.rq&&o.rq.s===CO.run.s&&o.rq.f===D.floor+1&&D.cleared){coEnter(D.floor+1);return;}}
     const b=D.boss;if(b&&b.atk&&!b.atk.id){b.aid=(b.aid||0)+1;b.atk.id=b.aid;}}
   coScale();
@@ -171,12 +171,13 @@ function drawParty(x,y){if(!CO.run||scene!=='dungeon')return;let i=0;for(const o
 /* ---------- friends panel ---------- */
 function coEmote(i){CO.em=[++CO.emn,i];CO.emT=3.5;SFX.click();}
 function openFriends(){openPanel('Friends',b=>{
-  if(!CO.room){note(b,CO.state==='wait'?'Connecting... this can take a moment.':ON?'<b>Visiting friends is not on this website yet.</b> It is being worked on. Everything else works as usual.':'<b>Playing together works in the online version.</b> Open the game from its claude.ai link while signed in, and have your friends open the same link. In this copy you play solo, and everything else works as usual.');return;}
+  if(GRP&&!grpPanel(b)){if(GRP.code)grpLeave(b);return;}
+  if(!CO.room){note(b,CO.state==='wait'?'Connecting... this can take a moment.':'<b>Playing together works in the online version.</b> Open the game from its claude.ai link while signed in, and have your friends open the same link. In this copy you play solo, and everything else works as usual.');return;}
   const L=[...CO.peers.values()];if(CO.visit){const r=row(b,{icon:'🏝️',title:`You are visiting ${esc(homeName())}`,sub:'Your own island is safe and waits for you.',btns:[{l:'Go home',f:()=>{closePanel();coLeaveVisit('Home again!');},off:scene==='dungeon'}]});r.classList.add('hot');}
   if(L.length){const g=el('div','chips');EMOTES.forEach((e,i)=>{const q=el('button','chip',e);q.style.fontSize='22px';q.onclick=()=>{coEmote(i);closePanel();};g.appendChild(q);});b.appendChild(g);b.appendChild(el('div','sh','Online now'));}
-  else note(b,'Nobody else is online right now. Friends show up here as soon as they open the game from the same link. The owner of the game invites them here:');if(!L.length||true){const r=el('div','actions');r.innerHTML='<claude-share></claude-share>';b.appendChild(r);}
+  else note(b,GRP?'Nobody else is online right now. Friends show up here as soon as they play too.':'Nobody else is online right now. Friends show up here as soon as they open the game from the same link. The owner of the game invites them here:');if(!GRP){const r=el('div','actions');r.innerHTML='<claude-share></claude-share>';b.appendChild(r);}
   for(const o of L){const bt=[],same=CO.run&&o.inn===CO.run.id;if(o.inn&&!same&&scene!=='dungeon')bt.push({l:`Join B${o.fl}`,f:()=>{closePanel();coJoin(o.id);}});if(scene!=='dungeon'&&CO.visit!==o.id&&!o.inn)bt.push({l:'Visit',cls:'alt',off:o.open?'':'Closed now',f:()=>{closePanel();coVisit(o.id);}});
     const w=o.inn?`In the Grotto, B${o.fl}`:o.at===o.id||!o.at?(o.sc==='house'?'At home, inside':'On their own island'):o.at===CO.id?'Visiting you':'Visiting a friend';row(b,{icon:CLASSES[o.cls].e,title:`${esc(o.nm)}${o.me?' (your other device)':''}`,sub:`${CLASSES[o.cls].n} · Level ${o.lv} · ${w}${o.open?'':' · no visitors'}${o.old?' · needs to reload the game':''}`,btns:bt});}
   b.appendChild(el('div','sh','Your island'));row(b,{icon:CO.open?'🔓':'🔒',title:CO.open?'Friends may visit':'Closed to visitors',sub:'Visitors can look around, shop, cook and dive. They cannot move or take anything.',btns:[{l:CO.open?'Close':'Open',cls:'alt',f:()=>{CO.open=!CO.open;store.set('tb_visits',CO.open);openFriends();}}]});
   row(b,{icon:'🤝',title:CO.help?'Friends may help on your farm':'Only you work on your farm',sub:'A visitor can water and harvest. Everything they pick goes into your bag.',btns:[{l:CO.help?'Turn off':'Turn on',cls:'alt',f:()=>{CO.help=!CO.help;store.set('tb_help',CO.help);openFriends();}}]});
-  note(b,`Go into the Grotto while a friend is on the same island and they are asked to join, up to ${MAXP} players. Cook in the kitchen while friends are on the island and everyone gets the bonus. Tap the map in the Grotto to show your group a spot. Monsters get more health and hit harder with each player. If you go down, you get back up as long as a teammate stands.`);},openFriends);}
+  note(b,`Go into the Grotto while a friend is on the same island and they are asked to join, up to ${MAXP} players. Cook in the kitchen while friends are on the island and everyone gets the bonus. Tap the map in the Grotto to show your group a spot. Monsters get more health and hit harder with each player. If you go down, you get back up as long as a teammate stands.`);if(GRP)grpLeave(b);},openFriends);}

@@ -9,8 +9,8 @@ const ON=(()=>{const cfg=window.TB_SITE;if(!cfg||!cfg.url||!cfg.key||!window.sup
   if(O.bad)history.replaceState(null,'',location.pathname+location.search);
   sb.auth.onAuthStateChange((ev,s)=>{const was=O.user&&O.user.id;O.user=s?s.user:null;
     /* no other calls to the library from inside this callback: it would wait for itself */
-    setTimeout(()=>{if(ev==='PASSWORD_RECOVERY')openNewPass();if(ev==='SIGNED_OUT'&&was)O.off();else if(O.user&&O.user.id!==was&&CL.st==='out'){clState('wait');clInit();}},0);});
-  O.off=()=>{O.cb=null;O.seen={};CL.uid=null;CL.col=null;CL.name='';clState('out');};
+    setTimeout(()=>{if(ev==='PASSWORD_RECOVERY')openNewPass();if(ev==='SIGNED_OUT'&&was)O.off();else if(O.user&&O.user.id!==was&&CL.st==='out'){clState('wait');clInit();}GRP.sync();},0);});
+  O.off=()=>{O.cb=null;O.seen={};CL.uid=null;CL.col=null;CL.name='';clState('out');GRP.sync();};
   /* reads the list first and then only the islands that are new, so little is downloaded */
   O.pull=async()=>{const cb=O.cb;if(!cb||O.pulling)return;O.pulling=true;try{const l=await sb.from('islands').select('id,at');if(l.error)throw l.error;
       const now={};for(const r of l.data)now[r.id]=r.at;const need=l.data.filter(r=>O.seen[r.id]!==r.at).map(r=>r.id);let rows=[];
@@ -59,7 +59,7 @@ const onLink=(b,...l)=>{const r=el('div','actions');for(const[t,f]of l){const k=
 const onBack=()=>location.origin+location.pathname;
 let onMail='';
 function onDone(){closePanel();helloDraw();}
-function openLogin(){openPanel('Log in',b=>{note(b,'With an account your island follows you to every phone and computer.');
+function openLogin(){openPanel('Log in',b=>{if(GRP.invite)note(b,'<b>A friend invited you to play together.</b> Log in, or make a free account first.');note(b,'With an account your island follows you to every phone and computer.');
   const F=onForm(b,[['email','Email','email','username'],['pass','Password','password','current-password']],'Log in',async v=>{onMail=v.email;const r=await ON.sb.auth.signInWithPassword({email:v.email,password:v.pass});if(r.error)throw r.error;onDone();});
   F.I.email.value=onMail;if(ON.bad){F.say(ON.bad);ON.bad='';}onLink(b,['Make an account',()=>{onMail=F.I.email.value.trim();openSignUp();}],['Forgot password',()=>{onMail=F.I.email.value.trim();openForgot();}]);},openLogin);}
 function openSignUp(){openPanel('Make an account',b=>{note(b,'Free. We only use your email so you can get back in. <a href="privacy.html" target="_blank" rel="noopener">What we keep</a>');
@@ -82,3 +82,74 @@ function openAccount(){if(!ON.user){openLogin();return;}openPanel('Your account'
 async function onOut(){const me=ON.user.id;if(started)save();try{await Promise.race([clPush(),new Promise(r=>setTimeout(r,6000))]);}catch(q){}
   const safe=PLIST.filter(e=>e.uid===me&&!e.cf&&e.at<=e.sync);noSave=true;ON.cb=null;await ON.sb.auth.signOut({scope:'local'}).catch(()=>{});
   for(const e of safe){try{localStorage.removeItem(e.k);}catch(q){}}PLIST=PLIST.filter(e=>!safe.includes(e));if(!plNow())CUR=null;plStore();location.reload();}
+
+/* ================= GROUPS: playing together on the website =================
+   Friends share one code. Whoever has it is in the group, and all games of a group that are open meet in one room, which
+   gives coop.js the same thing that Claude's own room does. The code is kept in the account, so it follows the player. */
+const GRP=(()=>{if(!ON)return null;const sb=ON.sb,G={code:null,st:'off',why:'',n:0,invite:null},peers=new Map(),myId=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(v=>(v%36).toString(36)).join('');
+  const clean=t=>{const m=String(t||'').toUpperCase().match(/JOIN=([^&\s]+)/),c=(m?m[1]:String(t||'').toUpperCase()).replace(/[^A-Z0-9]/g,'');return/^[A-HJKMNP-Z2-9]{8}$/.test(c)?c:null;};
+  const STALE=20000,FAR=2500;let ws=null,id=myId(),u='',mine=null,last=0,key='',heard=0,pinged=0,fails=0,next=0,away=0,opened=false;
+  G.clean=clean;G.nice=c=>c.slice(0,4)+'-'+c.slice(4);G.link=()=>onBack()+'#join='+G.nice(G.code);
+  /* an invitation waits here until its reader has logged in and stands on their island, also when the email link opens another tab */
+  const inv=/^#join=/i.test(location.hash)&&clean(location.hash);if(/^#join=/i.test(location.hash))history.replaceState(null,'',location.pathname+location.search);
+  if(inv)store.set('tb_invite',{c:inv,t:Date.now()});const si=store.get('tb_invite',null);if(si&&clean(si.c)&&Date.now()-si.t<3*864e5)G.invite=clean(si.c);
+  G.noInvite=()=>{G.invite=null;try{localStorage.removeItem('tb_invite');}catch(e){}};
+  const token=async()=>{const{data}=await sb.auth.getSession();return data.session?data.session.access_token:null;};
+  const ask=async(path,o)=>{const t=await token();if(!t)throw{why:'login'};let r;try{r=await fetch(location.origin+'/co/'+path,{...o,headers:{Authorization:'Bearer '+t}});}catch(e){throw{why:'net'};}
+    const j=await r.json().catch(()=>null);if(!j||typeof j.why!=='string')throw{why:r.status===429||r.status>=500?'rest':'net'};if(!r.ok)throw j;return j;};
+  /* ---------- the room that coop.js uses ---------- */
+  const room={get up(){return opened;},onPeers(){},peers(){const now=Date.now(),l=[{peer:id,sameTab:true,isMe:true,presence:mine}];for(const[k,p]of peers)if(p.q&&now-p.t<STALE)l.push({peer:k,sameTab:false,isMe:p.u===u,presence:p.q});return l;},
+    presence(d){mine=d;send(false);}};
+  /* friends who are somewhere else hear about it now and then; full speed only for those who can see each other */
+  const near=d=>{if(d.w)return true;for(const p of peers.values()){const q=p.q;if(q&&(q.at===d.at||(Array.isArray(q.w)&&q.w[0]===id)||(d.in&&Array.isArray(q.in)&&q.in[0]===d.in[0])))return true;}return false;};
+  function send(force){if(!mine||!ws||ws.readyState!==1||!opened||!peers.size)return;const now=Date.now(),{p,n,...rest}=mine,k=JSON.stringify([rest,p&&p[5]]);if(!force&&now-last<FAR&&k===key&&!near(mine))return;last=now;key=k;ws.send(JSON.stringify(mine));}
+  const came=(k,v)=>{const p=peers.get(k);if(p&&p.u===v)p.left=0;else peers.set(k,{u:v,q:null,t:0,left:0});};
+  function hear(e){heard=Date.now();const m=e.data;if(typeof m!=='string'||m==='pong')return;const c=m[0];
+    if(c==='>'){const p=peers.get(m.slice(1,9));if(!p)return;p.left=0;try{const q=JSON.parse(m.slice(9)),fresh=!p.q||heard-p.t>STALE;if(q&&typeof q==='object'){p.q=q;p.t=heard;if(fresh)send(true);}}catch(q){}}
+    else if(c==='+'){came(m.slice(1,9),m.slice(10));send(true);}
+    else if(c==='-'){const p=peers.get(m.slice(1,9));if(p)p.left=heard;}/* maybe only a gap in the connection: see tick */
+    else if(c==='='){try{const w=JSON.parse(m.slice(1));u=w.u;const now=new Map(w.l);for(const k of peers.keys())if(!now.has(k))peers.delete(k);for(const[k,v]of now)came(k,v);}catch(q){return;}opened=true;fails=0;G.st='on';G.why='';CO.room=room;CO.id=id;CO.state='on';CO.last='';send(true);changed();}}
+  /* the Friends panel follows what happens, unless somebody is typing a code in it */
+  let shown='';const changed=()=>{updateTopbar();const f=document.activeElement;if(panelFn===openFriends&&!(f&&f.tagName==='INPUT'))refresh();};
+  const news=()=>{const s=JSON.stringify([...CO.peers.values()].map(o=>[o.id,o.nm,o.at,o.fl,o.inn,o.open,o.sc]));if(s!==shown){shown=s;if(panelFn===openFriends)changed();}};
+  function drop(){const w=ws;ws=null;opened=false;if(w){w.onopen=w.onmessage=w.onclose=w.onerror=null;try{w.close(1000);}catch(e){}}}
+  /* the group is over for this game: everybody goes home */
+  function off(st,why){drop();peers.clear();fails=0;next=0;if(CO.room){CO.room=null;CO.peers.clear();CO.last='';if(CO.run)coLeave();if(CO.visit)coLeaveVisit('You sailed back home.');CO.want=CO.going=null;}CO.state='none';if(G.st!==st||G.why!==why){G.st=st;G.why=why||'';changed();}}
+  async function open(){G.st=G.st==='on'?'on':'wait';const w0={};ws=w0;const t=await token().catch(()=>null);if(ws!==w0)return;if(!t){ws=null;next=Date.now()+5000;return;}
+    let w;try{w=new WebSocket(location.origin.replace(/^http/,'ws')+'/co/'+G.code+'?me='+id,['tidebound',t]);}catch(e){ws=null;lost();return;}
+    ws=w;heard=Date.now();w.onmessage=hear;w.onclose=()=>{if(ws!==w)return;const was=opened;drop();lost(was);};}
+  /* a short gap in the connection is nothing special: the others stay on screen for a moment and the game reconnects */
+  async function lost(was){fails=was?0:fails+1;next=Date.now()+(was?300:Math.min(60000,1000*2**fails))*(0.8+Math.random()*0.4);if(was||fails<2)return;const c=G.code;let why='net';try{await ask(c);}catch(e){why=e.why;}if(c!==G.code||opened)return;
+    if(why==='gone'){off('bad','gone');G.code=null;keep(null);}else{G.st='bad';G.why=why;changed();}}
+  const keep=async c=>{store.set('tb_group',ON.user?{u:ON.user.id,c}:null);try{const r=await sb.auth.updateUser({data:{group:c}});if(r.error)throw r.error;ON.user=r.data.user;}catch(e){}};
+  /* the account knows the group. A fresh look at it, because another device may have changed it */
+  G.sync=async()=>{const me=ON.user;if(!me){G.code=null;G.u=null;off('off','');return;}if(G.u===me.id)return;G.u=me.id;const l=store.get('tb_group',null);G.code=clean(l&&l.u===me.id?l.c:me.user_metadata&&me.user_metadata.group);
+    const was=G.code;try{const r=await sb.auth.getUser();if(r.data.user&&G.u===r.data.user.id&&G.code===was){const c=clean(r.data.user.user_metadata.group);if(c!==G.code){off('off','');G.code=c;}}}catch(e){}changed();};
+  G.make=async()=>{const r=await ask('new',{method:'POST'});off('off','');G.code=r.code;await keep(r.code);tick();};
+  G.join=async t=>{const c=clean(t);if(!c)throw{why:'code'};await ask(c);G.noInvite();if(c===G.code)return;off('off','');G.code=c;await keep(c);tick();};
+  G.leave=async()=>{off('off','');G.code=null;await keep(null);};
+  function tick(){const now=Date.now();for(const[k,p]of peers)if(p.left&&now-p.left>5000)peers.delete(k);news();if(document.hidden)away=away||now;else away=0;const want=G.code&&ON.user&&started&&!(away&&now-away>300000);
+    if(!want){if(ws)off('off','');return;}
+    if(!ws){if(now>=next&&navigator.onLine)open();return;}
+    if(opened){if(now-pinged>25000){pinged=now;try{ws.send('ping');}catch(e){}}if(now-heard>(document.hidden?90000:40000)){drop();lost(true);}}else if(now-heard>15000&&ws.close){drop();lost();}}
+  setInterval(tick,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){next=Math.min(next,Date.now());pinged=0;tick();}});addEventListener('online',()=>{next=0;tick();});
+  addEventListener('pagehide',()=>{if(ws&&ws.close)try{ws.close(1000);}catch(e){}});
+  /* an invitation: asked once, when the island is on screen and nothing else is */
+  setInterval(()=>{if(!G.invite)return;if(!started){if(CL.st==='out'&&!ON.user&&!G.told&&!vis('#modal')){G.told=true;openLogin();}return;}
+    if(!ON.user){if(!G.told2&&!paused){G.told2=true;openFriends();}return;}if(G.u!==ON.user.id||paused||dead||INTRO||scene!=='island'||buildMode||FISHING||vis('#modal'))return;if(G.invite===G.code){G.noInvite();return;}if(G.asked)return;G.asked=true;/* closed without an answer: the code stays filled in under Friends */openInvite(G.invite);},1000);
+  return G;})();
+const GRP_ERR={code:'That code does not look right. It has 8 letters and digits.',gone:'There is no group with this code. Ask your friend for a new one.',full:'This group has 12 players online right now, and that is the most. Try again later.',devices:'You are in this group on three devices already.',slow:'Too many tries. Wait a minute.',login:'Log in again first.',net:'No connection right now. It tries again by itself.',rest:'Playing together takes a break right now. Try again in a while. The rest of the game works as usual.',busy:'That did not work. Try again in a moment.'};
+const grpErr=e=>GRP_ERR[e&&e.why]||GRP_ERR.busy;
+function openInvite(c){openPanel('You are invited',b=>{note(b,`A friend asks you to join their group <b>${GRP.nice(c)}</b>. You can visit each other's islands and go into the Grotto together. They see the name, looks and level of your character.${GRP.code?' You leave the group you are in now.':''}`);
+  const m=el('div','onmsg'),r=el('div','actions'),n=el('button','btn ghost','No thanks'),y=el('button','btn big','Join the group');m.setAttribute('role','alert');y.style.flex='1';n.onclick=()=>{SFX.click();GRP.noInvite();closePanel();};
+  y.onclick=async()=>{SFX.click();y.disabled=true;try{await GRP.join(c);openFriends();}catch(e){m.textContent=grpErr(e);if(e&&e.why==='gone')GRP.noInvite();y.disabled=false;}};b.appendChild(m);r.appendChild(n);r.appendChild(y);b.appendChild(r);},()=>openInvite(c));}
+/* the top of the Friends panel. Answers whether the rest of the panel has something to show */
+function grpPanel(b){if(!ON.user){note(b,`<b>${GRP.invite?'A friend invited you to play together.':'Play together with friends.'}</b> Visit each other's islands and go into the Grotto with up to ${MAXP} players. You need a free account for it.`);onLink(b,['🔑 Log in or sign up',openLogin]);return false;}
+  const msg=el('div','onmsg'),go=(k,f)=>async()=>{if(k.disabled)return;SFX.click();k.disabled=true;msg.textContent='';try{await f();openFriends();}catch(e){msg.textContent=grpErr(e);k.disabled=false;}};msg.setAttribute('role','alert');
+  if(!GRP.code){note(b,`${GRP.why==='gone'?'<b>Your old group is gone.</b> ':''}Visit each other's islands and go into the Grotto with up to ${MAXP} players. One of you starts a group and sends the code to the others.`);
+    const r=el('div','actions'),k=el('button','btn big','Start a group');k.style.flex='1';k.onclick=go(k,GRP.make);r.appendChild(k);b.appendChild(r);b.appendChild(el('div','sh','I have a code'));
+    const f=el('form','onform'),i=el('input','name'),j=el('button','btn','Join');i.placeholder='ABCD-EFGH';i.maxLength=120;i.setAttribute('aria-label','Code of the group');i.autocapitalize='characters';i.autocomplete='off';i.spellcheck=false;i.onkeydown=e=>e.stopPropagation();j.type='submit';if(GRP.invite)i.value=GRP.nice(GRP.invite);const run=go(j,()=>GRP.join(i.value));f.onsubmit=e=>{e.preventDefault();run();};f.appendChild(i);f.appendChild(msg);const q=el('div','actions');q.appendChild(j);f.appendChild(q);b.appendChild(f);return false;}
+  const on=GRP.st==='on',r=row(b,{icon:'👥',title:`Your group: ${GRP.nice(GRP.code)}`,sub:on?'Everyone with this code can join and visit.':GRP.st==='bad'?grpErr(GRP):'Connecting...',btns:[{l:navigator.share?'Invite':'Copy link',f:async()=>{const t=GRP.link();if(navigator.share)try{await navigator.share({title:'Tidebound',text:'Come play Tidebound with me!',url:t});return;}catch(e){if(e&&e.name==='AbortError')return;}copyText(t,'Link copied. Send it to your friends.');}}]});r.classList.add('hot');
+  return on;}
+function grpLeave(b){const r=el('div','actions'),k=el('button','btn ghost','Leave this group');k.onclick=()=>{SFX.click();if(!k.armed){k.armed=true;k.textContent='Tap again to leave';setTimeout(()=>{k.armed=false;k.textContent='Leave this group';},4000);return;}GRP.leave().then(openFriends);};r.appendChild(k);b.appendChild(r);
+  note(b,'Somebody in here who should not be? Leave, start a new group and give the new code only to your friends.');}

@@ -1,0 +1,22 @@
+// The server for groups, without a browser. Needs a local Supabase and `wrangler dev` on port 8080. SB_SECRET=<local secret key> SB_KEY=<local publishable key>
+const A='http://127.0.0.1:54321/auth/v1',W='http://127.0.0.1:8080',{SB_SECRET:SK,SB_KEY:PK}=process.env;let bad=0;const ok=(c,t,x)=>{console.log((c?'ok   ':'FAIL ')+t+(c?'':' -> '+JSON.stringify(x)));if(!c)bad++;};const zz=t=>new Promise(r=>setTimeout(r,t));
+const user=async n=>{const email=`${n}${Date.now()}@example.com`,password='sea-breeze-77';await fetch(A+'/admin/users',{method:'POST',headers:{apikey:SK,Authorization:'Bearer '+SK,'Content-Type':'application/json'},body:JSON.stringify({email,password,email_confirm:true})});
+  const r=await(await fetch(A+'/token?grant_type=password',{method:'POST',headers:{apikey:PK,'Content-Type':'application/json'},body:JSON.stringify({email,password})})).json();return r.access_token;};
+const api=async(t,p,method='GET')=>{const r=await fetch(W+'/co/'+p,{method,headers:t?{Authorization:'Bearer '+t}:{}});return[r.status,await r.json()];};
+let nid=0;const conn=(t,code,id=('t'+String(++nid).padStart(7,'0')))=>new Promise(res=>{const w=new WebSocket(`ws://127.0.0.1:8080/co/${code}?me=${id}`,['tidebound',t]);w.id=id;w.got=[];w.onmessage=e=>{w.got.push(e.data);if(e.data[0]==='=')res(w);};w.onclose=e=>{w.shut=e.code;res(w);};w.onerror=()=>{};});
+const T=await Promise.all(['a','b','c','d','e'].map(user));const[a,b]=T;
+ok((await api('','new','POST'))[0]===401,'no login: no group');
+const[h,p,s]=a.split('.');const fake=JSON.parse(Buffer.from(p,'base64url'));fake.sub='00000000-0000-4000-8000-000000000000';ok((await api([h,Buffer.from(JSON.stringify(fake)).toString('base64url'),s].join('.'),'new','POST'))[0]===401,'a changed login is refused');
+ok((await api([Buffer.from('{"alg":"none"}').toString('base64url'),p,''].join('.'),'new','POST'))[0]===401,'an unsigned login is refused');
+const[st,{code}]=await api(a,'new','POST');ok(st===200&&/^[A-Z2-9]{8}$/.test(code),'a group and its code',code);ok((await api(b,'ABCDEFGH'))[1].why==='gone','unknown code');ok((await api(b,code))[0]===200,'known code');
+ok((await conn('x.y.z',code)).shut!==undefined,'no line without login');ok((await conn(a,'ABCDEFGH')).shut!==undefined,'no line to an unknown group');
+const wa=await conn(a,code),wb=await conn(b,code);await zz(100);const wel=JSON.parse(wb.got[0].slice(1));ok(wel.l.length===1&&wel.l[0][0]===wa.id,'the second sees the first',wel);ok(wa.got.at(-1).startsWith('+'+wb.id),'the first hears of the second');ok(!wb.got[0].includes(JSON.parse(Buffer.from(p,'base64url')).sub),'nobody learns an account id');
+wb.send('{"x":1}');await zz(100);ok(wa.got.at(-1)==='>'+wb.id+'{"x":1}','a message arrives with its sender');const n=wa.got.length;wb.send('>'+wa.id+'{"x":2}');wb.send('-'+wa.id);await zz(100);ok(wa.got.length===n,'speaking for somebody else does not work');
+wb.send('ping');await zz(100);ok(wb.got.at(-1)==='pong','ping');
+const c1=await conn(T[2],code,wa.id);ok(c1.shut!==undefined&&wa.shut===undefined,"taking over someone else's place does not work");const a2=await conn(a,code,wa.id);await zz(200);const m=wb.got.length;try{wa.send('{"old":1}');}catch(e){}a2.send('{"new":1}');await zz(100);ok(a2.shut===undefined&&wb.got.length===m+1&&wb.got.at(-1).includes('new'),'the same game again replaces its old line',wb.got.slice(m));ok(!wb.got.slice(-1)[0].startsWith('-'),'and the others do not see it leave',wb.got.slice(-3));
+await conn(a,code);await conn(a,code);ok((await conn(a,code)).shut!==undefined,'at most three devices of one account');
+for(const t of [b,b,T[2],T[2],T[2],T[3],T[3],T[3]])await conn(t,code);const last=await conn(T[4],code);ok(last.shut!==undefined,'the thirteenth waits outside');ok((await api(T[4],code))[1].why==='full','and hears that it is full');
+wb.send('x'.repeat(9000));await zz(200);ok(wb.shut===1008,'a giant message ends the line',wb.shut);await zz(100);ok(a2.got.some(m=>m==='-'+wb.id),'the others hear it left');
+const we=await conn(T[4],code);for(let i=0;i<200;i++)we.send('{"i":'+i+'}');await zz(400);ok(we.shut===1008,'a flood ends the line',we.shut);
+let k=0;for(let i=0;i<40;i++)if((await api(T[1],'new','POST'))[0]===429)k++;ok(k>0,'forty groups in a row: stopped',k);
+console.log(bad?bad+' FAILED':'ALL OK');process.exit(bad?1:0);
