@@ -302,8 +302,10 @@ function updateMother(b,dt){
   if(!(b.atk&&b.atk.phase==='go'&&b.atk.type==='bite')&&dist(P,b)<P.r+b.r&&b.contactCd<=0){hurt(11*dm,'contact');b.contactCd=0.8;}
 }
 
-/* ---------- hidden monsters: the lantern fish keeps its light off. You cannot see it or aim at it until one of you comes too close, then it charges ---------- */
-const HIDR=112,hid=m=>m.t==='angler'&&!m.aggro&&!pot('pnight');
+/* ---------- hidden monsters: the lantern fish. You see it faded with its little light, but nothing hits it before it launches its first strike ---------- */
+const HIDR=112,lurks=m=>m.t==='angler'&&!m.aggro&&!pot('pnight'),hid=m=>m.t==='angler'&&!(m.aggro&&m.open)&&!pot('pnight');
+/* solid from its first strike on, faded again once it has lost you. Runs for friends too */
+function hidSeen(m){if(!m.aggro)m.open=0;else if(m.st==='lunge')m.open=1;if(hid(m)&&!S.stats.fade&&dist(m,P)<200&&los(m,P)){S.stats.fade=1;toast('🏮 A lantern fish lurks here. Nothing can hit it until it strikes.');}}
 function hidWake(m,Q){m.aggro=true;m.st='tele';m.stT=0.6;const d=Math.max(1,dist(m,Q));m.lx=(Q.x-m.x)/d;m.ly=(Q.y-m.y)/d;popText(m.x,m.y-m.r-24,'!','#ffd166',1);fx.push({type:'ring',x:m.x,y:m.y,t:0.35,col:'255,209,102'});emit(m.x,m.y-10,14,['#ffe066','#ffffff'],150,0.5,3);tone(180,0.25,'sawtooth',0.05,260);}
 function hidTick(m,dt,Q,d,see){if(d<HIDR&&see||m.taunt>0){hidWake(m,Q);return;}
   /* it creeps nearer while it can see you. Listen: a soft bubble tells that one is around */
@@ -318,7 +320,7 @@ function updateMob(m,dt){const n=proj.length,h=HATT;HATT=m;try{mobStep(m,dt);}fi
 function mobStep(m,dt){
   if(dt>0){dt*=statusTick(m,dt);if(m.hp<=0)return;}if(m.taunt>0)m.taunt-=dt;
   if(m.stun>0){m.stun-=dt;m.hurtT=Math.max(0,m.hurtT-dt);if(Math.random()<0.15)emit(m.x+rnd(-10,10),m.y-m.r-8,1,'#ffd166',20,0.5,3,-20);return;}
-  m.hurtT=Math.max(0,m.hurtT-dt);m.hitCd=Math.max(0,m.hitCd-dt);const Q=decoy(m)||(m.taunt>0?P:coTarget(m)),d=dist(Q,m),see=d<420&&los(Q,m);if(m.t==='mender'&&!m.aggro){mendTick(m,dt);return;}if(hid(m)){hidTick(m,dt,Q,d,see);return;}if(d<(D.floor<=4?300:250)&&see&&!m.aggro){m.aggro=true;/* a group wakes up together */if(m.pk)for(const o of D.mobs)if(o.pk===m.pk&&o.hp>0&&!o.aggro){o.aggro=true;o.stT=Math.max(o.stT,0.6);}}else if(m.aggro&&!see&&d>620)m.aggro=false;
+  m.hurtT=Math.max(0,m.hurtT-dt);m.hitCd=Math.max(0,m.hitCd-dt);const Q=decoy(m)||(m.taunt>0?P:coTarget(m)),d=dist(Q,m),see=d<420&&los(Q,m);if(m.t==='mender'&&!m.aggro){mendTick(m,dt);return;}if(lurks(m)){hidTick(m,dt,Q,d,see);return;}if(d<(D.floor<=4?300:250)&&see&&!m.aggro){m.aggro=true;/* a group wakes up together */if(m.pk)for(const o of D.mobs)if(o.pk===m.pk&&o.hp>0&&!o.aggro){o.aggro=true;o.stT=Math.max(o.stT,0.6);}}else if(m.aggro&&!see&&d>620)m.aggro=false;
   m.wob+=dt*(m.aggro?9:4);m.stT-=dt;const [tx,ty]=mobAim(m,d,see,Q),ax=see?(Q.x-m.x)/Math.max(1,d):tx,ay=see?(Q.y-m.y)/Math.max(1,d):ty;if(m.aggro&&!see&&m.st==='move')m.stT=Math.max(m.stT,0.35);let vx=0,vy=0;
   if(!m.aggro){if(m.stT<=0){m.stT=1+Math.random()*2;const a=Math.random()*Math.PI*2;m.vx=Math.cos(a)*25;m.vy=Math.sin(a)*25;}vx=m.vx;vy=m.vy;}
   /* slimes jump on the spot where you stood: the red circle is the one the Warden uses */

@@ -5,7 +5,7 @@
      they have; everyone else runs the same monsters locally and is corrected ten times a second. Dodging is judged on your own
      screen, so it stays fair with a slow connection. If the leader leaves, the next player takes over.
    Everything that arrives from others is checked before use. */
-const BUILD='1.34.1',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
+const BUILD='1.34.2',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
 const EMOTES=['👋','❤️','😂','👍','❗','🍲'];
 const E36=(v,w)=>clamp(Math.round(v)||0,0,Math.pow(36,w)-1).toString(36).padStart(w,'0'),D36=(s,i,w)=>{const n=parseInt(s.substr(i,w),36);return isFinite(n)?n:0;};
 const num=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d;
@@ -115,7 +115,7 @@ function coApply(o){const q=o.mb;if(!q||q.s!==CO.run.s||q===CO.lastM)return;CO.l
     if(!m){m=rankFrom(freshMob(ty,clamp(x,60,D.w-60),clamp(y,60,D.h-60)),rc);m.gen=gen;m.aggro=true;D.mobs[i]=m;coScale();emit(m.x,m.y,14,['#4cc9f0','#ffffff'],160,0.5,3);}
     if(f<=0){if(first)m.died=true;if(m.hp>0||!m.died){m.hp=0;if(!m.died)mobDie(m);}continue;}
     m.hp=f*m.max-(pend[i]||0);if(m.hp<=0){m.hp=0;if(!m.died)mobDie(m);continue;}
-    const e=Math.hypot(x-m.x,y-m.y),w=first||e>130?1:e>50?0.45:0.22;m.x+=(x-m.x)*w;m.y+=(y-m.y)*w;m.aggro=!!(fl&1);if(fl&2)m.stun=Math.max(m.stun||0,0.25);setBits(m,fl>>2);
+    const e=Math.hypot(x-m.x,y-m.y),w=first||e>130?1:e>50?0.45:0.22;m.x+=(x-m.x)*w;m.y+=(y-m.y)*w;m.aggro=!!(fl&1);if(first)m.open=m.aggro?1:0;if(fl&2)m.stun=Math.max(m.stun||0,0.25);setBits(m,fl>>2);
     if(st!==m.st){/* let the monster make this step itself, so it also throws, aims and sounds */if(!first&&!(m.stun>0)){m.stT=0;updateMob(m,0);}m.st=st;}m.stT=stT;}
   D.kc=Math.max(first?0:D.kc||0,num(q.kc,0,9999,0));if(!D.boss&&q.c&&!D.cleared){D.cleared=true;SFX.portal();}
   const b=D.boss,B=q.b;if(b&&B&&typeof B==='object'&&b.alive){if(!B.l){if(first){b.alive=false;D.cleared=true;fighting=false;D.bossIntro=0;}else bossDefeated(b);return;}

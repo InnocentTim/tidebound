@@ -53,6 +53,7 @@ function comeBack(dt){if(D.boss||coGuest()||!D.spots||D.tre)return;const all=[P,
 /* ---------- circles that burst: rare monsters, and bosses in their later parts. Everybody dodges the own ones ---------- */
 function ecPut(x,y,r,t,el,d){D.ec=D.ec||[];if(D.ec.length<16)D.ec.push({x,y,r,t,T:t,el,d});}
 function foeTick(dt){if(!D)return;comeBack(dt);const g=coGuest();
+  for(const m of D.mobs)if(m.t==='angler'&&m.hp>0)hidSeen(m);
   for(const m of D.mobs){if(!m.rk||!(m.hp>0)||hid(m))continue;const d=dist(P,m);
     if(!m.seen&&d<480&&los(P,m)){m.seen=1;SFX.counter();toast(`${m.rk===2?'💜 An epic':'💙 A rare'} foe: ${foeName(m)}. It ${m.af.map(a=>AFF[a][1]).join(', and it ')}.`);if(m.rk===2)showBanner('EPIC FOE',foeName(m),RNK[2].col);}
     if(m.aggro&&!(m.stun>0)&&has(m,'mortar')&&d<380&&P.hp>0){m.moT=(m.moT===undefined?1.6:m.moT)-dt;if(m.moT<=0&&los(P,m)){m.moT=3.6;ecPut(P.x,P.y,50,1,m.rel,Math.round(m.dmg*0.8));tone(320,0.2,'triangle',0.04,220);}}
