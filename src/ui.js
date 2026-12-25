@@ -104,7 +104,7 @@ function drawStart(){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'
 const keys=new Set(),joy={id:null,ox:0,oy:0,dx:0,dy:0};
 function startGame(){if(started)return;started=true;hbPush();helloHide();onFirstTap();audio();SFX.click();goIsland(homePoint());giveBoard();festTable();
   if(S.migrated){delete S.migrated;setTimeout(()=>toast('The Grotto Warden still remembers your old fights...'),1500);}
-  buildPlayerSprites();if(!S.cls||S.made===0)setTimeout(()=>openCharacter(true),400);else if(S.newIsles)setTimeout(openNewIsles,500);else if(S.whats||S.news13||S.new14||S.new15||S.new16||S.new17||S.new18||S.new19||S.new20||S.new21||S.new27||S.new26||S.new25||S.new24||S.new23||S.new22)setTimeout(openWhats,500);else if(!S.stats.planted&&!S.trk)setTimeout(()=>scene==='island'&&toast('Your farm is the fenced field. Tap Act there to plant. The board by the market has orders.'),600);updateTopbar();}
+  buildPlayerSprites();if(!S.cls||S.made===0)setTimeout(()=>openCharacter(true),400);else if(S.newIsles)setTimeout(openNewIsles,500);else if(S.whats||S.news13||S.new14||S.new15||S.new16||S.new17||S.new18||S.new19||S.new20||S.new21||S.new28||S.new27||S.new26||S.new25||S.new24||S.new23||S.new22)setTimeout(openWhats,500);else if(!S.stats.planted&&!S.trk)setTimeout(()=>scene==='island'&&toast('Your farm is the fenced field. Tap Act there to plant. The board by the market has orders.'),600);updateTopbar();}
 function endEye(){EYE=0;updateTopbar();}
 function press(id){audio();if(EYE){endEye();return;}if(!started){helloGo();return;}if(paused||dead)return;
   if(id==='act'){const a=getAct();if(a){a.f();if(a.hand)return;if(a.farm)farmHoldStart(a.farm);else if(TOOLHOLD)toolTick.on=true;}else if(UIP.merge)openEat();}else if(id==='eat')openEat();else if(id==='seed')openSeedPicker();else if(id==='swap')swapSet();else if(id==='ilook')lookOut();else if(id==='build')startGarden();else if(id.startsWith('h:'))handBtn(id.slice(2));else if(id[0]==='i')useIsk(id);else useSkill(id);}
@@ -183,7 +183,7 @@ function miraLine(){
 }
 function openShop(tab){
   const build=b=>{
-    note(b,sayBox('mira',`<b>Mira</b><br>${saidLine||(saidLine=miraLine())}`));goldLine(b);
+    note(b,sayBox('mira',`<b>Mira</b>${HM===S?`<br><span class="hearts">${heartRow('mira')}</span>`:''}<br>${saidLine||(saidLine=(S.met&&taleLine('mira'))||miraLine())}`));miraTalk();miraBar(b);goldLine(b);
     tabs(b,[['seeds','🌱 Goods'],['pets','🐔 Animals'],['trade','🔁 Trade'],['furn','🛋️ Furniture'],['land','🏡 Land'],['sell','💱 Sell']],tab,t=>openShop(t));
     if(tab==='pets')petShop(b);
     if(tab==='seeds')seedShop(b);
@@ -329,7 +329,8 @@ function openJournal(){openPanel('Journal',b=>{
   QTRACKS.forEach((t,k)=>{const aq=activeQuests(k);if(!aq.length)return;b.appendChild(el('div','qh',t[0]));for(const q of aq)questRow(b,q);});
   }
   if(jTab==='people'){
-  for(const id in NPCS){const n=NPCS[id];row(b,{face:id,title:`${n.n} · ${n.role}`,sub:`<span class="hearts">${heartRow(id)}</span>${S.talked[id]===S.day?' · talked today':' · 💬 not talked today'}`});}
+  {const q=FOLKS.reduce((a,id)=>a+taleHeard(id),0);row(b,{icon:'📖',title:`Stories: ${q} of 20`,sub:'Everybody knows one piece of why the people left.',btns:[{l:'Open',f:openTales}]});}
+  for(const id of FOLKS){const n=FOLK[id];row(b,{face:id,title:`${n.n} · ${n.role}`,sub:`<span class="hearts">${heartRow(id)}</span>${taleReady(id)?' · 📖 has something to tell':S.talked[id]===S.day?' · talked today':' · 💬 not talked today'}<br>🎂 ${SEAS[BDAY[id][0]].n}, day ${BDAY[id][1]}`});}
   }
   if(jTab==='mats'){
   for(const id in ITEMS)if(ITEMS[id].k==='mat')row(b,{icon:ITEMS[id].e,title:`${ITEMS[id].n} ×${have(id)}`,sub:WHERE[id]});

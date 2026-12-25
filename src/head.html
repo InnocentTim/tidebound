@@ -134,11 +134,12 @@ body.pad #modal{padding-bottom:32px;box-sizing:border-box}body.pad .panel{max-he
 .bw{display:flex;flex-direction:column;align-items:center;flex:none;gap:2px;max-width:92px}.bw small{font:700 10.5px/1.15 system-ui;color:#a3212b;text-align:center}.btn.sure{background:linear-gradient(180deg,#e63946,#a4161a);border-color:#6a040f;color:#fff;text-shadow:none}
 .keep{display:flex;align-items:center;gap:5px;flex:none}.pbk+.pt{margin-right:auto}.keep b{min-width:46px;text-align:center;font-size:12.5px}.keep .btn{min-width:38px;padding:7px 4px;font-size:16px;line-height:1}
 @media (orientation:portrait){#modal .tabs{flex-wrap:wrap;overflow:visible;row-gap:3px}}
+.tbox.say p{font-style:italic;text-align:center}.tbox.asks{flex-wrap:wrap}.tbtn.ask{flex:1 0 100%;flex-direction:row}.tbtn.ask .btn{flex:1}.tbox.asks .ttxt p{min-height:0;font-weight:700;font-style:normal}
 #talk{position:fixed;inset:0;z-index:9;display:none;align-items:flex-end;justify-content:center;padding:0 12px max(18px,env(safe-area-inset-bottom));box-sizing:border-box;touch-action:manipulation}
 .tbox{display:flex;align-items:center;gap:12px;width:min(96vw,640px);box-sizing:border-box;padding:10px 14px;background:var(--paper,#f6e2b3);border:7px solid #a9693a;outline:3px solid #2a1508;border-radius:12px;box-shadow:inset 0 0 0 3px #3a1f0d;color:#4a2c14}.ttxt{flex:1;min-width:0}.ttxt b{color:#8b5a2b}.ttxt p{margin:3px 0 0;font-size:15px;line-height:1.4;min-height:4.2em}.ttxt .rest{visibility:hidden}.tbtn{display:flex;flex-direction:column;gap:6px}
 @media (orientation:landscape){.mkw{display:flex;gap:16px;align-items:flex-start}.mkw+.actions{margin-left:188px}.mkw .herotop{flex:0 0 172px;flex-direction:column;top:-4px;gap:6px;padding-bottom:4px}.mkw .heroside{width:100%;flex:none}.mkw .herotop .sh{margin:2px}.mkw .btn.sm{margin-top:5px;width:100%}.mko{flex:1;min-width:0}}
 @media (orientation:landscape) and (max-height:600px){#hello{flex-direction:row;justify-content:space-evenly;padding:20px}.ttxt p{min-height:2.8em}}
-@media (max-width:430px){.tbox{flex-wrap:wrap}.tbtn{flex:1 0 100%;flex-direction:row-reverse}.tbtn .btn{flex:1}}
+@media (max-width:430px){.tbox{flex-wrap:wrap}.tbtn.ask{flex-direction:column!important}.tbtn{flex:1 0 100%;flex-direction:row-reverse}.tbtn .btn{flex:1}}
 </style>
 </head>
 <body>

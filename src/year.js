@@ -15,7 +15,7 @@ Object.assign(CROPS,{
 /* 0 spring, 1 summer, 2 autumn, 3 winter. No entry: all year */
 const CSEA={tomato:[0,1,2],pepper:[0,1,2],corn:[0,1,2],strawberry:[0,3],papaya:[0,2,3],starfruit:[0,1,3],melon:[1],pineapple:[1,2,3],pampuna:[2,3],sorghum:[0],markusa:[1],okra:[2],batata:[3]};
 for(const c in CSEA)CROPS[c].sea=CSEA[c];
-const inSea=(c,s)=>!CROPS[c].sea||CROPS[c].sea.includes(s===undefined?ownSea():s),seaSpeed=c=>inSea(c)?1:OFFSEA,cropLeft=p=>(CROPS[p.c].secs-p.d)/seaSpeed(p.c),seedPrice=c=>CROPS[c].seed*(inSea(c)?1:IMPORT);
+const inSea=(c,s)=>!CROPS[c].sea||CROPS[c].sea.includes(s===undefined?ownSea():s),seaSpeed=c=>inSea(c)?1:OFFSEA,cropLeft=p=>(CROPS[p.c].secs-p.d)/seaSpeed(p.c),seedPrice=c=>Math.round(CROPS[c].seed*(inSea(c)?1:IMPORT)*(S.miraOff?0.9:1));
 const seaNames=l=>l.map(i=>SEAS[i].n).join(', '),seaTag=c=>CROPS[c].sea?CROPS[c].sea.map(i=>SEAS[i].e).join(''):'All year';
 Object.assign(WHERE,{sorghum:'Grow it in spring, farming level 2',markusa:'Grow it in summer, farming level 7',okra:'Grow it in autumn, farming level 2',batata:'Grow it in winter, farming level 1'});
 Object.assign(CROPART,{
@@ -79,3 +79,11 @@ Object.assign(GART,{
   ffloat:(g,v,R)=>{for(const x of [-52,0,52]){ell(g,x,-9,11,11,'#3a2430');ell(g,x,-9,6,6,'#ffd23f');}box(g,'#5b2f8f',-74,-40,148,26);box(g,'#7b5cff',-74,-42,148,20);for(let i=0;i<10;i++){ell(g,-67+i*15,-20,8,7,i%2?'#ff4fa3':'#ffd23f');}box(g,'#ffd23f',-76,-46,152,6);box(g,'#a3205f',-50,-66,100,22);box(g,'#ff4fa3',-50,-67,100,14);for(let i=0;i<7;i++)ell(g,-44+i*14.6,-55,3,3,'#fff3b8');
     for(let i=-4;i<=4;i++){const a=-1.571+i*0.32,c=['#29c7ac','#ffd23f','#ff6b5e','#7b5cff','#3fb0ff'][(i+4)%5];poly(g,shade(c,-0.25),Math.cos(a-0.13)*20,-84+Math.sin(a-0.13)*18,Math.cos(a+0.13)*20,-84+Math.sin(a+0.13)*18,Math.cos(a)*58,-84+Math.sin(a)*56);poly(g,c,Math.cos(a-0.09)*20,-84+Math.sin(a-0.09)*18,Math.cos(a)*20,-84+Math.sin(a)*18,Math.cos(a)*55,-84+Math.sin(a)*53);}ell(g,0,-84,24,22,'#c98a1c');ell(g,-1,-86,21.6,19,'#ffd23f');ell(g,-8,-88,3.6,4.4,'#2a1a30');ell(g,8,-88,3.6,4.4,'#2a1a30');strk(g,'#a3205f',3.4,-8,-77,0,-73,8,-77);for(const x of [-62,62]){box(g,'#ffd23f',x-2,-74,5,30);ell(g,x,-76,7,7,'#29c7ac');ell(g,x-2,-78,2.4,2.4,'#c9f5ec');}}
 });
+/* ---------- presents of the islanders ---------- */
+addDeco({ibell:{n:'Island bell',cat:'fest',w:2,h:1,p:0,b:60,block:1,aw:112,ah:124,made:'Given by the five islanders, when all their stories are told.'},
+  mparas:{n:'Market parasol',cat:'fest',w:2,h:2,p:0,b:26,block:1,aw:132,ah:132,made:'A present from Mira at 6 hearts.'}});
+Object.assign(GART,{
+  ibell:g=>{for(const x of [-40,40]){box(g,'#5a3420',x-6,-96,12,96);box(g,'#a9744a',x-6,-96,5,96);box(g,'#7a4a2b',x-10,-8,20,8);}poly(g,'#7a2f2a',-56,-94,0,-120,56,-94);poly(g,'#c9572e',-52,-97,0,-120,14,-114,14,-97);box(g,'#5a3420',-46,-94,92,9);box(g,'#a9744a',-46,-94,92,4);box(g,'#4a3a2a',-4,-86,8,8);
+    ell(g,0,-68,17,14,'#8a5a14');box(g,'#8a5a14',-17,-68,34,28);poly(g,'#8a5a14',-17,-44,17,-44,27,-28,-27,-28);ell(g,-2,-68,13.6,11.6,'#e0a52a');box(g,'#e0a52a',-15,-68,24,26);poly(g,'#e0a52a',-15,-44,10,-44,17,-31,-24,-31);box(g,'#ffe27a',-11,-70,5,26);box(g,'#a8701c',-19,-48,36,3);box(g,'#ffe27a',-27,-31,30,3);ell(g,1,-25,5.4,5.4,'#4a2f18');strk(g,'#d9c39a',3,22,-88,24,-22);ell(g,24,-20,4,5,'#a9895a');},
+  mparas:g=>{box(g,'#5a3420',-4,-96,8,96);box(g,'#a9744a',-4,-96,3,96);ell(g,0,-3,16,6,'#7a6f66');ell(g,-2,-5,12,4,'#b3a79a');const c=['#1fa39a','#ffe9c4'];poly(g,'#12615f',-58,-72,0,-124,58,-72);for(let i=0;i<6;i++)poly(g,c[i%2],0,-122,-56+i*18.7,-74,-56+(i+1)*18.7,-74);for(let i=0;i<6;i++)ell(g,-46.6+i*18.7,-73,9.4,7,shade(c[i%2],-0.18));ell(g,0,-123,5,5,'#ffcb2d');
+    box(g,'#7a4f30',14,-18,34,18);box(g,'#a9744a',14,-18,34,6);for(const [x,k] of [[20,'#ff8c1a'],[30,'#e63946'],[40,'#ffd94a']]){ell(g,x,-21,6,5.6,shade(k,-0.28));ell(g,x-1,-22,4.6,4.2,k);}}});

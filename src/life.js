@@ -23,7 +23,7 @@ const mktN=id=>{const q=S.mq&&S.mq[id];if(!q)return 0;const m=(Date.now()-q[1])/
 const sellPerk=it=>it.k==='crop'&&pk('farm',3,1)?1.15:it.k==='fish'&&pk('fish',9,0)?1.25:1;
 const mktAt=(id,n)=>ITEMS[id].sell*sellPerk(ITEMS[id])*Math.max(MARKET.low,MARKET.top-MARKET.step*n);
 /* what the next one sells for, and what q of them bring together */
-const sellOf=id=>Math.max(1,Math.round(mktAt(id,mktN(id))));
+const sellOf=id=>!ITEMS[id]||!ITEMS[id].sell?0:Math.max(1,Math.round(mktAt(id,mktN(id))));
 function sellSum(id,q){let g=0;const n=mktN(id);for(let i=0;i<q;i++)g+=mktAt(id,n+i);return q>0?Math.max(1,Math.round(g)):0;}
 function mktSold(id,q){if(!(q>0))return;S.mq=S.mq||{};S.mq[id]=[Math.min(160,Math.round((mktN(id)+q)*10)/10),Date.now()];}
 const mktFull=id=>mktN(id)>=30;/* worth a word to the player */

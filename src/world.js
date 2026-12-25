@@ -22,7 +22,7 @@ function save(){if(noSave||!started||!ownSave())return;plCreate();store.set(SKEY
 for(const [t,ev] of [[document,'visibilitychange'],[window,'pagehide']])t.addEventListener(ev,()=>{if(started&&(ev==='pagehide'||document.hidden))save();});
 const cnt=id=>S.inv[id]||0;
 var KIDGET=null;/* set while a child works: what they pick goes into their basket, and you get half the experience */
-function add(id,n){if(KIDGET){KIDGET[id]=(KIDGET[id]||0)+n;S.found[id]=1;return;}if(n>0){if(!id.startsWith('seed_'))S.found[id]=1;const r=bagRoom(id);if(n>r){overflow(id,n-r);n=r;}if(!n)return;}S.inv[id]=(S.inv[id]||0)+n;if(S.inv[id]<=0)delete S.inv[id];if(started){const f=bagFull();if(f!==add.f){add.f=f;updateTopbar();}}}
+function add(id,n){if(KIDGET){KIDGET[id]=(KIDGET[id]||0)+n;S.found[id]=1;return;}if(n>0){if(id==='lantern'&&scene==='dungeon')S.gotLamp=1;if(!id.startsWith('seed_'))S.found[id]=1;const r=bagRoom(id);if(n>r){overflow(id,n-r);n=r;}if(!n)return;}S.inv[id]=(S.inv[id]||0)+n;if(S.inv[id]<=0)delete S.inv[id];if(started){const f=bagFull();if(f!==add.f){add.f=f;updateTopbar();}}}
 function canPay(cost,gold){if((gold||0)>S.gold)return false;for(const k in (cost||{}))if(avail(k)<cost[k])return false;return true;}
 function pay(cost,gold){S.gold-=gold||0;for(const k in (cost||{}))spend(k,cost[k]);}
 function earn(g){S.gold+=g;S.stats.earned+=g;}
@@ -75,7 +75,7 @@ function goHouse(nearBed,door){if(door)S.lastDoor=[Math.round(door.x),Math.round
 
 /* ---------- time & days ---------- */
 const EVENING=1080;/* a night only counts for crops and visitors from 6pm on, so sleeping all day is no farm */
-function dayInfo(){const h=S.min/60;const night=scene==='dungeon'||flatOn()?0:clamp((h-19.2)/1.6,0,1)*clamp((30-h)/1.5,0,1);const dusk=clamp(1-Math.abs(h-18.6)/1.4,0,1);return{h,night,dusk,isNight:h>=19.5&&h<29.5};}
+function dayInfo(){const h=S.min/60;const night=scene==='dungeon'||flatOn()?0:clamp((h-19.2)/1.6,0,1)*clamp((30-h)/1.5,0,1);const dusk=clamp(1-Math.abs(h-18.6)/1.4,0,1);return{h,night:HUNT&&scene==='island'&&HM===S&&!flatOn()?Math.max(night,Math.min(0.95,HUNT.t*0.7)):night,dusk,isNight:h>=19.5&&h<29.5};}
 /* a day can start in bed (slept) or simply at sunrise while you keep playing */
 function newDay(slept){
   const eve=S.min>=EVENING;S.day++;S.stats.days++;S.min=360;
@@ -97,7 +97,7 @@ function canTargets(i){const lv=S.can||0,o=S.plots[i],a=[[0,0],[1,0],[2,1],[2,2]
 function water(i){let n=0;for(const k of canTargets(i)){if(wet(k))n++;}lifeXP('farm',n);
   S.stats.watered+=Math.max(1,n);SFX.drip();checkQuests();save();}
 function harvest(i){reap(i);save();}
-function shipAll(){let g=0,n=0,fish=0;if(cnt('grouper')>keepOf('grouper'))S.caughtGrouper=true;for(const k in S.inv){if(ITEMS[k]&&(ITEMS[k].k==='crop'||ITEMS[k].k==='fish')){if(S.lock[k])continue;const q=S.inv[k]-keepOf(k);if(q<=0)continue;g+=sellSum(k,q);mktSold(k,q);n+=q;if(ITEMS[k].k==='fish')fish+=q;S.inv[k]-=q;if(!S.inv[k])delete S.inv[k];}}
+function shipAll(){let g=0,n=0,fish=0;for(const k in S.inv){if(ITEMS[k]&&(ITEMS[k].k==='crop'||ITEMS[k].k==='fish')){if(S.lock[k])continue;const q=S.inv[k]-keepOf(k);if(q<=0)continue;g+=sellSum(k,q);mktSold(k,q);n+=q;if(ITEMS[k].k==='fish')fish+=q;S.inv[k]-=q;if(!S.inv[k])delete S.inv[k];}}
   if(!n){toast(Object.keys(S.inv).some(k=>keepOf(k))?'Nothing to ship: you keep everything that is in your bag.':'Nothing to ship. Harvest crops or catch fish first!');return;}earn(g);S.stats.shipped+=n-fish;SFX.coin();popText(island.bin.x,island.bin.y-30,`+${g}g`,'#ffd166',1);toast(`Shipped ${[n-fish?`${n-fish} crop${n-fish>1?'s':''}`:'',fish?`${fish} fish`:''].filter(Boolean).join(' and ')} for ${g}g`);checkQuests();save();}
 
 /* ---------- dungeon generation ---------- */
@@ -336,7 +336,7 @@ function getAct(){const a=getAct1();return actInside(a)?a:null;}
 function getAct1(){
   if(P.hp<=0||dead||buildMode)return null;if(handOn())return{hand:1,l:HAND.er?'Pick up':'Place',f:handAct};
   if(scene==='island'){
-    const guest=HM!==S;{const f=festAct(guest);if(f)return f;}if(!guest||coHelpOK()){const b=bedAct(guest);if(b)return b;}
+    const guest=HM!==S;{const f=festAct(guest)||bellAct();if(f)return f;}if(!guest||coHelpOK()){const b=bedAct(guest);if(b)return b;}
     {const b=barnAct(guest),m=b&&b.f===openOrders&&mainAct();if(b&&!(m&&(guideWants(m.k)||m.d<Math.hypot(b.x-P.x,b.y+86-P.y))))return b;}
     const I=island;
     if(P.y>I.pier.y+16&&Math.abs(P.x-I.pier.x)<0.7*T)return{l:'Fish',x:I.pier.x,y:I.pier.y+20,f:()=>{FISHAT=null;startFishing();}};
