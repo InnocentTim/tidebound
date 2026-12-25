@@ -217,6 +217,68 @@ function hand(B,F,x,y,sw,s,y0){const T=[[x-s*2,y-6],[x+s*14,y-8+sw],[x+s*11,y-1]
 /* one of her young: a mouth, an eye, a light of its own */
 function young(B,x,y,F,n){const R=['...0.0.0....','..0g0g0g0...','.00ssssss00.','g0slssssss0.','.gslssseels0','g00ssssee0s0','.0sssb0b0b0.','..0ssbbbbb0.','...0000000..'];B.map(R,{'0':['skin',0],s:['skin',2],l:['skin',3],g:['gum',2],e:['lamp',2],b:['bone',3]},x-6,y-4-n%2,F<0);}
 
+/* ---------- the Drowned Bell: something very old and lonely. The bell the village lost sits on its head like a hat; it hears, but does not see ---------- */
+const KPAL=(mad,k)=>{const ink='#10122e';return{
+  bell:mad?[ink,'#7a3a1c','#d9822b','#ffe58a']:[ink,'#2f6a5c','#5fae86','#e8dc8a'],
+  hide:mad?[ink,'#4a1f4f','#8c3a68','#e58a8a']:[ink,'#33395f','#66749a','#c3cfc4'],
+  bone:[ink,mad?'#4a1f4f':'#33395f','#d6b98c','#fff3cd'],glow:[ink,mad?'#ff4a2a':'#59e0c8',mad?'#ff4a2a':'#59e0c8','#fff3cd'],
+  wound:[ink,k.wound||'#59e0c8',k.wound||'#59e0c8','#fff3cd'],hat:[ink,k.hat||'#d6b98c',k.hat||'#d6b98c','#fff3cd']};};
+/* m: calm, raise (slam), down (the blow), toll, walk, daze */
+function keeperDraw(k,m,f,mad){
+  const B=bossPad(132,152,66,128,0.9),up=[0,0,1.2,1.2][f],step=m==='walk'?[4,0,-4,0][f]:0,ty=(m==='down'?16:m==='daze'?8:m==='raise'?-5:m==='walk'?4:0)-up,sw=m==='toll'?[-7,0,7,0][f]:m==='daze'?[-3,0,3,0][f]:0,open=m==='toll'||m==='raise'||m==='down'||mad;
+  /* the hump of its back, grown over with coral and the ribs of a boat */
+  B.blob('hide',4,-42+ty,36,27,{lo:-0.08});
+  if(k.guard==='magic')for(const [x,y,a,b,r] of [[-14,-62,-24,-88,6],[2,-66,2,-96,7],[20,-62,32,-90,6],[33,-52,50,-70,5]])crystal(B,'hide',x,y+ty,a,b+ty,r);
+  else for(const [x,y,a,b,c,d] of [[-16,-60,-26,-78,-18,-92],[0,-66,-4,-84,6,-99],[17,-64,20,-82,31,-93],[32,-54,44,-66,55,-70]])B.tube('bone',[[x,y+ty,3.6],[a,b+ty,2.8],[c,d+ty,0.8]],{cast:1});
+  for(const [x,y,r] of [[16,-58,2.6],[25,-50,2],[8,-62,1.8],[30,-40,2.2],[22,-38,1.6]]){B.blob('bone',x,y+ty,r,r,{cast:0});B.dot('bone',0,x,y+ty);}
+  /* legs like tree roots */
+  for(const s of [-1,1]){const q=s*step;B.tube('hide',[[s*14,-22+ty*0.6,12],[s*20,-6,10],[s*19,8-Math.max(0,q),8]]);for(const e of [-7,0,7])B.tube('bone',[[s*19+e,9-Math.max(0,q),2.6],[s*20+e*1.4,14-Math.max(0,q),1.4]],{cast:0});}
+  /* body, thin ribs under the skin */
+  B.blob('hide',0,-28+ty,25,22,{lo:-0.1});
+  for(let q=0;q<4;q++)for(const s of [-1,1]){const y=-32+q*6+ty;B.line('hide',1,[[s*4,y],[s*12,y+1],[s*20,y-3]],1);B.line('hide',3,[[s*5,y+1],[s*12,y+2],[s*18,y]],1);}
+  B.blob('hide',0,-17+ty,8,7,{lv:1,cast:0,bare:1});
+  if(mad||open){B.blob('glow',0,-18+ty,4.4,5,{lv:0,bare:1,cast:0});B.blob('glow',0,-18+ty,2.6,3.2,{lv:2,bare:1,cast:0});}
+  if(k.scar>1)B.line('hide',3,[[-14,-36+ty],[-8,-28+ty],[-11,-22+ty],[-5,-14+ty]],1);
+  if(k.scar>2){B.tube('bone',[[26,-50+ty,1.4],[42,-68+ty,1.4],[54,-82+ty,1.4]],{cast:1});B.tube('bone',[[48,-85+ty,1],[54,-81+ty,1.6],[59,-76+ty,1]],{cast:0});}
+  /* arms, much too long */
+  const A={calm:[[-28,-46],[-45,-26],[-42,2]],walk:[[-28,-44],[-48,-30],[-50,-8+step]],toll:[[-28,-46],[-46,-40],[-32,-62]],raise:[[-28,-48],[-47,-66],[-25,-86]],down:[[-28,-34],[-47,-26],[-27,-14]],daze:[[-28,-40],[-42,-18],[-46,8]]}[m];
+  const hands=[];
+  for(const s of [-1,1]){const Q=A.map(([x,y],i)=>[-s*x,y+(i<2?ty:m==='toll'||m==='raise'?ty:m==='walk'&&s>0?-2*step:0),[9,6.4,4.6][i]]);B.tube('hide',Q);if(s<0&&k.wound)gash(B,(Q[0][0]+Q[1][0])/2,(Q[0][1]+Q[1][1])/2,0);
+    if(k.guard==='slash'){const x=Q[1][0]*0.6+Q[2][0]*0.4,y=Q[1][1]*0.6+Q[2][1]*0.4;B.poly('bell',[[x-9,y-6],[x+9,y-6],[x+8,y+7],[x-8,y+7]]);B.poly('bell',[[x+s*8,y-4],[x+s*17,y-9],[x+s*8,y+4]],{cast:0});}
+    const [x,y]=Q[2],u=m==='raise'||m==='toll'?-1:1;if(m==='raise'||m==='down')hands.push([x,y,s,u]);for(const e of [-1,1,0])if(m!=='raise'&&m!=='down')B.tube('bone',[[x+e*4,y+u*3,2.6],[x+e*8-(u<0?s*4:0),y+u*10,2.1],[x+e*7-(u<0?s*9:0),y+u*(u<0?14:18),0.7]],{cast:1});}
+  if(k.guard==='arrow')for(const s of [-1,1]){const q=[],x=s*30,y=-50+ty;for(let i=0;i<=10;i++){const a=Math.PI*(1+i/10),r=i%2?15:13;q.push([x+Math.cos(a)*r,y+4+Math.sin(a)*r]);}B.poly('bone',[...q,[x+7,y+10],[x-7,y+10]]);for(const e of [-7,-3,3,7])B.line('bone',1,[[x+e*0.5,y+8],[x+e*1.3,y-7]],1);}
+  if(k.took)for(let i=0;i<Math.min(3,k.took);i++){const x=[0,-15,15][i],y=[-8,-14,-14][i]+ty;B.line('bone',1,[[x,y-7],[x*1.3,-32+ty]],1);skull(B,k,x-4,y-4);}
+  /* for the blow it takes the bell off: what is under it has never seen light */
+  if(m==='raise'){keeperHead(B,k,ty,mad);keeperBell(B,k,m,mad,sw,-2,-84+ty);}
+  else if(m==='down'){keeperHead(B,k,ty,mad);keeperBell(B,k,m,mad,0,0,4);}
+  else keeperBell(B,k,m,mad,sw,-2,-46+ty);
+  for(const [x,y,s] of hands)for(const e of [-1,1,0])B.tube('bone',[[x+s*2,y+e*4.5,2.4],[x-s*7,y+e*6,2],[x-s*14,y+e*4.5+2,0.7]],{cast:1});
+  return B.done(KPAL(mad,k));}
+function keeperHead(B,k,ty,mad){const x=-1,y=-42+ty;
+  B.blob('hide',x,y+4,17,20,{});B.blob('glow',x,y+12,13,13,{lv:0,cast:0});B.blob('glow',x,y+17,6,6,{lv:2,bare:1,cast:0});B.blob('glow',x,y+18,3,3,{lv:3,bare:1,cast:0});
+  fangs(B,[[-9,9,2],[-4,12,2.2],[1,8,1.8],[6,13,2.3],[10,8,1.8]].map(([a,l,w])=>[x+a,y+12-Math.sqrt(1-a*a/196)*12,l,w]),1);fangs(B,[[-7,9,2],[-2,7,1.8],[4,11,2.2],[9,7,1.8]].map(([a,l,w])=>[x+a,y+12+Math.sqrt(1-a*a/196)*12,l,w]),-1,2);
+  for(const s of [-1,1]){B.blob('glow',x+s*8,y-6,4.6,3.8,{lv:0,bare:1,cast:0,rot:s*0.4});B.map(['ew','ee'],{e:['glow',2],w:['glow',3]},x+s*8-1,y-6);}
+  for(const q of [-5,0,5])B.line('hide',1,[[x+q,y-15],[x+q*0.7,y-10]],1);}
+function keeperBell(B,k,m,mad,sw,x,y){
+  /* the bell hangs low over its face, so only the mouth shows, and two lights in the dark under the rim */
+  const r=([a,b])=>[x+a+sw*(b+34)/-40,y+b],T=l=>l.map(r),off=m==='raise'||m==='down',hot=m==='toll'||mad,j=hot?9:3;
+  if(!off){B.blob('hide',x,y+11,17,13+j*0.6,{lo:-0.05});B.blob('glow',x,y+12+j*0.5,13,7+j,{lv:0,bare:1,cast:0});
+    if(hot)B.blob('glow',x,y+17+j*0.6,5,3,{lv:2,bare:1,cast:0});
+    fangs(B,[[-10,6,1.8],[-5,9,2.2],[0,6,1.8],[5,10,2.2],[10,6,1.8]].map(([a,l,w])=>[x+a,y+15+j*1.5,l*(hot?1:0.6),w]),-1,2);}
+  B.poly('bell',T([[-23,4],[-19,-2],[-17,-14],[-13,-25],[-6,-32],[6,-32],[13,-25],[17,-14],[19,-2],[23,4]]),{edge:2,dark:4});
+  B.poly('bell',T([[-25,3],[25,3],[24,9],[13,8],[8,10],[-4,8],[-14,10],[-24,9]]),{edge:1,dark:2});
+  if(m==='raise'){B.poly('glow',T([[-20,8],[20,8],[16,13],[-16,13]]),{lv:0,flat:1,bare:1,cast:0});B.blob('bell',...r([sw*0.4,13]),4,4.4,{});}
+  B.tube('bell',T([[-5,-33],[-6,-40],[0,-44],[6,-40],[5,-33]]).map(q=>[...q,1.9]),{cast:0});
+  B.line('bell',1,T([[-16,-10],[-5,-8],[6,-8],[16,-10]]),1);B.line('bell',3,T([[-16,-12],[-5,-10],[6,-10],[16,-12]]),1);
+  /* a crack from the wreck, and what grew on it */
+  const c=k.scar>0?[[8,-30],[4,-22],[10,-16],[6,-8],[12,-2],[9,7]]:[[13,-18],[9,-12],[13,-6],[10,2]];B.line('bell',0,T(c),1);if(mad||k.scar>0)B.line('glow',2,T(c.map(([a,b])=>[a+1.2,b])),1);
+  if(k.scar>0)B.poly('glow',T([[14,2],[20,1],[24,10],[16,11]]),{lv:0,flat:1,bare:1,cast:0});
+  for(const [a,b,q] of [[-13,-3,2.2],[-9,-1,1.5],[-15,-8,1.4]]){B.blob('bone',...r([a,b]),q,q,{cast:0});B.dot('bone',0,...r([a,b]));}
+  if(off)return;
+  const E=hot?['ee...','ewwe.','.eewe']:['eee.','.ewe'],X=['e.e','.e.','e.e'],K={e:['glow',2],w:['glow',3]},e1=[x-12,y+12],e2=[x+7,y+12];
+  if(m==='daze'){B.map(X,K,...e1);B.map(X,K,...e2);}else{B.map(E,K,...e1);B.map(E,K,...e2,1);}
+}
+
 /* GAME */
 /* ---------- what a boss remembers about this player, as parts ---------- */
 const SKKIND={slash:'slash',whirl:'slash',quake:'slash',cleave:'slash',warcry:'slash',arrow:'arrow',volley:'arrow',trap:'arrow',arain:'arrow',gale:'arrow',harpoon:'arrow'};
@@ -259,6 +321,16 @@ function drawMother(b){
   shadow(b.x,b.y+b.r*0.85,b.r*2.2,b.r*0.6);if(b.hurtT>0)cx.filter='brightness(1.7)';cx.globalAlpha=1-b.dark*0.75;putBoss(bossPic('mother',k,m+n+F+mad,()=>motherDraw(k,m,n,F,mad)),b.x,b.y);cx.globalAlpha=1;cx.filter='none';
   bossAhead('mother',k,()=>[0,1].flatMap(e=>['calm','stare','gape','daze'].flatMap(q=>[-1,1].flatMap(d=>[0,1,2,3].map(n=>[q+n+d+e,()=>motherDraw(k,q,n,d,e)])))));
   drawStance(b,b.r);
+}
+/* the Drowned Bell. b.atk.type: toll (rings the bell), slam (x, y, r, t, T like the Warden's), walk (dx, dy, phase tele or go) */
+const KMODES=['calm','toll','raise','walk','daze','down'];
+function drawKeeper(b){
+  const a=b.atk,k=lookOf(b),mad=b.enraged?1:0,t=a&&a.type;if(t==='slam')b.fist=time+0.35;
+  const m=b.stag>0?'daze':!a&&b.fist>time?'down':t==='slam'?'raise':t==='toll'?'toll':t==='walk'&&a.phase!=='tele'?'walk':'calm',f=beat(4,m==='daze'?3:m==='toll'||m==='walk'?8:mad?7:4),shake=t==='slam'||(t==='walk'&&a.phase==='tele')?[0,PS][beat(2,12)]:0;
+  shadow(b.x,b.y+b.r*0.6,b.r*2.4,b.r*0.7);if(t==='walk'&&a.phase==='tele'&&a.dx!==undefined)lane(b,a.dx,a.dy,340,0.2);if(t==='slam'&&a.r)spot(a,'255,93,115');
+  if(b.hurtT>0)cx.filter='brightness(1.7)';putBoss(bossPic('keeper',k,m+f+mad,()=>keeperDraw(k,m,f,mad)),b.x+shake,b.y);cx.filter='none';
+  bossAhead('keeper',k,()=>[0,1].flatMap(e=>KMODES.flatMap(q=>[0,1,2,3].map(n=>[q+n+e,()=>keeperDraw(k,q,n,e)]))));
+  if(t==='slam'&&a.r)spot(a,'255,93,115',1);drawStance(b,b.r);
 }
 /* how thick the serpent is, in pixels, from the neck (0) to the tail (1) */
 const serpR=t=>Math.max(2,Math.round(t<0.18?9+t*16:12.6*Math.pow(1-(t-0.18)/0.82,0.72)));

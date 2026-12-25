@@ -16,9 +16,9 @@ const BIOMES={
 {const up=(c,k)=>'#'+[1,3,5].map(i=>{const v=parseInt(c.substr(i,2),16);return Math.round(v+(255-v)*k).toString(16).padStart(2,'0');}).join('');
   for(const k in BIOMES){const b=BIOMES[k],n=parseInt(b.floor.slice(1),16),l=((n>>16)*3+(n>>8&255)*6+(n&255))/2550,q=l<0.25?0.2:l<0.36?0.13:0.05;for(const f of ['floor','alt','face','lip'])b[f]=up(b[f],q);b.top=up(b.top,0.05);}}
 for(const k in BIOMES)BIOMES[k].id=k;
-function themeFor(n){const b=bossKind(n);if(b)return BIOMES[{warden:'hall',serpent:'maw',mother:'lair'}[b]];
+function themeFor(n){const b=bossKind(n);if(b)return BIOMES[{warden:'hall',serpent:'maw',mother:'lair',keeper:'belfry'}[b]];
   if(n<=2)return BIOMES.moss;if(n<=4)return BIOMES.shallows;if(n<=7)return BIOMES.works;if(n<=9)return BIOMES.gardens;
-  return BIOMES[['bloom','trench','ruins','gardens','works'][Math.floor((n-11)/(n<16?2:2.5))%5]];}
+  return n<16?BIOMES[n<13?'bloom':'trench']:deepTheme(n);}
 /* ---------- map ---------- */
 const tileFloor=(x,y)=>!!D&&!!D.grid&&x>=0&&y>=0&&x<D.cols&&y<D.rows&&D.grid[y*D.cols+x]===1;
 function solidAt(x,y,r){if(!D||!D.walls)return false;const x0=Math.floor((x-r)/T),x1=Math.floor((x+r)/T),y0=Math.floor((y-r)/T),y1=Math.floor((y+r)/T);
@@ -101,7 +101,7 @@ function updateDungeonMap(dt){
 }
 /* ---------- props ---------- */
 const PROPS={};
-function propArt(type,v,th){const k=type+v+th.id;if(PROPS[k])return PROPS[k];const R=rand(v*977+type.length*131+7);let a;
+function propArt(type,v,th){const k=type+v+th.id;if(PROPS[k])return PROPS[k];const R=rand(v*977+type.length*131+7);let a;const dp=DEEPPROP[type];if(dp)return PROPS[k]=art(dp[0],dp[1],g=>dp[2](g,v,R));
   if(type==='rock')a=art(66,56,g=>{const c=th.face;ell(g,0,-9,30,11,'rgba(0,0,0,0.0)');poly(g,shade(c,-0.35),-28,-6,-24,-30,-6,-46-v*3,16,-40,28,-18,26,-4,8,0,-14,0);poly(g,c,-22,-12,-19,-30,-5,-43-v*3,10,-34,4,-16,-10,-8);poly(g,shade(c,0.22),-18,-26,-6,-42-v*3,5,-36,-4,-28);if(th.id==='moss'){ell(g,-4,-41,15,5,'#6fa35c');ell(g,-14,-34,6,4,'#5b8f4c');}});
   else if(type==='shroom'||type==='shroomv')a=art(78,92,g=>{const c=type==='shroom'?['#2ec4b6','#3bd6a0','#48bfe3'][v]:['#c77dff','#f15bb5','#8f6bff'][v];mushroomArt(g,78,34,c,'#eafff8',true);g.save();g.translate(-22,0);mushroomArt(g,32,13,c,'#eafff8',true);g.restore();});
   else if(type==='fern')a=art(74,56,g=>{for(let i=0;i<9;i++){const t=-1.35+i*0.34,L=30+R()*16;for(let q=0;q<9;q++){const u=q/8,x=Math.sin(t)*L*u,y=-Math.cos(t)*L*u*1.05-2+u*u*14;ell(g,x,y,4.8*(1-u*0.6),3.2,i%2?'#4f9a56':'#69b868');}}});
@@ -121,7 +121,7 @@ const LIT={shroom:['122,226,200',88],shroomv:['214,130,255',88],crystal:['255,17
 /* ---------- floor painting ---------- */
 function speck(g,R,x,y,w,h,n,cols){for(let i=0;i<n;i++){g.fillStyle=cols[Math.floor(R()*cols.length)];const s=R()<0.7?3:6;g.fillRect(x+R()*(w-s),y+R()*(h-3),s,3);}}
 function paintFloorTile(g,R,th,x,y,i,j){const c=(i+j)%2?th.floor:th.alt;
-  if(th.id==='works'||th.id==='hall'){g.fillStyle=shade(th.alt,-0.35);g.fillRect(x,y,T,T);g.fillStyle=shade(c,R()*0.12-0.05);g.fillRect(x+1.5,y+1.5,T-3,T-3);g.fillStyle=shade(c,0.16);g.fillRect(x+1.5,y+1.5,T-3,3);g.fillStyle=shade(c,-0.2);g.fillRect(x+1.5,y+T-4.5,T-3,3);speck(g,R,x+3,y+4,T-6,T-8,3,[shade(c,-0.15),shade(c,0.1)]);}
+  if(['works','hall','bells','belfry'].includes(th.id)){g.fillStyle=shade(th.alt,-0.35);g.fillRect(x,y,T,T);g.fillStyle=shade(c,R()*0.12-0.05);g.fillRect(x+1.5,y+1.5,T-3,T-3);g.fillStyle=shade(c,0.16);g.fillRect(x+1.5,y+1.5,T-3,3);g.fillStyle=shade(c,-0.2);g.fillRect(x+1.5,y+T-4.5,T-3,3);speck(g,R,x+3,y+4,T-6,T-8,3,[shade(c,-0.15),shade(c,0.1)]);}
   else if(th.id==='ruins'){g.fillStyle='#39484f';g.fillRect(x,y,T,T);for(let a=0;a<2;a++)for(let b=0;b<2;b++){const q=(a+b+i+j)%2?th.floor:th.alt;g.fillStyle=shade(q,R()*0.1-0.04);g.fillRect(x+a*20+1,y+b*20+1,18,18);g.fillStyle='rgba(255,255,255,0.1)';g.fillRect(x+a*20+1,y+b*20+1,18,3);}if((i*3+j*5)%11===0){g.fillStyle='#d7c27a';g.fillRect(x+14,y+17,12,6);g.fillRect(x+17,y+14,6,12);}}
   else{g.fillStyle=th.floor;g.fillRect(x,y,T+1,T+1);for(let k=0;k<4;k++){g.fillStyle=R()<0.5?th.alt:shade(th.floor,0.06);g.beginPath();g.ellipse(x+R()*T,y+R()*T,7+R()*10,4+R()*6,R()*3,0,7);g.fill();}
     speck(g,R,x,y,T,T,th.id==='shallows'?14:8,[shade(th.floor,0.14),shade(th.floor,-0.16),shade(th.alt,-0.12)]);}}

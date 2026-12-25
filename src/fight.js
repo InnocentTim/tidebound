@@ -2,7 +2,7 @@
    A boss has a guard. While it is up most damage bounces off. Reactions, chains, combos and dodges at the last moment break it. */
 const GUARD_UP=0.6,GUARD_OPEN=1.6,CHAIN_T=4,CHAIN_MAX=5;
 /* boss health and strength per floor: B5, B10, B15 and so on */
-const BOSS_HP=[1900,3700,10800,12800,17500],BOSS_DM=[1,1.05,1.5,1.55,1.75];
+const BOSS_HP=[1900,3700,10800,15400,18200],BOSS_DM=[1,1.05,1.5,1.55,1.75];
 function bossStats(kind,n){const i=Math.max(0,Math.round(n/5)-1),k=Math.min(i,4),x=Math.max(0,i-4);return{hp:Math.round((BOSS_HP[k]+x*6000)*(1+0.05*Math.min((S.mem[kind]||{}).wins||0,3))),dm:+(BOSS_DM[k]+x*0.2).toFixed(2)};}
 /* monsters get tougher a little faster than your gear does */
 const mobScale=n=>1+0.18*(n-1)+0.075*Math.max(0,n-5)*Math.min(10,Math.max(0,n-5))/10;
@@ -17,7 +17,7 @@ const weaponDmg=(id=S.weapon)=>{const d=WEAPONS[id].dmg;return d+Math.round(Math
 const REACT={steam:{n:'Steam',e:'♨️',a:'water',b:'fire',d:'Bursts and hurts everything close by'},freeze:{n:'Freeze',e:'🧊',a:'water',b:'frost',d:'Monsters stand still, bosses slow down'},shock:{n:'Shock',e:'⚡',a:'water',b:'storm',d:'Lightning jumps to everything nearby'},shatter:{n:'Shatter',e:'💥',a:'frost',b:'fire',d:'Sudden heat cracks it: one heavy hit'}};
 const RK=Object.keys(REACT);
 /* which reaction breaks each boss's guard fastest */
-const WEAKR={warden:'steam',serpent:'shock',mother:'shatter'};
+const WEAKR={warden:'steam',serpent:'shock',mother:'shatter',keeper:'freeze'};
 const reactTag=r=>`${REACT[r].e} ${REACT[r].n}`,reactHow=r=>`${elTag(REACT[r].a)} + ${elTag(REACT[r].b)}`;
 const knowsR=k=>!!((S.dex||{})[k]&4)||(!!S.mem[k]&&!!(S.secrets||S.mem[k].lastDeath||S.mem[k].wins));
 function reaction(t,r,d){const boss=t===D.boss,good=boss&&WEAKR[t.kind]===r;t.cmbT=time+1.4;coCombo(t,RK.indexOf(r));
@@ -58,9 +58,9 @@ function chainMul(t,s){const c=CAST[s]||0;let k=1;
 function threatAt(x,y){for(const p of proj)if(p.from==='b'&&Math.hypot(p.x-x,p.y-y)<62)return true;const b=D&&D.boss,a=b&&b.alive&&b.atk;
   if(a){const d=Math.hypot(b.x-x,b.y-y);if(a.type==='slam'&&a.t<0.4&&Math.hypot(a.x-x,a.y-y)<a.r+14)return true;
     if(a.type==='spout'&&a.spots.some(s=>s.on&&!s.done&&s.t<0.4&&Math.hypot(s.x-x,s.y-y)<s.r+14))return true;
-    if(['charge','lunge','bite'].includes(a.type)&&(a.phase==='go'&&d<150||a.phase==='tele'&&a.t<0.16&&d<230))return true;
+    if(['charge','lunge','bite','walk'].includes(a.type)&&(a.phase==='go'&&d<150||a.phase==='tele'&&a.t<0.16&&d<230))return true;
     if(a.type==='beam'&&(a.phase==='go'||a.t<0.3)){const l=lureOf(b);if(beamAngles(a).some(g=>Math.abs(angDiff(Math.atan2(y-l.y,x-l.x),g))<0.25))return true;}}
-  return !!D&&D.mobs.some(m=>m.hp>0&&(m.st==='charge'||m.st==='lunge')&&Math.hypot(m.x-x,m.y-y)<72);}
+  if(ringNear(x,y))return true;return !!D&&D.mobs.some(m=>m.hp>0&&(m.st==='charge'||m.st==='lunge')&&Math.hypot(m.x-x,m.y-y)<72);}
 function perfect(){if(perfCd>time)return;perfCd=time+2;PERF={end:time+3,s:null};SLOWMO=0.28;P.en=Math.min(maxEn(),P.en+16);popText(P.x,P.y-44,'PERFECT DODGE!','#80ed99',1);fx.push({type:'ring',x:P.x,y:P.y,t:0.35,col:'128,237,153'});tone(1250,0.16,'triangle',0.05,350);rumble(0.3,60);S.stats.perfect=(S.stats.perfect||0)+1;if(D&&D.boss&&D.boss.alive)guardHit(D.boss,11);}
 
 /* ---------- two setups, each with its own weapon. Swap them in the middle of a fight ---------- */

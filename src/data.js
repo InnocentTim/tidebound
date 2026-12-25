@@ -113,6 +113,9 @@ const QUESTS=[
   {id:'abysslight',t:'Bring an Angler Light up from the Abyss (B11+)',ok:()=>!!S.gotLamp,g:600},
   {id:'mother',t:'Defeat the Lantern Mother on B15',ok:()=>S.mem.mother.wins>0,g:1500},
   {id:'b20',t:'Reach B20 in the Abyss',ok:()=>S.maxFloor>=20,g:2000},
+  {id:'keeper',t:'Find out who rings the bell on B20',ok:()=>S.mem.keeper.wins>0,g:2500},
+  {id:'bellgear',t:'Have Marco make something from Bell Bronze',ok:()=>S.forged.some(id=>[WEAPONS,OFFHANDS,ARMORS].some(t=>t[id]&&t[id].late)),g:1500},
+  {id:'bigproj',t:'Finish a big project for your island',ok:()=>Object.values(S.proj||{}).some(n=>n>0),g:2000},
   {id:'trident',t:'Forge a rank 4 weapon, the top of your tree',ok:()=>maxRank()>=4,g:1500},
   {id:'abyssset',t:'Wear your class\'s full Abyss set',ok:()=>setOn()&&WEAPONS[S.weapon].tier===3,g:2500}
 ];

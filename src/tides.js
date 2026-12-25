@@ -1,7 +1,7 @@
 /* ================= TIDES: openings in a boss fight that anyone can use, changed bosses from B20 down, map markers, and helping on a friend's farm ================= */
 const TWISTS={stormy:{n:'Stormy',e:'⛈️',d:'Its attacks leave puddles that shock you'},frozen:{n:'Frozen',e:'🧊',d:'Its attacks leave ice that slows you'},restless:{n:'Restless',e:'💨',d:'It hardly pauses, but has less health'}};
-function setTwist(D,n){const b=D.boss;if(!b)return;if(n>=20){D.twist=['stormy','frozen','restless'][D.seed%3];if(D.twist==='restless'){b.max=Math.round(b.max*0.8);b.hp=b.max;}}
-  if(b.kind==='mother')D.braz=[{x:7*T,y:3.6*T,t:0,cd:0},{x:20*T,y:11.6*T,t:0,cd:0}];}
+function setTwist(D,n){const b=D.boss;if(!b)return;if(n>20){D.twist=['stormy','frozen','restless'][D.seed%3];if(D.twist==='restless'){b.max=Math.round(b.max*0.8);b.hp=b.max;}}
+  if(b.kind==='mother')D.braz=[{x:7*T,y:3.6*T,t:0,cd:0},{x:20*T,y:11.6*T,t:0,cd:0}];if(b.kind==='keeper')setGongs();}
 const twistOf=()=>D&&D.twist?TWISTS[D.twist]:null;
 /* after every attack: where you stand now, the floor turns bad a moment later */
 function twistMark(b){if(D.twist!=='stormy'&&D.twist!=='frozen')return;const l=(D.zones||[]).filter(z=>z.type==='haz');if(l.length>=5)l[0].t=0;zone({type:'haz',k:D.twist,x:clamp(P.x,70,D.w-70),y:clamp(P.y,80,D.h-80),r:54,t:8,arm:0.9});}
@@ -15,6 +15,7 @@ function daze(b,s,t){b.atk=null;b.stance=null;b.stag=t;b.atkT=1;b.dark=0;if(b.ai
 function headHit(b,d){const a=b.atk;if(b.kind!=='serpent'||!a||a.type!=='lunge'||a.phase!=='tele'||!b.alive)return;a.hd=(a.hd||0)+d;if(a.hd>=b.max*0.012)daze(b,'LUNGE STOPPED!',1.5);}
 /* the right element does something you can see. Once in 20 seconds each */
 function elOpening(b,el){if(!(b.opT<=time||!b.opT))return;if(b.kind==='serpent'&&el==='storm'&&b.atk&&(b.atk.type==='wave'||b.atk.type==='spout')){b.opT=time+20;daze(b,'WAVE BROKEN!',0.8);}
+  else if(b.kind==='keeper'&&el==='frost'&&b.atk&&b.atk.type==='toll'){b.opT=time+20;daze(b,'THE BELL FREEZES!',1);}
   else if(b.kind==='warden'&&el==='frost'){b.opT=time+20;b.noSlam=time+6;comboTxt(b,'ARMOR CRACKED!','#bfe9ff');if(b.atk&&b.atk.type==='slam'){b.atk=null;b.atkT=1;if(b.aid!==undefined)b.aid++;}}}
 /* Lantern Mother: two braziers. With both burning she cannot hide in the dark */
 const BURN=16,roomLit=()=>!!(D&&D.braz&&D.braz.every(z=>z.t>0));
@@ -23,7 +24,7 @@ function lightBraz(i,mine){const z=D.braz&&D.braz[i];if(!z||z.t>0||(mine&&z.cd>0
 function brazTick(dt){if(!D.braz)return;for(const z of D.braz){if(z.cd>0)z.cd-=dt;if(z.t>0){z.t-=dt;if(z.t<=0){z.t=0;z.cd=10;SFX.gel();emit(z.x,z.y-34,14,['#8d99ae','#ced4da'],60,1,5,-40);}}}}
 function brazAct(){if(!D.braz||!D.boss||!D.boss.alive)return null;const i=D.braz.findIndex(z=>!(z.t>0)&&dist(P,z)<56);if(i<0)return null;const z=D.braz[i];return z.cd>0?{l:'Too hot',x:z.x,y:z.y-62,f:()=>toast(`Still smoking. You can light it again in ${Math.ceil(z.cd)}s.`)}:{l:'Light it',x:z.x,y:z.y-62,f:()=>lightBraz(i,true)};}
 function drawBraz(z){shadow(z.x,z.y,18,7);cx.fillStyle='#7d8794';cx.fillRect(z.x-4,z.y-22,8,22);cx.fillRect(z.x-13,z.y-3,26,5);cx.fillStyle='#a3adb8';cx.beginPath();cx.moveTo(z.x-18,z.y-34);cx.lineTo(z.x+18,z.y-34);cx.lineTo(z.x+10,z.y-20);cx.lineTo(z.x-10,z.y-20);cx.fill();if(z.t>0){FIRE(z.x,z.y-32,1.1);cx.fillStyle='rgba(0,0,0,0.5)';cx.fillRect(z.x-16,z.y+6,32,4);cx.fillStyle='#ffd166';cx.fillRect(z.x-16,z.y+6,32*z.t/BURN,4);}else if(z.cd>0){if(Math.random()<0.2)emit(z.x,z.y-36,1,'rgba(200,200,210,0.6)',10,0.9,4,-40);}}
-const OPENINGS={warden:'Let its charge run into the wall and it is dazed.',serpent:'Hit it hard while it aims its lunge, and the lunge fails.',mother:'Light both braziers and she cannot hide in the dark.'};
+const OPENINGS={warden:'Let its charge run into the wall and it is dazed.',serpent:'Hit it hard while it aims its lunge, and the lunge fails.',mother:'Light both braziers and she cannot hide in the dark.',keeper:'Strike a gong: it runs to the sound and hits its head. Stand still, and it loses you.'};
 
 /* ---------- a marker on the map, seen by everyone in the group ---------- */
 let PINGS=[];

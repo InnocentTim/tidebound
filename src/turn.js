@@ -12,7 +12,7 @@ const sd=(k,h)=>sdim(k,((h||HM).st[k]||[])[2]);
 function flipArt(a){const c=makeCanvas(1,1);c.width=a.c.width;c.height=a.c.height;const g=c.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(a.c,0,0);return{c,w:a.w,h:a.h};}
 function turnArt(k,v,a,r){if(r===2)return flipArt(a);const s=SIDE[k]?sideOf(k,v):slimArt(a);return r===3?flipArt(s):s;}
 const TARTS={};
-function decoArtR(o,m){const d=DECO[o.t],r=o.r||0,v=o.v||0;if(d.rug)return rugArt(o);if(!r||d.join)return decoArt(o.t,v,m);if(d.furn)return decoArt(o.t,v,0);const k=o.t+'|'+v+'|'+r+(o.mf?'m':'');if(TARTS[k])return TARTS[k];if(o.mf&&r===2&&!isGrown(d))return TARTS[k]=flipArt(decoArt(o.t,v,0));
+function decoArtR(o,m){const d=DECO[o.t],r=o.r||0,v=o.v||0;if(d.glass)return decoArt(o.t,0,0);if(d.rug)return rugArt(o);if(!r||d.join)return decoArt(o.t,v,m);if(d.furn)return decoArt(o.t,v,0);const k=o.t+'|'+v+'|'+r+(o.mf?'m':'');if(TARTS[k])return TARTS[k];if(o.mf&&r===2&&!isGrown(d))return TARTS[k]=flipArt(decoArt(o.t,v,0));
   if(o.t==='bridge'&&r&1){const a=decoArt(o.t,v,0),n=a.c.width,c=makeCanvas(1,1);c.width=n;c.height=a.c.height;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.translate(n/2,c.height/2);g.rotate(Math.PI/2);g.scale(c.height/n,n/c.height);g.drawImage(a.c,-n/2,-c.height/2);return TARTS[k]={c,w:a.w,h:a.h};}
   return TARTS[k]=faceArt(o.t,v,r);}
 /* ---------- main places that were turned ---------- */

@@ -61,7 +61,7 @@ const nearest=(l,r)=>{let b=null,bd=r;for(const o of l){const d=edge(o);if(d<bd)
 
 /* ---------- scarecrows and compost make beds better ---------- */
 const crowNear=(o,l)=>l.some(c=>Math.abs(c.x-o.x)<=4&&Math.abs(c.y-o.y)<=4);
-const growRate=(o,l)=>seaSpeed(o.c)*(wishOn('farm')?1.1:1)*(pk('farm',6,0)?1.2:1)*(o.cp?1.3:1)*(l.length&&crowNear(o,l)?1.15:1);
+const growRate=(o,l)=>(underGlass(o)?1:seaSpeed(o.c))*(wishOn('farm')?1.1:1)*(pk('farm',6,0)?1.2:1)*(o.cp?1.3:1)*(l.length&&crowNear(o,l)?1.15:1);
 
 /* ---------- fruit trees and bushes ---------- */
 const fruitOf=o=>FRUIT[o.t](o.v||0),fruitLeft=o=>{const now=Date.now();if(!(o.hy<=now))o.hy=now;return Math.max(0,fruitOf(o)[2]-(now-o.hy)/1000);};
@@ -138,7 +138,7 @@ const MACH={
 };
 const NOBIN=['egg','gegg','milk','wool','jam','juice','cheese','cloth','honey','fhoney','ghoney'];
 const machIns=k=>MACH[k].ins||Object.keys(ITEMS).filter(i=>ITEMS[i].k==='crop'&&!NOBIN.includes(i));
-const machSecs=(k,n)=>Math.round(MACH[k].secs*(0.6+0.4*n)*(MACH[k].map?pk('gather',9,1)?0.6:1:pk('farm',6,1)?0.85:1));
+const machSecs=(k,n)=>Math.round(MACH[k].secs*(0.6+0.4*n)*(MACH[k].map?pk('gather',9,1)?0.6:1:pk('farm',6,1)?0.85:1)*millOn(k));
 const machKey=o=>DECO[o.t]?o.t:FURN[o.t].deco;
 const machDone=o=>!!o.m&&o.m.end<=Date.now();
 function machTake(o,at){if(!machDone(o))return;const {o:id,n}=o.m;if(bagStop(id))return;delete o.m;add(id,n);popText(at.x,at.y-40,`+${n} ${ITEMS[id].e}`,'#ffd166');emit(at.x,at.y-20,16,['#ffffff','#ffe066','#ffb3c6'],130,0.6,4);SFX.chest();gainXP(5);lifeXP(MACH[machKey(o)].map?'gather':'farm',Math.round(4+ITEMS[id].sell*n/25));S.stats.made=(S.stats.made||0)+n;checkQuests();save();}
