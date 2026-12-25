@@ -3103,7 +3103,7 @@ function buildUp(sx,sy){const u=buildTouch;if(!u)return;buildTouch=null;if(u.run
   if(buildSel&&!u.moved)buildHover=hoverAt(raw);
   if(buildSel&&!HBACK&&twoStep()&&placeOK(buildSel,buildHover.x,buildHover.y,null,buildRot)){const w=fStock(buildSel,buildV)?null:FURN[buildSel].price?needWhy(fNeed(buildSel,buildV)):'You have none left.';if(w){INP=false;buildHover=null;toast(w);return;}if(!INP)tone(420,0.06,'triangle',0.04);INP=true;PEND.ask=-9;planSaid();return;}
   if(buildSel&&placeOK(buildSel,buildHover.x,buildHover.y,null,buildRot)){inPlace();return;}
-  const p=furnAt(raw.x,raw.y);if(p&&FURN[p.t].flo&&inCat!=='walls')return;if(p&&p.m){toast('Take out what is inside first.');return;}if(p){liftPiece(p);SFX.click();toast(`Picked up ${boxName(p)||FURN[p.t].n}. Drag it or tap a spot. ↻ turns it, Done puts it back.`);save();renderDrawer();return;}
+  const p=furnAt(raw.x,raw.y);if(p&&FURN[p.t].flo&&inCat!=='walls')return;if(p&&p.m){toast('Take out what is inside first.');return;}if(p){putHand();liftPiece(p);SFX.click();toast(`Picked up ${boxName(p)||FURN[p.t].n}. Drag it or tap a spot. ↻ turns it, Done puts it back.`);save();renderDrawer();return;}
   if(INP){INP=false;buildHover=null;}if(buildSel)toast("Can't place there (blocked, out of room, or in front of the door).");}
 function startBuild(quiet){if(scene!=='house'||HM!==S)return;ERA=false;RUNP=null;buildMode=true;buildSel=null;buildHover=null;buildV=0;joy.id=null;const R=room();hCam={x:R.w>W?P.x:R.w/2,y:R.h/2};hZoom=0;$('#drawer').style.display='block';renderDrawer();updateTopbar();if(!quiet)toast('Pick something below and tap a spot. Tap what stands there to move it. Drag slides the room.');}
 /* what was still in your hand goes back to where it stood */
@@ -4594,7 +4594,7 @@ function openShow(o){const s0=showOf(o.sh);openPanel(s0?'On display':DECO[FURN[o
   for(const k of l){const g=showGrp(k);if(shG!=='all'&&g!==shG)continue;if(shG==='all'&&g!==last){last=g;t.appendChild(el('div','trh',SHG[g]||GRPN[g]));}const q=showOf(k),ok=showCan(k),c=el('button','slotc'+(k===o.sh?' pick':'')+(ok?'':' none'),`<span></span><small>${q.n.replace('Island ','').replace(' Trophy','')}</small>`);c.firstChild.appendChild(bigPic(q,2));if(q.a==='i')c.appendChild(el('b','',''+have(q.id)));c.setAttribute('aria-label',q.n);c.onclick=()=>{if(!ok){toast('🔒 It is locked. Unlock it in your bag first.');return;}if(showPut(o,k)){toast(`${q.n} is on display.`);refresh();}};t.appendChild(c);}b.appendChild(t);
   note(b,'One piece of an item goes onto the stand and comes back when you take it down. Gear you own can be shown while you keep wearing it.');},()=>openShow(o));}
 /* a stand you carry keeps what is on it. It is written down, so closing the game in between loses nothing */
-function showLift(p){if(!p.sh)return;S.shk={t:p.t,k:p.sh};delete p.sh;}
+function showLift(p){if(!p.sh)return;showDrop();S.shk={t:p.t,k:p.sh};delete p.sh;}
 function showLand(p){if(S.shk&&S.shk.t===p.t){p.sh=S.shk.k;delete S.shk;}}
 function showDrop(){if(!S.shk)return;const o={sh:S.shk.k};delete S.shk;showBack(o);}
 /* old saves, and whatever a save should not hold */

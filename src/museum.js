@@ -69,7 +69,7 @@ function openShow(o){const s0=showOf(o.sh);openPanel(s0?'On display':DECO[FURN[o
   for(const k of l){const g=showGrp(k);if(shG!=='all'&&g!==shG)continue;if(shG==='all'&&g!==last){last=g;t.appendChild(el('div','trh',SHG[g]||GRPN[g]));}const q=showOf(k),ok=showCan(k),c=el('button','slotc'+(k===o.sh?' pick':'')+(ok?'':' none'),`<span></span><small>${q.n.replace('Island ','').replace(' Trophy','')}</small>`);c.firstChild.appendChild(bigPic(q,2));if(q.a==='i')c.appendChild(el('b','',''+have(q.id)));c.setAttribute('aria-label',q.n);c.onclick=()=>{if(!ok){toast('🔒 It is locked. Unlock it in your bag first.');return;}if(showPut(o,k)){toast(`${q.n} is on display.`);refresh();}};t.appendChild(c);}b.appendChild(t);
   note(b,'One piece of an item goes onto the stand and comes back when you take it down. Gear you own can be shown while you keep wearing it.');},()=>openShow(o));}
 /* a stand you carry keeps what is on it. It is written down, so closing the game in between loses nothing */
-function showLift(p){if(!p.sh)return;S.shk={t:p.t,k:p.sh};delete p.sh;}
+function showLift(p){if(!p.sh)return;showDrop();S.shk={t:p.t,k:p.sh};delete p.sh;}
 function showLand(p){if(S.shk&&S.shk.t===p.t){p.sh=S.shk.k;delete S.shk;}}
 function showDrop(){if(!S.shk)return;const o={sh:S.shk.k};delete S.shk;showBack(o);}
 /* old saves, and whatever a save should not hold */
