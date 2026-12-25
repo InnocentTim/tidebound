@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b2a3a">
 <meta name="mobile-web-app-capable" content="yes">
 <title>Tidebound: Saltwater Breeze</title>
-<script src="supabase-2.121.0.js"></script><script src="site.js"></script>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Tidebound"><script src="supabase-2.121.0.js"></script><script src="site.js"></script>
 <meta name="claude:search" content="Tidebound, a pixel-art browser game for phone or keyboard. Farm, fish, cook and decorate an island home by day, then fight through the Grotto and its bosses, who remember how you play. Pick Tide Warrior, Tide Mage or Reef Ranger and forge gear for that class. A cozy farming and dungeon action RPG.">
 <style>
 html,body{margin:0;height:100%;background:#071821;overflow:hidden;touch-action:none;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;color:#fff}
@@ -4004,10 +4004,22 @@ const ON=(()=>{const cfg=window.TB_SITE;if(!cfg||!cfg.url||!cfg.key||!window.sup
   /* news from another device: on coming back to the game, and when the connection returns */
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)O.pull();});addEventListener('online',()=>O.pull());setInterval(()=>{if(O.cb&&!O.ok&&!document.hidden)O.pull();},20000);
   O.where=short=>{const e=plNow(),mail=O.user&&!short?` as <b>${esc(O.user.email||'')}</b>`:'';
-    if(e&&e.uid&&(!O.user||e.uid!==O.user.id))return O.user?'📱 This island belongs to another account. It is kept on this device until that account logs in.':'📱 You are logged out. This island is kept on this device until you log in again.';
+    if(navigator.onLine&&e&&e.uid&&(!O.user||e.uid!==O.user.id))return O.user?'📱 This island belongs to another account. It is kept on this device until that account logs in.':'📱 You are logged out. This island is kept on this device until you log in again.';
+    if(!navigator.onLine)return O.user||e&&e.uid?'📱 No internet right now. Your island is kept on this device and goes to your account later.':'📱 No internet right now. Your island is kept on this device.';
     return CL.st==='on'?`☁️ Logged in${mail}. Your island is kept in your account and on this device.`:CL.st==='wait'?'⏳ Looking for your account…':O.user?`📱 Logged in${mail}, but your account cannot be reached right now. Your island is kept on this device and follows later.`:'📱 Your island is kept on this device only. Log in to play it anywhere.';};
-  O.btn=()=>O.user?'👤 Account':'🔑 Log in or sign up';O.open=()=>O.user?openAccount():openLogin();
+  /* the game as an app on the phone or computer: the browser hands over its own install question when it is ready to ask it */
+  const inApp=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  O.canInst=()=>!inApp&&!O.done;addEventListener('beforeinstallprompt',e=>{e.preventDefault();O.ask=e;helloDraw();});addEventListener('appinstalled',()=>{O.ask=null;O.done=true;helloDraw();toast('Tidebound is installed. Open it from your home screen.');});
+  O.inst=async()=>{const q=O.ask;if(!q){openInstall();return;}O.ask=null;q.prompt();try{await q.userChoice;}catch(e){}helloDraw();};
+  if('serviceWorker'in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  O.btn=()=>O.user?'👤 Account':O.ask&&O.canInst()?'🔑 Log in':'🔑 Log in or sign up';O.open=()=>O.user?openAccount():openLogin();
   return O;})();
+
+/* for browsers that do not offer it by themselves */
+function openInstall(){const ios=/iPhone|iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),n=k=>`<span class="num">${k}</span>`;openPanel('Install the app',b=>{note(b,'Tidebound gets its own icon and opens without the bars of the browser.');
+  if(ios){row(b,{icon:n(1),title:'Open this page in Safari',sub:'Then tap the Share button.'});row(b,{icon:n(2),title:'Tap Add to Home Screen',sub:'Then open Tidebound from your home screen.'});}
+  else{row(b,{icon:n(1),title:'Open the menu of your browser',sub:'The three dots, at the top or the bottom.'});row(b,{icon:n(2),title:'Tap Install app or Add to Home screen',sub:'Then open Tidebound from your home screen.'});}
+  note(b,ios?'The app starts with an empty island list. Log in there, or bring your island with its save code.':'In the same browser your island is in the app too.');},openInstall);}
 
 /* what went wrong, in words that say what to do next */
 const ON_ERR={invalid_credentials:'Email or password is not right.',email_not_confirmed:'Open the link in the email we sent you first. Then log in here.',weak_password:'That password is too easy to guess. Pick a longer one.',email_address_invalid:'That email address does not look right.',validation_failed:'That email address does not look right.',
@@ -5974,7 +5986,7 @@ function helloDraw(){const h=$('#hello');if(!HELLO.on||!h||started)return;h.inne
   if(now){const q=plInfo(now),b=el('button','hgo');b.appendChild(facePic(q));b.appendChild(el('span','',`<b>${now.cf?'Choose a version':'Continue'}</b><small>${esc(q.n||'Farmer')} · ${q.c?CLASSES[q.c].n+' · ':''}level ${q.l} · day ${q.d}</small>`));b.onclick=()=>{audio();helloGo();};card.appendChild(b);
     const r=el('div','actions');r.appendChild(B(PLIST.length>1?`👥 Characters (${PLIST.length})`:'👥 Characters','ghost',openPlayers));r.appendChild(B('🌱 New character','ghost',openSignIn));card.appendChild(r);}
   else{const tr=trashOf();if(tr)card.appendChild(B(`↩ Bring back ${esc(tr.sum.n||'Farmer')}`,'ghost',()=>{trashBack();helloDraw();}));card.appendChild(el('p','','An island of your own, a sea full of secrets, and something old waking up below.'));card.appendChild(B('🌱 Start your island','big',openSignIn));card.appendChild(B('I already have an island','ghost',openBring));}
-  card.appendChild(el('div','where',plWhere()));if(ON&&CL.st!=='wait')card.appendChild(B(ON.btn(),'ghost',ON.open));h.appendChild(card);h.appendChild(el('div','ver','v1.25.1 alpha'));if(typeof PAD!=='undefined'&&PAD.on&&!vis('#modal'))padKeep(h);}
+  card.appendChild(el('div','where',plWhere()));if(ON&&CL.st!=='wait'){const r=el('div','actions');r.appendChild(B(ON.btn(),'ghost',ON.open));if(ON.ask&&ON.canInst())r.appendChild(B('📲 Install app','ghost',ON.inst));card.appendChild(r);}h.appendChild(card);h.appendChild(el('div','ver','v1.25.1 alpha'));if(typeof PAD!=='undefined'&&PAD.on&&!vis('#modal'))padKeep(h);}
 /* go on with the player on screen. An island that also lives in the account waits a moment for news from there */
 function helloGo(n){const e=plNow();if(!e){openSignIn();return;}if(CL.st==='wait'&&e.sync&&!(n>12)){const t=$('.hgo b');if(t)t.textContent='Looking for your newest day…';clearTimeout(HELLO.t);HELLO.t=setTimeout(()=>{if(!started)helloGo((n||0)+1);},400);return;}if(e.cf){clAsk(startGame);return;}startGame();}
 /* step one of a new island: where it is kept. The account is the one of Claude itself, so there is no password to make up or lose */
@@ -6419,7 +6431,7 @@ function openSettings(t){if(typeof t==='string')sTab=t;openPanel('Settings',b=>{
   row(b,{icon:'🏝️',title:`Your island: ${ISLES[S.isle].n}`,sub:'Travel to another island. Each one keeps its own buildings.',btns:[{l:'Travel',f:()=>openCharacter(false,'isle')}]});
   if(finOffer())row(b,{icon:'🏠',title:'Furnish your house',sub:'Fills in what is still empty. You look first, then decide.',btns:[{l:'Open',f:openFinish}]});
   row(b,{icon:'🛏️',title:'Where you wake up',sub:wakeName(),btns:[{l:'Choose',f:openWake}]});
-  b.appendChild(el('div','sh','Characters'));row(b,{icon:'👥',title:`Playing as ${esc(myName())}`,sub:plWhere(),btns:[{l:'Characters',f:toChars}]});if(ON)row(b,{icon:'🔑',title:ON.user?'Your account':'Play on every device',sub:ON.user?esc(ON.user.email||''):'A free account keeps your island safe.',btns:[{l:ON.user?'Open':'Log in',f:ON.open}]});
+  b.appendChild(el('div','sh','Characters'));row(b,{icon:'👥',title:`Playing as ${esc(myName())}`,sub:plWhere(),btns:[{l:'Characters',f:toChars}]});if(ON)row(b,{icon:'🔑',title:ON.user?'Your account':'Play on every device',sub:ON.user?esc(ON.user.email||''):'A free account keeps your island safe.',btns:[{l:ON.user?'Open':'Log in',f:ON.open}]});if(ON&&ON.canInst())row(b,{icon:'📲',title:'Install the app',sub:'Its own icon, full screen, and it opens without internet.',btns:[{l:'Install',f:ON.inst}]});
   b.appendChild(el('div','sh','Save backup'));note(b,'Your game saves by itself. Copy this code to keep a spare, or to bring this island to a browser where you are not signed in.');
   const ta=el('textarea','code');ta.value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));ta.readOnly=true;b.appendChild(ta);
   const r=el('div','actions');const cp=el('button','btn','Copy code');cp.onclick=()=>{ta.select();try{navigator.clipboard.writeText(ta.value);toast('Save code copied.');}catch(e){document.execCommand('copy');}};r.appendChild(cp);b.appendChild(r);
@@ -6451,7 +6463,7 @@ function updateTopbar(){const t=$('#topbar');if(!t)return;t.innerHTML='';if(!sta
   if(scene==='house')add2('🛋️',startBuild,0,'Decorate');if(showFull())add2('⛶',tryFull,0,'Full screen');add2('🎒',openBag,bagFull()?'!':0,'Bag');add2('☰',openMenu,Math.max(0,badgeN),'Menu');}
 function openMenu(){openPanel('Menu',b=>{const g=el('div','tiles'),T=(e,l,f,n)=>{const q=el('button','tile',`<span>${e}</span>${l}`);if(n>0||n==='!')q.appendChild(el('i','badge',String(n)));q.onclick=()=>{SFX.click();f();};g.appendChild(q);return q;};
     T('📖','Skills',openSpellbook);T('📜','Journal',openJournal,badgeN);T('🌴','Island life',openLife,openPerks());T('🐚','Collection',openMuseum);T('👥','Friends',openFriends,CO.peers.size);T('🧒🏽','Kids',openKids,kidRoom()>kids().length&&!kids().length&&HM===S?1:0);T('👤','You',()=>openCharacter(false));T('🏝️','Characters',toChars);T('📋','Shopping list',openShopList,shopOK()?'!':0);
-    T('⛶',inFull()?'Leave full screen':'Full screen',()=>{const on=inFull();if(!on)closePanel();tryFull();if(on)refresh();});T(['🌙','🔆','☀️'][UIP.light],`Light: ${LT().n}`,()=>{UIP.light=(UIP.light+1)%3;saveUI();refresh();});T('🎛️','Move buttons',startArrange);T('🎮','Controller',openPad);T('⚙️','Settings',openSettings);b.appendChild(g);
+    T('⛶',inFull()?'Leave full screen':'Full screen',()=>{const on=inFull();if(!on)closePanel();tryFull();if(on)refresh();});T(['🌙','🔆','☀️'][UIP.light],`Light: ${LT().n}`,()=>{UIP.light=(UIP.light+1)%3;saveUI();refresh();});T('🎛️','Move buttons',startArrange);T('🎮','Controller',openPad);if(ON&&ON.canInst())T('📲','Install app',ON.inst);T('⚙️','Settings',openSettings);b.appendChild(g);
     if(scene==='dungeon')note(b,'Playing in the sun? Set the light to <b>Sunlight</b>.');},openMenu);}
 const GAME_LINK=ON?location.origin+location.pathname:'https://claude.ai/artifact/XJTrMLMG6Mf5s9vuAoHdaZ';
 async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg);return;}catch(q){}const x=el('textarea');x.value=t;x.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(x);x.select();let ok=false;try{ok=document.execCommand('copy');}catch(q){}x.remove();toast(ok?msg:'Copying did not work here.');}

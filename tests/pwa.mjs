@@ -1,0 +1,12 @@
+import {chromium} from 'playwright';let bad=0;const ok=(c,t,x)=>{console.log((c?'ok   ':'FAIL ')+t+(c?'':' '+JSON.stringify(x)));if(!c)bad++;};
+const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'}),c=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2}),p=await c.newPage();const e=[];p.on('pageerror',x=>e.push(x.message));p.on('console',m=>/Content Security|Manifest/i.test(m.text())&&e.push(m.text()));
+await p.goto('http://127.0.0.1:8080/');await p.evaluate('navigator.serviceWorker.ready.then(()=>1)');await p.waitForTimeout(800);
+const d=await c.newCDPSession(p);const m=await d.send('Page.getAppManifest');ok(m.errors.length===0&&m.data,'manifest is valid',m.errors);const i=await d.send('Page.getInstallabilityErrors');console.log('install errors',JSON.stringify(i.installabilityErrors));
+await p.evaluate("dispatchEvent(Object.assign(new Event('beforeinstallprompt'),{prompt(){window.asked=1},userChoice:Promise.resolve({outcome:'dismissed'})}))");await p.waitForTimeout(200);await p.screenshot({path:'shots/pwa-1.png'});
+await p.locator('button',{hasText:'Install app'}).click();ok(await p.evaluate('window.asked===1'),"button opens the browser's own question");
+await p.evaluate('openInstall()');await p.waitForTimeout(200);await p.screenshot({path:'shots/pwa-2.png'});await p.evaluate('closePanel()');
+await p.evaluate("(()=>{PLIST;const s=S;s.gold=77;plImport({...s,name:'Offline'});})()");
+await c.setOffline(true);await p.reload();await p.waitForTimeout(1500);ok(await p.evaluate("typeof S==='object'&&PLIST.length===1"),'opens without internet, island there');console.log(await p.textContent('.where'));await p.screenshot({path:'shots/pwa-3.png'});
+await p.locator('.hgo').click();await p.waitForTimeout(800);ok(await p.evaluate('started'),'plays without internet');await p.evaluate("closePanel();openMenu()");await p.waitForTimeout(300);await p.screenshot({path:'shots/pwa-4.png'});
+await c.setOffline(false);await p.reload();await p.waitForTimeout(800);ok(await p.evaluate("caches.keys().then(k=>k.length===1)"),'one offline copy');
+console.log(e);console.log(bad?'FAILED':'ALL OK');await b.close();

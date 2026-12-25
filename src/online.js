@@ -26,10 +26,22 @@ const ON=(()=>{const cfg=window.TB_SITE;if(!cfg||!cfg.url||!cfg.key||!window.sup
   /* news from another device: on coming back to the game, and when the connection returns */
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)O.pull();});addEventListener('online',()=>O.pull());setInterval(()=>{if(O.cb&&!O.ok&&!document.hidden)O.pull();},20000);
   O.where=short=>{const e=plNow(),mail=O.user&&!short?` as <b>${esc(O.user.email||'')}</b>`:'';
-    if(e&&e.uid&&(!O.user||e.uid!==O.user.id))return O.user?'📱 This island belongs to another account. It is kept on this device until that account logs in.':'📱 You are logged out. This island is kept on this device until you log in again.';
+    if(navigator.onLine&&e&&e.uid&&(!O.user||e.uid!==O.user.id))return O.user?'📱 This island belongs to another account. It is kept on this device until that account logs in.':'📱 You are logged out. This island is kept on this device until you log in again.';
+    if(!navigator.onLine)return O.user||e&&e.uid?'📱 No internet right now. Your island is kept on this device and goes to your account later.':'📱 No internet right now. Your island is kept on this device.';
     return CL.st==='on'?`☁️ Logged in${mail}. Your island is kept in your account and on this device.`:CL.st==='wait'?'⏳ Looking for your account…':O.user?`📱 Logged in${mail}, but your account cannot be reached right now. Your island is kept on this device and follows later.`:'📱 Your island is kept on this device only. Log in to play it anywhere.';};
-  O.btn=()=>O.user?'👤 Account':'🔑 Log in or sign up';O.open=()=>O.user?openAccount():openLogin();
+  /* the game as an app on the phone or computer: the browser hands over its own install question when it is ready to ask it */
+  const inApp=matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  O.canInst=()=>!inApp&&!O.done;addEventListener('beforeinstallprompt',e=>{e.preventDefault();O.ask=e;helloDraw();});addEventListener('appinstalled',()=>{O.ask=null;O.done=true;helloDraw();toast('Tidebound is installed. Open it from your home screen.');});
+  O.inst=async()=>{const q=O.ask;if(!q){openInstall();return;}O.ask=null;q.prompt();try{await q.userChoice;}catch(e){}helloDraw();};
+  if('serviceWorker'in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  O.btn=()=>O.user?'👤 Account':O.ask&&O.canInst()?'🔑 Log in':'🔑 Log in or sign up';O.open=()=>O.user?openAccount():openLogin();
   return O;})();
+
+/* for browsers that do not offer it by themselves */
+function openInstall(){const ios=/iPhone|iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),n=k=>`<span class="num">${k}</span>`;openPanel('Install the app',b=>{note(b,'Tidebound gets its own icon and opens without the bars of the browser.');
+  if(ios){row(b,{icon:n(1),title:'Open this page in Safari',sub:'Then tap the Share button.'});row(b,{icon:n(2),title:'Tap Add to Home Screen',sub:'Then open Tidebound from your home screen.'});}
+  else{row(b,{icon:n(1),title:'Open the menu of your browser',sub:'The three dots, at the top or the bottom.'});row(b,{icon:n(2),title:'Tap Install app or Add to Home screen',sub:'Then open Tidebound from your home screen.'});}
+  note(b,ios?'The app starts with an empty island list. Log in there, or bring your island with its save code.':'In the same browser your island is in the app too.');},openInstall);}
 
 /* what went wrong, in words that say what to do next */
 const ON_ERR={invalid_credentials:'Email or password is not right.',email_not_confirmed:'Open the link in the email we sent you first. Then log in here.',weak_password:'That password is too easy to guess. Pick a longer one.',email_address_invalid:'That email address does not look right.',validation_failed:'That email address does not look right.',
