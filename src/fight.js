@@ -5,11 +5,11 @@ const GUARD_UP=0.6,GUARD_OPEN=1.6,CHAIN_T=4,CHAIN_MAX=5;
 const BOSS_HP=[1900,3700,14600,20800,23800],BOSS_DM=[1,1.05,1.85,1.9,1.93];
 function bossStats(kind,n){const i=Math.max(0,Math.round(n/5)-1),k=Math.min(i,4),x=Math.max(0,i-4);return{hp:Math.round((BOSS_HP[k]+(x?x*6000-5600:0))*(1+0.05*Math.min((S.mem[kind]||{}).wins||0,3))),dm:+(BOSS_DM[k]+(x?x*0.2-0.18:0)).toFixed(2)};}
 /* monsters get tougher a little faster than your gear does */
-const mobScale=n=>1+0.18*(n-1)+0.075*Math.max(0,n-5)*Math.min(10,Math.max(0,n-5))/10;
+const mobScale=n0=>{const n=depOf(n0);return 1+0.18*(n-1)+0.075*Math.max(0,n-5)*Math.min(10,Math.max(0,n-5))/10;};
 /* how much tougher common monsters are on top of the scale: [up to this floor, health, damage, walking speed]. Measured per floor, because B18 and B19 are hard by themselves.
    Helpers a boss calls stay as they were */
-const TOUGH=[[1,1.15,1.1,1.1],[2,1.4,1.25,1.25],[5,2.4,1.8,1.25],[12,3,2.2,1.25],[17,1.8,1.5,1.25],[19,1.3,1.2,1.25],[22,2.1,1.65,1.25],[24,2.8,2.1,1.25],[999,2.4,1.8,1.25]],
-  mobK=()=>D&&!D.boss?TOUGH.find(q=>D.floor<=q[0]):[0,1,1,1],mobHpK=()=>mobK()[1],mobDmK=()=>mobK()[2];
+const TOUGH=[[1,1.15,1.1,1.1],[2,1.4,1.25,1.25],[5,2.4,1.8,1.25],[12,3,2.2,1.25],[17,1.8,1.5,1.25],[19,1.2,1.05,1.25],[22,2.1,1.65,1.25],[24,2.8,2,1.25],[29,1.8,1.4,1.25],[999,1.5,1.2,1.25]],
+  mobK=()=>D&&VF(D.floor)?LOSTTOUGH[vHeat(D.floor)]:D&&!D.boss?TOUGH.find(q=>D.floor<=q[0]):[0,1,1,1],mobHpK=()=>mobK()[1],mobDmK=()=>mobK()[2];
 /* what each path is best at. Warrior: tough up close, no reach. Mage: groups. Ranger: one target */
 const ONEHIT=new Set(['bolt','ember','jet','shells','shard','spark']),AIMED=new Set(['arrow','gale','longs']);
 const clsMul=k=>S.cls==='mage'?(ONEHIT.has(k)?0.8:1.25):S.cls==='ranger'?(AIMED.has(k)?1.2:k==='volley'||k==='arain'?0.75:1):1;
@@ -54,7 +54,7 @@ const CLASSCOMBOS={
 };
 let HIST=[],CAST={},LANDED={},CHAIN={n:0,t:0,r:[]},CMBO=null,CMBCD={},PERF=null,SLOWMO=0,swapCd=0,perfCd=0;
 function fightReset(){HIST=[];CAST={};LANDED={};CHAIN={n:0,t:0,r:[]};CMBO=null;CMBCD={};PERF=null;SLOWMO=0;P.dodT=0;}
-function noteCast(s){HIST.push({s,t:time});if(HIST.length>8)HIST.shift();CAST[s]=(CAST[s]||0)+1;}
+function noteCast(s){volcCast(s);HIST.push({s,t:time});if(HIST.length>8)HIST.shift();CAST[s]=(CAST[s]||0)+1;}
 /* called when a skill lands. Only the first hit of a cast counts */
 function chainMul(t,s){const c=CAST[s]||0;let k=1;
   if(c&&LANDED[s]!==c){LANDED[s]=c;if(time>CHAIN.t){CHAIN.n=0;CHAIN.r=[];}

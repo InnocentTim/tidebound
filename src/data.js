@@ -70,7 +70,7 @@ const MOBS={
   golem:{hp:150,spd:34,dmg:18,xp:25,r:20,drop:'core',gold:8},
   eel:{hp:75,spd:55,dmg:16,xp:18,r:14,drop:'fang',gold:6},
   jelly:{hp:55,spd:38,dmg:11,xp:20,r:15,drop:'ink',gold:8,fly:1},
-  angler:{hp:105,spd:62,dmg:17,xp:28,r:17,drop:'lantern',gold:10}
+  angler:{hp:105,spd:62,dmg:11,xp:28,r:17,drop:'lantern',gold:10}
 };
 const COMFORT_TIERS=[{at:0,n:'Bare',hp:0,dmg:0},{at:20,n:'Cozy',hp:10,dmg:0},{at:50,n:'Comfy',hp:20,dmg:0.1},{at:100,n:'Luxurious',hp:30,dmg:0.2}];
 const QUESTS=[
@@ -112,6 +112,20 @@ const QUESTS=[
   {id:'grouper',t:'Catch the legendary Old Grouper',ok:()=>!!S.caughtGrouper,g:1500},
   {id:'abysslight',t:'Bring an Angler Light up from the Abyss (B11+)',ok:()=>!!S.gotLamp,g:600},
   {id:'mother',t:'Defeat the Lantern Mother on B15',ok:()=>S.mem.mother.wins>0,g:1500},
+  {id:'cart',t:'Repair the minecart on your island',ok:()=>S.rail.b,g:200},
+  {id:'stump5',t:'Split 5 giant stumps in the Old Forest',ok:()=>(S.stats.bigw||0)>=5,g:400},
+  {id:'ore15',t:'Mine 15 veins in the Quarry',ok:()=>(S.stats.qore||0)>=15,g:400},
+  {id:'crane',t:'Mend the crane in the Quarry',ok:()=>S.rail.cr>0,g:600},
+  {id:'elder',t:'Bring the Elder Tree a gift',ok:()=>S.rail.el>0,g:600},
+  {id:'boat',t:"Mend Teo's old boat at the pier",ok:()=>S.lost.b,g:400},
+  {id:'lost1',t:'Sail to Lost Isle',ok:()=>S.lost.n>0,g:200},
+  {id:'fire5',t:'Reach level 5 of Fire Mountain',ok:()=>S.lost.mx.some(n=>n>=5),g:800},
+  {id:'shells6',t:'Find 6 golden shells on Lost Isle',ok:()=>S.lost.g.length>=6,g:600},
+  {id:'pots5',t:'Empty 5 crab pots (Teo makes the pots)',ok:()=>(S.stats.pots||0)>=5,g:400},
+  {id:'crack5',t:'Let Marco crack 5 geodes',ok:()=>(S.stats.crack||0)>=5,g:300},
+  {id:'fire10',t:'Open the treasure of Fire Mountain',ok:()=>S.lost.hw>=1,g:1500},
+  {id:'anvil',t:'Use the Ember Anvil on level 10',ok:()=>S.lost.bl.some(n=>n>0),g:500},
+  {id:'shells24',t:'Find all 24 golden shells',ok:()=>S.lost.g.length>=24,g:5000},
   {id:'b20',t:'Reach B20 in the Abyss',ok:()=>S.maxFloor>=20,g:2000},
   {id:'keeper',t:'Find out who rings the bell on B20',ok:()=>S.mem.keeper.wins>0,g:2500},
   {id:'bellgear',t:'Have Marco make something from Bell Bronze',ok:()=>S.forged.some(id=>[WEAPONS,OFFHANDS,ARMORS].some(t=>t[id]&&t[id].late)),g:1500},
@@ -157,7 +171,7 @@ const BOSSLINES={
 
 const CLASSES={
   warrior:{n:'Tide Warrior',e:'⚔️',desc:'<b>Best up close:</b> takes 30% less damage from common monsters, and Slash and Whirlwind stop their attacks. No reach. · Slash, Whirlwind and a heavy Dash · +30 max HP · swords with a shield, or two-handed greatswords',hp:30,en:0,dashCost:10},
-  mage:{n:'Tide Mage',e:'🔮',desc:'<b>Best against groups:</b> spells that hit an area do 25% more. Weaker against one strong enemy. · Magic Bolt, Tide Orb and a Teleport that blasts where you land · +40 energy, -15 HP · wand with a spell book, or a two-handed staff',hp:-15,en:40,spellCost:0.7,regen:1.3},
+  mage:{n:'Tide Mage',e:'🔮',desc:'<b>Best against groups:</b> spells that hit an area do 25% more. Weaker against one strong enemy. · Magic Bolt, Tide Orb and a Teleport that blasts where you land · +40 energy, -15 HP · wand with a spell book, or a two-handed staff',hp:-15,en:40,spellCost:0.7,regen:1.1},
   ranger:{n:'Reef Ranger',e:'🏹',desc:'<b>Best against one target:</b> aimed arrows do 20% more. Volley and Arrow Rain do less against groups. · Arrows, Volley and a quick Dash · move 10% faster · crossbow with a quiver, or a two-handed longbow',hp:0,en:10,move:1.1}
 };
 

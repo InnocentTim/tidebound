@@ -1,5 +1,5 @@
 /* ================= ISLES: natural coastlines, island types, and the main places you can move around ================= */
-const IW=92,IH=52,OX=15,OY=9;/* world size in tiles, sea included. Until 1.12 it was 62 by 34: OX and OY say where that old map lies in the new one */
+const IW=112,IH=62,OX=15,OY=9;/* world size in tiles, sea included. Until 1.12 it was 62 by 34: OX and OY say where that old map lies in the new one. Until 1.31 it was 92 by 52, with the same top left corner */
 const elp=(cx,cy,rx,ry)=>(x,y)=>{const a=x-cx,b=y-cy,k0=Math.hypot(a/rx,b/ry),k1=Math.hypot(a/rx/rx,b/ry/ry);return k0<0.001?-Math.min(rx,ry):k0*(k0-1)/k1;};
 const rbx=(cx,cy,hx,hy,r)=>(x,y)=>{const a=Math.abs(x-cx)-hx+r,b=Math.abs(y-cy)-hy+r;return Math.min(Math.max(a,b),0)+Math.hypot(Math.max(a,0),Math.max(b,0))-r;};
 const smin=(a,b,k)=>{const h=clamp(0.5+0.5*(b-a)/k,0,1);return b+(a-b)*h-k*h*(1-h);},smax=(a,b,k)=>-smin(-a,-b,k);
@@ -9,21 +9,31 @@ const ISLES={
   meadow:{n:'Long Meadow',e:'🌿',d:'Wide green island with a big open meadow in the east. The easiest place to build a large farm village.',seed:3,rough:1,
     shape:rbx(30.5,16.5,27,13,9),sand:46,pal:{sand:'#f3dba6',wet:'#d9b877',grass:'#6cbd55',alt:'#82d06a',dark:'#3f8a3c',bank:'#8a6236',tuft:'#4a9a3c'},
     st:{house:[8,8],stove:[14,9],forge:[18,8],bin:[19,16],stall:[20,13],cave:[24,8],nbench:[24,14],farm:[8,15]},pier:18.5,coast:['tree','pine','palm'],trees:46,groves:[[50,22,4,['tree','blossom','bush']],[53,9,4,['pine','pine','bush']]],lawn:[33,14]},
-  crescent:{n:'Crescent Bay',e:'🌙',d:'A moon-shaped island around a calm turquoise bay. Long beaches, palms and a pier right in the middle.',seed:11,rough:1.1,
+  crescent:{n:'Crescent Bay',big:2.05,e:'🌙',d:'A moon-shaped island around a calm turquoise bay. Long beaches, palms and a pier right in the middle.',seed:11,rough:1.1,
     shape:cutS(3,elp(30.5,15.5,27.5,13.2),elp(31.5,30.5,11.5,10.5)),sand:76,pal:{sand:'#fbe7bd',wet:'#e4c98f',grass:'#79c45c',alt:'#93d873',dark:'#4c9a45',bank:'#a97c48',tuft:'#57a944'},
     st:{house:[10,7],stove:[16,8],forge:[21,5],bin:[20,14],stall:[25,10],cave:[36,5],nbench:[31,12],farm:[8,14]},pier:31.5,coast:['palm','palm','bush'],trees:44,groves:[[50,13,4,['palm','hibiscus','bush']],[45,21,3,['palm','palm','bush']]],lawn:[42,12]},
-  twin:{n:'Twin Isles',e:'🏝️',d:'Two islands joined by a sandbank. Your farm on one side, the Grotto waiting on the other.',seed:29,rough:1,
+  twin:{n:'Twin Isles',big:1.92,e:'🏝️',d:'Two islands joined by a sandbank. Your farm on one side, the Grotto waiting on the other.',seed:29,rough:1,
     shape:joinS(1.5,elp(17.5,16.5,14.5,13),elp(47.5,16,11.5,11.5),rbx(34,17,7,2.1,2)),sand:62,pal:{sand:'#f8e0ac',wet:'#ddbc7c',grass:'#63b862',alt:'#7ccd74',dark:'#378247',bank:'#8f683a',tuft:'#43954a'},
     st:{house:[9,7],stove:[15,8],forge:[20,7],bin:[21,17],stall:[23,12],cave:[45,8],nbench:[25,16],farm:[8,14]},pier:16,coast:['palm','tree','bush'],trees:40,groves:[[52,17,4,['tree','pine','bush']],[42,20,3,['palm','bush']]],lawn:[48,16]},
   atoll:{n:'Palm Atoll',e:'🥥',d:'A sandy ring around a warm lagoon. Mostly beach, lots of palms, and water wherever you look.',seed:41,rough:0.9,
     shape:cutS(2.5,elp(30.5,16.5,28,14.5),elp(33.5,18,12,5.2)),sand:118,pal:{sand:'#ffedc6',wet:'#ecd29c',grass:'#8ccc62',alt:'#a4dd78',dark:'#5fa548',bank:'#c39a5e',tuft:'#6bb24c'},
     st:{house:[14,6],stove:[20,7],forge:[25,5],bin:[18,12],stall:[30,8],cave:[42,7],nbench:[36,8],farm:[6,13]},pier:31,coast:['palm','palm','palm','bush'],trees:56,groves:[[51,17,3,['palm','palm','hibiscus']],[24,26,3,['palm','bush']]],lawn:[46,23]},
-  pines:{n:'Misty Pines',e:'🌲',d:'Cool northern woods with a quiet lake. Dense pines, grey pebble shores and mushrooms in the shade.',seed:53,rough:1.4,
+  pines:{n:'Misty Pines',big:1.85,e:'🌲',d:'Cool northern woods with a quiet lake. Dense pines, grey pebble shores and mushrooms in the shade.',seed:53,rough:1.4,
     shape:cutS(1.5,joinS(4,elp(18.5,14.5,15.5,12),elp(40.5,13,16.5,10.5),elp(33.5,22,14,9)),elp(39.5,18,4.6,2.7)),sand:34,pal:{sand:'#c9c4b0',wet:'#a09b88',grass:'#4c9a5c',alt:'#60ad69',dark:'#2a6a45',bank:'#6b5a45',tuft:'#357f4b'},
     st:{house:[8,8],stove:[14,8],forge:[19,6],bin:[20,15],stall:[22,11],cave:[36,6],nbench:[28,12],farm:[8,14]},pier:33,coast:['pine','pine','pine','bush'],trees:84,groves:[[49,12,5,['pine','pine','shroom','bush']],[27,24,4,['pine','pine','boulder']],[44,8,3,['pine','boulder']]],lawn:[31,18]},
-  ember:{n:'Ember Peak',e:'🌋',d:'Black sand and dark rock around an old volcano that still glows at night. Marco loves it here.',seed:67,rough:1.7,
+  ember:{n:'Ember Peak',big:1.86,e:'🌋',d:'Black sand and dark rock around an old volcano that still glows at night. Marco loves it here.',seed:67,rough:1.7,
     shape:elp(30.5,17,26,13.6),sand:60,pal:{sand:'#655e68',wet:'#474250',grass:'#7fa34a',alt:'#94b85a',dark:'#4d6e35',bank:'#3d3540',tuft:'#5f8438'},
     st:{house:[11,10],stove:[17,10],forge:[21,8],bin:[21,17],stall:[23,14],cave:[29,12],nbench:[28,17],farm:[9,16]},mount:{x:36.5,y:10.4,rx:6.2,ry:1.9},pier:29,coast:['palm','boulder','bush','cactus'],trees:46,groves:[[49,17,4,['boulder','cactus','palm']],[44,23,3,['boulder','bush']]],lawn:[42,18]}
+  ,lost:{n:'Lost Isle',e:'🦜',wild:1,d:'A wild island under a volcano.',seed:89,rough:1.3,
+    shape:joinS(3,elp(21,17,18,12.5),elp(48,17,10,10.5),rbx(36,18,6,2.4,2)),sand:54,pal:{sand:'#f2d6a2',wet:'#d6b176',grass:'#4fb35c',alt:'#6cc866',dark:'#2f7d46',bank:'#6b4a45',tuft:'#3a9450'},
+    st:{cave:[19,13],farm:[8,20]},mount:{x:21,y:11.4,rx:6.2,ry:1.9},pier:17,coast:['palm','palm','bush','tree'],trees:60,groves:[[9,15,3,['palm','tree','hibiscus']],[31,14,3,['bamboo','bush','tree']],[50,14,4,['palm','blossom','bush']]],lawn:[30,22]}
+  ,quarry:{n:'Quarry',e:'⛏️',wild:1,d:'Ore of every kind, and nobody to share it with',seed:97,rough:1.5,
+    shape:elp(31,17,20,12),sand:40,pal:{sand:'#cfc3a8',wet:'#a89a80',grass:'#a08f74',alt:'#b09f83',dark:'#77694f',bank:'#5b5148',tuft:'#857a54'},
+    st:{farm:[8,20]},pier:31,coast:['boulder','boulder','pine','bush','cactus'],trees:46,low:26,lows:['bush','daisy','boulder'],groves:[],lawn:[31,13],ways:[[33,20],[58,20],[46,17]],big:[[29,28],[35,18],[56,17],[62,26],[44,33],[53,33]]}
+  ,wood:{n:'Old Forest',e:'🌳',wild:1,d:'The trees here are older than the islands',seed:103,rough:1.6,
+    shape:joinS(4,elp(22,16,17,11.5),elp(42,17,14,12)),sand:26,pal:{sand:'#b9b08c',wet:'#8f8867',grass:'#3f8f52',alt:'#4fa35e',dark:'#23603c',bank:'#4f4334',tuft:'#2c7443'},
+    st:{farm:[8,20]},pier:33,coast:['tree','tree','pine','pine','blossom','bush'],trees:230,low:90,lows:['shroom','bush','lavender','glowcap','bush'],groves:[],lawn:[33,13],ways:[[28,24],[62,23],[45,17]],stat:[[25,20],[66,28]],big:[[24,26],[31,17],[37,32],[56,18],[64,20],[60,31],[52,34],[42,16]]}
+
 };
 /* the numbers above are in tiles of the old map */
 for(const k in ISLES){const I=ISLES[k];for(const p in I.st){I.st[p][0]+=OX;I.st[p][1]+=OY;}I.farm=I.st.farm;delete I.st.farm;I.pier+=OX;for(const g of I.groves){g[0]+=OX;g[1]+=OY;}I.lawn[0]+=OX;I.lawn[1]+=OY;if(I.mount){I.mount.x+=OX;I.mount.y+=OY;}
@@ -33,13 +43,13 @@ for(const k in ISLES){const I=ISLES[k];for(const p in I.st){I.st[p][0]+=OX;I.st[
 const FC=10,FW=IW*T/FC+1,FH=IH*T/FC+1;
 function vnoise(seed){const h=(a,b)=>{let n=(a*374761393+b*668265263+seed*1274126177)|0;n=(n^(n>>>13))*1274126177|0;return((n^(n>>>16))>>>0)/4294967295;};
   return(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,s=u*u*(3-2*u),t=v*v*(3-2*v);return lerp(lerp(h(i,j),h(i+1,j),s),lerp(h(i,j+1),h(i+1,j+1),s),t)*2-1;};}
-const FIELDS={},FIELD0={},GROW=1.48;
+const FIELDS={},FIELD0={},FIELD1={},GROW=1.48;
 const isleField0=type=>{isleField(type);return FIELD0[type];};
 /* how far inside the land a point is, in pixels (negative is sea) */
-function isleField(type){if(FIELDS[type])return FIELDS[type];const I=ISLES[type],N=vnoise(I.seed),f=new Float32Array(FW*FH),f0=new Float32Array(FW*FH),nz=(x,y)=>(N(x/5.5,y/5.5)*1.15+N(x/2.3+40,y/2.3)*0.5)*I.rough*0.85;
-  for(let j=0;j<FH;j++)for(let i=0;i<FW;i++){const x=i*FC/T,y=j*FC/T,k=j*FW+i,u=x-OX,v=y-OY,a=I.shape(u,v)+nz(u,v),b=I.shape(31+(x-46)/GROW,17+(y-26)/GROW)*GROW+nz(x+90,y)*1.35;f0[k]=-a*T;f[k]=-Math.min(a,b)*T;}
-  FIELD0[type]=f0;return FIELDS[type]=f;}
-function pierY0(type){const f=isleField0(type),x=ISLES[type].pier*T;let y=(OY+34)*T-20;while(y>200&&sampleF(f,x,y)<6)y-=4;return y;}
+function isleField(type){if(FIELDS[type])return FIELDS[type];const I=ISLES[type],N=vnoise(I.seed),f=new Float32Array(FW*FH),f0=new Float32Array(FW*FH),f1=new Float32Array(FW*FH),G=I.wild?0:I.big||1.8,nz=(x,y)=>(N(x/5.5,y/5.5)*1.15+N(x/2.3+40,y/2.3)*0.5)*I.rough*0.85;
+  for(let j=0;j<FH;j++)for(let i=0;i<FW;i++){const x=i*FC/T,y=j*FC/T,k=j*FW+i,u=x-OX,v=y-OY,a=I.shape(u,v)+nz(u,v),b=I.shape(31+(x-46)/GROW,17+(y-26)/GROW)*GROW+nz(x+90,y)*1.35;f0[k]=-a*T;f1[k]=-Math.min(a,b)*T;/* 1.32: bigger again, to the east and the south. Nothing that was land becomes sea */const lim=Math.max(4.5-x,x-IW+4.5,4-y,y-IH+4),c=G?Math.max(I.shape(31+(x-56)/G,17+(y-31)/G)*G+nz(x+170,y+60)*1.5,lim+nz(x+20,y+90)*0.5):99;f[k]=-Math.min(a,b,c)*T;}
+  FIELD0[type]=f0;FIELD1[type]=f1;return FIELDS[type]=f;}
+function pierY0(type,F0){const f=F0||isleField0(type),x=ISLES[type].pier*T;let y=F0?52*T-20:(OY+34)*T-20;while(y>200&&sampleF(f,x,y)<6)y-=4;return y;}
 function sampleF(f,x,y){const a=clamp(x/FC,0,FW-1.001),b=clamp(y/FC,0,FH-1.001),i=a|0,j=b|0,u=a-i,v=b-j,k=j*FW+i;return(f[k]*(1-u)+f[k+1]*u)*(1-v)+(f[k+FW]*(1-u)+f[k+FW+1]*u)*v;}
 let FLD=null;const coast=(x,y)=>sampleF(FLD,x,y);
 /* outlines of the coast at some distance, used for the rolling foam */
@@ -55,15 +65,17 @@ const ST={
 const island={w:IW*T,h:IH*T},PLOT_POS=[],NPC_SPOTS={};let SOLID=[],stTile=new Map(),navV=0;
 function pierY(type){const f=isleField(type),x=ISLES[type].pier*T;let y=IH*T-20;while(y>200&&sampleF(f,x,y)<6)y-=4;return y;}
 /* reads the island type and the places from the save (or from a friend you visit) and sets every position */
+/* a place an island does not have lies far out of sight */
+const OFFM={x:-9000,y:-9000};
 function applyLayout(h){const Y=ISLES[h.isle],I=island,s=h.st;FLD=isleField(h.isle);I.type=h.isle;const at=k=>s[k]?{x:s[k][0]*T,y:s[k][1]*T}:null;let q;
   I.pier={x:Y.pier*T,y:pierY(h.isle)};
   q=at('house');I.house=q&&{x:q.x,y:q.y,w:5*T,h:3.5*T};I.door=q&&{x:q.x+2.5*T,y:q.y+3.5*T+4};
-  q=at('forge');I.forge={x:q.x+1.2*T,y:q.y+0.4*T,w:2.2*T,h:1.6*T};q=at('stall');I.stall={x:q.x+1.5*T,y:q.y+1.4*T};q=at('cave');I.cave={x:q.x+2.5*T,y:q.y+1.8*T};
-  q=at('stove');I.stove=q&&{x:q.x+T,y:q.y+0.5*T};q=at('bin');I.bin={x:q.x+T,y:q.y+0.6*T};q=at('nbench');I.nbench=q&&{x:q.x+T,y:q.y+0.5*T};
+  q=at('forge')||OFFM;I.forge={x:q.x+1.2*T,y:q.y+0.4*T,w:2.2*T,h:1.6*T};q=at('stall')||OFFM;I.stall={x:q.x+1.5*T,y:q.y+1.4*T};q=at('cave')||OFFM;I.cave={x:q.x+2.5*T,y:q.y+1.8*T};
+  q=at('stove');I.stove=q&&{x:q.x+T,y:q.y+0.5*T};q=at('bin')||OFFM;I.bin={x:q.x+T,y:q.y+0.6*T};q=at('nbench');I.nbench=q&&{x:q.x+T,y:q.y+0.5*T};
   Object.assign(NPC_SPOTS,{pier:{x:I.pier.x-1.1*T,y:I.pier.y-1.3*T},market:{x:I.stall.x-1.3*T,y:I.stall.y+1.35*T},forge:{x:I.forge.x-1.25*T,y:I.forge.y+2.3*T},beach:{x:I.pier.x+2.6*T,y:I.pier.y-1.9*T},farmside:{x:Y.lawn[0]*T,y:Y.lawn[1]*T},bench:I.nbench?{x:I.nbench.x,y:I.nbench.y+0.7*T}:{x:I.stall.x+2.3*T,y:I.stall.y+1.4*T}});
   const rect=layoutTurned(I,s,h);
   stTile=new Map();for(const k in ST)if(s[k]){const q=sdim(k,s[k][2]);for(let j=0;j<q.h;j++)for(let i=0;i<q.w;i++)stTile.set(gk(s[k][0]+i,s[k][1]+j),k);}
-  const f=I.forge,v=I.cave;SOLID=[];const Q=(k,...l)=>SOLID.push(...(s[k][2]?[rect(k)]:l));Q('forge',{x:f.x-4,y:f.y-6,w:f.w+8,h:f.h+12},{x:f.x-48,y:f.y+f.h-10,w:42,h:18});Q('stall',{x:I.stall.x-58,y:I.stall.y-36,w:116,h:38});Q('cave',{x:v.x-92,y:v.y-24,w:184,h:66});if(I.stove)Q('stove',{x:I.stove.x-32,y:I.stove.y-10,w:64,h:28});Q('bin',{x:I.bin.x-27,y:I.bin.y-12,w:54,h:28});
+  const f=I.forge,v=I.cave;SOLID=[];const Q=(k,...l)=>s[k]&&SOLID.push(...(s[k][2]?[rect(k)]:l));Q('forge',{x:f.x-4,y:f.y-6,w:f.w+8,h:f.h+12},{x:f.x-48,y:f.y+f.h-10,w:42,h:18});Q('stall',{x:I.stall.x-58,y:I.stall.y-36,w:116,h:38});Q('cave',{x:v.x-92,y:v.y-24,w:184,h:66});if(I.stove)Q('stove',{x:I.stove.x-32,y:I.stove.y-10,w:64,h:28});Q('bin',{x:I.bin.x-27,y:I.bin.y-12,w:54,h:28});
   if(I.house)Q('house',I.house,{x:I.house.x+I.house.w,y:I.house.y+I.house.h-14,w:26,h:18});if(I.nbench)Q('nbench',{x:I.nbench.x-38,y:I.nbench.y-8,w:76,h:18});
   navV++;}
 const inMount=(x,y,m)=>{const q=ISLES[island.type].mount;return !!q&&Math.hypot((x-q.x*T)/(q.rx*T+m),(y-q.y*T)/(q.ry*T+m))<1;};
@@ -89,7 +101,7 @@ function solidsOut(o){for(const r of SOLID)pushOut(o,r);const m=ISLES[island.typ
 /* after something moved: nobody stays inside a wall */
 function pushAllOut(){for(let k=0;k<6;k++)solidsOut(P);if(!dry(P.x,P.y)){const s=spawnPoint();P.x=s.x;P.y=s.y;}for(const id in npcState)npcState[id].nav=null;}
 function homeDoors(){const a=[];if(island.door)a.push({x:island.door.x,y:island.door.y,r:0});for(const o of HM.deco)if(DECO[o.t].home){const d=dd(o),r=o.r||0;a.push(r&1?{x:(r===1?o.x+d.w:o.x)*T+(r===1?16:-16),y:(o.y+d.h*0.62)*T,r}:{x:(o.x+d.w/2)*T,y:(o.y+d.h)*T+2,r:0});}return a;}
-function spawnPoint(){const ds=homeDoors(),l=S.lastDoor;let d=HM===S&&l&&ds.find(q=>Math.hypot(q.x-l[0],q.y-l[1])<30)||ds[0];if(d&&dry(d.x,d.y+24))return{x:d.x,y:d.y+24};return freeNear(island.gate,island.farm.y-0.5*T);}
+function spawnPoint(){if(HM.wild)return{x:island.pier.x,y:island.pier.y-20};const ds=homeDoors(),l=S.lastDoor;let d=HM===S&&l&&ds.find(q=>Math.hypot(q.x-l[0],q.y-l[1])<30)||ds[0];if(d&&dry(d.x,d.y+24))return{x:d.x,y:d.y+24};return freeNear(island.gate,island.farm.y-0.5*T);}
 /* people walk around things: shortest way over free tiles */
 const freeTile=(a,b)=>{if(isBr(a,b))return true;if(!tileLand(a,b)||stTile.has(gk(a,b)))return false;const o=gObj.get(gk(a,b)),g=gGround.get(gk(a,b));return !(o&&DECO[o.t].block)&&!(g&&g.u)&&!(g&&g.t==='pond'&&!(o&&DECO[o.t].bridge));};
 function navTo(x,y){const f=new Int16Array(IW*IH).fill(-1),s=Math.floor(y/T)*IW+Math.floor(x/T),q=[s];f[s]=0;for(let h=0;h<q.length;h++){const c=q[h],a=c%IW,b=(c-a)/IW;for(const [i,j] of [[1,0],[-1,0],[0,1],[0,-1]]){const u=a+i,v=b+j,k=v*IW+u;if(u<0||v<0||u>=IW||v>=IH||f[k]>=0||!freeTile(u,v))continue;f[k]=f[c]+1;q.push(k);}}return f;}
@@ -118,11 +130,12 @@ function starterDeco(type,old){const Y=ISLES[type],s=old?old.st:Y.st,out=[],obj=
     /* trees follow the coast, groves stand further in, the lawn stays open for building */
     const lawn=(x,y,r)=>Math.hypot((x-Y.lawn[0])*0.75,y-Y.lawn[1])<(r||5)*1.7;
     for(const [gx,gy,r,ks] of Y.groves)for(let k=0;k<r*6;k++){const a=R()*6.28,q=Math.sqrt(R())*r,t=ks[Math.floor(R()*ks.length)];A(t,Math.round(gx+Math.cos(a)*q),Math.round(gy+Math.sin(a)*q*0.8),t==='blossom'?Math.floor(R()*3):0);}
-    let c=0;for(let k=0;k<7000&&c<Y.trees*1.9;k++){const x=1+Math.floor(R()*(IW-2)),y=1+Math.floor(R()*(IH-2)),q=coast((x+0.5)*T,(y+0.5)*T);if(q<34||q>170||lawn(x,y,4)||(obj.has(gk(x-1,y))&&R()<0.7)||(obj.has(gk(x,y-1))&&R()<0.7))continue;if(A(Y.coast[Math.floor(R()*Y.coast.length)],x,y))c++;}
-    for(let k=0;k<1800&&c<Y.trees*1.9+150;k++){const x=1+Math.floor(R()*(IW-2)),y=1+Math.floor(R()*(IH-2));if(coast((x+0.5)*T,(y+0.5)*T)<Y.sand+30||lawn(x,y,3)||near.has(gk(x,y))||gr.has(gk(x,y)))continue;const t=['tulip','daisy','daisy','bush','lavender','berry','hibiscus'][Math.floor(R()*7)];if(R()<0.4&&A(t,x,y,DECO[t].vars>1?Math.floor(R()*DECO[t].vars):0))c++;}
+    let c=0;for(let k=0;k<7000&&c<Y.trees*2.5;k++){const x=1+Math.floor(R()*(IW-2)),y=1+Math.floor(R()*(IH-2)),q=coast((x+0.5)*T,(y+0.5)*T);if(q<34||q>170||lawn(x,y,4)||(obj.has(gk(x-1,y))&&R()<0.7)||(obj.has(gk(x,y-1))&&R()<0.7))continue;if(A(Y.coast[Math.floor(R()*Y.coast.length)],x,y))c++;}
+    for(let k=0;k<2600&&c<Y.trees*2.5+190;k++){const x=1+Math.floor(R()*(IW-2)),y=1+Math.floor(R()*(IH-2));if(coast((x+0.5)*T,(y+0.5)*T)<Y.sand+30||lawn(x,y,3)||near.has(gk(x,y))||gr.has(gk(x,y)))continue;const t=['tulip','daisy','daisy','bush','lavender','berry','hibiscus'][Math.floor(R()*7)];if(R()<0.4&&A(t,x,y,DECO[t].vars>1?Math.floor(R()*DECO[t].vars):0))c++;}
     /* a small planted corner as an example */
     const [lx,ly]=Y.lawn;for(const [i,j] of [[-3,1],[-2,1],[-3,2],[-2,2],[-1,2],[-2,3]])A('pond',lx+i,ly+j);A('lily',lx-2,ly+2);A('lotus',lx-3,ly+2);A('bench',lx+1,ly-1);A('lamp',lx,ly-1);A('lamp',lx+3,ly-1);A('torch',lx,ly+3);A('flamingo',lx-4,ly+1);A('reeds',lx-1,ly+1);A('sign',hub[0]-2,hub[1]+1);
   }
+  if(!old&&!Y.wild){const q=cartSpot(type,(a,b)=>ok(a,b)&&!obj.has(gk(a,b))&&!near.has(gk(a,b))&&!keep.has(gk(a,b)));if(q)A('cartst',q[0],q[1]);}
   [FLD,island.type,stTile,island.pier]=save0;return out;}
 /* old saves lived on a square island: shift everything onto the new Long Meadow, which covers it all */
 /* islands from before 1.20: starting trees that still cover a door of a place that was never moved go to storage */
@@ -137,7 +150,7 @@ function fixIsle(s){fixBoxes(s);const v=s.v||2,v3=v<4;if(!ISLES[s.isle])s.isle='
     s.deco=s.deco.concat(starterDeco('meadow',s));const O={};for(const o of s.deco)if(!DECO[o.t].g)O[gk(o.x,o.y)]=1;for(const [x,y,t] of [[1,8,'palm'],[17,13,'palm'],[21,16,'palm'],[9,17,'palm'],[13,1,'palm'],[23,2,'palm'],[3,17,'palm'],[22,9,'cactus'],[1,14,'cactus'],[17,18,'cactus'],[14,16,'cactus'],[19,12,'cactus']])if(!O[gk(x+6+OX,y+6+OY)]&&!used.has(gk(x+6+OX,y+6+OY)))s.deco.push({t,x:x+6+OX,y:y+6+OY,f:1});s.newIsles=1;}
   else if(!s.gseed){s.gseed=1;s.deco=starterDeco(s.isle);const had=v<5&&Array.isArray(s.plots)&&s.plots.length>0;if(had)s.deco=s.deco.filter(o=>!['soil','fence','gate'].includes(o.t));fixFarm(s,had);s.dr20=1;return;}
   fixFarm(s,v<5);if(v<5){settleIsle(s,s,s.isle);for(const k in s.isles)if(ISLES[k]&&s.isles[k]&&s.isles[k].st)settleIsle(s,s.isles[k],k);s.newLand=1;}
-  clearDoors(s);}
+  clearDoors(s);if(v<6)growAgain(s,v);}
 /* every island keeps its own buildings, so you can travel back and forth without losing anything */
 function goIsle(type){if(type===S.isle)return;S.isles[S.isle]={st:S.st,deco:S.deco};const q=S.isles[type];delete S.isles[type];S.isle=type;S.st=q?q.st:freshSt(type);S.deco=q?q.deco:starterDeco(type);S.lastDoor=null;setHome(S);if(scene==='island')goIsland();save();}
 /* shows this home on screen: your own, or a friend's while you visit */
@@ -146,4 +159,4 @@ function setHome(h){HM=h;applyLayout(h);if(h===S)festTable(true);gIndex();buildI
 function isleThumb(c,type,s){const w=c.width=IW*2,h=c.height=IH*2;c.style.width=Math.min(picSize(w,150,1),picSize(w,150))+'px';const g=c.getContext('2d'),f=isleField(type),Y=ISLES[type],P0=Y.pal,im=g.createImageData(w,h),rgb=x=>{const n=parseInt(x.slice(1),16);return[n>>16,(n>>8)&255,n&255];},cs={sea:[26,119,165],sh:[95,195,205],sand:rgb(P0.sand),grass:rgb(P0.grass)};
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const q=sampleF(f,(x+0.5)*20,(y+0.5)*20),k=q<-34?cs.sea:q<0?cs.sh:q<Y.sand?cs.sand:cs.grass;im.data.set([k[0],k[1],k[2],255],(y*w+x)*4);}g.putImageData(im,0,0);
   if(Y.mount){g.fillStyle='#3d3540';g.beginPath();g.moveTo((Y.mount.x-6)*2,(Y.mount.y+1)*2);g.lineTo((Y.mount.x-1.5)*2,(Y.mount.y-6)*2);g.lineTo((Y.mount.x+1.5)*2,(Y.mount.y-6)*2);g.lineTo((Y.mount.x+6)*2,(Y.mount.y+1)*2);g.fill();g.fillStyle='#ff7b2e';g.fillRect((Y.mount.x-1.4)*2,(Y.mount.y-6.3)*2,6,3);}
-  const st=s||Y.st,col={house:'#c1443a',forge:'#59616e',stall:'#ffd166',cave:'#3a2f4d'};if(!s){g.fillStyle='#7a4e2d';g.fillRect(Y.farm[0]*2,Y.farm[1]*2,22,12);}for(const k in col)if(st[k]){g.fillStyle=col[k];{const q=sdim(k,st[k][2]);g.fillRect(st[k][0]*2,st[k][1]*2,q.w*2,q.h*2);}}g.fillStyle='#a47c52';g.fillRect(Y.pier*2-1,pierY(type)/20,3,5);}
+  const st=s||Y.st,col={house:'#c1443a',forge:'#59616e',stall:'#ffd166',cave:'#3a2f4d'};if(!s){if(!Y.wild)g.fillStyle='#7a4e2d',g.fillRect(Y.farm[0]*2,Y.farm[1]*2,22,12);}for(const k in col)if(st[k]){g.fillStyle=col[k];{const q=sdim(k,st[k][2]);g.fillRect(st[k][0]*2,st[k][1]*2,q.w*2,q.h*2);}}g.fillStyle='#a47c52';g.fillRect(Y.pier*2-1,pierY(type)/20,3,5);}

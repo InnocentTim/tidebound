@@ -20,7 +20,7 @@ const NPCLOOK={teo:{body:'m',skin:'#c68642',hair:'short',hairC:'#6b4a35',eye:'#2
 const NPC_SPR={};function npcSprites(id){return NPC_SPR[id]||(NPC_SPR[id]=heroSprites(NPCLOOK[id],null,id==='kiki'));}
 const npcState={};for(const id in NPCS)npcState[id]={x:NPC_SPOTS[NPCS[id].sched[0][1]].x,y:NPC_SPOTS[NPCS[id].sched[0][1]].y,vis:true,walk:0,face:1,moving:false};
 function npcTarget(id){const h=S.min/60,sc=NPCS[id].sched;{const f=festStand(id,h);if(f)return f;}let spot=sc[0][1];for(const [t,s] of sc)if(h>=t)spot=s;if(h<sc[0][0])spot='home';if(spot==='home')return null;const p=NPC_SPOTS[spot];return{x:p.x+(spot==='market'?MARKET_OFF[id]:0),y:p.y};}
-function updateNPCs(dt){huntTick(dt);for(const id in NPCS){const st=npcState[id],tg=npcTarget(id);if(!tg){st.vis=false;continue;}if(!st.vis){st.vis=true;st.x=tg.x;st.y=tg.y;}
+function updateNPCs(dt){huntTick(dt);if(away()){for(const id in NPCS)npcState[id].vis=false;return;}for(const id in NPCS){const st=npcState[id],tg=npcTarget(id);if(!tg){st.vis=false;continue;}if(!st.vis){st.vis=true;st.x=tg.x;st.y=tg.y;}
   const d=Math.hypot(tg.x-st.x,tg.y-st.y);st.moving=d>4;if(st.moving){const sp=Math.min(d,60*dt);const ox=st.x,oy=st.y;walkNPC(st,tg,sp);st.walk+=sp;if(Math.hypot(st.x-ox,st.y-oy)>0.05){st.fx=st.x-ox;st.fy=st.y-oy;}}
   else{st.face=P.x<st.x?-1:1;const near=dist(P,st)<120;st.fx=near?P.x-st.x:0;st.fy=near?P.y-st.y:1;}}}
 const frPts=id=>S.fr[id]||0,hearts=id=>Math.min(10,Math.floor(frPts(id)/100));
@@ -85,6 +85,7 @@ function openTalk(id){const n=FOLK[id];openPanel(n.n,b=>{
   note(b,sayBox(id,`<b>${n.n}</b> · <i>${n.role}</i><br><span class="hearts">${heartRow(id)}</span><br>${npcLine(id)}`));taleRow(b,id);
   const r=el('div','actions');const g=el('button','btn',S.gifted[id]===S.day?'🎁 Gifted today':`🎁 Give a gift${bdayOf(id)?' 🎂':''}`);g.disabled=S.gifted[id]===S.day;g.onclick=()=>openGift(id);r.appendChild(g);
   if(id==='marco'){const f=el('button','btn','🔨 Forge services');f.onclick=()=>{closePanel();openForge();};r.appendChild(f);}
+  if(id==='teo'){const f=el('button','btn','🧺 Crab pots');f.onclick=()=>teoShop();r.appendChild(f);if(!S.lost.b){const g=el('button','btn','⛵ The old boat');g.onclick=()=>openBoat();r.appendChild(g);}}
   if(id==='nana'){const f=el('button','btn','📖 Boss lore');f.onclick=()=>openLore();r.appendChild(f);const c=el('button','btn','🧭 Change path');c.onclick=()=>{closePanel();openCharacter(false);};r.appendChild(c);}
   b.appendChild(r);
   const nx=REWARDS[id]?REWARDS[id].find(x=>!S.rew[id+x.h]&&x.h>0):null;if(nx)note(b,`Next gift from ${n.n} at ❤ ${nx.h}. Talk every day and bring presents!`);
@@ -126,7 +127,7 @@ function updateFishing(dt){const F=FISHING;if(!F)return;F.t-=dt;
     F.bv+=(F.hold?-2.6:2.1)*dt;F.bv=clamp(F.bv,-1.4,1.4);F.bar+=F.bv*dt;if(F.bar<0){F.bar=0;F.bv=0;}if(F.bar>1-bh){F.bar=1-bh;F.bv=0;}
     if(Math.random()<dt*(0.6+f.diff*3))F.ft=clamp(F.fy+rnd(-0.6,0.6)*(0.4+f.diff),0.03,0.97);F.fv+=(F.ft-F.fy)*(4+f.diff*14)*dt;F.fv*=1-3*dt;F.fy=clamp(F.fy+F.fv*dt,0.02,0.98);
     const inside=F.fy>=F.bar&&F.fy<=F.bar+bh;F.prog+=(inside?0.3:-0.2*(0.6+f.diff))*dt;
-    if(F.prog>=1){F.phase='done';F.res='caught';F.t=2;F.n=pk('fish',6,1)&&Math.random()<0.25?2:1;if(F.fish==='grouper')S.caughtGrouper=true;add(F.fish,F.n);festFish(F.fish,F.n);lifeXP('fish',Math.round(7+f.diff*16));if(pk('fish',9,1)&&Math.random()<0.2){F.ex=pick(['coral','shell','pearl','fang']);add(F.ex,1);}SFX.win();S.stats.fished=(S.stats.fished||0)+1;gainXP(Math.round(5+f.diff*30));checkQuests();save();}
+    if(F.prog>=1){F.phase='done';F.res='caught';F.t=2;F.n=pk('fish',6,1)&&Math.random()<0.25?2:1;if(F.fish==='grouper')S.caughtGrouper=true;add(F.fish,F.n);festFish(F.fish,F.n);landFish();lifeXP('fish',Math.round(7+f.diff*16));if(pk('fish',9,1)&&Math.random()<0.2){F.ex=pick(['coral','shell','pearl','fang']);add(F.ex,1);}SFX.win();S.stats.fished=(S.stats.fished||0)+1;gainXP(Math.round(5+f.diff*30));checkQuests();save();}
     else if(F.prog<=0){F.phase='done';F.res='lost';F.t=1.6;SFX.hurt();}}
   else if(F.phase==='done'&&F.t<=0)FISHING=null;}
 function drawFishing(){const F=FISHING;FSTOP=null;if(!F)return;if(F.phase!=='done'){const r=26,x=W-r-16,y=H-r-18;FSTOP={x,y,r};circle(x,y,r+2.5,'#2a1508');circle(x,y,r,'#a9433a');circle(x,y,r-5,'#c65a4c');label('✕',x,y+3,17,'#fff','center',900);label('Stop',x,y+16,10,'#fff','center',800);}

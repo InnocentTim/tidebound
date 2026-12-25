@@ -98,7 +98,7 @@ function applyEl(t,el,d){if(!el||t.node||coGuest())return;const boss=t===D.boss;
   if(boss&&t.alive)elOpening(t,el);if(boss&&el===WEAK[t.kind][0]&&t.alive&&!(t.stag>0)){t.gT=time+4;t.brk=(t.brk||0)+d*0.6;if(t.brk>=t.max*0.15)stagger(t);}
   if(t.hp<=0)return;const calm=t.cmbT>time;
   if(el==='fire'){if(t.soak>0&&!calm)reaction(t,'steam',d);else if(t.chill>0&&!calm)reaction(t,'shatter',d);else{t.burnD=Math.max(t.burn>0?t.burnD:0,d*0.09);t.burn=3;t.by=HITBY||myName();}}
-  else if(el==='water'){if(t.burn>0&&!calm)reaction(t,'steam',d);else if(t.zap>0&&!calm)reaction(t,'shock',d);else{t.soak=5;t.by=HITBY||myName();}}
+  else if(el==='water'){if(t.burn>0&&!calm)reaction(t,'steam',d);else if(t.zap>0&&!calm)reaction(t,'shock',d);else if(t.chill>0&&!calm){reaction(t,'freeze',d);t.chill=0;}else{t.soak=5;t.by=HITBY||myName();}}
   else if(el==='frost'){if(t.soak>0&&!calm)reaction(t,'freeze',d);else if(t.burn>0&&!calm)reaction(t,'shatter',d);else t.chill=Math.max(t.chill||0,3);t.by=HITBY||myName();}
   else if(el==='storm'){if(t.soak>0&&!calm)reaction(t,'shock',d);else{t.zap=4;t.by=HITBY||myName();}}}
 /* enough hits with the right element break a boss's guard: the attack stops and it stands open */

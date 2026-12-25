@@ -16,7 +16,7 @@ const BIOMES={
 {const up=(c,k)=>'#'+[1,3,5].map(i=>{const v=parseInt(c.substr(i,2),16);return Math.round(v+(255-v)*k).toString(16).padStart(2,'0');}).join('');
   for(const k in BIOMES){const b=BIOMES[k],n=parseInt(b.floor.slice(1),16),l=((n>>16)*3+(n>>8&255)*6+(n&255))/2550,q=l<0.25?0.2:l<0.36?0.13:0.05;for(const f of ['floor','alt','face','lip'])b[f]=up(b[f],q);b.top=up(b.top,0.05);}}
 for(const k in BIOMES)BIOMES[k].id=k;
-function themeFor(n){const b=bossKind(n);if(b)return BIOMES[{warden:'hall',serpent:'maw',mother:'lair',keeper:'belfry',titan:'temple'}[b]];
+function themeFor(n){if(VF(n))return lostTheme(n);const b=bossKind(n);if(b)return BIOMES[{warden:'hall',serpent:'maw',mother:'lair',keeper:'belfry',titan:'temple'}[b]];
   if(n<=2)return BIOMES.moss;if(n<=4)return BIOMES.shallows;if(n<=7)return BIOMES.works;if(n<=9)return BIOMES.gardens;
   return n<16?BIOMES[n<13?'bloom':'trench']:deepTheme(n);}
 /* ---------- map ---------- */
@@ -58,12 +58,12 @@ function fillMap(n,R,th){
   for(const r of rooms){const k=r===start?1:1+Math.floor(R()*2);for(let i=0;i<k;i++){const type=th.props[Math.floor(R()*th.props.length)],rad=PROP_R[type]||24,p=edge(r,rad);if(p){const o={x:p.x,y:p.y,r:rad,type,v:Math.floor(R()*3)};D.rocks.push(o);used.push(o);}}}
   const far=rooms.filter(r=>r!==start),leaf=far.filter(r=>r!==end&&r.links.length===1);
   const nodes=(kind,c,hp)=>{for(let i=0;i<c;i++){const p=edge(far[Math.floor(R()*far.length)],18);if(p){const o={x:p.x,y:p.y,r:17,hp,max:hp,kind,hurtT:0,node:1};D.nodes.push(o);used.push(o);}}};
-  nodes('coral',2+Math.floor(R()*3),40+n*4);if(n>=6)nodes('pearl',1+Math.floor(R()*3),90+n*5);
+  if(!VF(D.floor)){nodes('coral',2+Math.floor(R()*3),40+n*4);if(n>=6)nodes('pearl',1+Math.floor(R()*3),90+n*5);}
   oreNodes(n,R,(kind,hp,x)=>{const p=edge(far[Math.floor(R()*far.length)],18);if(p){const o=Object.assign({x:p.x,y:p.y,r:17,hp,max:hp,kind,hurtT:0,node:1},x);D.nodes.push(o);used.push(o);}});
   if(leaf.length||R()<0.45){const r=leaf.length?leaf[Math.floor(R()*leaf.length)]:end,p=spot(r,16)||{x:(r.cx+0.5)*T,y:(r.cy+0.5)*T};D.chest={x:p.x,y:p.y,open:false};used.push(D.chest);}
   while(D.rocks.length&&!wayClear([D.down,...(D.chest?[D.chest]:[]),...far.map(r=>({x:(r.cx+0.5)*T,y:(r.cy+0.5)*T}))]))D.rocks.splice(Math.floor(R()*D.rocks.length),1);
   /* monsters live in the other rooms, never close to where you arrive */
-  const types=floorMobTypes(n),count=Math.round(Math.min(5+n,14)*(1+0.35*(D.k-1))),sc=mobScale(n);
+  const types=th.mobs||floorMobTypes(n),count=Math.round(Math.min(5+n,14)*(1+0.35*(D.k-1))),sc=mobScale(n);
   /* the first floors: two or three together instead of one by one */
   let pk=0,left=0,lead=null;
   for(let i=0;i<count;i++){if(left>0&&lead){let q=null;for(let t=0;t<24&&!q;t++){const a=R()*6.28,l=44+R()*34,x=lead.x+Math.cos(a)*l,y=lead.y+Math.sin(a)*l;if(!solidAt(x,y,20)&&Math.hypot(x-D.exit.x,y-D.exit.y)>400&&f[Math.floor(y/T)*D.cols+Math.floor(x/T)]>=10&&!used.some(o=>Math.hypot(x-o.x,y-o.y)<(o.r||34)+18)&&!D.mobs.some(o=>Math.hypot(x-o.x,y-o.y)<34))q={x,y};}left--;if(q){const m=makeMob(types[Math.floor(R()*types.length)],q.x,q.y,sc);m.pk=pk;D.mobs.push(m);continue;}}

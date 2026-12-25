@@ -55,8 +55,8 @@ Object.assign(ARMORS,{
   wardenplate:{n:'Warden Plate',cls:'warrior',tier:2,hp:80,guard:0.14,perk:'Take 14% less damage',cost:{scale:1,shell:8,core:2},gold:600,col:'#7b2cbf'},
   leviplate:{n:'Leviathan Plate',cls:'warrior',tier:3,hp:130,guard:0.2,perk:'Take 20% less damage',cost:{lantern:4,core:6,scale:2},gold:2200,col:'#c1121f'},
   kelprobe:{n:'Kelp Robe',cls:'mage',tier:1,hp:20,en:20,perk:'+20 max energy',cost:{gel:8,coral:4},gold:160,col:'#52b788'},
-  pearlrobe:{n:'Pearl Robe',cls:'mage',tier:2,hp:50,en:40,regen:0.2,perk:'+40 max energy · energy refills 20% faster',cost:{scale:1,pearl:3,wing:6},gold:600,col:'#e0aaff'},
-  voidrobe:{n:'Voidtide Robe',cls:'mage',tier:3,hp:85,en:60,regen:0.4,perk:'+60 max energy · energy refills 40% faster',cost:{ink:6,pearl:6,scale:2},gold:2200,col:'#5a189a'},
+  pearlrobe:{n:'Pearl Robe',cls:'mage',tier:2,hp:50,en:40,regen:0.1,perk:'+40 max energy · energy refills 10% faster',cost:{scale:1,pearl:3,wing:6},gold:600,col:'#e0aaff'},
+  voidrobe:{n:'Voidtide Robe',cls:'mage',tier:3,hp:85,en:60,regen:0.15,perk:'+60 max energy · energy refills 15% faster',cost:{ink:6,pearl:6,scale:2},gold:2200,col:'#5a189a'},
   scoutvest:{n:'Reef Scout Vest',cls:'ranger',tier:1,hp:30,move:0.05,perk:'Move 5% faster',cost:{wing:6,coral:4},gold:160,col:'#e9c46a'},
   galecloak:{n:'Gale Cloak',cls:'ranger',tier:2,hp:60,move:0.08,dash:4,perk:'Move 8% faster · Dash costs 4 less',cost:{scale:1,wing:10,fang:2},gold:600,col:'#219ebc'},
   stalker:{n:'Deep Stalker Coat',cls:'ranger',tier:3,hp:100,move:0.12,dash:6,dodge:0.12,perk:'Move 12% faster · Dash costs 6 less · 12% chance to dodge a hit',cost:{ink:4,lantern:3,fang:6},gold:2200,col:'#0b525b'}

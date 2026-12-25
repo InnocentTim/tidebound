@@ -1,7 +1,7 @@
 /* ---------- the Reef Titan: a boss for a group. It is no floor on the way down, you go to it from the Grotto entrance ----------
    It wears a shield that only one reaction can break: Steam, Freeze, Shock or Shatter. When it breaks, the Titan is open for a while, then it puts on another one.
    If nobody makes the right reaction for a while, it heals. Four wells in the hall lend their element to your weapon, so every path can take part, also alone. */
-const RAIDF=995,flName=n=>n===RAIDF?'Sunken Temple':'B'+n;
+const RAIDF=995,flName=n=>n===RAIDF?'Sunken Temple':VF(n)?`Fire Mountain, level ${vLvl(n)}`:'B'+n;
 const TIT={open:8,wait:13,heal:0.011,wells:[['fire',9,3.4],['water',17,3.4],['frost',9,11.6],['storm',17,11.6]]};
 const raidOk=()=>!!(S.mem.serpent&&S.mem.serpent.wins>0);
 Object.assign(MOBN,{titan:'Reef Titan'});
@@ -19,7 +19,7 @@ BIOMES.temple=Object.assign({},BIOMES.belfry,{name:'Sunken Temple',floor:'#4a7f7
 const shNow=b=>b&&b.shk>=0?RK[b.shk]:null;
 /* how many right reactions a shield takes */
 const shNeed=()=>1+Math.max(1,Math.min(4,(D&&D.party)||1));
-function makeTitan(){const m=S.mem.titan||{};return{kind:'titan',x:18*T,y:7.5*T,r:46,hp:Math.round(11000*(1+0.05*Math.min(m.wins||0,3))),max:Math.round(11000*(1+0.05*Math.min(m.wins||0,3))),dm:1.2,atkT:2.6,atk:null,stance:null,stanceT:99,learned:[],speech:null,hurtT:0,contactCd:0,feared:false,enraged:false,alive:true,shk:Math.floor((D.seed/7)%4),shp:1,noT:0,heal:false};}
+function makeTitan(){const m=S.mem.titan||{};return{kind:'titan',x:18*T,y:7.5*T,r:46,hp:Math.round(26000*(1+0.05*Math.min(m.wins||0,3))),max:Math.round(26000*(1+0.05*Math.min(m.wins||0,3))),dm:1.2,atkT:2.6,atk:null,stance:null,stanceT:99,learned:[],speech:null,hurtT:0,contactCd:0,feared:false,enraged:false,alive:true,shk:Math.floor((D.seed/7)%4),shp:1,noT:0,heal:false};}
 function setWells(){D.wells=TIT.wells.map(([el,x,y])=>({el,x:x*T,y:y*T,on:0}));}
 /* the leader counts. Called for every reaction on the Titan */
 function shieldHit(b,r){if(b.stag>0||b.shk<0)return;if(RK[b.shk]!==r){if(!(b.wrT>time)){b.wrT=time+2.5;comboTxt({x:b.x,y:b.y-26,r:b.r},`It takes ${REACT[RK[b.shk]].n.toUpperCase()}`,'#ced4da');}return;}

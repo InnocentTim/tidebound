@@ -5,7 +5,7 @@
      they have; everyone else runs the same monsters locally and is corrected ten times a second. Dodging is judged on your own
      screen, so it stays fair with a slow connection. If the leader leaves, the next player takes over.
    Everything that arrives from others is checked before use. */
-const BUILD='1.31',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
+const BUILD='1.32',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
 const EMOTES=['👋','❤️','😂','👍','❗','🍲'];
 const E36=(v,w)=>clamp(Math.round(v)||0,0,Math.pow(36,w)-1).toString(36).padStart(w,'0'),D36=(s,i,w)=>{const n=parseInt(s.substr(i,w),36);return isFinite(n)?n:0;};
 const num=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d;
@@ -15,7 +15,7 @@ const mates=()=>{const a=[];if(CO.run)for(const o of CO.peers.values())if(o.inn=
 const mateUp=()=>mates().filter(o=>o.hp>0);
 const coGuest=()=>!!CO.run&&!CO.lead&&scene==='dungeon';
 const coBusy=()=>scene==='dungeon'&&!!CO.run&&mates().length>0;/* the world cannot pause while others are playing */
-const homeId=()=>CO.visit||CO.id;
+const homeId=()=>away()?LAND.isle:CO.visit||CO.id;/* everybody who travels to a wild island meets there */
 const here=()=>[...CO.peers.values()].filter(o=>o.at===homeId());
 const homeName=()=>{const o=CO.peers.get(CO.visit);return o?o.nm:'Friend';};
 /* who a monster goes for: the nearest player who is still standing */
@@ -62,7 +62,7 @@ function coChunk(){const ask=[...CO.peers.values()].filter(o=>o.want&&o.want[0]=
 function coVisit(id){const o=CO.peers.get(id);if(!o)return;if(o.old){toast(`${o.nm} plays another version. Both reload the game and try again.`);return;}if(!o.open){toast(`${o.nm} is not taking visitors right now.`);return;}
   if(scene==='dungeon'){toast('Leave the Grotto first.');return;}if(buildMode)endBuild();CO.going=id;CO.want=[id,''];CO.parts={v:''};CO.goT=20;toast(`Sailing to ${o.nm}'s island...`);}
 function coReceive(o,dt){const l=o.il;if(CO.going){CO.goT-=dt;if(CO.goT<=0){CO.going=null;CO.want=null;toast('No answer. Is the game open on their screen?');return;}}
-  if(!l||typeof l.v!=='string')return;if(l.v!==CO.parts.v&&l.v!==CO.want[1])CO.parts={v:l.v,n:0,a:[]};if(typeof l.d!=='string'||l.v!==CO.parts.v||CO.parts.done)return;const n=Math.round(num(l.n,1,16,1));CO.parts.n=n;CO.parts.a[Math.round(num(l.i,0,15,0))]=l.d.slice(0,1400);
+  if(!l||typeof l.v!=='string')return;if(l.v!==CO.parts.v&&l.v!==CO.want[1])CO.parts={v:l.v,n:0,a:[]};if(typeof l.d!=='string'||l.v!==CO.parts.v||CO.parts.done)return;const n=Math.round(num(l.n,1,24,1));CO.parts.n=n;CO.parts.a[Math.round(num(l.i,0,23,0))]=l.d.slice(0,1400);
   for(let i=0;i<n;i++)if(CO.parts.a[i]===undefined)return;const h=isleFrom(CO.parts.a.slice(0,n).join(''),o);CO.parts.done=1;if(!h){return;}CO.want=[o.id,l.v];coShow(h,o);}
 function isleFrom(c,o){try{const a=c.split('|'),q=JSON.parse(a[0]);if(!ISLES[q[0]])return null;const h={isle:q[0],st:{},mk:!!q[4],deco:[],name:o.nm,sea:Math.round(num(q[5],0,3,1))};
     for(const k in ST){const p=q[1]&&q[1][k];if(Array.isArray(p)){const r=Math.round(num(p[2],0,3,0)),d=sdim(k,r);h.st[k]=[Math.round(num(p[0],0,IW-d.w,1)),Math.round(num(p[1],0,IH-d.h,1))];if(r)h.st[k].push(r);}else h.st[k]=ST[k].store?null:ISLES[h.isle].st[k].slice();}
@@ -73,6 +73,8 @@ function isleFrom(c,o){try{const a=c.split('|'),q=JSON.parse(a[0]);if(!ISLES[q[0
     for(const p of h.deco.filter(p=>p.big!==undefined))for(const q of h.deco)if(q.t==='soil'&&q.c===p.c&&(q.x===p.x||q.x===p.x+1)&&(q.y===p.y||q.y===p.y+1))q.big=p.big;
     return h;}catch(e){return null;}}
 function coShow(h,o){const first=CO.visit!==o.id;if(first)CO.hq=[];else for(const q of CO.hq)helpLocal(h,q[1],q[2]);CO.visit=o.id;CO.going=null;if(scene==='dungeon'){CO.isl=h;return;}if(first&&scene!=='island')goIsland();setHome(h);if(first){closePanel();goIsland({x:island.pier.x,y:island.pier.y-34});SFX.portal();showBanner(`${o.nm.toUpperCase()}'S ISLAND`,'You are visiting. Shop, cook, forge and dive as usual.','#90e0ef');}else pushAllOut();updateTopbar();}
+/* who travels on to a wild island is no guest any more: news from the island they came from must not pull them back */
+function coAshore(){CO.visit=CO.want=CO.going=CO.isl=null;CO.hq=[];}
 function coLeaveVisit(msg){CO.visit=null;CO.hq=[];CO.want=null;CO.going=null;CO.isl=null;setHome(S);if(scene==='island')goIsland();updateTopbar();if(msg)toast(msg);}
 
 /* ---------- the Grotto together ---------- */
@@ -142,7 +144,7 @@ function coRun(dt){if(scene!=='dungeon'||!D){coLeave();return;}
 /* instead of losing: wait for a teammate */
 function coDown(src){if(!coBusy()||!mateUp().length||P.down>0)return P.down>0;P.down=10;P.dnT=0;P.hp=0;P.lastHitBy=src;P.moving=false;SFX.die();S.stats.deaths++;toast('You are down! A teammate next to you gets you up faster.');return true;}
 /* a friend on the same island goes in: ask to come along */
-function coInvite(){for(const o of CO.peers.values()){if(!o.inn||o.old||CO.invited[o.inn]||o.at!==homeId())continue;if(scene!=='island'||dead||FISHING||buildMode||paused)continue;CO.invited[o.inn]=1;const id=o.id;openPanel('Dive together?',b=>{note(b,`<b>${esc(o.nm)}</b> went into the Grotto, <b>${flName(o.fl)}</b>. Come along? Monsters get tougher with every player, and everyone gets their own loot.`);const r=el('div','actions');const n=el('button','btn ghost','Not now');n.onclick=closePanel;const y=el('button','btn big','⚔️ Join');y.style.flex='1';y.onclick=()=>{closePanel();coJoin(id);};r.appendChild(n);r.appendChild(y);b.appendChild(r);});return;}}
+function coInvite(){for(const o of CO.peers.values()){if(!o.inn||o.old||CO.invited[o.inn]||o.at!==homeId())continue;if(scene!=='island'||dead||FISHING||buildMode||paused)continue;CO.invited[o.inn]=1;const id=o.id;openPanel('Dive together?',b=>{note(b,`<b>${esc(o.nm)}</b> went down to <b>${flName(o.fl)}</b>. Come along? Monsters get tougher with every player, and everyone gets their own loot.`);const r=el('div','actions');const n=el('button','btn ghost','Not now');n.onclick=closePanel;const y=el('button','btn big','⚔️ Join');y.style.flex='1';y.onclick=()=>{closePanel();coJoin(id);};r.appendChild(n);r.appendChild(y);b.appendChild(r);});return;}}
 
 /* ---------- drawing the others ---------- */
 function coSkill(s,a){if(CO.room)CO.sk=[++CO.skn,SKK.indexOf(s),+a.toFixed(2),Math.round(P.x),Math.round(P.y)];}
@@ -177,7 +179,7 @@ function openFriends(){openPanel('Friends',b=>{
   if(L.length){const g=el('div','chips');EMOTES.forEach((e,i)=>{const q=el('button','chip',e);q.style.fontSize='22px';q.onclick=()=>{coEmote(i);closePanel();};g.appendChild(q);});b.appendChild(g);b.appendChild(el('div','sh','Online now'));}
   else note(b,GRP?'Nobody else is online right now. Friends show up here as soon as they play too.':'Nobody else is online right now. Friends show up here as soon as they open the game from the same link. The owner of the game invites them here:');if(!GRP){const r=el('div','actions');r.innerHTML='<claude-share></claude-share>';b.appendChild(r);}
   for(const o of L){const bt=[],same=CO.run&&o.inn===CO.run.id;if(o.inn&&!same&&scene!=='dungeon')bt.push({l:`Join ${flName(o.fl)}`,f:()=>{closePanel();coJoin(o.id);}});if(scene!=='dungeon'&&CO.visit!==o.id&&!o.inn)bt.push({l:'Visit',cls:'alt',off:o.open?'':'Closed now',f:()=>{closePanel();coVisit(o.id);}});
-    const w=o.inn?`In the Grotto, ${flName(o.fl)}`:o.at===o.id||!o.at?(o.sc==='house'?'At home, inside':'On their own island'):o.at===CO.id?'Visiting you':'Visiting a friend';row(b,{icon:CLASSES[o.cls].e,title:`${esc(o.nm)}${o.me?' (your other device)':''}`,sub:`${CLASSES[o.cls].n} · Level ${o.lv} · ${w}${o.open?'':' · no visitors'}${o.old?' · needs to reload the game':''}`,btns:bt});}
+    const w=o.inn?`Fighting, ${flName(o.fl)}`:o.at&&ISLES[o.at]&&ISLES[o.at].wild?`${o.at==='lost'?'On':'In the'} ${ISLES[o.at].n}`:o.at===o.id||!o.at?(o.sc==='house'?'At home, inside':'On their own island'):o.at===CO.id?'Visiting you':'Visiting a friend';row(b,{icon:CLASSES[o.cls].e,title:`${esc(o.nm)}${o.me?' (your other device)':''}`,sub:`${CLASSES[o.cls].n} · Level ${o.lv} · ${w}${o.open?'':' · no visitors'}${o.old?' · needs to reload the game':''}`,btns:bt});}
   b.appendChild(el('div','sh','Your island'));row(b,{icon:CO.open?'🔓':'🔒',title:CO.open?'Friends may visit':'Closed to visitors',sub:'Visitors can look around, shop, cook and dive. They cannot move or take anything.',btns:[{l:CO.open?'Close':'Open',cls:'alt',f:()=>{CO.open=!CO.open;store.set('tb_visits',CO.open);openFriends();}}]});
   row(b,{icon:'🤝',title:CO.help?'Friends may help on your farm':'Only you work on your farm',sub:'A visitor can water and harvest. Everything they pick goes into your bag.',btns:[{l:CO.help?'Turn off':'Turn on',cls:'alt',f:()=>{CO.help=!CO.help;store.set('tb_help',CO.help);openFriends();}}]});
   note(b,`Go into the Grotto while a friend is on the same island and they are asked to join, up to ${MAXP} players. Cook in the kitchen while friends are on the island and everyone gets the bonus. Tap the map in the Grotto to show your group a spot. Monsters get more health and hit harder with each player. If you go down, you get back up as long as a teammate stands.`);if(GRP)grpLeave(b);},openFriends);}

@@ -4,10 +4,10 @@ const DAYRATE=1.5,LATE=1560;
 const clockRate=()=>fighting||(scene==='dungeon'&&D&&D.boss&&D.boss.alive)||(CO.run&&scene==='dungeon')?0:scene==='dungeon'?0.5:1;
 function clockTick(dt){const a=S.min,k=clockRate();S.min+=dt*DAYRATE*k;if(S.no2){if(S.min>=1800)newDay(false);return;}
   const at=m=>a<m&&S.min>=m;if(at(1440)){toast('🌙 It is midnight. At 2am you fall asleep wherever you are.');tone(392,0.3,'sine',0.05,0);tone(330,0.4,'sine',0.05,0,0.3);}if(at(1500))toast(scene==='dungeon'?'🥱 1am. Finish up and take a blue portal home.':'🥱 1am. You can hardly keep your eyes open. Time for bed.');if(at(1540))toast('😴 Almost 2am! Get to a bed.');
-  if(S.min>=LATE){if(HM!==S||sleepFade>0||P.hp<=0||dead){S.min=LATE-0.01;return;}passOut();}}
+  if(S.min>=LATE){if(HM!==S&&!away()||sleepFade>0||P.hp<=0||dead){S.min=LATE-0.01;return;}passOut();}}
 /* 2am: somebody carries you home. It costs a little gold, and you start the day tired */
 function passOut(){const lost=Math.min(1000,Math.floor(S.gold*0.1)),deep=scene==='dungeon'&&D?D.floor:0;S.gold-=lost;if(FISHING)fishStop();handOff();fighting=false;SFX.sleep();sleepFade=2.4;S.min=LATE-0.01;S.stats.late=(S.stats.late||0)+1;
-  setTimeout(()=>{newDay(false);P.buff=null;P.en=Math.round(maxEn()/2);P.hp=Math.max(P.hp,Math.round(maxHp()/2));P.inv=1.5;toHome(true);const who=deep?'Marco':'Teo';logIt('😴',`You fell asleep at 2am${deep?` on B${deep}`:''}. ${who} carried you home.`);
+  setTimeout(()=>{landOff();newDay(false);P.buff=null;P.en=Math.round(maxEn()/2);P.hp=Math.max(P.hp,Math.round(maxHp()/2));P.inv=1.5;toHome(true);const who=deep?'Marco':'Teo';logIt('😴',`You fell asleep at 2am${deep?` in ${flName(deep)}`:''}. ${who} carried you home.`);
     showBanner('YOU FELL ASLEEP',`${who} carried you home${lost?` · -${lost}g`:''} · half energy`,'#cdb4db');toast('In bed before 2am you wake up rested, with everything on the field and the anvil 10 minutes further.');save();},900);}
 
 /* ---------- the house you wake up in ---------- */
@@ -32,7 +32,7 @@ function openWake(){openPanel('Where you wake up',b=>{note(b,'You come back here
   if(!l.length)note(b,'You have no house yet. Until then you wake up by your field.');note(b,'You can move the house or the bed later. The place goes along.');},openWake);}
 /* from the bar under a picked house */
 function wakeHouse(h){const b=houseBed(h);wakeSet(b||h.walls.find(w=>w.t==='hdoor')||h.walls[0]);toast('You wake up in this house from now on.');}
-const nearBed=()=>scene==='island'?S.deco.find(o=>DECO[o.t].sleep&&dist(P,{x:(o.x+dd(o).w/2)*T,y:(o.y+dd(o).h/2)*T})<70):null;
+const nearBed=()=>scene==='island'?HM!==S?null:S.deco.find(o=>DECO[o.t].sleep&&dist(P,{x:(o.x+dd(o).w/2)*T,y:(o.y+dd(o).h/2)*T})<70):null;
 
 /* ---------- what bosses and the market give ---------- */
 /* a boss you have beaten can be fought again straight from the stairs, once a day each */

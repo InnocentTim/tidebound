@@ -44,10 +44,10 @@ function fixFarm(s,old){for(const h of [s,...Object.values(s.isles||{})])if(h&&h
 /* the tide rose less than people feared: every island is bigger from 1.13 on. Old things keep their place on the map */
 function growIsle(h,type){if(!h||!h.deco||!ISLES[type])return;for(const o of h.deco){o.x+=OX;o.y+=OY;}for(const k in h.st||{})if(Array.isArray(h.st[k])){h.st[k][0]+=OX;h.st[k][1]+=OY;}}
 /* after everything found its place: water plants that ended up on land go back in the bag of the builder, and the new shore gets its trees */
-function settleIsle(s,h,type,own){const f=isleField(type),f0=isleField0(type),Y=ISLES[type],obj=new Set(),R=rand(Y.seed*17+3);
-  h.deco=h.deco.filter(o=>{const d=DECO[o.t];if(d.on&&!d.bridge&&sampleF(f,(o.x+0.5)*T,(o.y+0.5)*T)>22&&!h.deco.some(q=>q.t==='pond'&&q.x===o.x&&q.y===o.y)){if(!o.f)s.gold+=d.p;return false;}return true;});
+function settleIsle(s,h,type,own,F0){const f=isleField(type),f0=F0||isleField0(type),Y=ISLES[type],obj=new Set(),R=rand(Y.seed*17+3);
+  h.deco=h.deco.filter(o=>{const d=DECO[o.t];if(d.on&&!d.bridge&&sampleF(f,(o.x+0.5)*T,(o.y+0.5)*T)>22&&!h.deco.some(q=>q.t==='pond'&&q.x===o.x&&q.y===o.y)){if(!o.f||o.nw){s.bulbs=s.bulbs||{};const n=o.t+vk(o.v);s.bulbs[n]=(s.bulbs[n]||0)+1;}return false;}return true;});
   for(const o of h.deco){const d=dd(o);for(let j=0;j<d.h;j++)for(let i=0;i<d.w;i++)obj.add(gk(o.x+i,o.y+j));}for(const k in ST)if(h.st&&h.st[k]){const q=sdim(k,h.st[k][2]);for(let j=-1;j<=q.h;j++)for(let i=-1;i<=q.w;i++)obj.add(gk(h.st[k][0]+i,h.st[k][1]+j));}
-  const px=Math.floor(Y.pier),py0=Math.floor(pierY0(type)/T),py1=Math.floor(pierY(type)/T);for(let y=py0-1;y<py1;y++){for(let i=-1;i<=1;i++)obj.add(gk(px+i,y));if(!h.deco.some(o=>o.x===px&&o.y===y))h.deco.push({t:'dirt',x:px,y,f:1});}
+  const px=Math.floor(Y.pier),py0=Math.floor(pierY0(type,F0)/T),py1=Math.floor(pierY(type)/T);for(let y=py0-1;y<py1;y++){for(let i=-1;i<=1;i++)obj.add(gk(px+i,y));if(!h.deco.some(o=>o.x===px&&o.y===y))h.deco.push({t:'dirt',x:px,y,f:1});}
   let c=0;for(let k=0;k<9000&&c<Y.trees*1.5;k++){const x=1+Math.floor(R()*(IW-2)),y=1+Math.floor(R()*(IH-2)),X=(x+0.5)*T,Z=(y+0.5)*T,q=sampleF(f,X,Z);if(q<34||sampleF(f0,X,Z)>10||(q>200&&R()<0.8)||obj.has(gk(x,y))||obj.has(gk(x,y-1))||obj.has(gk(x-1,y)))continue;const m=Y.mount;if(m&&Math.hypot((x-m.x)/(m.rx+1),(y-m.y)/(m.ry+1))<1)continue;obj.add(gk(x,y));h.deco.push({t:Y.coast[Math.floor(R()*Y.coast.length)],x,y,f:1});c++;}}
 /* ---------- what you see ---------- */
 const WETV=new WeakMap();
