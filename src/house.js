@@ -22,10 +22,11 @@ const houseAt=(x,y)=>{const k=gk(Math.floor(x/T),Math.floor(y/T));return ROOMAT.
 const inHouse=()=>scene==='island'?houseAt(P.x,P.y):null;
 /* when is a roof out of the way? Always while you build or stand inside, and as you like it otherwise: when you come near (as it comes), never, or always */
 const roofMode=()=>UIP.roof||'near';let ROOFSEE={k:'',t:0};
-function roofOff(h,me){if(h.rs===5)return true;if(ROOFSEE.k===h.sh&&time<ROOFSEE.t)return false;if(me||buildMode)return true;const m=roofMode();if(m==='off')return true;if(m==='on')return false;const x=Math.max(h.x0*T-P.x,0,P.x-(h.x1+1)*T),y=Math.max(h.y0*T-P.y,0,P.y-(h.y1+1)*T);return Math.hypot(x,y)<(h.ro>0.5?T*2.8:T*2.1);}
+function roofOff(h,me){if(h.rs===5)return true;if(EYE===2)return false;if(ROOFSEE.k===h.sh&&time<ROOFSEE.t)return false;if(me||buildMode)return true;const m=roofMode();if(m==='off')return true;if(m==='on')return false;const x=Math.max(h.x0*T-P.x,0,P.x-(h.x1+1)*T),y=Math.max(h.y0*T-P.y,0,P.y-(h.y1+1)*T);return Math.hypot(x,y)<(h.ro>0.5?T*2.8:T*2.1);}
 let doorV=new Map();
-function houseTick(dt){if(scene!=='island'||!started)return;findHouses();const me=inHouse();for(const h of HOUSES){const t=buildMode||h===me?1:0,u=roofOff(h,h===me)?1:0;h.a+=clamp(t-h.a,-dt*5,dt*5);h.ro+=clamp(u-h.ro,-dt*5,dt*5);}
-  for(const o of HM.deco)if(o.t==='hdoor'){const d=Math.hypot(P.x-(o.x+0.5)*T,P.y-(o.y+0.5)*T)<44;if(d!==!!doorV.get(o)){doorV.set(o,d);if(d&&!buildMode&&!paused)SFX.door();}}}
+function houseTick(dt){if(scene!=='island'||!started)return;findHouses();const me=inHouse();for(const h of HOUSES){const t=(buildMode||h===me)&&EYE!==2?1:0,u=roofOff(h,h===me)?1:0;h.a+=clamp(t-h.a,-dt*5,dt*5);h.ro+=clamp(u-h.ro,-dt*5,dt*5);}
+  for(const o of HM.deco)if(o.t==='hdoor'){const d=Math.hypot(P.x-(o.x+0.5)*T,P.y-(o.y+0.5)*T)<44;if(d!==!!doorV.get(o)){doorV.set(o,d);if(d&&!buildMode&&!paused)SFX.door();}}
+  insideTick(dt,me);}
 
 /* ---------- drawing one piece of wall ---------- */
 /* q: k 0 wall, 1 window, 2 door · v colour · m neighbours (1 right, 2 left, 4 up, 8 down) · in: the south side is a room · hh/hv heights · nd: height of the piece below · open, lit */
@@ -60,7 +61,7 @@ function drawWall(o,a){findHouses();const u=wallN(o.x,o.y-1),d=wallN(o.x,o.y+1),
   const q={k,v:o.v||0,m,hh,hv,nd,in:inn,open,lit},key=[k,q.v,m,hh,hv,nd,+inn,+open,+lit].join();const A=wallArts[key]||(wallArts[key]=art(72,121,g=>{g.translate(0,-10);wallDraw(g,q);},true));
   const x=(o.x+0.5)*T,y=(o.y+1)*T;cx.globalAlpha=a||(!h&&behind(x,y,60,90)?0.5:1);drawArt(A,x,y+10);cx.globalAlpha=1;}
 /* the walls of a house hide you when you walk behind it */
-function houseEnts(ents){findHouses();for(const h of HOUSES){const w=(h.x1-h.x0+1)*T,x=h.x0*T+w/2,yb=(h.y1+1)*T;if(x+w<camX-80||x-w>camX+W/zoom+80||yb<camY-60||h.y0*T-240>camY+H/zoom)continue;if(h.ro<1)ents.push({y:yb-7,d:()=>{drawRoof(h);doorSigns(h);}});}}
+function houseEnts(ents){findHouses();if(VIN)return;for(const h of HOUSES){const w=(h.x1-h.x0+1)*T,x=h.x0*T+w/2,yb=(h.y1+1)*T;if(x+w<camX-80||x-w>camX+W/zoom+80||yb<camY-60||h.y0*T-240>camY+H/zoom)continue;if(h.ro<1)ents.push({y:yb-7,d:()=>{drawRoof(h);doorSigns(h);}});}}
 
 /* ---------- the roof: a height for every pixel, then a covering on top ---------- */
 const ROOFS_=[['hip','Four sides'],['long','Long gable'],['front','Front gable'],['round','Round'],['flat','Flat'],['none','No roof']],ROOFM=[['tile','Shingles'],['thatch','Thatch'],['clay','Clay tiles'],['plank','Planks'],['glass','Glass']];
@@ -94,7 +95,7 @@ function drawRoof(h){const r=roofArt(h),hid=P.x>r.x-6&&P.x<r.x+r.c.width*PS+6&&P
   cx.globalAlpha=1;}
 /* where the doors are, shown on top of the roof: a small lantern board with an arrow to the side the door is on */
 const signPic=k=>iart('dsign'+k,30,34,g=>{box(g,'#6b4a2f',-2,-10,4,10);box(g,'#5c3a1a',-12,-31,24,22);box(g,'#c98f5b',-10,-29,20,18);g.save();g.translate(0,-20);g.rotate(k*Math.PI/2);poly(g,'#fff3d6',-3,-6,3,-6,3,1,7,1,0,8,-7,1,-3,1);g.restore();});
-function doorSigns(h){if(buildMode||h.ro>0.5)return;const r=h.roof;for(const o of h.walls){if(o.t!=='hdoor')continue;const f=(i,j)=>{const k=gk(o.x+i,o.y+j);return!ROOMAT.has(k)&&!HWALL.has(k);},k=f(0,1)?0:f(-1,0)?1:f(0,-1)?2:f(1,0)?3:-1;if(k<0)continue;const x=(o.x+0.5)*T,y=(o.y+0.6)*T;if(k===0){/* the front door: a lit lamp on each side of the way in */const n=dayInfo().night;if(n>0.2)for(const s of [-1,1]){cx.globalAlpha=0.8*(1-h.ro);circle(x+s*21,y-30,3,'#ffe9a8');}cx.globalAlpha=1;continue;}
+function doorSigns(h){if(buildMode||VIN||h.ro>0.5)return;const r=h.roof;for(const o of h.walls){if(o.t!=='hdoor')continue;const f=(i,j)=>{const k=gk(o.x+i,o.y+j);return!ROOMAT.has(k)&&!HWALL.has(k);},k=f(0,1)?0:f(-1,0)?1:f(0,-1)?2:f(1,0)?3:-1;if(k<0)continue;const x=(o.x+0.5)*T,y=(o.y+0.6)*T;if(k===0){/* the front door: a lit lamp on each side of the way in */const n=dayInfo().night;if(n>0.2)for(const s of [-1,1]){cx.globalAlpha=0.8*(1-h.ro);circle(x+s*21,y-30,3,'#ffe9a8');}cx.globalAlpha=1;continue;}
     cx.globalAlpha=1-h.ro;drawArt(signPic(k),x+(k===1?6:k===3?-6:0),y-(r?r.ht(x,y):60)+12-[0,PS][beat(2,1.5)]);cx.globalAlpha=1;}}
 /* ---------- choosing a roof: it belongs to the whole house ---------- */
 function roofSet(sh,k,v){findHouses();const h=HOUSES.find(q=>q.sh===sh);if(!h)return;for(const w of h.walls){if(k==='rc')w.rc=v;else if(v)w[k]=v;else delete w[k];if(w.rc===undefined)w.rc=h.rc;}houseV=-1;findHouses();SFX.click();save();}

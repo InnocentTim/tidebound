@@ -332,7 +332,8 @@ function updateMob(m,dt){
 /* ---------- interactions ---------- */
 /* the main places you can use from here, the nearest one. When a loose piece stands beside one, the nearest wins, and the quest you follow wins a tie */
 function mainAct(){const I=island;let b=null;const see=(k,x,y,r)=>{const d=dist(P,{x,y});if(d<r&&(!b||d<b.d))b={k,d};};see('forge',I.forge.x+I.forge.w/2,I.forge.y+I.forge.h+10,66);see('bin',I.bin.x,I.bin.y+24,44);see('stall',I.stall.x,I.stall.y+18,58);see('cave',I.cave.x,I.cave.y+58,54);return b;}
-function getAct(){
+function getAct(){const a=getAct1();return actInside(a)?a:null;}
+function getAct1(){
   if(P.hp<=0||dead||buildMode)return null;if(handOn())return{hand:1,l:HAND.er?'Pick up':'Place',f:handAct};
   if(scene==='island'){
     const guest=HM!==S;if(!guest||coHelpOK()){const b=bedAct(guest);if(b)return b;}

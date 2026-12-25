@@ -5,7 +5,7 @@
      they have; everyone else runs the same monsters locally and is corrected ten times a second. Dodging is judged on your own
      screen, so it stays fair with a slow connection. If the leader leaves, the next player takes over.
    Everything that arrives from others is checked before use. */
-const BUILD='1.25.1',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
+const BUILD='1.26',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
 const EMOTES=['👋','❤️','😂','👍','❗','🍲'];
 const E36=(v,w)=>clamp(Math.round(v)||0,0,Math.pow(36,w)-1).toString(36).padStart(w,'0'),D36=(s,i,w)=>{const n=parseInt(s.substr(i,w),36);return isFinite(n)?n:0;};
 const num=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d;
@@ -159,10 +159,10 @@ function friendSkill(o,s,a,x,y){const w=o.wp?WEAPONS[o.wp]:WEAPONS[S.weapon],col
   else if(s==='trap')D.zones.push({type:'trap',x,y:y+4,r:62,t:8,arm:0.4,fr:1});else if(s==='arain')D.zones.push({type:'arain',x:x+Math.cos(a)*150,y:y+Math.sin(a)*150,r:88,t:2.1,tick:9,fr:1});}
 function friendZone(s,x,y,a){const e=targets().filter(t=>!t.node&&Math.hypot(t.x-x,t.y-y)<340).sort((p,q)=>Math.hypot(p.x-x,p.y-y)-Math.hypot(q.x-x,q.y-y))[0],q=e||{x:x+Math.cos(a)*130,y:y+Math.sin(a)*130};zone({type:s,x:q.x,y:q.y,r:{pool:130,geyser:74,boil:84,snare:86}[s],t:{pool:1.7,geyser:0.55,boil:4,snare:2}[s],fr:1});}
 function friendProj(p){if(p.thru?false:targets().some(t=>dist(p,t)<p.r+t.r))p.life=0;if(solidAt(p.x,p.y,3))p.life=0;if(p.life<=0){if(p.boom)boom(p.x,p.y,p.boom,'76,201,240');else emit(p.x,p.y,4,p.col,90,0.3,3);}}
-function coEnts(ents){if(!CO.room||scene==='house')return;for(const o of CO.peers.values())if(o.spr&&coSame(o)&&(scene!=='dungeon'||live(o)))ents.push({y:o.y,d:()=>drawMate(o)});}
+function coEnts(ents){if(!CO.room||scene==='house')return;for(const o of CO.peers.values())if(o.spr&&coSame(o)&&inSpot(o.x,o.y)&&(scene!=='dungeon'||live(o)))ents.push({y:o.y,d:()=>drawMate(o)});}
 function drawMate(o){const l=o.fx<0,fr=o.mv?beat(4,10):beat(2,1.6,1)?5:4,img=sprOf(o.spr,o,fr),down=scene==='dungeon'&&o.hp<=0;shadow(o.x,o.y+5,15,5);
   if(down){drawLying(o.spr.r[4],o.x,o.y,l?-1:1);label('HELP!',o.x,o.y-30,12,'#ff8fab','center',800);}
-  else{putSpr(img,o.x,o.y+9);const w=o.wp&&WEAPONS[o.wp];if(w&&w.look)drawClassWeapon(w,o.x+(l?-14:14),o.y-17,l?-1:1,0);if(o.sh){cx.strokeStyle='rgba(255,143,171,0.7)';cx.lineWidth=3;cx.beginPath();cx.arc(o.x,o.y-26,40,0,7);cx.stroke();}}
+  else{const w=o.wp&&WEAPONS[o.wp],rest=w&&w.hands===2,arm=()=>{if(w&&w.look)drawClassWeapon(w,o.x+(l?-1:1)*(rest?18:14),o.y-17,l?-1:1,0);};if(rest)arm();putSpr(img,o.x,o.y+9);if(!rest)arm();if(o.sh){cx.strokeStyle='rgba(255,143,171,0.7)';cx.lineWidth=3;cx.beginPath();cx.arc(o.x,o.y-26,40,0,7);cx.stroke();}}
   nameTag(o.nm,o.x,o.y+17,'#ffe9a8',2);if(o.emT>0){label(o.emo,o.x,o.y-88-Math.sin(time*6)*3,24,'#fff');}}
 function drawSelfCo(){if(CO.emT>0){CO.emT-=0.016;label(EMOTES[CO.em[1]],P.x,P.y-88-Math.sin(time*6)*3,24,'#fff');}if(P.down>0){label(`${Math.ceil(P.down/(P.helped?3:1))}`,P.x,P.y-34,22,'#ffd166','center',900);}}
 /* health of your teammates */

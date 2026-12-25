@@ -30,7 +30,7 @@ function mirX(x,y,w){const b=mirAxis(x,y);if(!b)return null;const q=b[0]+b[2]-x-
 function mirrored(f){const r=gRot;gRot=mirR(r);MIRR++;try{return f();}finally{gRot=r;MIRR--;}}
 /* the partner of the large piece that is still being moved */
 function oneMir(e){if(!gMir||!buildMode||!e||e.t[0]==='%'||!DECO[e.t])return null;const x=mirX(e.x,e.y,pdim(e).w);return x===null?null:{...e,x,r:mirR(e.r),mr:1};}
-function gAsk(x,y,quiet,first){const ok=gAsk1(x,y,quiet,first);if(!ok||!gMir||!buildMode||!mirCan())return ok;const d=gDef();if(twoStep()&&d.w*d.h>1)return ok;const q=mirX(x,y,d.w);if(q!==null)mirrored(()=>gAsk1(q,y,!twoStep()&&quiet,false));else if(first&&!mirAxis(x,y))gSay('Both sides needs a house to mirror on: there is none close by.');return ok;}
+function gAsk(x,y,quiet,first){if(VIN&&!inTile(x,y))insWide(true);const ok=gAsk1(x,y,quiet,first);if(!ok||!gMir||!buildMode||!mirCan())return ok;const d=gDef();if(twoStep()&&d.w*d.h>1)return ok;const q=mirX(x,y,d.w);if(q!==null)mirrored(()=>gAsk1(q,y,!twoStep()&&quiet,false));else if(first&&!mirAxis(x,y))gSay('Both sides needs a house to mirror on: there is none close by.');return ok;}
 function mirToggle(){gMir=!gMir;SFX.click();toast(gMir?'Both sides is on: what you place on one side of your house also comes on the other side.':'Both sides is off.');PEND.rv++;renderGarden();}
 const MIRCATS=['room','kit','rug','wallit','top','light','edge','flower','tree','wild','path','own','last'];
 function mirCard(list){if(!MIRCATS.includes(gCat))return;const c=el('div','fcard gcard mirc'+(gMir?' on':''),'<span style="font-size:24px">⇋</span>');c.appendChild(el('b','',gMir?'Both sides: on':'Both sides'));c.appendChild(el('small','','Left and right at once'));c.onclick=()=>{audio();mirToggle();};list.appendChild(c);}

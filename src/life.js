@@ -34,7 +34,7 @@ const ISK=[{id:'irain',n:'Rain Call',l:'Rain',e:'🌧️',k:'farm',lv:2,en:20,cd
 const iskOn=q=>lifeLv(q.k)>=q.lv;
 const nearPlots=r=>PLOT_POS.map((q,i)=>i).filter(i=>i<HM.plotCount&&dist(P,PLOT_POS[i])<r);
 const iskUse=id=>{const ps=HM.plots.slice(0,HM.plotCount);return id==='irain'?ps.some(p=>p.c&&!p.w&&!plotReady(p)):id==='isweep'?nearPlots(190).some(i=>plotReady(HM.plots[i])):id==='isong'?HM===S&&ps.some(p=>p.c&&p.w&&!plotReady(p)):true;};
-function iskButtons(at,r){const fm=nearFarm()&&(HM===S||coHelpOK());return ISK.filter(q=>iskOn(q)&&(q.id==='igull'?!fm:fm&&(q.id!=='isong'||HM===S))).map((q,i)=>({id:q.id,...at(i),r,l:q.l,emo:q.e,col:'#b5e48c',cdn:P.cd[q.id]||0,cdm:q.cd,off:!iskUse(q.id)||P.en<q.en}));}
+function iskButtons(at,r){if(VIN)return[{id:'ilook',...at(0),r,l:'Outside',emo:'🏠',col:'#b5e48c'}];const fm=nearFarm()&&(HM===S||coHelpOK());return ISK.filter(q=>iskOn(q)&&(q.id==='igull'?!fm:fm&&(q.id!=='isong'||HM===S))).map((q,i)=>({id:q.id,...at(i),r,l:q.l,emo:q.e,col:'#b5e48c',cdn:P.cd[q.id]||0,cdm:q.cd,off:!iskUse(q.id)||P.en<q.en}));}
 function useIsk(id){const q=ISK.find(q=>q.id===id);if(!q||!iskOn(q)||scene!=='island'||P.cd[id]>0)return;if(id==='igull'){SFX.click();EYE=1;updateTopbar();joy.id=null;joy.dx=joy.dy=0;return;}
   if(!iskUse(id)){toast({irain:'Nothing needs water right now.',isweep:'Nothing ripe close to you.',isong:'Nothing is growing right now.'}[id]);return;}if(P.en<q.en){toast('⚡ Not enough energy! Wait a moment or eat something.');return;}
   P.en-=q.en;P.cd[id]=q.cd;const F=farmRect();
