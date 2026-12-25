@@ -122,7 +122,7 @@ function enterFloor(n,seed,party){const from=scene==='dungeon'&&D?D.floor:0;
   const sd=seed||1+Math.floor(Math.random()*1.9e9),R=rand(sd),th=themeFor(n),bk=bossKind(n);
   D={floor:n,seed:sd,direct:from!==n-1,k:party||1,w:26*T,h:15*T,th,rocks:[],nodes:[],mobs:[],chest:null,zones:[],cleared:false,boss:null,bossIntro:bk?2:0,exit:{x:1.4*T,y:7.5*T},down:{x:24.5*T,y:7.5*T},crystals:[],lights:[]};
   if(n>S.maxFloor&&n<LV0)S.maxFloor=n;P.hp=Math.min(P.hp,maxHp());P.dashT=0;P.inv=1.2;artsReset();
-  if(bk){D.boss=makeBoss(bk,n);if(n===RAIDF)setWells();else setTwist(D,n);bossArena(R);P.x=3.2*T;P.y=7.5*T;}else fillMap(depOf(n),R,th);
+  if(bk){D.boss=makeBoss(bk,n);if(n===RAIDF)setWells();else setTwist(D,n);bossArena(R);P.x=3.2*T;P.y=7.5*T;}else fillMap(depOf(n),R,th);foesIn();
   D.bg=buildFloorBG(D,R);if(VF(n))volcMap(n);
   showBanner(n===RAIDF?'REEF TITAN':VF(n)?`LEVEL ${vLvl(n)}`:`B${n}`,th.name+(bk?' · '+(twistOf()?twistOf().n.toUpperCase()+' ':'')+'BOSS':''),`rgb(${th.acc})`);SFX.portal();dgStart(n);checkQuests();updateTopbar();save();
 }
@@ -171,7 +171,8 @@ function autoFace(){let best=null,bd=380;for(const t of targets()){if(t.node)con
 function leech(){const n=gearPerk('leech');if(n&&P.hp>0&&P.hp<maxHp()){P.hp=Math.min(maxHp(),P.hp+n);popText(P.x,P.y-34,'+'+n,'#95d5b2');}}
 function hit(t,base,skill,mul){
   let d=(base+gearDmg())*dmgMul()*(mul||1)*(MAGIC.has(skill)?1+gearPerk('spell'):1)*rankMul(skill)*(t.node?1:clsMul(skill));const el=elOf(skill),ek=elMul(t,el);d*=ek;if(P.edgeEl&&el===P.edgeEl&&(P.edgeT>0||P.tipN>0||P.tipOff)&&(skill===primSkill()||SKILLS[skill].el==='w'))d*=1.15;if(t.mark>0)d*=1.2;d*=t.node?1:chainMul(t,skill);if(D&&t!==D.boss&&!t.node){d*=mobGuard(t);t.lel=el;}
-  if(ek!==1&&!t.node){learnDex(kindOf(t),ek>1?1:2);if(!(t.tagT>time)){t.tagT=time+1.6;popText(t.x,t.y-t.r-26,ek>1?`WEAK ${ELS[el].e}`:`RESISTS ${ELS[el].e}`,ek>1?'#ffd166':'#adb5bd');}}
+  if(ek!==1&&!t.node){{const q=elBit(t,el);if(q&&(q===1||q===8)===ek>1)learnDex(kindOf(t),q);}if(!(t.tagT>time)){t.tagT=time+1.6;popText(t.x,t.y-t.r-26,ek>1?`WEAK ${ELS[el].e}`:`RESISTS ${ELS[el].e}`,ek>1?'#ffd166':'#adb5bd');}}
+  if(el&&!t.node){d*=1+charms(el)*CHUP+(ward(el)?OFFUP:0);if(t.grit>0)d*=1.08;if(P.dimT>0)d*=0.88;d*=rankGuard(t,ek);if(el==='shadow'&&P.hp>0&&!(P.drT>time)){P.drT=time+0.5;P.hp=Math.min(maxHp(),P.hp+Math.max(1,maxHp()*0.008));}}
   const crit=Math.random()<gearPerk('crit');if(crit)d*=2;const col=el?ELS[el].col:SK[skill].col,small=(mul||1)<0.5;
   if(D&&t===D.boss){const b=t;if(!fighting)return;
     if(b.stance&&b.stance.skill===skill){
@@ -183,14 +184,15 @@ function hit(t,base,skill,mul){
     popText(t.x+rnd(-12,12),t.y-t.r,String(Math.round(d))+(crit?'!':''),crit?'#ffd166':ek>1?'#ffe08a':ek<1?'#ced4da':'#fff',crit);if(b.hp<=0)bossDefeated(b);else applyEl(b,el,d);return;}
   if(t.node){t.hp-=d;t.hurtT=0.1;emit(t.x,t.y,6,t.kind==='coral'?['#ff8fab','#ffc2d1']:['#c77dff','#e0aaff'],150,0.3,3);SFX.hit();
     if(t.hp<=0){const n=t.kind==='coral'?2+(Math.random()<0.4?1:0):1+(Math.random()<0.5?1:0);add(t.kind,n);popText(t.x,t.y-10,`+${n} ${ITEMS[t.kind].e}`,'#ffd166');SFX.breakit();emit(t.x,t.y,20,t.kind==='coral'?['#ff8fab','#ffc2d1','#ffffff']:['#9d4edd','#e0aaff','#ffffff'],220,0.6,4,300);}return;}
-  if(skill==='slash')leech();t.hp-=d;coHit(t,d,0,el);t.hurtT=0.1;const k=Math.max(1,dist(P,t));if(t.t!=='golem'){const pu=small?(skill==='jet'?9:3):16;if(skill!=='pool')shove(t,(t.x-P.x)/k*pu,(t.y-P.y)/k*pu);}t.aggro=true;
+  if(skill==='slash')leech();t.hp-=d;coHit(t,d,0,el);t.hurtT=0.1;const k=Math.max(1,dist(P,t));if(t.t!=='golem'){const pu=small?(skill==='jet'?9:3):el==='wind'?28:16;if(skill!=='pool'&&skill!=='umbra'&&skill!=='cyclone')shove(t,(t.x-P.x)/k*pu,(t.y-P.y)/k*pu);}t.aggro=true;
   emit(t.x,t.y,small?3:7,[col,'#ffffff'],180,0.3,3);if(D.floor>5)for(const o of D.mobs)if(o.hp>0&&!o.aggro&&o.t!=='mender'&&!hid(o)&&dist(o,t)<190&&los(o,t)){o.aggro=true;o.stT=Math.max(o.stT,0.5);}/* it calls the others */
   SFX.hit();popText(t.x+rnd(-10,10),t.y-t.r,String(Math.round(d))+(crit?'!':''),crit?'#ffd166':ek>1?'#ffe08a':ek<1?'#ced4da':'#fff',crit);
   if(t.hp<=0)mobDie(t);else{breakOff(t,skill);applyEl(t,el,d);}
 }
-function mobDie(t){if(t.died)return;t.died=true;if(D&&D.dg&&S.dg&&S.dg.k==='el'&&t.lel===S.dg.el)D.dg.k++;t.hp=Math.min(0,t.hp);const m=MOBS[t.t];if(t.t==='mender'){emit(t.x,t.y,16,['#80ed99','#ffffff'],200,0.6,4,300);SFX.gel();return;}let n=1+(Math.random()<0.3?1:0);if(pot('pluck')&&Math.random()<0.3)n*=2;add(m.drop,n);const g=Math.round((m.gold*(1+depOf(D.floor)*0.3)*(1+(mobHpK()-1)*0.25)+rnd(0,3))*(S.lucky?1.25:1));earn(g);gainXP(Math.round(m.xp*(1+0.1*depOf(D.floor))*(1+(mobHpK()-1)*0.25)));S.stats.kills++;
+function mobDie(t){if(t.died)return;t.died=true;if(D&&D.dg&&S.dg&&S.dg.k==='el'&&t.lel===S.dg.el)D.dg.k++;t.hp=Math.min(0,t.hp);const m=MOBS[t.t];if(t.t==='mender'){emit(t.x,t.y,16,['#80ed99','#ffffff'],200,0.6,4,300);SFX.gel();return;}D.kc=(D.kc||0)+1;const RK1=RNK[t.rk]||{loot:1,gold:1,xp:1};let n=1+(Math.random()<0.3?1:0);if(pot('pluck')&&Math.random()<0.3)n*=2;n*=RK1.loot;add(m.drop,n);const g=Math.round(RK1.gold*(m.gold*(1+depOf(D.floor)*0.3)*(1+(mobHpK()-1)*0.25)+rnd(0,3))*(S.lucky?1.25:1));earn(g);gainXP(Math.round(RK1.xp*m.xp*(1+0.1*depOf(D.floor))*(1+(mobHpK()-1)*0.25)));S.stats.kills++;
   popText(t.x,t.y-12,`+${n}${ITEMS[m.drop].e} +${g}g`,'#9be564');emit(t.x,t.y,16,t.t==='slime'?['#7bd389','#b7efc5']:['#ffffff','#adb5bd',SK.slash.col],200,0.6,4,300);SFX.gel();
-  if(!D.boss&&!D.cleared&&D.mobs.filter(x=>x.hp<=0).length>=D.need){D.cleared=true;toast(noDown(D.floor)?'The treasure of the mountain is open!':'The way down is open! Find the purple portal.');SFX.portal();}}
+  foeDied(t);
+  if(!D.boss&&!D.cleared&&D.kc>=D.need){D.cleared=true;toast(noDown(D.floor)?'The treasure of the mountain is open!':'The way down is open! Find the purple portal.');SFX.portal();}}
 function dashHits(){if(!P.dashHit)return;for(const t of targets()){if(P.dashHit.has(t))continue;if(dist(P,t)<P.r+t.r+6){P.dashHit.add(t);hit(t,S.cls==='ranger'?16:24,P.dashS||'dash');}}}
 function hurt(d,src,soft){
   if(P.dodT>0&&P.hp>0&&!dead&&!soft&&src!=='contact'&&src!=='puddle')perfect();
@@ -198,7 +200,7 @@ function hurt(d,src,soft){
   if(P.parT>0){parried();return;}
   if(P.shieldT>0){P.inv=0.3;popText(P.x,P.y-30,'BLOCKED','#ff8fab');emit(P.x,P.y-10,8,['#ff8fab','#ffffff'],140,0.3,3);tone(900,0.06,'triangle',0.04);return;}
   if(Math.random()<gearPerk('dodge')){P.inv=0.4;popText(P.x,P.y-30,'DODGED','#80ed99');return;}
-  d=Math.max(1,Math.round(d*(1-gearPerk('guard'))*(P.holdT>0?0.7:1)*(pot('pstone')?0.75:1)));if(P.bub>0){const a=Math.min(P.bub,d);P.bub-=a;d-=a;popText(P.x+16,P.y-44,`${a} soaked`,'#bde0fe');if(P.bub<=0){P.bub=0;SFX.gel();emit(P.x,P.y-10,14,['#bde0fe','#ffffff'],180,0.5,3);}if(d<=0){P.inv=0.5;return;}}P.hp-=d;if(D&&D.dg)D.dg.hits++;P.inv=0.6;P.lastHitBy=src;addShake(6);rumble(Math.min(1,0.35+d/60),160);SFX.hurt();emit(P.x,P.y-10,10,['#ff5d73','#ffb3c1'],160,0.4,3);popText(P.x,P.y-30,'-'+d,'#ff5d73');
+  const HE=hurtEl(src);d=Math.max(1,Math.round(d*(ward(HE)?1-OFFWARD:1)*(P.crackT>0?1.1:1)*(1-gearPerk('guard'))*(P.holdT>0?0.7:1)*(pot('pstone')?0.75:1)));if(P.bub>0){const a=Math.min(P.bub,d);P.bub-=a;d-=a;popText(P.x+16,P.y-44,`${a} soaked`,'#bde0fe');if(P.bub<=0){P.bub=0;SFX.gel();emit(P.x,P.y-10,14,['#bde0fe','#ffffff'],180,0.5,3);}if(d<=0){P.inv=0.5;return;}}P.hp-=d;if(D&&D.dg)D.dg.hits++;P.inv=0.6;P.lastHitBy=src;addShake(6);rumble(Math.min(1,0.35+d/60),160);SFX.hurt();emit(P.x,P.y-10,10,['#ff5d73','#ffb3c1'],160,0.4,3);popText(P.x,P.y-30,'-'+d,'#ff5d73');if(HATT&&has(HATT,'vamp')&&HATT.hp>0&&!coGuest()){HATT.hp=Math.min(HATT.max,HATT.hp+HATT.max*0.07);popText(HATT.x,HATT.y-HATT.r,'+','#80ed99');}elTouch(HE,d);
   if(P.hp<=0)die(src);
 }
 function die(src){
@@ -206,6 +208,7 @@ function die(src){
   if(coDown(src))return;
   dead=true;S.stats.deaths++;let msg,who='';
   if(fighting&&D&&D.boss&&D.boss.alive){const b=D.boss;S.mem[b.kind].lastDeath=src;endFightMemory(b);msg=deathLine(b,src);who=BOSSLINES[b.kind].name;b.speech=null;}
+  else if(!D)msg='Too close to your own bomb. Teo carried you to bed.';
   else msg=pick([`The Grotto claimed you on ${flName(D?D.floor:1)}.`,`Knocked out on ${flName(D?D.floor:1)}. The slimes will talk about this for weeks.`,`${flName(D?D.floor:1)} was too much today. Eat something before going down!`]);
   fighting=false;toastMsg=null;banner=null;SFX.die();save();setTimeout(()=>showDeath(who,msg),800);
 }
@@ -311,7 +314,8 @@ const HOPR=40;
 function collideRocks(o){for(const r of D.rocks){if(r.deco)continue;const d=dist(o,r);if(d<r.r+o.r&&d>0){o.x=r.x+(o.x-r.x)/d*(r.r+o.r);o.y=r.y+(o.y-r.y)/d*(r.r+o.r);}}for(const n of D.nodes){if(n.hp<=0)continue;const d=dist(o,n);if(d<n.r+o.r&&d>0){o.x=n.x+(o.x-n.x)/d*(n.r+o.r);o.y=n.y+(o.y-n.y)/d*(n.r+o.r);}}}
 /* monsters keep a little distance from each other instead of standing in one heap */
 function apart(ms){for(let i=0;i<ms.length;i++){const a=ms[i];if(a.hp<=0||!a.aggro)continue;for(let j=i+1;j<ms.length;j++){const b=ms[j];if(b.hp<=0)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),q=a.r+b.r+10;if(d<q&&d>0.1){const k=(q-d)*0.12/d;shove(a,-dx*k,-dy*k);shove(b,dx*k,dy*k);}}}}
-function updateMob(m,dt){
+function updateMob(m,dt){const n=proj.length,h=HATT;HATT=m;try{mobStep(m,dt);}finally{HATT=h;}for(let i=n;i<proj.length;i++)proj[i].am=m;}
+function mobStep(m,dt){
   if(dt>0){dt*=statusTick(m,dt);if(m.hp<=0)return;}if(m.taunt>0)m.taunt-=dt;
   if(m.stun>0){m.stun-=dt;m.hurtT=Math.max(0,m.hurtT-dt);if(Math.random()<0.15)emit(m.x+rnd(-10,10),m.y-m.r-8,1,'#ffd166',20,0.5,3,-20);return;}
   m.hurtT=Math.max(0,m.hurtT-dt);m.hitCd=Math.max(0,m.hitCd-dt);const Q=decoy(m)||(m.taunt>0?P:coTarget(m)),d=dist(Q,m),see=d<420&&los(Q,m);if(m.t==='mender'&&!m.aggro){mendTick(m,dt);return;}if(hid(m)){hidTick(m,dt,Q,d,see);return;}if(d<(D.floor<=4?300:250)&&see&&!m.aggro){m.aggro=true;/* a group wakes up together */if(m.pk)for(const o of D.mobs)if(o.pk===m.pk&&o.hp>0&&!o.aggro){o.aggro=true;o.stT=Math.max(o.stT,0.6);}}else if(m.aggro&&!see&&d>620)m.aggro=false;
@@ -424,7 +428,7 @@ function update(dt){
   for(const f of flies){f.ph+=dt;f.x+=Math.cos(f.ph*0.7)*30*dt;f.y+=Math.sin(f.ph*1.1)*24*dt;f.x=(f.x+island.w)%island.w;f.y=clamp(f.y,30,island.h-30);}
   if(dead)return;
   clockTick(dt);if(sleepFade>0)return;
-  const cc=CLASSES[S.cls]||{};if(P.down>0){P.healT=0;P.dashT=0;P.shieldT=0;}P.en=Math.min(maxEn(),P.en+8*((cc.regen||1)+gearPerk('regen'))*dt);
+  const cc=CLASSES[S.cls]||{};if(P.down>0){P.healT=0;P.dashT=0;P.shieldT=0;}P.en=Math.min(maxEn(),P.en+8*((cc.regen||1)+gearPerk('regen'))*(P.wetT>0?0.6:1)*dt);
   P.cryT=Math.max(0,P.cryT-dt);P.windT=Math.max(0,P.windT-dt);P.swing=Math.max(0,P.swing-dt);if(P.shieldT>0)P.shieldT-=dt;if(P.healT>0){P.healT-=dt;P.hp=Math.min(maxHp(),P.hp+15*dt);if(Math.random()<0.4)emit(P.x+rnd(-14,14),P.y-30,1,['#95d5b2','#ffffff'],10,0.6,3,120);}
   landTick(dt);if(scene==='island')updateNPCs(dt);kidTick(dt);
   if(FISHING){updateFishing(dt);P.moving=false;return;}
@@ -436,7 +440,7 @@ function update(dt){
   if(keys.has('w')||keys.has('arrowup'))my-=1;if(keys.has('s')||keys.has('arrowdown'))my+=1;if(keys.has('a')||keys.has('arrowleft'))mx-=1;if(keys.has('d')||keys.has('arrowright'))mx+=1;
   if(joy.id!==null){mx=joy.dx;my=joy.dy;}else if(PAD.on&&(PAD.mx||PAD.my)){mx=PAD.mx;my=PAD.my;}
   const len=Math.hypot(mx,my);P.moving=false;
-  if(len>0.15&&P.dashT<=0&&P.hp>0){const n=Math.min(1,len);P.fx=mx/len;P.fy=my/len;const sp=175*n*((cc.move||1)+gearPerk('move')+(pot('pspeed')?0.2:0)+(P.windT>0?0.3:0))*(P.slowT>0?0.55:1)*dt;if(scene==='island')islandMove(P,P.fx*sp,P.fy*sp);else if(scene==='dungeon')slide(P,P.fx*sp,P.fy*sp);else{P.x+=P.fx*sp;P.y+=P.fy*sp;}P.walk+=sp;P.moving=true;
+  if(len>0.15&&P.dashT<=0&&P.hp>0){const n=Math.min(1,len);P.fx=mx/len;P.fy=my/len;const sp=175*n*((cc.move||1)+gearPerk('move')+(pot('pspeed')?0.2:0)+(P.windT>0?0.3:0))*(P.slowT>0?0.55:P.coldT>0?0.8:1)*dt;if(scene==='island')islandMove(P,P.fx*sp,P.fy*sp);else if(scene==='dungeon')slide(P,P.fx*sp,P.fy*sp);else{P.x+=P.fx*sp;P.y+=P.fy*sp;}P.walk+=sp;P.moving=true;
     P.dustT-=dt;if(P.dustT<=0){P.dustT=0.18;emit(P.x,P.y+4,1,scene==='dungeon'?'rgba(120,110,140,0.6)':'rgba(200,170,110,0.6)',20,0.4,3,-10);}}
   if(P.dashT>0){P.dashT-=dt;if(scene==='dungeon')slide(P,P.fx*P.dashV*dt,P.fy*P.dashV*dt);else{P.x+=P.fx*P.dashV*dt;P.y+=P.fy*P.dashV*dt;}fx.push({type:'ghost',x:P.x,y:P.y,fl:P.fx<0,t:0.2});dashHits();}
   for(const k in P.cd)P.cd[k]=Math.max(0,P.cd[k]-dt);
@@ -454,12 +458,12 @@ function update(dt){
     P.x=clamp(P.x,P.r+18,D.w-P.r-18);P.y=clamp(P.y,P.r+28,D.h-P.r-28);collideRocks(P);collideWalls(P);apart(D.mobs);updateDungeonMap(dt);
     for(const m of D.mobs)if(m.hp>0)updateMob(m,dt);
     if(D.boss&&D.boss.alive){if(D.bossIntro>0){D.bossIntro-=dt;if(D.bossIntro<=0){D.bossIntro=0;startFight(D.boss);}}else if(fighting){const dt0=dt,b=D.boss,bt=dt0*statusTick(b,dt0);if(!b.alive){}else if(b.stag>0){b.stag-=dt0;b.hurtT=Math.max(0,b.hurtT-dt0);if(Math.random()<dt0*14)emit(b.x+rnd(-26,26),b.y-b.r-12,1,'#ffd166',30,0.6,4,-20);}else if(D.boss.kind==='warden')updateWarden(D.boss,bt);else if(D.boss.kind==='mother')updateMother(D.boss,bt);else if(D.boss.kind==='keeper')updateKeeper(D.boss,bt);else if(D.boss.kind==='titan')updateTitan(D.boss,bt);else updateSerpent(D.boss,bt);}}
-    artsTick(dt);if(!D)return;updateZones(dt);brazTick(dt);deepTick(dt);if(!D)return;titanTick(dt);volcTick(dt);if(D.braz&&D.boss&&D.boss.alive)for(const z of D.braz)pushCircle(P,z,14);
+    artsTick(dt);if(!D)return;updateZones(dt);brazTick(dt);deepTick(dt);if(!D)return;titanTick(dt);volcTick(dt);foeTick(dt);if(!D)return;if(D.braz&&D.boss&&D.boss.alive)for(const z of D.braz)pushCircle(P,z,14);
     for(const p of proj){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;
       if(p.from==='b'&&Math.random()<0.5)parts.push({x:p.x,y:p.y,vx:0,vy:0,life:0.25,max:0.25,col:p.rock?'#8d8579':p.ink?'#7b2cbf':p.src==='counter'?'#ff5d73':'#90e0ef',size:p.r*0.8,grav:0});
       if(p.from==='p')playerProj(p);
       else if(p.from==='f')friendProj(p);
-      else{if(dist(p,P)<p.r+P.r&&P.hp>0){hurt(p.dmg,p.src);p.life=0;}if(p.rock)for(const r of D.rocks)if(dist(p,r)<r.r){p.life=0;break;}}
+      else{if(dist(p,P)<p.r+P.r&&P.hp>0){HATT=p.am||null;hurt(p.dmg,p.src);HATT=null;p.life=0;}if(p.rock)for(const r of D.rocks)if(dist(p,r)<r.r){p.life=0;break;}}
       if(p.from==='b'&&D.walls&&solidAt(p.x,p.y,2)){p.life=0;emit(p.x,p.y,3,'#8d8579',60,0.3,3);}
       if(p.x<0||p.y<0||p.x>D.w||p.y>D.h)p.life=0;}
     proj=proj.filter(p=>p.life>0);

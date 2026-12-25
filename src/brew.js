@@ -1,7 +1,7 @@
 /* ================= POTIONS: herbs to pick, a cauldron where you find out recipes yourself, ten potions, bombs =================
    S.brew: k potions you know, t combinations you tried, ld day of the last Phoenix Potion, bs which bomb the button uses.
    S.herb: b the quarter of an hour, l what you picked in it. P.pots: what works right now {id,t}. */
-function fixBrew(s,fresh){const r=s.brew&&typeof s.brew==='object'?s.brew:{},A=v=>Array.isArray(v)?v:[];s.brew={k:[...new Set(['pheal',...A(r.k)])].filter(k=>POTIONS[k]),t:[...new Set(A(r.t))].filter(k=>typeof k==='string').slice(-150),ld:Math.max(0,Math.floor(+r.ld)||0),bs:r.bs==='bigbomb'?'bigbomb':'bomb'};
+function fixBrew(s,fresh){const r=s.brew&&typeof s.brew==='object'?s.brew:{},A=v=>Array.isArray(v)?v:[];s.brew={k:[...new Set(['pheal',...A(r.k)])].filter(k=>POTIONS[k]),t:[...new Set(A(r.t))].filter(k=>typeof k==='string').slice(-150),ld:Math.max(0,Math.floor(+r.ld)||0),px:r.px?1:0,bs:r.bs==='bigbomb'?'bigbomb':'bomb'};
   const h=s.herb&&typeof s.herb==='object'?s.herb:{};s.herb={b:+h.b||0,l:A(h.l)};if(!s.n33){s.n33=1;if(!fresh)s.new33=1;}}
 
 /* ---------- herbs: the same places for a quarter of an hour, then others ---------- */
@@ -25,17 +25,18 @@ function brewEnts(ents){const see=o=>o.x>camX-50&&o.x<camX+W/zoom+50&&o.y>camY-2
 /* ---------- drinking ---------- */
 const pot=id=>!!(P.pots&&P.pots.some(q=>q.id===id)),potKnown=id=>S.brew.k.includes(id);
 let sipAt=0;const SIPCD=45;
-function sipWhy(id){const q=POTIONS[id];if(!q.secs&&!q.once&&sipAt>time)return`Your stomach needs ${Math.ceil(sipAt-time)} more seconds.`;if(q.once&&noPhx())return'It has no power in the Sunken Temple.';if(q.once&&(P.phx||S.brew.ld===S.day))return P.phx?'It already watches over you.':'You had one today. Tomorrow again.';if(id==='pheal'&&P.hp>=maxHp())return'You are not hurt.';if(id==='penergy'&&P.en>=maxEn())return'You are full of energy.';return null;}
+const tooLate=()=>dead||P.hp<=0||P.down>0;/* nobody eats or drinks lying on the ground */
+function sipWhy(id){const q=POTIONS[id];if(tooLate())return'Too late for that.';if(!q.secs&&!q.once&&sipAt>time)return`Your stomach needs ${Math.ceil(sipAt-time)} more seconds.`;if(q.once&&noPhx())return'It has no power in the Sunken Temple.';if(q.once&&(S.brew.px||S.brew.ld===S.day))return S.brew.px?'It already watches over you.':'You had one today. Tomorrow again.';if(id==='pheal'&&P.hp>=maxHp())return'You are not hurt.';if(id==='penergy'&&P.en>=maxEn())return'You are full of energy.';return null;}
 function drink(id){const q=POTIONS[id],w=sipWhy(id);if(w){SFX.hurt();toast(w);return false;}spend(id,1);SFX.eat();SFX.magic();const h=pk('brew',6,0)?1.2:1;emit(P.x,P.y-24,20,['#c9b0ff','#ffffff','#9af0e4'],140,0.8,3,-60);
   if(id==='pheal'){const n=Math.round(maxHp()*0.5*h);P.hp=Math.min(maxHp(),P.hp+n);popText(P.x,P.y-46,`+${n} ❤`,'#9be564');}else if(id==='penergy'){const n=Math.round(maxEn()*0.6*h);P.en=Math.min(maxEn(),P.en+n);popText(P.x,P.y-46,`+${n} ⚡`,'#ffe066');}
-  else if(q.once){S.brew.ld=S.day;P.phx=1;}else{P.pots=(P.pots||[]).filter(z=>z.id!==id);P.pots.push({id,t:q.secs*(pk('brew',6,0)?1.3:1)});while(P.pots.length>(pk('brew',9,0)?2:1))P.pots.shift();}
+  else if(q.once){S.brew.ld=S.day;S.brew.px=1;}else{P.pots=(P.pots||[]).filter(z=>z.id!==id);P.pots.push({id,t:q.secs*(pk('brew',6,0)?1.3:1)});while(P.pots.length>(pk('brew',9,0)?2:1))P.pots.shift();}
   if(!q.secs&&!q.once)sipAt=time+SIPCD*(pk('brew',9,1)?0.5:1);S.stats.sip=(S.stats.sip||0)+1;toast(`${ITEMS[id].e} ${q.n}: ${q.d}`);save();return true;}
 function brewTick(dt){if(P.pots)for(const q of [...P.pots]){q.t-=dt;if(q.t<=0){P.pots.splice(P.pots.indexOf(q),1);toast(`${POTIONS[q.id].n} wore off.`);}}bombTick(dt);}
-const potsOff=()=>{P.pots=[];P.phx=0;BOMBS.length=0;};
+const potsOff=()=>{P.pots=[];BOMBS.length=0;};
 /* called when you fall: the Phoenix Potion picks you up, once */
 const noPhx=()=>!!D&&scene==='dungeon'&&D.floor===RAIDF;/* the Titan is about not making the mistake */
-function phoenix(){if(!P.phx||noPhx())return false;P.phx=0;P.hp=Math.round(maxHp()*0.5);P.inv=2.5;SFX.win();SFX.magic();addShake(6);emit(P.x,P.y-16,50,['#ffd166','#ff7b2e','#ffffff'],240,1,5,-60);fx.push({type:'ring',x:P.x,y:P.y,t:0.4,col:'255,170,60'});showBanner('UP AGAIN!','The Phoenix Potion caught you','#ffb45a');return true;}
-const potInfo=()=>(P.pots||[]).map(q=>` · ${ITEMS[q.id].e} ${Math.ceil(q.t)}s`).join('')+(P.phx?` · ${ITEMS.plife.e}`:'');
+function phoenix(){if(!S.brew.px||noPhx())return false;S.brew.px=0;P.hp=Math.round(maxHp()*0.5);P.inv=2.5;SFX.win();SFX.magic();addShake(6);emit(P.x,P.y-16,50,['#ffd166','#ff7b2e','#ffffff'],240,1,5,-60);fx.push({type:'ring',x:P.x,y:P.y,t:0.4,col:'255,170,60'});showBanner('UP AGAIN!','The Phoenix Potion caught you','#ffb45a');return true;}
+const potInfo=()=>(P.pots||[]).map(q=>` · ${ITEMS[q.id].e} ${Math.ceil(q.t)}s`).join('')+(S.brew.px?` · ${ITEMS.plife.e}`:'');
 function sipRows(b){let any=false;for(const id in POTIONS){const n=inBag(id);if(!n)continue;if(!any)b.appendChild(el('div','sh','Potions'));any=true;const q=POTIONS[id],w=sipWhy(id);row(b,{icon:ITEMS[id].e,title:`${q.n} ×${n}`,sub:q.d+(q.secs?` · ${clock(q.secs*(pk('brew',6,0)?1.3:1))}`:'')+(w?`<br><span class="noc">${w}</span>`:''),btns:[{l:'Drink',off:!!w,f:()=>{if(drink(id))closePanel();}}]});}
   if((P.pots||[]).length)note(b,`Working now: ${P.pots.map(q=>`${ITEMS[q.id].e} ${POTIONS[q.id].n} (${clock(q.t)})`).join(', ')}. ${pk('brew',9,0)?'Two at a time':'A new one takes its place'}, and a meal works beside it.`);return any;}
 
@@ -47,7 +48,7 @@ const needP=id=>Object.fromEntries(POTIONS[id].need.map(k=>[k,1]));
 /* how close a mix is to something you do not know yet */
 function mixHint(l){let best=0;for(const k in POTIONS)if(!potKnown(k))best=Math.max(best,POTIONS[k].need.filter(i=>l.includes(i)).length);return best>=2?'It bubbles for a moment. <b>Two of these belong together</b>, one is wrong.':best===1?'It smells a little like something. <b>No two of these</b> go together.':'Only brown soup. <b>Nothing here</b> goes into a potion you do not know yet.';}
 function brewDone(id,n){let got=0,kept=0,k=0;for(;k<n&&canPay(needP(id))&&bagRoom(id)>0;k++){if(pk('brew',6,1)&&Math.random()<0.25)kept++;else pay(needP(id));const two=pk('brew',3,0)&&Math.random()<0.25;add(id,two?2:1);if(two)got++;S.stats.brew=(S.stats.brew||0)+1;gainXP(10);lifeXP('brew',12+Math.round(POTSELL[id]/12));}
-  const s=[got?(got>1?`${got} times there was enough for two!`:'There was enough for two!'):'',kept?'Some ingredients were left over.':''].filter(Boolean).join(' ');if(s)toast(s);if(k){SFX.cook();emit(P.x,P.y-30,18,['#c9b0ff','#9af0e4','#ffffff'],130,0.8,3,-80);}checkQuests();save();return k;}
+  const s=[got?(got>1?`${got} times there was enough for two!`:'There was enough for two!'):'',kept?'Some ingredients were left over.':'',k<n&&bagRoom(id)<=0?`🎒 Your bag is full after ${k} of ${n}. The rest stays in your chests and bag.`:''].filter(Boolean).join(' ');if(s)toast(s);if(k){SFX.cook();emit(P.x,P.y-30,18,['#c9b0ff','#9af0e4','#ffffff'],130,0.8,3,-80);}checkQuests();save();return k;}
 function brewN(id,n){work(`${ITEMS[id].e} Brewing ${n>1?n+' × ':''}${POTIONS[id].n}`,n>1?1.4+n*0.5:1.8,'sizzle',0.4,()=>{brewDone(id,n);refresh();});}
 function brewTry(){const l=bPick.slice(),m=Object.fromEntries(l.map(k=>[k,1]));if(l.length!==3||!canPay(m))return;const id=potOf(l);if(id&&bagStop(id))return;work('🧪 Stirring',1.6,'sizzle',0.35,()=>{if(id){const nw=!potKnown(id);if(nw)S.brew.k.push(id);brewDone(id,1);bSay=nw?'':`That is the <b>${POTIONS[id].n}</b>. You know this one already.`;if(nw){SFX.win();showBanner('NEW POTION',POTIONS[id].n,'#c9b0ff');logIt('🧪',`You found out how to brew the ${POTIONS[id].n}.`);lifeXP('brew',40);bSay=`${ITEMS[id].e} <b>${POTIONS[id].n}!</b> ${POTIONS[id].d}. You can brew it any time now.`;bPick=[];checkQuests();}}
     else{pay(m);const k=comboKey(l);if(!S.brew.t.includes(k)){S.brew.t.push(k);lifeXP('brew',5);}bSay=mixHint(l);SFX.gel();emit(P.x,P.y-30,14,['#8a6a4a','#b59a6a'],90,0.9,4,-50);}save();refresh();});}

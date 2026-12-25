@@ -18,7 +18,7 @@ BOSSLINES.keeper={name:'Drowned Bell',
   defeat:"Dommm... It is quiet. And you... are still here?",enrage:"WHY DID IT GO QUIET? WHY DID YOU ALL GO?",
   learn:s=>`${cap(s)} again. I know that song now.`,stance:s=>pick([`I hear your ${s} before you do it.`,`Go on. Your ${s}. I am listening.`]),
   counter:s=>`I heard that ${s} coming!`,afraid:"That sound! Not that sound!",rent:n=>`${n} times on my stairs. The seventh step creaks for you.`};
-WEAK.hermit=['storm','water'];WEAK.urchin=['fire','storm'];WEAK.chimer=['frost','water'];WEAK.listener=['frost','fire'];WEAK.keeper=['frost','water'];
+WEAK.hermit=['storm','water','poison','earth'];WEAK.urchin=['fire','storm','shadow','poison'];WEAK.chimer=['frost','water','poison','wind'];WEAK.listener=['frost','fire','wind','shadow'];WEAK.keeper=['frost','water','poison','wind'];
 WEAK.mender=['none','none'];Object.assign(MOBN,{mender:'Mender',hermit:'Anchor Crab',urchin:'Spine Urchin',chimer:'Chimer',listener:'Listener',keeper:'Drowned Bell'});
 
 /* ---------- places ---------- */
@@ -45,12 +45,12 @@ const DEEPPROP={
 ITEMS.bronze={n:'Bell Bronze',e:'🔔',sell:160,k:'mat'};WHERE.bronze='The Drowned Bell on B20 gives it';
 FORGE_SECS.weapon[5]=150;
 {const W=(id,o)=>{WEAPONS[id]=Object.assign({hands:2,rank:5,tier:3,late:1},o);LINES[o.cls].two[1].push(id);},O=(id,o)=>{OFFHANDS[id]=Object.assign({tier:3,late:1},o);LINES[o.cls].off[1].push(id);},A=(id,o)=>{ARMORS[id]=Object.assign({tier:3,late:1},o);};
-W('bellbreaker',{n:'Bellbreaker',cls:'warrior',look:'sword',dmg:62,reach:0.45,leech:5,slash:10,el:'frost',lend:'heavy',perk:'Slash +10 damage, reaches 45% further, heals 5 HP per enemy hit',cost:{bronze:6,scale:3,core:4},gold:4800,col:'#3fae8c'});
-W('tollstaff',{n:'Staff of the Last Toll',cls:'mage',look:'staff',dmg:55,burst:66,spell:0.6,haste:0.28,att:'shard',lend:'nova',perk:'Huge bolt bursts · big spells +60% damage and 28% shorter cooldowns',cost:{bronze:6,scale:3,pearl:4},gold:4800,col:'#5fd0b0'});
+W('bellbreaker',{n:'Bellbreaker',cls:'warrior',look:'sword',dmg:62,reach:0.45,leech:5,slash:10,el:'earth',lend:'heavy',perk:'Slash +10 damage, reaches 45% further, heals 5 HP per enemy hit',cost:{bronze:6,scale:3,core:4},gold:4800,col:'#3fae8c'});
+W('tollstaff',{n:'Staff of the Last Toll',cls:'mage',look:'staff',dmg:55,burst:66,spell:0.6,haste:0.28,att:'gust',lend:'nova',perk:'Huge bolt bursts · big spells +60% damage and 28% shorter cooldowns',cost:{bronze:6,scale:3,pearl:4},gold:4800,col:'#5fd0b0'});
 W('echobow',{n:'Echo Longbow',cls:'ranger',look:'longbow',dmg:58,pierce:3,side:2,el:'frost',lend:'longs',perk:'Arrows pass through 3 enemies · fires 2 extra side arrows (40% damage)',cost:{bronze:6,scale:3,fang:4},gold:4800,col:'#d8b45a'});
-O('bellshield',{n:'Bronze Bell Shield',cls:'warrior',hp:75,guard:0.18,lend:'bash',perk:'Take 18% less damage',cost:{bronze:4,scale:2,core:3},gold:3600,col:'#4fae8c'});
-O('hymnal',{n:'Drowned Hymnal',cls:'mage',spell:0.52,en:45,haste:0.2,lend:'pool',perk:'Big spells +52% damage, 20% shorter cooldowns · +45 max energy',cost:{bronze:4,scale:2,ink:3},gold:3600,col:'#2f8a76'});
-O('chimequiver',{n:'Quiver of Chimes',cls:'ranger',crit:0.32,move:0.08,lend:'gull',perk:'32% chance to hit for double · move 8% faster',cost:{bronze:4,scale:2,fang:3},gold:3600,col:'#c9973a'});
+O('bellshield',{n:'Bronze Bell Shield',cls:'warrior',hp:75,guard:0.18,el:'storm',lend:'bash',perk:'Take 18% less damage',cost:{bronze:4,scale:2,core:3},gold:3600,col:'#4fae8c'});
+O('hymnal',{n:'Drowned Hymnal',cls:'mage',spell:0.52,en:45,haste:0.2,el:'wind',lend:'cyclone',perk:'Big spells +52% damage, 20% shorter cooldowns · +45 max energy',cost:{bronze:4,scale:2,ink:3},gold:3600,col:'#2f8a76'});
+O('chimequiver',{n:'Quiver of Chimes',cls:'ranger',crit:0.32,move:0.08,el:'storm',lend:'lamp',perk:'32% chance to hit for double · move 8% faster',cost:{bronze:4,scale:2,fang:3},gold:3600,col:'#c9973a'});
 A('bellplate',{n:'Bell Warden Plate',cls:'warrior',hp:160,guard:0.22,perk:'Take 22% less damage',cost:{bronze:5,scale:3,core:3},gold:4200,col:'#3f9a7c'});
 A('bellrobe',{n:'Robe of the Deep Choir',cls:'mage',hp:108,en:75,regen:0.2,perk:'+75 max energy · energy refills 20% faster',cost:{bronze:5,scale:3,pearl:3},gold:4200,col:'#2a7f86'});
 A('echocoat',{n:'Silent Step Coat',cls:'ranger',hp:125,move:0.14,dash:7,dodge:0.14,perk:'Move 14% faster · Dash costs 7 less · 14% chance to dodge a hit',cost:{bronze:5,scale:3,wing:6},gold:4200,col:'#4a6f7a'});}

@@ -40,7 +40,7 @@ const nextTalk=()=>{const l=['teo','marco','kiki','nana'].filter(k=>npcState[k]&
 const QPLACE={n_shop:WAY.stall,plant:()=>seedsLeft()?bedFor(p=>!p.c):WAY.stall(),water:()=>bedFor(p=>p.c&&!p.w)||(seedsLeft()?bedFor(p=>!p.c):WAY.stall()),n_gather:WAY.tree,n_piece:()=>null,n_harvest:()=>bedFor(p=>plotReady(p))||bedFor(p=>p.c&&!p.w)||bedFor(p=>p.c)||(seedsLeft()?bedFor(p=>!p.c):WAY.stall()),
   ship:()=>Object.keys(CROPS).some(c=>inBag(c)>0)?WAY.bin():QPLACE.n_harvest(),n_marco:()=>WAY.npc('marco')||WAY.forge(),n_dive:WAY.cave,coralblade:()=>firstForge()?WAY.forge():WAY.cave(),shellarmor:WAY.forge,classgear:WAY.forge,reef:WAY.forge,abyss:WAY.forge,trident:WAY.forge,can:WAY.forge,axe1:WAY.forge,sprinkler:WAY.forge,classset:WAY.forge,abyssset:WAY.forge,
   b3:WAY.cave,b9:WAY.cave,b20:WAY.cave,warden:WAY.cave,serpent:WAY.cave,mother:WAY.cave,keeper:WAY.cave,bellgear:WAY.forge,bigproj:WAY.stall,ore5:WAY.cave,gem1:WAY.cave,abysslight:WAY.cave,cook:WAY.stove,mk:WAY.stove,fish:WAY.pier,grouper:WAY.pier,house:WAY.stall,decor:WAY.stall,hen1:WAY.stall,chop3:WAY.tree,fruit:WAY.tree,orders1:WAY.board,orders10:WAY.board,orders30:WAY.board,
-  friend3:()=>nextTalk(),bestfriend:()=>nextTalk(),expand:WAY.stall,comfort50:WAY.stall,comfort100:WAY.forge,tycoon:WAY.board,herd:WAY.stall,gem1:WAY.cave,
+  friend3:()=>nextTalk(),bestfriend:()=>nextTalk(),expand:WAY.stall,comfort50:WAY.stall,comfort100:WAY.forge,tycoon:WAY.board,herd:WAY.stall,
   meet:()=>{const k=['teo','marco','kiki','nana'].find(q=>!S.talked[q]);return k?WAY.npc(k):null;}};
 const placeOf=q=>{if(!q)return null;if(q.lv)return WAY.cave();const f=QPLACE[q.id];try{return f?f():null;}catch(e){return null;}};
 /* does the followed quest lead to this place? */

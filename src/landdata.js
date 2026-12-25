@@ -11,7 +11,7 @@ Object.assign(MOBS,{
   salam:{hp:80,spd:58,dmg:15,xp:28,r:15,drop:'embers',gold:11},
   ashbat:{hp:48,spd:120,dmg:12,xp:18,r:12,drop:'wing',gold:7,fly:1}
 });
-WEAK.cinder=['water','fire'];WEAK.salam=['frost','fire'];WEAK.ashbat=['storm','fire'];
+WEAK.cinder=['water','fire','wind','poison'];WEAK.salam=['frost','fire','earth','poison'];WEAK.ashbat=['storm','fire','earth','wind'];
 Object.assign(MOBN,{cinder:'Cinder Crab',salam:'Fire Salamander',ashbat:'Ash Bat'});
 Object.assign(BIOMES,{
   ashcave:{name:'Fire Mountain',mobs:['cinder','cinder','ashbat','salam'],shape:'cave',floor:'#6a5a60',alt:'#5d4e55',top:'#170d12',face:'#54404a',lip:'#a0694f',acc:'255,150,80',dark:0.5,props:['rock','crystal','rock'],fine:['crack','rubble','pebble','crack','bone'],part:'#ffb45a',mode:'ember'},

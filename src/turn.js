@@ -17,7 +17,7 @@ function decoArtR(o,m){const d=DECO[o.t],r=o.r||0,v=o.v||0;if(d.glass)return dec
   return TARTS[k]=faceArt(o.t,v,r);}
 /* ---------- main places that were turned ---------- */
 function stArt(k){warmPlaces();const one={house:houseArt,nbench:()=>decoArt('bench',0,0),forge:()=>IART.forge,cave:()=>IART.cave,stove:()=>IART['stove'+!!HM.mk],bin:()=>IART.bin}[k];if(one&&one())return one();return iart('st_'+k+(k==='stove'?!!HM.mk:''),k==='house'?290:k==='cave'?210:k==='nbench'?92:140,k==='house'?226:k==='nbench'?48:154,g=>{const save=[cx,time],P2=(a,dx,dy)=>{g.save();g.imageSmoothingEnabled=false;drawArt(a,dx||0,dy||0,g);g.restore();};
-  if(k==='house')P2(houseArt());else if(k==='nbench')P2(decoArt('bench',0,0));else{for(const n of ({forge:['forge'],stall:['stallback','stall'],cave:['cave'],stove:['stove'+!!HM.mk],bin:['bin']})[k]){if(n==='stall')g.drawImage(MIRA,-MIRA.width/2,-34-MIRA.height);if(IART[n])P2(IART[n]);}}cx=save[0];},true);}
+  if(k==='house')P2(houseArt());else if(k==='nbench')P2(decoArt('bench',0,0));else{for(const n of ({forge:['forge'],stall:['stallback','stall'],cave:['cave'],stove:['stove'+!!HM.mk],bin:['bin']})[k]){if(n==='stall')putSpr(npcSprites('mira').r[4],0,-14,g);if(IART[n])P2(IART[n]);}}cx=save[0];},true);}
 /* makes sure the straight drawings exist before one is turned */
 function warmPlaces(){if(warmPlaces.k===!!HM.mk)return;warmPlaces.k=!!HM.mk;const oc=cx,q=makeCanvas(4,4).getContext('2d'),n=parts.length,d0=deferText;cx=q;deferText=false;try{drawForge();drawStall();drawCave();drawStove();drawBin();}finally{cx=oc;deferText=d0;}parts.length=n;}
 const STARTS={};

@@ -93,7 +93,7 @@ const deepDue=()=>S.mem.keeper.wins>0&&!S.tale.deep&&HM!==undefined&&!INTRO&&!pa
 const OBELLN=()=>S.deco.find(q=>q.t==='obell'&&dist(P,{x:(q.x+1)*T,y:(q.y+1)*T})<58);
 
 /* ---------- the goal of the day: a reason to go back to a floor you know ---------- */
-const DGK={clean:{e:'🍃',t:()=>'Open the way down and take no more than 3 hits'},el:{e:'✨',t:g=>`Beat 6 monsters with ${elTag(g.el)}`},fast:{e:'⏱️',t:g=>`Open the way down in ${clock(g.lim)}`},all:{e:'💀',t:()=>'Beat every monster on the floor'}};
+const DGK={clean:{e:'🍃',t:()=>'Open the way down and take no more than 3 hits'},el:{e:'✨',t:g=>`Beat 6 monsters with ${elTag(g.el)}`},fast:{e:'⏱️',t:g=>`Open the way down in ${clock(g.lim)}`},all:{e:'💀',t:()=>'Beat as many monsters as lived on the floor'}};
 /* the elements you can use today */
 const myEls=()=>{const s=new Set();for(const k of knownSkills()){const e=SKILLS[k]&&SKILLS[k].el;if(e&&ELS[e]&&e!=='plain')s.add(e);}const w=ELS[weaponEl()]&&weaponEl();if(w&&w!=='plain')s.add(w);return[...s];};
 function dayGoal(){if(S.maxFloor<3)return null;if(S.dg&&S.dg.d===S.day)return S.dg;const R=rand(S.day*7919+17),l=[];for(let n=Math.max(2,S.maxFloor-9);n<=S.maxFloor;n++)if(n%5)l.push(n);if(!l.length)return null;const f=l[Math.floor(R()*l.length)],els=myEls(),ks=['clean','fast','all',...(els.length?['el']:[])],k=ks[Math.floor(R()*ks.length)],mob=pick(themeFor(f).mobs);
@@ -101,9 +101,9 @@ function dayGoal(){if(S.maxFloor<3)return null;if(S.dg&&S.dg.d===S.day)return S.
 const dgText=g=>`B${g.f}: ${DGK[g.k].t(g)}`,dgPrize=g=>`${g.g}g and ${g.n} ${ITEMS[g.m].e} ${ITEMS[g.m].n}`;
 function dgStart(n){const g=dayGoal();if(!g||g.done||g.f!==n||D.boss)return;D.dg={hits:0,k:0,t:0};setTimeout(()=>{if(D&&D.dg)toast(`🎯 Today's goal: ${DGK[g.k].t(g)}.`);},1500);}
 function dgFail(s){D.dg.off=1;toast(`🎯 ${s} You can try this floor again today.`);}
-function dgTick(dt){const q=D&&D.dg,g=S.dg;if(!q||q.off||!g||g.done)return;q.t+=dt;if(g.k==='clean'){if(q.hits>3)return dgFail('That was one hit too many.');if(D.cleared)dgWin();}else if(g.k==='fast'){if(D.cleared)dgWin();else if(q.t>g.lim)dgFail('Time is up.');}else if(g.k==='el'){if(q.k>=6)dgWin();}else if(D.mobs.length&&D.mobs.every(m=>m.hp<=0))dgWin();}
+function dgTick(dt){const q=D&&D.dg,g=S.dg;if(!q||q.off||!g||g.done)return;q.t+=dt;if(g.k==='clean'){if(q.hits>3)return dgFail('That was one hit too many.');if(D.cleared)dgWin();}else if(g.k==='fast'){if(D.cleared)dgWin();else if(q.t>g.lim)dgFail('Time is up.');}else if(g.k==='el'){if(q.k>=6)dgWin();}else if(D.total&&(D.kc||0)>=D.total)dgWin();}
 function dgWin(){const g=S.dg;D.dg.off=1;g.done=1;S.dgN=(S.dgN||0)+1;earn(g.g);add(g.m,g.n);gainXP(40+g.f*8);showBanner('GOAL OF THE DAY',`+${g.g}g · +${g.n} ${ITEMS[g.m].e}`,'#ffd166');SFX.level();logIt('🎯',`Goal of the day done on B${g.f}: ${dgPrize(g)}.`);save();}
-function dgLine(){const q=D&&D.dg,g=S.dg;if(!q||q.off||!g||g.done)return'';return'🎯 '+(g.k==='clean'?`${q.hits} of 3 hits taken`:g.k==='fast'?`${clock(Math.max(0,g.lim-q.t))} left`:g.k==='el'?`${q.k} of 6 with ${ELS[g.el].e}`:`${D.mobs.filter(m=>m.hp<=0).length} of ${D.mobs.length} beaten`);}
+function dgLine(){const q=D&&D.dg,g=S.dg;if(!q||q.off||!g||g.done)return'';return'🎯 '+(g.k==='clean'?`${q.hits} of 3 hits taken`:g.k==='fast'?`${clock(Math.max(0,g.lim-q.t))} left`:g.k==='el'?`${q.k} of 6 with ${ELS[g.el].e}`:`${Math.min(D.kc||0,D.total)} of ${D.total} beaten`);}
 function drawDg(x,y){if(scene!=='dungeon')return;const s=dgLine();if(s)olabel(s,x,y,12.5,'#ffe9a8','rgba(0,0,0,0.75)','left');}
 function dgRow(b){const g=dayGoal();if(!g)return;row(b,{icon:'🎯',title:`Goal of the day${g.done?' <small>done</small>':''}`,sub:g.done?`You got ${dgPrize(g)}. Tomorrow there is a new one.`:`${dgText(g)}<br>Reward: ${dgPrize(g)}`,dim:!!g.done,btns:g.done?[]:[{l:'Go',f:()=>{closePanel();coEnter(g.f);}}]}).classList.toggle('hot',!g.done);}
 

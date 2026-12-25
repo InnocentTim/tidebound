@@ -77,7 +77,8 @@ function rgbaOf(c){if(c[0]==='#'){const q=parseInt(c.slice(1),16);return[q>>16,(
 function radCol(s,t){let i=0;while(i<s.length-1&&s[i+1][0]<t)i++;const a=s[i],b=s[Math.min(i+1,s.length-1)],k=b[0]>a[0]?clamp((t-a[0])/(b[0]-a[0]),0,1):0;return`rgba(${a[1].map((v,j)=>j<3?Math.round(v+(b[1][j]-v)*k):+(v+(b[1][j]-v)*k).toFixed(3)).join()})`;}
 /* ---------- figures that move: every pose is drawn once and kept, like the frames of a sprite sheet ---------- */
 const POSES={};let NOSH=false;
-function posed(k,w,h,ax,ay,f){let a=POSES[k];if(!a){const c=makeCanvas(w*4/PS,h*4/PS),g=c.getContext('2d',{willReadFrequently:true}),o=cx,t=deferText,n=NOSH;g.scale(4/PS,4/PS);g.translate(ax,ay);cx=g;deferText=false;NOSH=true;try{f();}finally{cx=o;deferText=t;NOSH=n;}a=POSES[k]={c:crisp(c,true,4),ax,ay};}return a;}
+let RKZ=null;
+function posed(k,w,h,ax,ay,f){if(RKZ){/* rare monsters: the same picture drawn bigger, not blown up, with the colour of their element */const z=RKZ,K=z.k,q=f;k=z.id+k;w=Math.ceil(w*K);h=Math.ceil(h*K);ax*=K;ay*=K;f=()=>{cx.save();cx.scale(K,K);q();cx.restore();cx.save();cx.globalCompositeOperation='source-atop';cx.globalAlpha=0.34;cx.fillStyle=z.c;cx.fillRect(-ax-2,-ay-2,w+4,h+4);cx.restore();};}let a=POSES[k];if(!a){const c=makeCanvas(w*4/PS,h*4/PS),g=c.getContext('2d',{willReadFrequently:true}),o=cx,t=deferText,n=NOSH;g.scale(4/PS,4/PS);g.translate(ax,ay);cx=g;deferText=false;NOSH=true;try{f();}finally{cx=o;deferText=t;NOSH=n;}a=POSES[k]={c:crisp(c,true,4),ax,ay};}return a;}
 /* the same without the dark line around it, for parts that join into one body */
 function raw(k,w,h,f){let a=POSES[k];if(!a){const c=makeCanvas(w*4/PS,h*4/PS),g=c.getContext('2d',{willReadFrequently:true}),o=cx,t=deferText,n=NOSH;g.scale(4/PS,4/PS);g.translate(w/2,h/2);cx=g;deferText=false;NOSH=true;try{f();}finally{cx=o;deferText=t;NOSH=n;}a=POSES[k]={c:crisp(c,false,4),ax:w/2,ay:h/2};}return a;}
 const putRaw=(a,x,y)=>putPose(a,x,y);

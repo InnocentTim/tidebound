@@ -123,7 +123,7 @@ function volcTick(dt){if(!D||!VF(D.floor))return;if(!store.get('tb_lava',0)&&D.l
 const lavaIn=(o,x,y,m)=>Math.hypot((x-o.x)/(o.r+m),(y-o.y)/((o.r+m)*0.72))<1;
 function volcAct(){if(!VF(D.floor))return null;if(D.shaft&&dist(P,D.shaft)<44)return{l:'Jump down',x:D.shaft.x,y:D.shaft.y-46,f:shaftGo};
   if(D.anvil&&dist(P,D.anvil)<54)return{l:'Ember Anvil',x:D.anvil.x,y:D.anvil.y-56,f:openAnvil};
-  if(noDown(D.floor)&&!D.tre&&dist(P,D.down)<52)return{l:D.cleared?'Open the treasure':'Still locked',x:D.down.x,y:D.down.y-62,f:()=>D.cleared?treasure():toast(`It opens when ${Math.max(1,D.need-D.mobs.filter(m=>m.hp<=0).length)} more are beaten.`)};
+  if(noDown(D.floor)&&!D.tre&&dist(P,D.down)<52)return{l:D.cleared?'Open the treasure':'Still locked',x:D.down.x,y:D.down.y-62,f:()=>D.cleared?treasure():toast(`It opens when ${Math.max(1,leftN())} more are beaten.`)};
   if(dist(P,D.exit)<46)return null;let b=null,bd=34;for(const o of D.lava){if(o.c)continue;const d=Math.hypot(P.x-o.x,(P.y+6-o.y)/0.72)-o.r;if(d<bd){bd=d;b=o;}}return b?{l:'Pour water',x:b.x,y:b.y-34,f:()=>{if(P.toolT>0.1)return;P.toolT=P.toolM=0.3;P.toolK='pick';coolLava(b);}}:null;}
 function shaftGo(){if(coGuest()&&mates().length){toast('Only the one who leads can jump first. Take the portal together.');return;}const l=vLvl(D.floor),k=Math.min(9,l+2+(Math.random()<0.35?1:0));const n=D.floor+k-l;toast(`You drop ${k-l} levels!`);SFX.slam();coEnter(n);P.hp=Math.max(1,P.hp-Math.round(maxHp()*0.06));addShake(10);}
 /* ore in the mountain. A shaft can open under it */

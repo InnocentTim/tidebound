@@ -290,7 +290,7 @@ const SKKIND={slash:'slash',whirl:'slash',quake:'slash',cleave:'slash',warcry:'s
 const skKind=s=>SKKIND[s]||(S.cls==='ranger'?'arrow':S.cls==='warrior'?'slash':'magic');
 /* scar: your wins, up to 3. took: the times it beat you. wound: the skill it fears. guard: against the skill it knows best */
 function bossLook(kind,learned){const m=S.mem[kind]||{},lost=Math.max(0,(m.attempts||0)-(m.wins||0)-(fighting?1:0)),k={scar:Math.min(3,m.wins||0),took:lost>5?3:lost>2?2:lost?1:0,wound:null,guard:null,hatOn:0,hat:null};
-  if(m.feared&&SK[m.feared]){const e=ELS[SK[m.feared].el];k.wound=e?{fire:'#ff7a2a',water:'#35c8ff',frost:'#a8f0ff',storm:'#ffe03a'}[SK[m.feared].el]:SK[m.feared].col;}
+  if(m.feared&&SK[m.feared]){const e=ELS[SK[m.feared].el];k.wound=e?{fire:'#ff7a2a',water:'#35c8ff',frost:'#a8f0ff',storm:'#ffe03a',wind:'#8ff0b0',earth:'#d09a58',poison:'#9be34a',shadow:'#a070e8'}[SK[m.feared].el]:SK[m.feared].col;}
   const u=m.use||{},g=(learned&&learned[0])||Object.keys(u).filter(s=>u[s]>=6&&SK[s]).sort((a,b)=>u[b]-u[a])[0];if(g)k.guard=skKind(g);
   if(k.took){const L=S.look||{};k.hatOn=L.hat&&L.hat!=='none'?1:0;let c=(k.hatOn?L.hatC||L.shirt:L.hairC)||'#d8b07c',q=hexRgb(c);const lum=q[0]*0.3+q[1]*0.6+q[2]*0.1;if(lum<62)c=mixHex(c,'#8f7fd0',0.45);else if(lum>205)c='#c4cdf0';k.hat=c;}
   k.key=[k.scar,k.took,k.wound,k.guard,k.hatOn,k.hat].join();return k;}

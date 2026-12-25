@@ -11,7 +11,7 @@ const mobScale=n0=>{const n=depOf(n0);return 1+0.18*(n-1)+0.075*Math.max(0,n-5)*
 const TOUGH=[[1,1.15,1.1,1.1],[2,1.4,1.25,1.25],[5,2.4,1.8,1.25],[12,3,2.2,1.25],[17,1.8,1.5,1.25],[19,1.2,1.05,1.25],[22,2.1,1.65,1.25],[24,2.8,2,1.25],[29,1.8,1.4,1.25],[999,1.5,1.2,1.25]],
   mobK=()=>D&&VF(D.floor)?LOSTTOUGH[vHeat(D.floor)]:D&&!D.boss?TOUGH.find(q=>D.floor<=q[0]):[0,1,1,1],mobHpK=()=>mobK()[1],mobDmK=()=>mobK()[2];
 /* what each path is best at. Warrior: tough up close, no reach. Mage: groups. Ranger: one target */
-const ONEHIT=new Set(['bolt','ember','jet','shells','shard','spark']),AIMED=new Set(['arrow','gale','longs']);
+const ONEHIT=new Set(['bolt','ember','jet','shells','shard','spark','inkd','venom','gust']),AIMED=new Set(['arrow','gale','longs']);
 const clsMul=k=>S.cls==='mage'?(ONEHIT.has(k)?0.8:1.25):S.cls==='ranger'?(AIMED.has(k)?1.2:k==='volley'||k==='arain'?0.75:1):1;
 const steady=()=>S.cls==='warrior'&&!!D&&(!D.boss||D.boss.kind==='titan')?0.7:1;
 function breakOff(t,k){if(S.cls!=='warrior'||(k!=='slash'&&k!=='whirl')||t.hp<=0||D.boss||!(t.st==='tele'||t.st==='wind'||t.st==='aim'))return;t.st='move';t.stT=1.2;coHit(t,0,4);if(!(t.brT>time)){t.brT=time+0.8;popText(t.x,t.y-t.r-22,'INTERRUPTED','#ffd166');}}
@@ -23,16 +23,33 @@ function bestDmg(){let m=0;for(const id of S.forged||[]){const w=WEAPONS[id];if(
 const weaponDmg=(id=S.weapon)=>{const d=WEAPONS[id].dmg;return d+Math.round(Math.max(0,bestDmg()-d)*0.6);};
 
 /* ---------- reactions: two elements meet ---------- */
-const REACT={steam:{n:'Steam',e:'♨️',a:'water',b:'fire',d:'Bursts and hurts everything close by'},freeze:{n:'Freeze',e:'🧊',a:'water',b:'frost',d:'Monsters stand still, bosses slow down'},shock:{n:'Shock',e:'⚡',a:'water',b:'storm',d:'Lightning jumps to everything nearby'},shatter:{n:'Shatter',e:'💥',a:'frost',b:'fire',d:'Sudden heat cracks it: one heavy hit'}};
-const RK=Object.keys(REACT);
+const REACT={steam:{n:'Steam',e:'♨️',a:'water',b:'fire',d:'Bursts and hurts everything close by'},freeze:{n:'Freeze',e:'🧊',a:'water',b:'frost',d:'Monsters stand still, bosses slow down'},shock:{n:'Shock',e:'⚡',a:'water',b:'storm',d:'Lightning jumps to everything nearby'},shatter:{n:'Shatter',e:'💥',a:'frost',b:'fire',d:'Sudden heat cracks it: one heavy hit'},
+  blaze:{n:'Firestorm',e:'🔥',a:'wind',b:'fire',d:'The fire jumps to everything close by'},hail:{n:'Hail',e:'🌨️',a:'wind',b:'frost',d:'Ice rains on the whole group and slows it'},mud:{n:'Mud',e:'🟤',a:'water',b:'earth',d:'It is stuck for 2 seconds, bosses slow down'},dust:{n:'Sandstorm',e:'🏜️',a:'wind',b:'earth',d:'Blinds everything around it for a moment'},
+  toxic:{n:'Toxic Blast',e:'💥',a:'poison',b:'fire',d:'The poison blows up and hits the whole group'},plague:{n:'Plague',e:'🦠',a:'wind',b:'poison',d:'The poison spreads to everything close by'},magnet:{n:'Magnet',e:'🧲',a:'earth',b:'storm',d:'Pulls everything near it together and shocks it'},eclipse:{n:'Eclipse',e:'🌘',a:'shadow',b:'storm',d:'Lightning out of the dark: one heavy hit'},decay:{n:'Decay',e:'💀',a:'shadow',b:'poison',d:'Hits harder the weaker it already is'}};
+/* what waits on a monster, and what comes of it when this element arrives. New reactions only at the end of REACT: the Titan's shields use the first four */
+const MEET={fire:[['soak','steam'],['chill','shatter'],['tox','toxic'],['wnd','blaze']],water:[['burn','steam'],['zap','shock'],['chill','freeze'],['grit','mud']],frost:[['soak','freeze'],['burn','shatter'],['wnd','hail']],storm:[['soak','shock'],['hex','eclipse'],['grit','magnet']],
+  wind:[['burn','blaze'],['chill','hail'],['tox','plague'],['grit','dust']],earth:[['soak','mud'],['zap','magnet'],['wnd','dust']],poison:[['burn','toxic'],['hex','decay'],['wnd','plague']],shadow:[['zap','eclipse'],['tox','decay']]};
+const REACT2={
+  blaze(t,d){t.burn=t.wnd=0;SFX.sizzle();emit(t.x,t.y,22,['#ff8c42','#ffe066'],240,0.7,5,-40);const l=near(t.x,t.y,120,t);for(const q of l){q.burnD=Math.max(q.burnD||0,d*0.1);q.burn=3;rawHit(q,d*0.3,'#ff8c42');}rawHit(t,d*(l.length?0.3:0.5),'#ff8c42');},
+  hail(t,d){t.chill=t.wnd=0;SFX.counter();emit(t.x,t.y-40,24,['#d8fbff','#ffffff'],150,0.7,4,320);for(const q of near(t.x,t.y,115)){rawHit(q,d*0.4,'#d8fbff');if(q.hp>0)q.chill=3;}},
+  mud(t,d,boss){t.soak=t.grit=0;SFX.gel();emit(t.x,t.y,18,['#8d6a44','#d9a066'],120,0.7,5,200);if(boss)t.chill=5;else t.stun=Math.max(t.stun||0,2);},
+  dust(t,d,boss){t.wnd=t.grit=0;noise(0.4,0.08,900,'bandpass');emit(t.x,t.y,30,['#e9d8a6','#d9a066'],260,0.8,4);for(const q of near(t.x,t.y,125)){if(q!==D.boss)q.stun=Math.max(q.stun||0,1);rawHit(q,d*(boss&&q===t?0.4:0.25),'#e9d8a6');}},
+  toxic(t,d){t.burn=t.tox=0;boom(t.x,t.y,110,'200,255,90');SFX.slam();emit(t.x,t.y,24,['#c8ff5a','#ff8c42'],260,0.6,5);for(const q of near(t.x,t.y,110))rawHit(q,d*0.5,'#c8ff5a');},
+  plague(t,d){t.wnd=0;SFX.gel();emit(t.x,t.y,22,['#a5e84a','#8ff0b8'],220,0.7,4);const l=near(t.x,t.y,140,t),k=Math.max(t.toxD||0,d*0.06);t.tox=6;t.toxD=k;for(const q of l){q.tox=6;q.toxD=Math.max(q.toxD||0,k);}rawHit(t,d*(l.length?0.2:0.4),'#a5e84a');},
+  magnet(t,d){t.zap=t.grit=0;tone(180,0.25,'square',0.04,240);const l=near(t.x,t.y,180,t);for(const q of l){if(q!==D.boss){const g=dist(q,t),n=Math.max(0,Math.floor((g-t.r-q.r-6)/8*0.8));for(let i=0;i<n;i++)shove(q,(t.x-q.x)/g*8,(t.y-q.y)/g*8);}fx.push({type:'arcline',x:t.x,y:t.y-8,x2:q.x,y2:q.y-8,t:0.22});rawHit(q,d*0.35,'#ffd166');}rawHit(t,d*0.4,'#ffd166');},
+  eclipse(t,d){t.zap=t.hex=0;SFX.breakit();emit(t.x,t.y,24,['#3a1d6e','#c9b0ff','#ffe066'],240,0.7,5);fx.push({type:'bolt',x:t.x,y:t.y,t:0.3});rawHit(t,d*0.75,'#c9b0ff');},
+  decay(t,d){t.hex=t.tox=0;SFX.gel();emit(t.x,t.y,22,['#5a2f8a','#a5e84a'],160,0.8,5);rawHit(t,d*(0.4+0.8*(1-clamp(t.hp/t.max,0,1))),'#c77dff');}
+};
+const RK=Object.keys(REACT),COMBOS=RK.map(r=>REACT[r].n.toUpperCase()+'!'),COMBOC=['#ffffff','#bfe9ff','#ffe066','#ffb38a','#ff8c42','#d8fbff','#d9a066','#e9d8a6','#c8ff5a','#a5e84a','#ffd166','#c9b0ff','#c77dff'];
 /* which reaction breaks each boss's guard fastest */
-const WEAKR={warden:'steam',serpent:'shock',mother:'shatter',keeper:'freeze'};
+const WEAKR={warden:'steam',serpent:'shock',mother:'shatter',keeper:'freeze'},WEAKR2={warden:'blaze',serpent:'magnet',mother:'eclipse',keeper:'toxic'};
 const reactTag=r=>`${REACT[r].e} ${REACT[r].n}`,reactHow=r=>`${elTag(REACT[r].a)} + ${elTag(REACT[r].b)}`;
 const knowsR=k=>k!=='titan'&&(!!((S.dex||{})[k]&4)||(!!S.mem[k]&&!!(S.secrets||S.mem[k].lastDeath||S.mem[k].wins)));
-function reaction(t,r,d){const boss=t===D.boss,good=boss&&t.kind!=='titan'&&WEAKR[t.kind]===r;if(boss&&t.kind==='titan')shieldHit(t,r);t.cmbT=time+1.4;coCombo(t,RK.indexOf(r));
+function reaction(t,r,d){const boss=t===D.boss,good=boss&&t.kind!=='titan'&&(WEAKR[t.kind]===r||WEAKR2[t.kind]===r);if(boss&&t.kind==='titan')shieldHit(t,r);t.cmbT=time+1.4;coCombo(t,RK.indexOf(r));
   if(r==='steam'){t.soak=t.burn=0;emit(t.x,t.y,18,['#ffffff','#dfe7ee'],170,0.7,5,-60);SFX.sizzle();for(const q of near(t.x,t.y,80))rawHit(q,d*0.5,'#ffffff');}
   else if(r==='freeze'){t.soak=0;SFX.counter();emit(t.x,t.y,16,['#bfe9ff','#ffffff'],150,0.6,4);if(boss)t.chill=5;else t.stun=Math.max(t.stun||0,1.6);}
   else if(r==='shock'){t.soak=t.zap=0;tone(900,0.12,'sawtooth',0.04,-500);const l=near(t.x,t.y,180,t).slice(0,3);for(const q of l){fx.push({type:'arcline',x:t.x,y:t.y-8,x2:q.x,y2:q.y-8,t:0.22});rawHit(q,d*0.6,'#ffe066');}if(!l.length)rawHit(t,d*0.35,'#ffe066');}
+  else if(REACT2[r])REACT2[r](t,d,boss);
   else{t.chill=t.burn=0;SFX.breakit();emit(t.x,t.y,18,['#ffb38a','#bfe9ff','#ffffff'],220,0.6,5,200);rawHit(t,d*0.7,'#ffb38a');}
   if(boss&&t.alive){if(good){learnDex(t.kind,4);comboTxt({x:t.x,y:t.y-20,r:t.r},'GUARD CRACKS!','#ffd166');}guardHit(t,good?42:10);}}
 /* guard damage in percent. Bigger groups face a sturdier guard */
@@ -48,9 +65,9 @@ const phaseWait=b=>(b.ph&&Math.random()<b.ph*0.2?0.35:1)*(1-0.1*(b.ph||0));
 
 /* ---------- chains and class combos ---------- */
 const CLASSCOMBOS={
-  mage:[['blink','orb','Tidefall'],['wave','storm','Thunderhead'],['pool','nova','Maelstrom'],['fring','boil','Hot and Cold'],['boil','wave','Scalding Tide'],['geyser','storm','Skyfall'],['estep','orb','Fire and Foam'],['fring','orb','Iceberg']],
-  warrior:[['dash','whirl','Riptide'],['whirl','quake','Shorebreak'],['leap','whirl','Breaker Spin'],['anchor','heavy','Keelhaul'],['bash','cleave','Open the Gates'],['quake','cleave','Split the Sea'],['parry','whirl','The Answer'],['spin','leap','Waterspout']],
-  ranger:[['dash','volley','Drive-by'],['trap','volley','Shooting Gallery'],['hop','arain','Falling Back'],['mark','gale','Marked for the Storm'],['net','volley','Full Net'],['arain','gale','Eye of the Storm'],['mark','longs','One Shot'],['hop','volley','Kick Off']]
+  mage:[['blink','orb','Tidefall'],['wave','storm','Thunderhead'],['pool','nova','Maelstrom'],['fring','boil','Hot and Cold'],['boil','wave','Scalding Tide'],['geyser','storm','Skyfall'],['estep','orb','Fire and Foam'],['fring','orb','Iceberg'],['cyclone','boil','Fire Tornado'],['miasma','boil','Swamp Gas'],['spikes','storm','Lodestone']],
+  warrior:[['dash','whirl','Riptide'],['whirl','quake','Shorebreak'],['leap','whirl','Breaker Spin'],['anchor','heavy','Keelhaul'],['bash','cleave','Open the Gates'],['quake','cleave','Split the Sea'],['parry','whirl','The Answer'],['spin','leap','Waterspout'],['quake','spin','Dust Devil'],['reap','whirl','Harvest Moon']],
+  ranger:[['dash','volley','Drive-by'],['trap','volley','Shooting Gallery'],['hop','arain','Falling Back'],['mark','gale','Marked for the Storm'],['net','volley','Full Net'],['arain','gale','Eye of the Storm'],['mark','longs','One Shot'],['hop','volley','Kick Off'],['vial','arain','Poison Rain'],['rock','volley','Landslide']]
 };
 let HIST=[],CAST={},LANDED={},CHAIN={n:0,t:0,r:[]},CMBO=null,CMBCD={},PERF=null,SLOWMO=0,swapCd=0,perfCd=0;
 function fightReset(){HIST=[];CAST={};LANDED={};CHAIN={n:0,t:0,r:[]};CMBO=null;CMBCD={};PERF=null;SLOWMO=0;P.dodT=0;}
