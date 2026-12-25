@@ -88,7 +88,7 @@ function islandMove(o,dx,dy){const n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/8));
 function solidsOut(o){for(const r of SOLID)pushOut(o,r);const m=ISLES[island.type].mount;if(m)for(let k=-2;k<=2;k++)pushCircle(o,{x:(m.x+k*m.rx*0.21*1.35)*T,y:m.y*T},(m.ry+(k?0.0:0.3))*T);gardenCollide(o);}
 /* after something moved: nobody stays inside a wall */
 function pushAllOut(){for(let k=0;k<6;k++)solidsOut(P);if(!dry(P.x,P.y)){const s=spawnPoint();P.x=s.x;P.y=s.y;}for(const id in npcState)npcState[id].nav=null;}
-function homeDoors(){const a=[];if(island.door)a.push({x:island.door.x,y:island.door.y});for(const o of HM.deco)if(DECO[o.t].home){const d=dd(o),r=o.r||0;a.push(r&1?{x:(r===1?o.x+d.w:o.x)*T+(r===1?16:-16),y:(o.y+d.h*0.62)*T}:{x:(o.x+d.w/2)*T,y:(o.y+d.h)*T+2});}return a;}
+function homeDoors(){const a=[];if(island.door)a.push({x:island.door.x,y:island.door.y,r:0});for(const o of HM.deco)if(DECO[o.t].home){const d=dd(o),r=o.r||0;a.push(r&1?{x:(r===1?o.x+d.w:o.x)*T+(r===1?16:-16),y:(o.y+d.h*0.62)*T,r}:{x:(o.x+d.w/2)*T,y:(o.y+d.h)*T+2,r:0});}return a;}
 function spawnPoint(){const ds=homeDoors(),l=S.lastDoor;let d=HM===S&&l&&ds.find(q=>Math.hypot(q.x-l[0],q.y-l[1])<30)||ds[0];if(d&&dry(d.x,d.y+24))return{x:d.x,y:d.y+24};return freeNear(island.gate,island.farm.y-0.5*T);}
 /* people walk around things: shortest way over free tiles */
 const freeTile=(a,b)=>{if(isBr(a,b))return true;if(!tileLand(a,b)||stTile.has(gk(a,b)))return false;const o=gObj.get(gk(a,b)),g=gGround.get(gk(a,b));return !(o&&DECO[o.t].block)&&!(g&&g.u)&&!(g&&g.t==='pond'&&!(o&&DECO[o.t].bridge));};
@@ -126,7 +126,7 @@ function starterDeco(type,old){const Y=ISLES[type],s=old?old.st:Y.st,out=[],obj=
   [FLD,island.type,stTile,island.pier]=save0;return out;}
 /* old saves lived on a square island: shift everything onto the new Long Meadow, which covers it all */
 /* islands from before 1.20: starting trees that still cover a door of a place that was never moved go to storage */
-function clearDoors(s){if(s.dr20)return;s.dr20=1;const run=(q,type)=>{if(!q||!q.st||!Array.isArray(q.deco)||!ISLES[type])return;const st0=ISLES[type].st;for(const k in ST){const a=q.st[k],b=st0[k];if(!a||!b||a[0]!==b[0]||a[1]!==b[1])continue;for(const f of ST[k].front||[])q.deco=q.deco.filter(o=>{const d=DECO[o.t];if(!(o.f&&!o.nw&&!o.u&&d&&d.cat==='tree'&&d.ah>=100&&Math.abs(o.x-a[0]-f[0])<2&&o.y>=a[1]+f[1]&&o.y<=a[1]+f[1]+3))return true;const n=o.t+(o.v||0);if(!s.bulbs)s.bulbs={};s.bulbs[n]=(s.bulbs[n]||0)+1;return false;});}};run(s,s.isle);for(const k in s.isles)run(s.isles[k],k);}
+function clearDoors(s){if(s.dr20)return;s.dr20=1;const run=(q,type)=>{if(!q||!q.st||!Array.isArray(q.deco)||!ISLES[type])return;const st0=ISLES[type].st;for(const k in ST){const a=q.st[k],b=st0[k];if(!a||!b||a[0]!==b[0]||a[1]!==b[1])continue;for(const f of ST[k].front||[])q.deco=q.deco.filter(o=>{const d=DECO[o.t];if(!(o.f&&!o.nw&&!o.u&&d&&d.cat==='tree'&&d.ah>=100&&Math.abs(o.x-a[0]-f[0])<2&&o.y>=a[1]+f[1]&&o.y<=a[1]+f[1]+3))return true;const n=o.t+vk(o.v);if(!s.bulbs)s.bulbs={};s.bulbs[n]=(s.bulbs[n]||0)+1;return false;});}};run(s,s.isle);for(const k in s.isles)run(s.isles[k],k);}
 function fixIsle(s){fixBoxes(s);const v=s.v||2,v3=v<4;if(!ISLES[s.isle])s.isle='meadow';if(!s.isles)s.isles={};
   if(v3){for(const o of s.deco){o.x+=6+OX;o.y+=6+OY;}s.st=freshSt('meadow');s.isle='meadow';}
   else if(v<5){growIsle(s,s.isle);for(const k in s.isles)growIsle(s.isles[k],k);}

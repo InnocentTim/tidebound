@@ -74,16 +74,16 @@ function useSkill(slot){
   else if(s==='rain'){P.healT=3;SFX.water();}
   else if(s==='breeze'){P.windT=6;P.hp=Math.min(maxHp(),P.hp+35);SFX.water();emit(P.x,P.y-10,22,['#95d5b2','#ffffff','#80ed99'],160,0.8,3,-60);}
   else if(s==='trap'){D.zones=D.zones.filter(z=>z.type!=='trap'||D.zones.filter(q=>q.type==='trap').indexOf(z)>-3);while(D.zones.filter(z=>z.type==='trap').length>2)D.zones.splice(D.zones.findIndex(z=>z.type==='trap'),1);D.zones.push({type:'trap',x:P.x,y:P.y+4,r:62,t:25,arm:0.4});SFX.place();}
-  else if(s==='arain'){const e=targets().filter(t=>!t.node&&dist(P,t)<420).sort((a,b)=>dist(P,a)-dist(P,b))[0];D.zones.push({type:'arain',x:e?e.x:P.x+P.fx*150,y:e?e.y:P.y+P.fy*150,r:88,t:2.1,tick:0.15,foe:e||null});SFX.arrow();}
-  else if(s==='storm'){const ts=targets().filter(t=>!t.node&&dist(P,t)<440).sort((a,b)=>dist(P,a)-dist(P,b)).slice(0,4);tone(90,0.5,'sawtooth',0.07,-40);noise(0.5,0.14,2500);addShake(8);
+  else if(s==='arain'){const e=foe(420),q=e||aheadOf(150);D.zones.push({type:'arain',x:q.x,y:q.y,r:88,t:2.1,tick:0.15,foe:e||null});SFX.arrow();}
+  else if(s==='storm'){const ts=targets().filter(t=>!t.node&&dist(P,t)<440&&los(P,t)).sort((a,b)=>dist(P,a)-dist(P,b)).slice(0,4);tone(90,0.5,'sawtooth',0.07,-40);noise(0.5,0.14,2500);addShake(8);
     for(const t of ts){fx.push({type:'bolt',x:t.x,y:t.y,t:0.3});hit(t,40,'storm');}if(!ts.length)toast('The storm found nothing to strike.');}
   useArt(s,fa,w);if(P.tipOff){P.tipOff=0;P.tipN--;}
   if(fighting&&D&&D.boss&&D.boss.alive){const m=S.mem[D.boss.kind],q=s==='jet'?0.4:1;m.use[s]=(m.use[s]||0)+q;fightUse[s]=(fightUse[s]||0)+q;checkLearn(D.boss,s);}
 }
-/* teleport: furthest open spot up to 160px in the direction you move (it can cross rocks and thin walls) */
+/* teleport: furthest open spot up to 160px in the direction you move (over rocks and monsters, never through a wall) */
 function doBlink(mx,my){const l=Math.hypot(mx,my)||1,ux=(P.moving?mx/l:P.fx),uy=(P.moving?my/l:P.fy);
   /* standing still it faces the enemy, so land just short of it */
-  const from={x:P.x,y:P.y};for(let d=160;d>=20;d-=10){const q={x:from.x+ux*d,y:from.y+uy*d,r:P.r};if(spotFree(q)){P.x=q.x;P.y=q.y;break;}}
+  const from={x:P.x,y:P.y};for(let d=160;d>=20;d-=10){const q={x:from.x+ux*d,y:from.y+uy*d,r:P.r};if(spotFree(q)&&los(from,q)){P.x=q.x;P.y=q.y;break;}}
   P.inv=Math.max(P.inv,0.35);SFX.blink();coSkill('blink',Math.atan2(uy,ux));for(const [q,c] of [[from,'#c77dff'],[P,'#e0aaff']])emit(q.x,q.y-12,20,[c,'#ffffff','#4cc9f0'],200,0.5,4);
   boom(P.x,P.y,84,'199,125,255');addShake(4);areaHit(P.x,P.y,84,20,'blink');}
 function spotFree(q){if(q.x<q.r+20||q.y<q.r+30||q.x>D.w-q.r-20||q.y>D.h-q.r-30)return false;if(solidAt(q.x,q.y,q.r))return false;for(const o of D.rocks)if(!o.deco&&dist(q,o)<o.r+q.r)return false;for(const o of D.nodes)if(o.hp>0&&dist(q,o)<o.r+q.r)return false;return true;}
@@ -99,7 +99,7 @@ function playerProj(p){
   if(wall||(p.boom&&p.life<=0)){p.life=0;if(p.boom)burstAt(p);else emit(p.x,p.y,4,'#8d8579',80,0.3,3);}}
 function updateZones(dt){if(!D.zones)return;for(const z of D.zones){z.t-=dt;if(z.type!=='trap'&&z.type!=='arain'){artZone(z,dt);continue;}if(z.fr){if(z.type==='trap')z.arm-=dt;continue;}
     if(z.type==='trap'){z.arm-=dt;if(z.arm<=0&&targets().some(t=>!t.node&&dist(z,t)<t.r+20)){z.t=0;boom(z.x,z.y,z.r,'233,196,106');SFX.breakit();emit(z.x,z.y,18,['#e9c46a','#ffffff'],200,0.5,4);areaHit(z.x,z.y,z.r,34,'trap',1,null,2);}}
-    else if(z.type==='arain'){if(z.foe&&z.foe.hp>0){z.x+=(z.foe.x-z.x)*Math.min(1,dt*2);z.y+=(z.foe.y-z.y)*Math.min(1,dt*2);}z.tick-=dt;if(z.tick<=0){z.tick=0.4;SFX.hit();areaHit(z.x,z.y,z.r,10,'arain',0.45);}}}
+    else if(z.type==='arain'){if(z.foe&&z.foe.hp>0&&los(z,z.foe)){z.x+=(z.foe.x-z.x)*Math.min(1,dt*2);z.y+=(z.foe.y-z.y)*Math.min(1,dt*2);}z.tick-=dt;if(z.tick<=0){z.tick=0.4;SFX.hit();areaHit(z.x,z.y,z.r,10,'arain',0.45);}}}
   D.zones=D.zones.filter(z=>z.t>0);}
 Object.assign(SFX,{
   arrow:()=>{noise(0.1,0.07,2600,'bandpass');tone(880,0.08,'triangle',0.045,-420);},

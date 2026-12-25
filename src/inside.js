@@ -25,18 +25,18 @@ const INCATS=[['mine','📦 Put away'],['furn','🛋️ Furniture'],['room','�
 for(const k in DECO){const d=DECO[k];if(d.g||d.on||d.join||d.furn||d.wr||d.w*d.h>3||!['store','mach','room','flower','light','fun','tree'].includes(d.cat)||['campfire','hammock'].includes(k)||(d.cat==='tree'&&!['bush','berry','bamboo','cactus','topiary'].includes(k)))continue;
   FURN['d_'+k]={n:d.n,w:d.w,h:d.h,c:Math.min(12,d.b),price:d.p,block:d.block,deco:k,cat:d.cat==='tree'?'flower':d.cat,...(d.glow?{glow:d.glow[0]}:{})};}
 /* what lies ready: flowers, beds and garden things per colour, furniture by kind */
-const stockN=(t,v)=>DECO[t].furn?S.furn[DECO[t].furn]||0:S.bulbs[t+v]||0;
-function stockAdd(t,v,n){const f=DECO[t].furn,M=f?S.furn:S.bulbs,k=f||t+v;M[k]=(M[k]||0)+n;if(!(M[k]>0))delete M[k];}
-const fStock=(t,v)=>FURN[t].deco?S.bulbs[FURN[t].deco+(v||0)]||0:S.furn[t]||0;
-function fAdd(t,v,n){const d=FURN[t].deco,M=d?S.bulbs:S.furn,k=d?d+(v||0):t;M[k]=(M[k]||0)+n;if(!(M[k]>0))delete M[k];}
+const stockN=(t,v)=>DECO[t].furn?S.furn[DECO[t].furn]||0:S.bulbs[t+vk(v)]||0;
+function stockAdd(t,v,n){const f=DECO[t].furn,M=f?S.furn:S.bulbs,k=f||t+vk(v);M[k]=(M[k]||0)+n;if(!(M[k]>0))delete M[k];}
+const fStock=(t,v)=>FURN[t].deco?S.bulbs[FURN[t].deco+vk(v)]||0:S.furn[t]||0;
+function fAdd(t,v,n){const d=FURN[t].deco,M=d?S.bulbs:S.furn,k=d?d+vk(v):t;M[k]=(M[k]||0)+n;if(!(M[k]>0))delete M[k];}
 /* ---------- drawing ---------- */
 function drawPlaced(p,x,y,w,h){const f=FURN[p.t];if(!f.deco){drawFurnR(p.t,x,y,w,h,p.r||0,p.mf);return;}const d=DECO[f.deco],X=x+w/2,Y=y+h-4;shadow(X+3,Y-2,Math.max(12,w*0.42),6);drawArt(decoArtR({t:f.deco,v:p.v||0,r:p.r||0,mf:p.mf},0),X,Y);{const q=fireAt(d,p.r||0,p.mf);if(q)FIRE(X+q[0],Y+q[1],q[2]||1);}
-  if(d.box&&p.bx&&!buildMode){const b=boxes()[p.bx];if(b){label(KINDS[b.k][0],X,Y-d.ah*0.8,13,'#fff');if(dist(P,{x:X,y:Y})<120)label(b.n,X,Y-d.ah*0.8-16,11,'#fff3d6','center',800);}}
+  if(d.box&&p.bx)boxLabel(p,X,Y-d.ah*0.8);
   if(FIND&&p.bx&&FIND.ids.includes(p.bx)){if(FIND.end<time)FIND=null;else label('👇',X,Y-d.ah-8+Math.sin(time*6)*6,24,'#fff');}}
 /* ---------- things you use inside ---------- */
 const mid=p=>{const r=furnRect(p);return{x:r.x+r.w/2,y:r.y+r.h/2,t:r.y,w:r.w};};
 function insideAct(){let b=null,bd=64;for(const p of S.placed){const d=DECO[FURN[p.t].deco];if(!d||!(d.box||d.cook||d.sleep||d.mach))continue;const m=mid(p),q=Math.hypot(Math.max(0,Math.abs(P.x-m.x)-m.w/2+20),P.y-m.y);if(q<bd){bd=q;b={p,d,m};}}
-  if(!b)return null;const {p,d,m}=b,y=m.t-d.ah+40;return d.mach?machAct(p,{x:m.x,y:m.t+20}):d.box?{l:boxOf(p).n,x:m.x,y,f:()=>openBox(p)}:d.cook?{l:'Kitchen',x:m.x,y,f:openKitchen}:{l:'Sleep',x:m.x,y,f:openSleep};}
+  if(!b)return null;const {p,d,m}=b,y=m.t-d.ah+40;return d.mach?machAct(p,{x:m.x,y:m.t+20}):d.box?{l:boxWord(p),x:m.x,y,f:()=>openBox(p)}:d.cook?{l:'Kitchen',x:m.x,y,f:openKitchen}:{l:'Sleep',x:m.x,y,f:openSleep};}
 /* a stove you built in anywhere cooks just like the old one */
 function cookAct(){const o=HM.deco.find(o=>DECO[o.t].cook&&dist(P,{x:(o.x+dd(o).w/2)*T,y:(o.y+dd(o).h/2)*T})<58);return o?{l:'Kitchen',x:(o.x+dd(o).w/2)*T,y:o.y*T-34,f:openKitchen}:null;}
 /* ---------- decorating the cottage: you stand still, the room slides ---------- */
@@ -50,8 +50,8 @@ function buildMove(sx,sy){const u=buildTouch;if(!u)return;if(!u.moved&&Math.hypo
   if(hCam){const R=room();hCam.x=clamp(u.cx-(sx-u.x)/zoom,0,R.w);hCam.y=clamp(u.cy-(sy-u.y)/zoom,0,R.h);}}
 let HBACK=null;
 /* lifts a piece off the floor. A chest keeps what is in it while you carry it */
-function liftPiece(p){S.placed.splice(S.placed.indexOf(p),1);fAdd(p.t,p.v,1);if(p.bx)(S.boxq=S.boxq||[]).push(p.bx);buildSel=p.t;buildV=p.v||0;buildRot=p.r||0;buildHover={x:p.x,y:p.y};HBACK={t:p.t,x:p.x,y:p.y,r:p.r||0,v:p.v||0};}
-function setPiece(t,x,y,r,v){const p={t,x,y,r};if(v)p.v=v;if(FURN[t].deco&&DECO[FURN[t].deco].box&&S.boxq&&S.boxq.length)p.bx=S.boxq.pop();S.placed.push(p);fAdd(t,v,-1);return p;}
+function liftPiece(p){S.placed.splice(S.placed.indexOf(p),1);fAdd(p.t,p.v,1);if(p.bx&&boxes()[p.bx]){boxes()[p.bx].off=Date.now();PACK=p.bx;}buildSel=p.t;buildV=p.v||0;buildRot=p.r||0;buildHover={x:p.x,y:p.y};HBACK={t:p.t,x:p.x,y:p.y,r:p.r||0,v:p.v||0};}
+function setPiece(t,x,y,r,v){const p={t,x,y,r};if(v)p.v=v;if(FURN[t].deco&&DECO[FURN[t].deco].box){const k=packFor(FURN[t].deco,v);if(k)p.bx=k;}S.placed.push(p);fAdd(t,v,-1);return p;}
 function inPlace(){const f=FURN[buildSel];if(!fStock(buildSel,buildV)){const w=f.price?needWhy(fNeed(buildSel,buildV)):'You have none left.';if(w){toast(w);return;}needPay(fNeed(buildSel,buildV));}
     setPiece(buildSel,buildHover.x,buildHover.y,buildRot,buildV);HBACK=null;SFX.place();emit((buildHover.x+0.5)*T,(buildHover.y+2.5)*T,10,['#ffd166','#ffffff'],100,0.4,3);
     if(!fStock(buildSel,buildV)&&(!f.price||needWhy(fNeed(buildSel,buildV))||inCat==='mine')){buildSel=null;buildHover=null;}checkQuests();save();renderDrawer();return;}
@@ -59,18 +59,18 @@ function buildUp(sx,sy){const u=buildTouch;if(!u)return;buildTouch=null;if(u.hel
   if(buildSel&&!u.moved)buildHover=hoverAt(raw);
   if(buildSel&&!HBACK&&twoStep()&&placeOK(buildSel,buildHover.x,buildHover.y,null,buildRot)){const w=fStock(buildSel,buildV)?null:FURN[buildSel].price?needWhy(fNeed(buildSel,buildV)):'You have none left.';if(w){INP=false;buildHover=null;toast(w);return;}if(!INP)tone(420,0.06,'triangle',0.04);INP=true;PEND.ask=-9;planSaid();return;}
   if(buildSel&&placeOK(buildSel,buildHover.x,buildHover.y,null,buildRot)){inPlace();return;}
-  const p=furnAt(raw.x,raw.y);if(p&&p.m){toast('Take out what is inside first.');return;}if(p){liftPiece(p);SFX.click();toast(`Picked up ${FURN[p.t].n}. Drag it or tap a spot. ↻ turns it, Done puts it back.`);save();renderDrawer();return;}
+  const p=furnAt(raw.x,raw.y);if(p&&p.m){toast('Take out what is inside first.');return;}if(p){liftPiece(p);SFX.click();toast(`Picked up ${boxName(p)||FURN[p.t].n}. Drag it or tap a spot. ↻ turns it, Done puts it back.`);save();renderDrawer();return;}
   if(INP){INP=false;buildHover=null;}if(buildSel)toast("Can't place there (blocked, out of room, or in front of the door).");}
 function startBuild(quiet){if(scene!=='house')return;buildMode=true;buildSel=null;buildHover=null;buildV=0;joy.id=null;const R=room();hCam={x:R.w>W?P.x:R.w/2,y:R.h/2};hZoom=0;$('#drawer').style.display='block';renderDrawer();updateTopbar();if(!quiet)toast('Pick something below and tap a spot. Tap what stands there to move it. Drag slides the room.');}
 /* what was still in your hand goes back to where it stood */
-function putBack(){if(HBACK&&buildSel===HBACK.t&&fStock(HBACK.t,HBACK.v)>0&&placeOK(HBACK.t,HBACK.x,HBACK.y,null,HBACK.r))setPiece(HBACK.t,HBACK.x,HBACK.y,HBACK.r,HBACK.v);HBACK=null;delete S.boxq;syncBoxes();}
+function putBack(){if(HBACK&&buildSel===HBACK.t&&fStock(HBACK.t,HBACK.v)>0&&placeOK(HBACK.t,HBACK.x,HBACK.y,null,HBACK.r))setPiece(HBACK.t,HBACK.x,HBACK.y,HBACK.r,HBACK.v);HBACK=null;PACK=null;syncBoxes();}
 function renderDrawer(){const d=$('#drawer'),old=d.querySelector('.dlist'),sc=old&&old.dataset.cat===inCat?old.scrollLeft:0,sy=old&&old.dataset.cat===inCat?old.scrollTop:0;listClass();d.innerHTML='';const c=comfort(),t=comfortTier(c),nt=COMFORT_TIERS[t+1];
   const top=el('div','dtop',`<span>💰 <b>${S.gold}</b> · 🏠 <b>${c}</b> comfort · ${COMFORT_TIERS[t].n}${nt?` · next at ${nt.at}`:''}</span>`),btns=el('div','dbtns');const B=(l,f,off,c)=>{const k=el('button','btn sm'+(c||''),l);k.disabled=!!off;k.onclick=()=>{audio();f();};btns.appendChild(k);return k;};
   B('↻ Turn',()=>{buildRot=(buildRot+1)%4;SFX.click();if(buildHover){const f=fdim(buildSel,buildRot),R=room();buildHover.x=Math.min(buildHover.x,R.cols-f.w);buildHover.y=Math.min(buildHover.y,R.rows-f.h);}renderDrawer();},!buildSel);
   if(buildSel&&FURN[buildSel].deco&&DECO[FURN[buildSel].deco].vars>1&&!HBACK&&!fStock(buildSel,buildV))B('🎨',()=>{buildV=(buildV+1)%DECO[FURN[buildSel].deco].vars;SFX.click();renderDrawer();});if(HBACK)B('🧽 Put away',()=>{HBACK=null;buildSel=null;buildHover=null;SFX.pluck();save();renderDrawer();},false,' ghost');B('Done',endBuild);top.appendChild(btns);d.appendChild(top);
   const tb=el('div','tabs');for(const [id,l] of INCATS){const k=el('button','tab'+(id===inCat?' on':''),l);k.onclick=()=>{inCat=id;SFX.click();renderDrawer();};tb.appendChild(k);}d.appendChild(tb);
-  const list=el('div','dlist');list.dataset.cat=inCat;const card=(id,v,sub,lock)=>{const f=FURN[id],k=el('div','fcard gcard'+(buildSel===id&&buildV===v?' on':'')+(lock?' lock':'')),im=el('canvas');if(f.rug){const D=window.devicePixelRatio||1,N=Math.round(46*D),g=im.getContext('2d'),a=furnArt(id,f.w*T,f.h*T);im.width=im.height=N;im.style.width=im.style.height=N/D+'px';g.imageSmoothingEnabled=false;const s=[4,2,1,0.5].find(n=>a.width*n<=N&&a.height*n<=N)||0.5;g.drawImage(a,Math.round((N-a.width*s)/2),Math.round((N-a.height*s)/2),a.width*s,a.height*s);}else gThumb(im,f.deco||'f_'+id,v);k.appendChild(im);k.appendChild(el('b','',f.n));k.appendChild(el('small','',sub));k.onclick=()=>{audio();if(lock){toast(lock);return;}putHand();buildSel=id;buildV=v;buildRot=0;buildHover=null;SFX.click();renderDrawer();};list.appendChild(k);};
-  if(inCat==='mine'){let n=0;for(const id in S.furn)if(FURN[id]&&S.furn[id]>0){card(id,0,`×${S.furn[id]} · +${FURN[id].c}`);n++;}for(const k in S.bulbs){const id='d_'+k.slice(0,-1),v=+k.slice(-1);if(FURN[id]&&S.bulbs[k]>0){card(id,v,`×${S.bulbs[k]} · +${FURN[id].c}`);n++;}}if(!n)list.appendChild(el('div','note','Nothing in storage. Pick something from the other lists, or tap what stands here to move it.'));}
+  const list=el('div','dlist');list.dataset.cat=inCat;const card=(id,v,sub,lock)=>{const f=FURN[id],k=el('div','fcard gcard'+(buildSel===id&&buildV===v?' on':'')+(lock?' lock':'')),im=el('canvas');if(f.rug){const D=window.devicePixelRatio||1,N=Math.round(46*D),g=im.getContext('2d'),a=furnArt(id,f.w*T,f.h*T);im.width=im.height=N;im.style.width=im.style.height=N/D+'px';g.imageSmoothingEnabled=false;const s=[4,2,1,0.5].find(n=>a.width*n<=N&&a.height*n<=N)||0.5;g.drawImage(a,Math.round((N-a.width*s)/2),Math.round((N-a.height*s)/2),a.width*s,a.height*s);}else gThumb(im,f.deco||'f_'+id,v);k.appendChild(im);k.appendChild(el('b','',f.n));k.appendChild(el('small','',sub));k.onclick=()=>{audio();if(lock){toast(lock);return;}putHand();PACK=null;buildSel=id;buildV=v;buildRot=0;buildHover=null;SFX.click();renderDrawer();};list.appendChild(k);};
+  if(inCat==='mine'){let n=0;for(const id in S.furn)if(FURN[id]&&S.furn[id]>0){card(id,0,`×${S.furn[id]} · +${FURN[id].c}`);n++;}packCards(list,b=>{const y=!!FURN['d_'+b.t];if(y)n++;return y;},(b,k)=>PACK===k&&buildSel==='d_'+b.t,(b,k)=>{putHand();buildSel='d_'+b.t;buildV=b.v||0;buildRot=0;buildHover=null;PACK=k;renderDrawer();});for(const k in S.bulbs){const t=stockT(k),id='d_'+t,v=stockV(k),q=S.bulbs[k]-packN(t,v);if(FURN[id]&&q>0){card(id,v,`×${q} · +${FURN[id].c}`);n++;}}if(!n)list.appendChild(el('div','note','Nothing in storage. Pick something from the other lists, or tap what stands here to move it.'));}
   else for(const id in FURN){const f=FURN[id];if(!f.price||(inCat==='furn'?f.deco:f.cat!==inCat))continue;const l=f.deco&&DECO[f.deco].lv>gLevel()?`${f.n} unlocks when your garden reaches ${GLEVELS[DECO[f.deco].lv].at} beauty.`:'';const n=fNeed(id,0);card(id,0,l?'🔒':`${needShort(n.m,n.g)||'✋ ready'} · +${f.c}`,l);}
   d.appendChild(list);list.scrollLeft=sc;list.scrollTop=sy;renderDrawer.h=d.offsetHeight;}
 /* choosing something else puts what you carried back first */

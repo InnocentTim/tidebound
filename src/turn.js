@@ -35,7 +35,7 @@ function layoutTurned(I,s,h){const F=k=>s[k]&&s[k][2]&&!(k==='stall'&&s[k][2]===
 const turnedNow=k=>!!(HM.st[k]&&HM.st[k][2]&&!(k==='stall'&&HM.st[k][2]===2));
 /* ---------- picking up: hold a finger still on something ---------- */
 const HOLD_T=0.45;let HOLDIN=false,HOLD=null,gPick=null,gRot=0;
-const pickName=p=>p?p.grp?grpName(p):p.st?ST[p.st].n:DECO[p.o.t].n:'';
+const pickName=p=>p?p.grp?grpName(p):p.st?ST[p.st].n:boxName(p.o)||DECO[p.o.t].n:'';
 /* what is under the finger: the tile first, then tall things whose picture is there */
 function gHit(wx,wy){if(VIN&&!inSpot(wx,wy)&&!inSpot(wx,wy+66)){if(!buildMode)return null;insWide(true);}const i=Math.floor(wx/T),j=Math.floor(wy/T),k=gk(i,j);if(flatOn()){const o=gTop.get(k)||gHang.get(k)||gObj.get(k)||gRug.get(k);return o?{o}:stTile.get(k)?{st:stTile.get(k)}:null;}{const t=gTop.get(k);if(t)return{o:t};for(let q=j;q<=j+1;q++){const h=gHang.get(gk(i,q));if(h&&wy>(q+1)*T-66&&wy<(q+1)*T-16)return{o:h};}for(let q=j;q<=j+1;q++){const t=gTop.get(gk(i,q));if(t&&wy<(q+1)*T-22&&wy>(q+1)*T-78)return{o:t};}}let o=gObj.get(k)||gRug.get(k);if(o)return{o};const st=stTile.get(k);if(st)return{st};
   let b=null,by=-1;for(const q of HM.deco){const d=dd(q);if(d.g||d.flat||d.hang||d.top||d.rug)continue;const x0=q.x*T,x1=x0+d.w*T,y1=(q.y+d.h)*T;if(wx>x0-4&&wx<x1+4&&wy<y1&&wy>y1-Math.max(d.h*T,DECO[q.t].ah*0.86)&&y1>by){b=q;by=y1;}}

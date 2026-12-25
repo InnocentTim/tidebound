@@ -21,7 +21,11 @@ const MKT=GRP&&(()=>{const M={v:null,err:'',busy:false,news:0},key=()=>[...crypt
   M.send=async take=>{if(M.wait())await M.work();const x=take();if(!x)return'';S.gx=[...(S.gx||[]),{...x,k:key(),u:ON.user.id}];save();const t=await M.work();await M.load();return t;};
   M.wait=()=>!!(S.gx&&S.gx.length);
   M.min=id=>ITEMS[id].sell;M.top=id=>ITEMS[id].sell*50;M.fee=0.05;
-  M.can=()=>Object.keys(ITEMS).filter(id=>!ITEMS[id].nt&&avail(id)>0);
+  /* what is free to sell: the bag and the chests that stand somewhere. What is in a chest that is put away stays in it */
+  const out=()=>{const B=boxes(),off=new Set(packs());return Object.keys(B).filter(k=>!off.has(k)).map(k=>B[k].inv);};
+  M.free=(id,l=out())=>S.lock[id]?0:l.reduce((n,v)=>n+(v[id]||0),cnt(id));
+  M.stock=()=>{const l=out(),o={};for(const id in ITEMS){const n=ITEMS[id].nt?0:M.free(id,l);if(n>0)o[id]=n;}return o;};
+  M.pull=(id,n)=>{const k=Math.min(cnt(id),n);if(k>0)add(id,-k);n-=k;for(const v of out()){const q=Math.min(v[id]||0,n);if(!(q>0))continue;v[id]-=q;if(!v[id])delete v[id];n-=q;}};
   setInterval(()=>{if(!started||!ON.user||document.hidden||!navigator.onLine)return;if(M.wait()&&!working)M.work().then(t=>{if(t)toast('🤝 '+t);if(panelFn===openTrade)refresh();},()=>{});
     /* a look now and then for those who have something for sale, and once at the start */
     if(!asked||(M.v&&M.v.mine.length&&Date.now()-asked>300000))M.load();},15000);
@@ -47,19 +51,19 @@ function openTrade(){openPanel('Player market',b=>{goldLine(b);
   for(const[id,p,q]of l)row(b,{icon:ITEMS[id].e,title:ITEMS[id].n,sub:`from ${goldT(p)} · ${q} for sale${v.avg[id]?` · usually ${goldT(v.avg[id])}`:''} · you have ${have(id)}`,btns:[{l:'Buy',f:()=>openBuy(id)}]});
   note(b,'Your price is at least the value of the item, so other players always pay more than the island market. The market keeps 5% of every sale. An order stands for a week.');},openTrade);}
 function openMarket(){openTrade.fresh=false;openTrade();}
-function openSellPick(){openPanel('Sell to players',b=>{const inv={};for(const id of MKT.can())inv[id]=avail(id);note(b,'What do you want to sell? Bag and chests count. Locked things are not shown.');b.appendChild(itemGrid(inv,id=>{SFX.click();openSellAt(id);},'You have nothing to sell right now. Grow, fish or dive for something first.'));const r=el('div','actions'),k=el('button','btn ghost','Back');k.onclick=()=>{SFX.click();openTrade();};r.appendChild(k);b.appendChild(r);},openSellPick);}
+function openSellPick(){openPanel('Sell to players',b=>{const inv=MKT.stock();note(b,'What do you want to sell? Bag and chests count. Locked things and chests you put away are left out.');b.appendChild(itemGrid(inv,id=>{SFX.click();openSellAt(id);},'You have nothing to sell right now. Grow, fish or dive for something first.'));const r=el('div','actions'),k=el('button','btn ghost','Back');k.onclick=()=>{SFX.click();openTrade();};r.appendChild(k);b.appendChild(r);},openSellPick);}
 /* a number with buttons beside it, easy with a thumb */
 function numRow(b,label,get,set,steps){const l=el('div','numrow'),i=el('input','name'),B=(t,f)=>{const k=el('button','chip',t);k.onclick=()=>{SFX.click();set(f(get()));i.value=get();};l.appendChild(k);};b.appendChild(el('div','sh',label));i.type='text';i.inputMode='numeric';i.value=get();i.setAttribute('aria-label',label);i.onkeydown=e=>e.stopPropagation();i.oninput=()=>{const n=parseInt(i.value.replace(/\D/g,''),10);if(n>0)set(n,true);};i.onchange=()=>{set(get());i.value=get();};
   B(steps[0][0],steps[0][1]);l.appendChild(i);for(const s of steps.slice(1))B(s[0],s[1]);b.appendChild(l);return i;}
-function openSellAt(id){const it=ITEMS[id],v=MKT.v,o=v&&v.l.find(q=>q[0]===id),lo=MKT.min(id),hi=MKT.top(id),most=()=>Math.min(200,avail(id));let q=Math.min(most(),STACK),p=clamp(o?o[1]:v&&v.avg[id]||Math.ceil(lo*1.5),lo,hi);
+function openSellAt(id){const it=ITEMS[id],v=MKT.v,o=v&&v.l.find(q=>q[0]===id),lo=MKT.min(id),hi=MKT.top(id),most=()=>Math.min(200,MKT.free(id));let q=Math.min(most(),STACK),p=clamp(o?o[1]:v&&v.avg[id]||Math.ceil(lo*1.5),lo,hi);
   const step=p=>Math.max(1,Math.round(p*0.05));
   openPanel(`Sell ${it.n}`,b=>{const sum=el('div','note'),msg=el('div','onmsg');msg.setAttribute('role','alert');
     note(b,`${it.e} Worth ${goldT(lo)}. The island market pays ${goldT(sellOf(id))} for the next one.${o?` Other players ask from <b>${goldT(o[1])}</b>.`:' Nobody else sells it right now.'}${v&&v.avg[id]?` It usually goes for ${goldT(v.avg[id])}.`:''}`);
     const r=el('div','actions'),k=el('button','btn big','Put up for sale'),tell=()=>{const g=q*p,bad=p<lo||p>hi;sum.innerHTML=bad?`The price must be between ${goldT(lo)} and ${goldT(hi)}.`:`All sold you get <b>${goldT(g-Math.round(g*MKT.fee))}</b>. The market keeps ${goldT(g*MKT.fee)}.`;k.disabled=bad;};
-    numRow(b,`How many? You have ${avail(id)}`,()=>q,n=>{q=clamp(n,1,most());tell();},[['−',n=>n-1],['+',n=>n+1],['All',()=>most()]]);
+    numRow(b,`How many? You have ${MKT.free(id)}`,()=>q,n=>{q=clamp(n,1,most());tell();},[['−',n=>n-1],['+',n=>n+1],['All',()=>most()]]);
     numRow(b,'Price for one',()=>p,(n,typing)=>{p=typing?n:clamp(n,lo,hi);tell();},[['−',n=>n-step(n)],['+',n=>n+step(n)]]);
     b.appendChild(sum);b.appendChild(msg);const c=el('button','btn ghost','Back');c.onclick=()=>{SFX.click();openSellPick();};k.style.flex='1';r.appendChild(c);r.appendChild(k);b.appendChild(r);tell();
-    mktGo(k,msg,()=>{q=Math.min(q,most());if(q<1)return null;spend(id,q);return{op:'sell',id,q,p};},openTrade);},()=>openSellAt(id));}
+    mktGo(k,msg,()=>{q=Math.min(q,most());if(q<1)return null;MKT.pull(id,q);return{op:'sell',id,q,p};},openTrade);},()=>openSellAt(id));}
 async function openBuy(id){const it=ITEMS[id];let l=null,err='',q=1;const draw=()=>openPanel(`Buy ${it.n}`,b=>{if(!l){note(b,err||'Asking for prices…');return;}if(!l.length){note(b,'Too late, somebody else was faster.');onLink(b,['Back',openMarket]);return;}
     const all=Math.min(200,l.reduce((a,o)=>a+o[1],0)),cost=n=>{let g=0,top=0;for(const[p,m]of l){const k=Math.min(m,n);if(k<=0)break;g+=k*p;n-=k;top=p;}return{g,top};},most=()=>{let n=all;while(n>1&&cost(n).g>S.gold)n--;return n;};
     const sum=el('div','note'),msg=el('div','onmsg'),r=el('div','actions'),k=el('button','btn big','Buy'),c=el('button','btn ghost','Back');msg.setAttribute('role','alert');

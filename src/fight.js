@@ -2,10 +2,19 @@
    A boss has a guard. While it is up most damage bounces off. Reactions, chains, combos and dodges at the last moment break it. */
 const GUARD_UP=0.6,GUARD_OPEN=1.6,CHAIN_T=4,CHAIN_MAX=5;
 /* boss health and strength per floor: B5, B10, B15 and so on */
-const BOSS_HP=[1900,3700,10800,15400,18200],BOSS_DM=[1,1.05,1.5,1.55,1.75];
-function bossStats(kind,n){const i=Math.max(0,Math.round(n/5)-1),k=Math.min(i,4),x=Math.max(0,i-4);return{hp:Math.round((BOSS_HP[k]+x*6000)*(1+0.05*Math.min((S.mem[kind]||{}).wins||0,3))),dm:+(BOSS_DM[k]+x*0.2).toFixed(2)};}
+const BOSS_HP=[1900,3700,14600,20800,23800],BOSS_DM=[1,1.05,1.85,1.9,1.93];
+function bossStats(kind,n){const i=Math.max(0,Math.round(n/5)-1),k=Math.min(i,4),x=Math.max(0,i-4);return{hp:Math.round((BOSS_HP[k]+(x?x*6000-5600:0))*(1+0.05*Math.min((S.mem[kind]||{}).wins||0,3))),dm:+(BOSS_DM[k]+(x?x*0.2-0.18:0)).toFixed(2)};}
 /* monsters get tougher a little faster than your gear does */
 const mobScale=n=>1+0.18*(n-1)+0.075*Math.max(0,n-5)*Math.min(10,Math.max(0,n-5))/10;
+/* how much tougher common monsters are on top of the scale: [up to this floor, health, damage, walking speed]. Measured per floor, because B18 and B19 are hard by themselves.
+   Helpers a boss calls stay as they were */
+const TOUGH=[[1,1.15,1.1,1.1],[2,1.4,1.25,1.25],[5,2.4,1.8,1.25],[12,3,2.2,1.25],[17,1.8,1.5,1.25],[19,1.3,1.2,1.25],[22,2.1,1.65,1.25],[24,2.8,2.1,1.25],[999,2.4,1.8,1.25]],
+  mobK=()=>D&&!D.boss?TOUGH.find(q=>D.floor<=q[0]):[0,1,1,1],mobHpK=()=>mobK()[1],mobDmK=()=>mobK()[2];
+/* what each path is best at. Warrior: tough up close, no reach. Mage: groups. Ranger: one target */
+const ONEHIT=new Set(['bolt','ember','jet','shells','shard','spark']),AIMED=new Set(['arrow','gale','longs']);
+const clsMul=k=>S.cls==='mage'?(ONEHIT.has(k)?0.8:1.25):S.cls==='ranger'?(AIMED.has(k)?1.2:k==='volley'||k==='arain'?0.75:1):1;
+const steady=()=>S.cls==='warrior'&&!!D&&!D.boss?0.7:1;
+function breakOff(t,k){if(S.cls!=='warrior'||(k!=='slash'&&k!=='whirl')||t.hp<=0||D.boss||!(t.st==='tele'||t.st==='wind'||t.st==='aim'))return;t.st='move';t.stT=1.2;coHit(t,0,4);if(!(t.brT>time)){t.brT=time+0.8;popText(t.x,t.y-t.r-22,'INTERRUPTED','#ffd166');}}
 /* what a floor expects, shown where you pick one */
 const wantLv=n=>n<6?Math.max(1,n):n+2,wantTier=n=>n<3?0:n<6?1:n<11?2:3;
 const myTier=()=>Math.min(WEAPONS[S.weapon].tier||0,ARMORS[S.armor].tier||0);

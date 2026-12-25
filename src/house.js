@@ -1,10 +1,17 @@
 /* ================= HOUSES YOU BUILD: walls that join into one building, rooms, roofs, and a view inside when you walk in =================
    A wall stands in the middle of its tile. Closed rings of walls and doors make rooms; a group of rooms is one house with one roof.
    Step inside and the roof and the walls in front of you are cut away. */
-WCOL.push('#a9b0ba','#7a4f30','#f4ead6');for(const k of ['hwall','hwin','hdoor'])DECO[k].vars=WCOL.length;
+WCOL.push('#a9b0ba','#7a4f30','#f4ead6',
+  '#e8604c','#f2c14e','#5fb3a1','#3f6c9b','#b38cc9','#7f8f4e','#c7cdd4','#4a525e','#e9dccb',
+  '#b8563f','#e6dccd','#8d6a5b','#6f7f92','#d8bb85','#6a707b','#4f3524','#c99a62','#f7dfae','#bfe0e6','#f2c4bd',
+  '#4a9cc7','#dd5a55','#f0b93c','#5fae72','#6fa8a0','#9c7bb0','#f0eadf');
+/* how each wall is made. The number of a wall never changes: old houses keep their look */
+const WNAM=['Orange boards','Cream boards','Sky blue boards','Pink boards','Leaf green boards','Brown boards','Grey stone','Log cabin','Half-timber, cream','Coral boards','Mustard boards','Sea green boards','Navy boards','Lavender boards','Olive boards','Light grey boards','Charcoal boards','Sand boards','Red brick','White brick','Brown brick','Slate brick','Sandstone','Dark stone','Dark log cabin','Light log cabin','Half-timber, honey','Half-timber, mint','Half-timber, rose','Beach hut, blue','Beach hut, red','Beach hut, yellow','Beach hut, green','Sea shingles','Lilac shingles','Upright boards'],
+  WST={6:'stone',7:'log',8:'timber',18:'brick',19:'brick',20:'brick',21:'brick',22:'stone',23:'stone',24:'log',25:'log',26:'timber',27:'timber',28:'timber',29:'hut',30:'hut',31:'hut',32:'hut',33:'shingle',34:'shingle',35:'upright'},wStone=v=>WST[v]==='stone'||WST[v]==='brick';
+for(const k of ['hwall','hwin','hdoor'])DECO[k].vars=WCOL.length;
 const WH=59,WCUT=9,WT=8;/* wall height, height when cut away, half the thickness */
 const isKit=o=>!!o&&!!DECO[o.t]&&DECO[o.t].jg==='h';
-const ROOFC=['#c1443a','#3a7ca5','#5a9e52','#8e5bb0','#e08e3a','#6b4f3a','#5f6b7a','#d98aa6','#2ba597','#e9b949','#e6dcc6','#3d4252'];
+const ROOFC=['#c1443a','#3a7ca5','#5a9e52','#8e5bb0','#e08e3a','#6b4f3a','#5f6b7a','#d98aa6','#2ba597','#e9b949','#e6dcc6','#3d4252','#e8604c','#2f5d8a','#8fc7a8','#b39ad6','#7f8f4e','#c98f5b','#8a2f3f','#8fc4e0'];
 let HOUSES=[],ROOMAT=new Map(),HWALL=new Map(),houseV=-1,houseHM=null;
 function findHouses(){if(houseV===navV&&houseHM===HM)return;const was=HOUSES,old=new Set([...ROOMAT.keys(),...HWALL.keys()]);houseV=navV;houseHM=HM;HOUSES=[];ROOMAT=new Map();HWALL=new Map();
   const W=new Map();let x0=1e9,y0=1e9,x1=-1,y1=-1;for(const o of HM.deco)if(isKit(o)){W.set(gk(o.x,o.y),o);x0=Math.min(x0,o.x);y0=Math.min(y0,o.y);x1=Math.max(x1,o.x);y1=Math.max(y1,o.y);}
@@ -24,19 +31,25 @@ const inHouse=()=>scene==='island'?houseAt(P.x,P.y):null;
 /* the inside is a place of its own, so the roof stays on until you go in, unless somebody chose otherwise */
 const roofMode=()=>UIP.roof||'on';let ROOFSEE={k:'',t:0};
 function roofOff(h,me){if(h.rs===5)return true;if(EYE===2)return false;if(ROOFSEE.k===h.sh&&time<ROOFSEE.t)return false;if(me||buildMode)return true;const m=roofMode();if(m==='off')return true;if(m==='on')return false;const x=Math.max(h.x0*T-P.x,0,P.x-(h.x1+1)*T),y=Math.max(h.y0*T-P.y,0,P.y-(h.y1+1)*T);return Math.hypot(x,y)<(h.ro>0.5?T*2.8:T*2.1);}
+/* while you build, walls are low so you can reach everything. The button puts them up, and painting does so for a moment */
+let WSEE=0;const wallsUp=()=>!!UIP.wup||WSEE>time;
 let doorV=new Map();
-function houseTick(dt){if(scene!=='island'||!started)return;findHouses();const me=inHouse();for(const h of HOUSES){const t=(buildMode||h===me)&&EYE!==2?1:0,u=roofOff(h,h===me)?1:0;h.a+=clamp(t-h.a,-dt*5,dt*5);h.ro+=clamp(u-h.ro,-dt*5,dt*5);}
+function houseTick(dt){if(scene!=='island'||!started)return;findHouses();const me=inHouse();for(const h of HOUSES){const t=(buildMode?!wallsUp():h===me)&&EYE!==2?1:0,u=roofOff(h,h===me)?1:0;h.a+=clamp(t-h.a,-dt*5,dt*5);h.ro+=clamp(u-h.ro,-dt*5,dt*5);}
   for(const o of HM.deco)if(o.t==='hdoor'){const d=Math.hypot(P.x-(o.x+0.5)*T,P.y-(o.y+0.5)*T)<44;if(d!==!!doorV.get(o)){doorV.set(o,d);if(d&&!buildMode&&!paused)SFX.door();}}
   insideTick(dt,me);}
 
 /* ---------- drawing one piece of wall ---------- */
 /* q: k 0 wall, 1 window, 2 door · v colour · m neighbours (1 right, 2 left, 4 up, 8 down) · in: the south side is a room · hh/hv heights · nd: height of the piece below · open, lit */
-function wallDraw(g,q){const c=WCOL[q.v]||WCOL[0],m=q.m||0,U=m&4,D=m&8,Rr=m&1,L=m&2,horiz=Rr||L||!(U||D),stone=q.v===6,log=q.v===7,timber=q.v===8;
+function wallDraw(g,q){const c=WCOL[q.v]||WCOL[0],m=q.m||0,U=m&4,D=m&8,Rr=m&1,L=m&2,horiz=Rr||L||!(U||D),ws=WST[q.v]||'',stone=ws==='stone',log=ws==='log',timber=ws==='timber';
   const cap=shade(c,-0.42),capL=shade(c,-0.2),edge='#2b1a10',H=q.hh,V=q.hv,cutH=H<WH,cutV=V<WH,capC=k=>k?'#efe0c2':cap;
   /* top of a stretch of wall running towards you */
   const top=(x0,y0,x1,y1,h,cut,eL,eR,eT,eB)=>{box(g,capC(cut),x0,y0-h,x1-x0,y1-y0);if(!cut){if(x1-x0>=y1-y0||eT||eB)box(g,capL,x0,y0-h+3,x1-x0,3);if(eL)box(g,capL,x0+3,y0-h,3,y1-y0);}if(eL)box(g,edge,x0,y0-h,3,y1-y0);if(eR)box(g,edge,x1-3,y0-h,3,y1-y0);if(eT)box(g,edge,x0,y0-h,x1-x0,3);if(eB)box(g,edge,x0,y1-h-3,x1-x0,3);};
   const face=(x0,x1,y,h0,h1,inn)=>{const w=x1-x0,h=h0-h1,t=y-h0;if(h<=0)return;if(inn){const p=shade(c,0.42);box(g,p,x0,t,w,h);for(let x=Math.ceil(x0/9)*9;x<x1;x+=9)box(g,shade(c,0.28),x,t,3,h);if(h>24){box(g,'#8a5a34',x0,y-h1-15,w,15);box(g,'#b98250',x0,y-h1-15,w,3);box(g,'#6b4226',x0,y-h1-3,w,3);}box(g,'rgba(40,20,10,0.28)',x0,t,w,5);return;}
-    if(stone){box(g,'#6f7681',x0,t,w,h);for(let r=0;r*9<h;r++)for(let i=-2;i<3;i++){const a=Math.max(x0,i*15+(r%2?7:0)+1),b=Math.min(x1,i*15+(r%2?7:0)+14);if(b>a)box(g,['#a9b0ba','#969da8','#bac1c8'][(i*2+r+9)%3],a,t+r*9+1,b-a,Math.min(7,h-r*9-1));}}
+    if(ws==='brick'){box(g,shade(c,q.v===19?-0.22:0.3),x0,t,w,h);for(let r=0;r*7<h;r++)for(let i=-3;i<4;i++){const s=i*12+(r%2?6:0),a=Math.max(x0,s+1),b=Math.min(x1,s+11);if(b>a){const z=(i*5+r*3+21)%4;box(g,shade(c,[0,-0.13,0.1,-0.05][z]),a,t+r*7+1,b-a,Math.min(5,h-r*7-1));}}}
+    else if(ws==='shingle'){box(g,shade(c,-0.34),x0,t,w,h);for(let r=0;r*8<h;r++)for(let i=-4;i<5;i++){const s=i*10+(r%2?5:0),a=Math.max(x0,s+0.5),b=Math.min(x1,s+9.5);if(b>a){const e=Math.min(7,h-r*8);box(g,shade(c,[0,-0.1,0.1][(i*2+r+12)%3]),a,t+r*8,b-a,e);box(g,shade(c,0.24),a,t+r*8,b-a,2);}}}
+    else if(ws==='hut'||ws==='upright'){const hut=ws==='hut';for(let i=-3;i<4;i++){const a=Math.max(x0,i*10-5),b=Math.min(x1,i*10+5);if(b<=a)continue;box(g,hut?(i&1?'#fff6e4':c):shade(c,i&1?-0.06:0),a,t,b-a,h);box(g,hut?(i&1?'#dccdb0':shade(c,-0.2)):shade(c,-0.24),b-2,t,2,h);}}
+    else if(stone&&q.v>8){box(g,shade(c,-0.4),x0,t,w,h);for(let r=0;r*9<h;r++)for(let i=-2;i<3;i++){const a=Math.max(x0,i*15+(r%2?7:0)+1),b=Math.min(x1,i*15+(r%2?7:0)+14);if(b>a){box(g,shade(c,[0,-0.12,0.14][(i*2+r+9)%3]),a,t+r*9+1,b-a,Math.min(7,h-r*9-1));}}}
+    else if(stone){box(g,'#6f7681',x0,t,w,h);for(let r=0;r*9<h;r++)for(let i=-2;i<3;i++){const a=Math.max(x0,i*15+(r%2?7:0)+1),b=Math.min(x1,i*15+(r%2?7:0)+14);if(b>a)box(g,['#a9b0ba','#969da8','#bac1c8'][(i*2+r+9)%3],a,t+r*9+1,b-a,Math.min(7,h-r*9-1));}}
     else{box(g,c,x0,t,w,h);for(let yy=t+8;yy<y-h1-6;yy+=9){box(g,shade(c,-0.17),x0,yy,w,3);if(log)box(g,shade(c,0.2),x0,yy+3,w,2);}if(timber&&h>24){for(const x of [-20,17])if(x>=x0-1&&x<x1)box(g,'#7a5234',x,t,4,h);box(g,'#7a5234',x0,t+h*0.45,w,4);}}
     box(g,shade(c,0.35),x0,t,w,3);if(h>24){box(g,'#7d8590',x0,y-h1-8,w,8);for(let i=-3;i<4;i++){const a=Math.max(x0,i*12+1),b=Math.min(x1,i*12+11);if(b>a)box(g,'#b5bbc1',a,y-h1-7,b-a,4);}}else box(g,shade(c,-0.35),x0,y-h1-3,w,3);};
   const Y0=-18-WT,Y1=-18+WT,E=23;/* a little over the edge, so no gap shows between neighbours */

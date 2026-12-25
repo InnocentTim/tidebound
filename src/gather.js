@@ -44,13 +44,13 @@ const RECS={};
 function recBase(t){if(RECS[t])return RECS[t];const r={n:1,m:{},g:0};let s=RC[t];if(s===undefined){const p=DECO[t].p||20;s=`wood:${Math.max(2,Math.round(p/10))}`;}
   for(const q of s.split(' ')){if(q[0]==='$')r.g=+q.slice(1);else if(q[0]==='x')r.n=+q.slice(1);else{const [k,n]=q.split(':');r.m[k]=+n;}}return RECS[t]=r;}
 /* walls cost what they are made of, and practised builders need a little less */
-function recOf(t,v){let r=recBase(t);if(isKit({t})&&v===6)r={n:1,g:0,m:{stone:Object.values(r.m)[0]}};if(!pk('build',3,1))return r;const m={};for(const k in r.m)m[k]=r.m[k]<5?r.m[k]:Math.floor(r.m[k]*0.9);return{n:r.n,g:Math.round(r.g*0.9),m};}
+function recOf(t,v){let r=recBase(t);if(isKit({t})&&wStone(v))r={n:1,g:0,m:{stone:Object.values(r.m)[0]}};if(!pk('build',3,1))return r;const m={};for(const k in r.m)m[k]=r.m[k]<5?r.m[k]:Math.floor(r.m[k]*0.9);return{n:r.n,g:Math.round(r.g*0.9),m};}
 /* what lies ready. Colours of a piece can be swapped, rare flowers cannot */
 const madeOnly=t=>!!DECO[t].made;
-function readyN(t,v){const d=DECO[t];if(d.furn||v>=d.vars)return stockN(t,v||0);let n=0;for(let i=0;i<d.vars;i++)n+=S.bulbs[t+i]||0;return n;}
-function stockTake(t,v){const d=DECO[t];if(stockN(t,v)>0||d.furn||v>=d.vars){if(stockN(t,v)>0)stockAdd(t,v,-1);return;}for(let i=0;i<d.vars;i++)if(S.bulbs[t+i]>0){stockAdd(t,i,-1);return;}}
+function readyN(t,v){const d=DECO[t];if(d.furn||v>=d.vars)return stockN(t,v||0);let n=0;for(let i=0;i<d.vars;i++)n+=S.bulbs[t+vk(i)]||0;return n;}
+function stockTake(t,v){const d=DECO[t];if(stockN(t,v)>0||d.furn||v>=d.vars){if(stockN(t,v)>0)stockAdd(t,v,-1);return;}for(let i=0;i<d.vars;i++)if(S.bulbs[t+vk(i)]>0){stockAdd(t,i,-1);return;}}
 /* the price of a list of pieces, after what lies ready */
-function needOf(list){const c={},q={m:{},g:0,mk:[],miss:null};for(const {t,v} of list){const k=t+'|'+(v>=DECO[t].vars||(isKit({t})&&v===6)?v:'');(c[k]=c[k]||{t,v:v||0,n:0}).n++;}
+function needOf(list){const c={},q={m:{},g:0,mk:[],miss:null};for(const {t,v} of list){const k=t+'|'+(v>=DECO[t].vars||(isKit({t})&&wStone(v))?'s'+v:'');(c[k]=c[k]||{t,v:v||0,n:0}).n++;}
   const used={};for(const k in c){const o=c[k],free=Math.max(0,readyN(o.t,o.v)-(used[o.t]||0)),f=Math.min(free,o.n);used[o.t]=(used[o.t]||0)+f;const r=o.n-f;if(!r)continue;if(madeOnly(o.t)||o.v>=DECO[o.t].vars){q.miss=`You have no ${DECO[o.t].n.toLowerCase()} left. ${DECO[o.t].made||''}`;continue;}const R=recOf(o.t,o.v),b=Math.ceil(r/R.n);q.mk.push([o.t,o.v,b*R.n]);q.g+=R.g*b;for(const i in R.m)q.m[i]=(q.m[i]||0)+R.m[i]*b;}
   return q;}
 const needShort=(m,g)=>Object.keys(m).map(k=>`${ITEMS[k].e}${m[k]}`).join(' ')+(g?` ${Object.keys(m).length?'+ ':''}${g}g`:'');

@@ -66,9 +66,9 @@ function fillMap(n,R,th){
   const types=floorMobTypes(n),count=Math.round(Math.min(5+n,14)*(1+0.35*(D.k-1))),sc=mobScale(n);
   /* the first floors: two or three together instead of one by one */
   let pk=0,left=0,lead=null;
-  for(let i=0;i<count;i++){if(n<=4&&left>0&&lead){let q=null;for(let t=0;t<24&&!q;t++){const a=R()*6.28,l=44+R()*34,x=lead.x+Math.cos(a)*l,y=lead.y+Math.sin(a)*l;if(!solidAt(x,y,20)&&Math.hypot(x-D.exit.x,y-D.exit.y)>400&&f[Math.floor(y/T)*D.cols+Math.floor(x/T)]>=10&&!used.some(o=>Math.hypot(x-o.x,y-o.y)<(o.r||34)+18)&&!D.mobs.some(o=>Math.hypot(x-o.x,y-o.y)<34))q={x,y};}left--;if(q){const m=makeMob(types[Math.floor(R()*types.length)],q.x,q.y,sc);m.pk=pk;D.mobs.push(m);continue;}}
+  for(let i=0;i<count;i++){if(left>0&&lead){let q=null;for(let t=0;t<24&&!q;t++){const a=R()*6.28,l=44+R()*34,x=lead.x+Math.cos(a)*l,y=lead.y+Math.sin(a)*l;if(!solidAt(x,y,20)&&Math.hypot(x-D.exit.x,y-D.exit.y)>400&&f[Math.floor(y/T)*D.cols+Math.floor(x/T)]>=10&&!used.some(o=>Math.hypot(x-o.x,y-o.y)<(o.r||34)+18)&&!D.mobs.some(o=>Math.hypot(x-o.x,y-o.y)<34))q={x,y};}left--;if(q){const m=makeMob(types[Math.floor(R()*types.length)],q.x,q.y,sc);m.pk=pk;D.mobs.push(m);continue;}}
     let p=null;for(let t=0;t<30&&!p;t++){const q=spot(far[(i+t)%far.length],14,56);if(q&&f[Math.floor(q.y/T)*D.cols+Math.floor(q.x/T)]>=10&&Math.hypot(q.x-D.exit.x,q.y-D.exit.y)>400)p=q;}
-    if(p){lead=makeMob(types[Math.floor(R()*types.length)],p.x,p.y,sc);D.mobs.push(lead);if(n<=4){lead.pk=++pk;left=n===1?1:1+Math.floor(R()*2);}}}
+    if(p){lead=makeMob(types[Math.floor(R()*types.length)],p.x,p.y,sc);D.mobs.push(lead);if(n<=4||n>5&&R()<0.4){lead.pk=++pk;left=n===1||n>5&&R()<0.4?1:1+Math.floor(R()*2);}}}
   if(!D.mobs.length)D.mobs.push(makeMob(types[0],D.down.x-50,D.down.y,sc));
   D.total=D.mobs.length;D.need=Math.ceil(D.total*0.6);
   P.x=D.exit.x+46;P.y=D.exit.y+6;if(solidAt(P.x,P.y,P.r)){P.x=D.exit.x;P.y=D.exit.y+34;collideWalls(P);}
@@ -175,5 +175,5 @@ function drawMinimap(){MAPR.w=0;if(scene!=='dungeon'||!D||!D.walls||(!UIP.map&&!
   if(time>mapT){mapT=time+0.3;const g=mapCv.getContext('2d');g.clearRect(0,0,D.cols,D.rows);for(let j=0;j<D.rows;j++)for(let i=0;i<D.cols;i++)if(D.seen[j*D.cols+i]){g.fillStyle=`rgba(${D.th.acc},0.62)`;g.fillRect(i,j,1,1);}}
   cx.save();rrg(cx,x-5,y-5,w+10,h+10,8);if(!land())cx.globalAlpha=0.8;cx.fillStyle='rgba(10,8,20,0.55)';cx.fill();cx.strokeStyle='rgba(201,143,79,0.8)';cx.lineWidth=2;cx.stroke();cx.imageSmoothingEnabled=false;cx.drawImage(mapCv,x,y,w,h);
   const dot=(p,c,r)=>{const i=Math.floor(p.x/T),j=Math.floor(p.y/T);if(p!==P&&!D.seen[j*D.cols+i])return;circle(x+p.x/T*s,y+p.y/T*s,r,c);};
-  dot(D.exit,'#4cc9f0',3);dot(D.down,D.cleared?'#ff9ef5':'#7a5a96',3.5);if(D.chest&&!D.chest.open)dot(D.chest,'#ffd166',2.5);for(const m of D.mobs)if(m.hp>0&&(m.aggro||los(P,m)&&dist(P,m)<260))dot(m,'#ff5d73',2);if(CO.run)for(const o of mates())circle(x+o.x/T*s,y+o.y/T*s,2.6,'#ffe066');dot(P,'#ffffff',2.8);for(const p of livePings())if(Math.sin(time*10)>-0.5)circle(x+p.x/T*s,y+p.y/T*s,3.6,'#ff5d73');cx.restore();
+  dot(D.exit,'#4cc9f0',3);dot(D.down,D.cleared?'#ff9ef5':'#7a5a96',3.5);if(D.chest&&!D.chest.open)dot(D.chest,'#ffd166',2.5);for(const m of D.mobs)if(m.hp>0&&!hid(m)&&(m.aggro||los(P,m)&&dist(P,m)<260))dot(m,'#ff5d73',2);if(CO.run)for(const o of mates())circle(x+o.x/T*s,y+o.y/T*s,2.6,'#ffe066');dot(P,'#ffffff',2.8);for(const p of livePings())if(Math.sin(time*10)>-0.5)circle(x+p.x/T*s,y+p.y/T*s,3.6,'#ff5d73');cx.restore();
   }

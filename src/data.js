@@ -156,9 +156,9 @@ const BOSSLINES={
 };
 
 const CLASSES={
-  warrior:{n:'Tide Warrior',e:'⚔️',desc:'Slash, Whirlwind and a heavy Dash · +30 max HP · swords with a shield, or two-handed greatswords',hp:30,en:0,dashCost:10},
-  mage:{n:'Tide Mage',e:'🔮',desc:'Magic Bolt, Tide Orb and a Teleport that blasts where you land · +40 energy, -15 HP · wand with a spell book, or a two-handed staff',hp:-15,en:40,spellCost:0.7,regen:1.3},
-  ranger:{n:'Reef Ranger',e:'🏹',desc:'Arrows, Volley and a quick Dash · move 10% faster · crossbow with a quiver, or a two-handed longbow',hp:0,en:10,move:1.1}
+  warrior:{n:'Tide Warrior',e:'⚔️',desc:'<b>Best up close:</b> takes 30% less damage from common monsters, and Slash and Whirlwind stop their attacks. No reach. · Slash, Whirlwind and a heavy Dash · +30 max HP · swords with a shield, or two-handed greatswords',hp:30,en:0,dashCost:10},
+  mage:{n:'Tide Mage',e:'🔮',desc:'<b>Best against groups:</b> spells that hit an area do 25% more. Weaker against one strong enemy. · Magic Bolt, Tide Orb and a Teleport that blasts where you land · +40 energy, -15 HP · wand with a spell book, or a two-handed staff',hp:-15,en:40,spellCost:0.7,regen:1.3},
+  ranger:{n:'Reef Ranger',e:'🏹',desc:'<b>Best against one target:</b> aimed arrows do 20% more. Volley and Arrow Rain do less against groups. · Arrows, Volley and a quick Dash · move 10% faster · crossbow with a quiver, or a two-handed longbow',hp:0,en:10,move:1.1}
 };
 
 /* ---------- Marco's forge services ---------- */

@@ -67,6 +67,12 @@ function placeOK(t,x,y,ignore,rot){const R=room(),f=FURN[t],d=fdim(t,rot);if(x<0
   for(const p of S.placed){if(p===ignore)continue;const g=FURN[p.t],e=fdim(p.t,p.r);if(!!g.rug!==!!f.rug)continue;if(x<p.x+e.w&&x+d.w>p.x&&y<p.y+e.h&&y+d.h>p.y)return false;}return true;}
 
 /* ---------- scene changes ---------- */
+/* walking into a door is enough, in and out. You have to walk towards it, so passing by or stepping out never throws you back in */
+let DOORW=0;
+function walkIn(dt){if(buildMode||paused||dead||!P.moving||P.hp<=0||sleepFade>0||HM!==S||handOn()){DOORW=0;return;}let go=null;
+  if(scene==='island'){for(const d of homeDoors()){const s=d.r||0,a=s===1?P.x-d.x:s===3?d.x-P.x:P.y-d.y,b=s&1?P.y-d.y:P.x-d.x,v=s===1?-P.fx:s===3?P.fx:-P.fy;if(Math.abs(b)<18&&a>-20&&a<18&&v>0.6)go=()=>goHouse(false,d);}}
+  else if(scene==='house'){const R=room();if(P.fy>0.6&&P.y>=R.h-P.r-1.5&&Math.abs(P.x-R.door.x)<24)go=()=>goIsland();}
+  DOORW=go?DOORW+dt:0;if(DOORW>0.07){DOORW=0;SFX.door();go();return true;}}
 function goIsland(at){const h=at||spawnPoint();scene='island';zoom=1;buildMode=false;P.x=h.x;P.y=h.y;proj=[];parts=[];D=null;fighting=false;P.down=0;if(CO.run)coLeave();updateTopbar();save();}
 function goHouse(nearBed,door){if(door)S.lastDoor=[Math.round(door.x),Math.round(door.y)];scene='house';const R=room();proj=[];parts=[];D=null;
   const bed=S.placed.find(p=>p.t==='bed');
@@ -103,7 +109,7 @@ function shipAll(){let g=0,n=0,fish=0;for(const k in S.inv){if(ITEMS[k]&&(ITEMS[
 /* ---------- dungeon generation ---------- */
 /* B5 Warden, B10 Serpent, then the Abyss rotates: B15 Mother, B20 the Drowned Bell, B25 Warden, B30 Serpent, B35 Mother... */
 function bossKind(n){if(n%5)return null;if(n<=10)return n===5?'warden':'serpent';return['mother','keeper','warden','serpent'][(n/5-3)%4];}
-function makeMob(t,x,y,sc){const m=MOBS[t];return{t,x,y,r:m.r,hp:m.hp*sc,max:m.hp*sc,dmg:Math.round(m.dmg*sc),spd:m.spd,hurtT:0,hitCd:0,wob:Math.random()*6,st:'move',stT:1+Math.random()*2,vx:0,vy:0,dir:Math.random()<0.5?1:-1,aggro:false,lx:0,ly:0};}
+function makeMob(t,x,y,sc){const m=MOBS[t],hk=sc*mobHpK();return{t,x,y,r:m.r,hp:m.hp*hk,max:m.hp*hk,dmg:Math.round(m.dmg*sc*mobDmK()),spd:m.spd*mobK()[3],hurtT:0,hitCd:0,wob:Math.random()*6,st:'move',stT:1+Math.random()*2,vx:0,vy:0,dir:Math.random()<0.5?1:-1,aggro:false,lx:0,ly:0};}
 function makeBoss(kind,n){const Z=bossStats(kind,n);
   if(kind==='warden'){const mx=Z.hp;return{kind,x:17*T,y:7.5*T,r:34,hp:mx,max:mx,dm:Z.dm,atkT:2,atk:null,stance:null,stanceT:5,learned:[],speech:null,hurtT:0,contactCd:0,feared:false,enraged:false,alive:true};}
   if(kind==='keeper')return{kind,x:18*T,y:7.5*T,r:36,hp:Z.hp,max:Z.hp,dm:Z.dm,atkT:2.4,atk:null,stance:null,stanceT:5,learned:[],speech:null,hurtT:0,contactCd:0,feared:false,enraged:false,alive:true,summons:0,quiet:0};
@@ -156,13 +162,13 @@ function bossDefeated(b){
 
 /* ---------- combat ---------- */
 
-function targets(){if(scene!=='dungeon'||!D)return[];const t=D.mobs.filter(m=>m.hp>0);for(const n of D.nodes)if(n.hp>0&&!n.ore)t.push(n);if(D.boss&&D.boss.alive&&!D.bossIntro)t.push(D.boss);return t;}
+function targets(){if(scene!=='dungeon'||!D)return[];const t=D.mobs.filter(m=>m.hp>0&&!hid(m));for(const n of D.nodes)if(n.hp>0&&!n.ore)t.push(n);if(D.boss&&D.boss.alive&&!D.bossIntro)t.push(D.boss);return t;}
 function autoFace(){let best=null,bd=380;for(const t of targets()){if(t.node)continue;const d=dist(P,t);if(d<bd&&los(P,t)){bd=d;best=t;}}
   if(!best){bd=110;for(const t of targets()){const d=dist(P,t);if(d<bd&&los(P,t)){bd=d;best=t;}}}
   if(best){const d=Math.max(1,bd);P.fx=(best.x-P.x)/d;P.fy=(best.y-P.y)/d;}}
 function leech(){const n=gearPerk('leech');if(n&&P.hp>0&&P.hp<maxHp()){P.hp=Math.min(maxHp(),P.hp+n);popText(P.x,P.y-34,'+'+n,'#95d5b2');}}
 function hit(t,base,skill,mul){
-  let d=(base+gearDmg())*dmgMul()*(mul||1)*(MAGIC.has(skill)?1+gearPerk('spell'):1)*rankMul(skill);const el=elOf(skill),ek=elMul(t,el);d*=ek;if(P.edgeEl&&el===P.edgeEl&&(P.edgeT>0||P.tipN>0||P.tipOff)&&(skill===primSkill()||SKILLS[skill].el==='w'))d*=1.15;if(t.mark>0)d*=1.2;d*=t.node?1:chainMul(t,skill);if(D&&t!==D.boss&&!t.node){d*=mobGuard(t);t.lel=el;}
+  let d=(base+gearDmg())*dmgMul()*(mul||1)*(MAGIC.has(skill)?1+gearPerk('spell'):1)*rankMul(skill)*(t.node?1:clsMul(skill));const el=elOf(skill),ek=elMul(t,el);d*=ek;if(P.edgeEl&&el===P.edgeEl&&(P.edgeT>0||P.tipN>0||P.tipOff)&&(skill===primSkill()||SKILLS[skill].el==='w'))d*=1.15;if(t.mark>0)d*=1.2;d*=t.node?1:chainMul(t,skill);if(D&&t!==D.boss&&!t.node){d*=mobGuard(t);t.lel=el;}
   if(ek!==1&&!t.node){learnDex(kindOf(t),ek>1?1:2);if(!(t.tagT>time)){t.tagT=time+1.6;popText(t.x,t.y-t.r-26,ek>1?`WEAK ${ELS[el].e}`:`RESISTS ${ELS[el].e}`,ek>1?'#ffd166':'#adb5bd');}}
   const crit=Math.random()<gearPerk('crit');if(crit)d*=2;const col=el?ELS[el].col:SK[skill].col,small=(mul||1)<0.5;
   if(D&&t===D.boss){const b=t;if(!fighting)return;
@@ -176,16 +182,17 @@ function hit(t,base,skill,mul){
   if(t.node){t.hp-=d;t.hurtT=0.1;emit(t.x,t.y,6,t.kind==='coral'?['#ff8fab','#ffc2d1']:['#c77dff','#e0aaff'],150,0.3,3);SFX.hit();
     if(t.hp<=0){const n=t.kind==='coral'?2+(Math.random()<0.4?1:0):1+(Math.random()<0.5?1:0);add(t.kind,n);popText(t.x,t.y-10,`+${n} ${ITEMS[t.kind].e}`,'#ffd166');SFX.breakit();emit(t.x,t.y,20,t.kind==='coral'?['#ff8fab','#ffc2d1','#ffffff']:['#9d4edd','#e0aaff','#ffffff'],220,0.6,4,300);}return;}
   if(skill==='slash')leech();t.hp-=d;coHit(t,d,0,el);t.hurtT=0.1;const k=Math.max(1,dist(P,t));if(t.t!=='golem'){const pu=small?(skill==='jet'?9:3):16;if(skill!=='pool')shove(t,(t.x-P.x)/k*pu,(t.y-P.y)/k*pu);}t.aggro=true;
-  emit(t.x,t.y,small?3:7,[col,'#ffffff'],180,0.3,3);SFX.hit();popText(t.x+rnd(-10,10),t.y-t.r,String(Math.round(d))+(crit?'!':''),crit?'#ffd166':ek>1?'#ffe08a':ek<1?'#ced4da':'#fff',crit);
-  if(t.hp<=0)mobDie(t);else applyEl(t,el,d);
+  emit(t.x,t.y,small?3:7,[col,'#ffffff'],180,0.3,3);if(D.floor>5)for(const o of D.mobs)if(o.hp>0&&!o.aggro&&!hid(o)&&dist(o,t)<190&&los(o,t)){o.aggro=true;o.stT=Math.max(o.stT,0.5);}/* it calls the others */
+  SFX.hit();popText(t.x+rnd(-10,10),t.y-t.r,String(Math.round(d))+(crit?'!':''),crit?'#ffd166':ek>1?'#ffe08a':ek<1?'#ced4da':'#fff',crit);
+  if(t.hp<=0)mobDie(t);else{breakOff(t,skill);applyEl(t,el,d);}
 }
-function mobDie(t){if(t.died)return;t.died=true;if(D&&D.dg&&S.dg&&S.dg.k==='el'&&t.lel===S.dg.el)D.dg.k++;t.hp=Math.min(0,t.hp);const m=MOBS[t.t];const n=1+(Math.random()<0.3?1:0);add(m.drop,n);const g=Math.round((m.gold*(1+D.floor*0.3)+rnd(0,3))*(S.lucky?1.25:1));earn(g);gainXP(Math.round(m.xp*(1+0.1*D.floor)));S.stats.kills++;
+function mobDie(t){if(t.died)return;t.died=true;if(D&&D.dg&&S.dg&&S.dg.k==='el'&&t.lel===S.dg.el)D.dg.k++;t.hp=Math.min(0,t.hp);const m=MOBS[t.t];const n=1+(Math.random()<0.3?1:0);add(m.drop,n);const g=Math.round((m.gold*(1+D.floor*0.3)*(1+(mobHpK()-1)*0.25)+rnd(0,3))*(S.lucky?1.25:1));earn(g);gainXP(Math.round(m.xp*(1+0.1*D.floor)*(1+(mobHpK()-1)*0.25)));S.stats.kills++;
   popText(t.x,t.y-12,`+${n}${ITEMS[m.drop].e} +${g}g`,'#9be564');emit(t.x,t.y,16,t.t==='slime'?['#7bd389','#b7efc5']:['#ffffff','#adb5bd',SK.slash.col],200,0.6,4,300);SFX.gel();
   if(!D.boss&&!D.cleared&&D.mobs.filter(x=>x.hp<=0).length>=D.need){D.cleared=true;toast('The way down is open! Find the purple portal.');SFX.portal();}}
 function dashHits(){if(!P.dashHit)return;for(const t of targets()){if(P.dashHit.has(t))continue;if(dist(P,t)<P.r+t.r+6){P.dashHit.add(t);hit(t,S.cls==='ranger'?16:24,P.dashS||'dash');}}}
 function hurt(d,src,soft){
   if(P.dodT>0&&P.hp>0&&!dead&&!soft&&src!=='contact'&&src!=='puddle')perfect();
-  if(P.inv>0||P.hp<=0||dead)return;d=Math.round(d);
+  if(P.inv>0||P.hp<=0||dead)return;d=Math.round(d*steady());
   if(P.parT>0){parried();return;}
   if(P.shieldT>0){P.inv=0.3;popText(P.x,P.y-30,'BLOCKED','#ff8fab');emit(P.x,P.y-10,8,['#ff8fab','#ffffff'],140,0.3,3);tone(900,0.06,'triangle',0.04);return;}
   if(Math.random()<gearPerk('dodge')){P.inv=0.4;popText(P.x,P.y-30,'DODGED','#80ed99');return;}
@@ -289,6 +296,13 @@ function updateMother(b,dt){
   if(!(b.atk&&b.atk.phase==='go'&&b.atk.type==='bite')&&dist(P,b)<P.r+b.r&&b.contactCd<=0){hurt(11*dm,'contact');b.contactCd=0.8;}
 }
 
+/* ---------- hidden monsters: the lantern fish keeps its light off. You cannot see it or aim at it until one of you comes too close, then it charges ---------- */
+const HIDR=112,hid=m=>m.t==='angler'&&!m.aggro;
+function hidWake(m,Q){m.aggro=true;m.st='tele';m.stT=0.6;const d=Math.max(1,dist(m,Q));m.lx=(Q.x-m.x)/d;m.ly=(Q.y-m.y)/d;popText(m.x,m.y-m.r-24,'!','#ffd166',1);fx.push({type:'ring',x:m.x,y:m.y,t:0.35,col:'255,209,102'});emit(m.x,m.y-10,14,['#ffe066','#ffffff'],150,0.5,3);tone(180,0.25,'sawtooth',0.05,260);}
+function hidTick(m,dt,Q,d,see){if(d<HIDR&&see||m.taunt>0){hidWake(m,Q);return;}
+  /* it creeps nearer while it can see you. Listen: a soft bubble tells that one is around */
+  m.stT-=dt;let vx=m.vx,vy=m.vy;if(see&&d<330){vx=(Q.x-m.x)/d*34;vy=(Q.y-m.y)/d*34;m.hum=(m.hum||0)-dt;if(m.hum<=0){m.hum=1.9;tone(230+Math.random()*60,0.09,'sine',0.028,140);}}else if(m.stT<=0){m.stT=1+Math.random()*2;const a=Math.random()*6.28;m.vx=Math.cos(a)*25;m.vy=Math.sin(a)*25;}
+  slide(m,vx*dt,vy*dt);collideRocks(m);collideWalls(m);}
 /* ---------- mob AI ---------- */
 const HOPR=40;
 function collideRocks(o){for(const r of D.rocks){if(r.deco)continue;const d=dist(o,r);if(d<r.r+o.r&&d>0){o.x=r.x+(o.x-r.x)/d*(r.r+o.r);o.y=r.y+(o.y-r.y)/d*(r.r+o.r);}}for(const n of D.nodes){if(n.hp<=0)continue;const d=dist(o,n);if(d<n.r+o.r&&d>0){o.x=n.x+(o.x-n.x)/d*(n.r+o.r);o.y=n.y+(o.y-n.y)/d*(n.r+o.r);}}}
@@ -297,7 +311,7 @@ function apart(ms){for(let i=0;i<ms.length;i++){const a=ms[i];if(a.hp<=0||!a.agg
 function updateMob(m,dt){
   if(dt>0){dt*=statusTick(m,dt);if(m.hp<=0)return;}if(m.taunt>0)m.taunt-=dt;
   if(m.stun>0){m.stun-=dt;m.hurtT=Math.max(0,m.hurtT-dt);if(Math.random()<0.15)emit(m.x+rnd(-10,10),m.y-m.r-8,1,'#ffd166',20,0.5,3,-20);return;}
-  m.hurtT=Math.max(0,m.hurtT-dt);m.hitCd=Math.max(0,m.hitCd-dt);const Q=decoy(m)||(m.taunt>0?P:coTarget(m)),d=dist(Q,m),see=d<420&&los(Q,m);if(d<(D.floor<=4?300:250)&&see&&!m.aggro){m.aggro=true;/* a group wakes up together */if(m.pk)for(const o of D.mobs)if(o.pk===m.pk&&o.hp>0&&!o.aggro){o.aggro=true;o.stT=Math.max(o.stT,0.6);}}else if(m.aggro&&!see&&d>620)m.aggro=false;
+  m.hurtT=Math.max(0,m.hurtT-dt);m.hitCd=Math.max(0,m.hitCd-dt);const Q=decoy(m)||(m.taunt>0?P:coTarget(m)),d=dist(Q,m),see=d<420&&los(Q,m);if(hid(m)){hidTick(m,dt,Q,d,see);return;}if(d<(D.floor<=4?300:250)&&see&&!m.aggro){m.aggro=true;/* a group wakes up together */if(m.pk)for(const o of D.mobs)if(o.pk===m.pk&&o.hp>0&&!o.aggro){o.aggro=true;o.stT=Math.max(o.stT,0.6);}}else if(m.aggro&&!see&&d>620)m.aggro=false;
   m.wob+=dt*(m.aggro?9:4);m.stT-=dt;const [tx,ty]=mobAim(m,d,see,Q),ax=see?(Q.x-m.x)/Math.max(1,d):tx,ay=see?(Q.y-m.y)/Math.max(1,d):ty;if(m.aggro&&!see&&m.st==='move')m.stT=Math.max(m.stT,0.35);let vx=0,vy=0;
   if(!m.aggro){if(m.stT<=0){m.stT=1+Math.random()*2;const a=Math.random()*Math.PI*2;m.vx=Math.cos(a)*25;m.vy=Math.sin(a)*25;}vx=m.vx;vy=m.vy;}
   /* slimes jump on the spot where you stood: the red circle is the one the Warden uses */
@@ -352,7 +366,7 @@ function getAct1(){
     {const k=cookAct();if(k)return k;}if(I.stove&&dist(P,{x:I.stove.x,y:I.stove.y+28})<46)return{l:'Kitchen',x:I.stove.x,y:I.stove.y-44,f:openKitchen};
     {const fc={x:I.forge.x+I.forge.w/2,y:I.forge.y+I.forge.h+10};if(dist(P,fc)<66)return{l:jobReady()?'Collect gear':'Forge',x:fc.x,y:I.forge.y-20,f:openForge};}
     {const h=hiveAct();if(h)return h;const mu=HM.deco.find(o=>o.t==='museum'&&dist(P,{x:(o.x+1.5)*T,y:(o.y+2)*T+8})<52);if(mu)return{l:'Shell House',x:(mu.x+1.5)*T,y:mu.y*T-46,f:()=>guest?toast(`${homeName()}'s Shell House. Yours shows what you found.`):openMuseum()};}
-    {const bo=!guest&&boxAct();if(bo)return{l:boxOf(bo).n,x:(bo.x+0.5)*T,y:bo.y*T-20,f:()=>openBox(bo)};}
+    {const bo=!guest&&boxAct();if(bo)return{l:boxWord(bo),x:(bo.x+0.5)*T,y:bo.y*T-20,f:()=>openBox(bo)};}
 
     if(dist(P,{x:I.bin.x,y:I.bin.y+24})<44)return{l:'Ship crops',x:I.bin.x,y:I.bin.y-38,f:openShip};
     if(dist(P,{x:I.stall.x,y:I.stall.y+18})<58)return{l:'Shop',x:I.stall.x,y:I.stall.y-78,f:()=>openShop('seeds')};
@@ -428,10 +442,10 @@ function update(dt){
 
   if(scene==='island'){
     for(const id in NPCS){const st=npcState[id];if(st.vis)pushCircle(P,st,10);}
-    solidsOut(P);if(!dry(P.x,P.y)){if(P.okX!==undefined&&dry(P.okX,P.okY)){P.x=P.okX;P.y=P.okY;}else pushAllOut();}else{P.okX=P.x;P.okY=P.y;}
+    solidsOut(P);if(!dry(P.x,P.y)){if(P.okX!==undefined&&dry(P.okX,P.okY)){P.x=P.okX;P.y=P.okY;}else pushAllOut();}else{P.okX=P.x;P.okY=P.y;}if(walkIn(dt))return;
   } else if(scene==='house'){
     const R=room();P.x=clamp(P.x,P.r+4,R.w-P.r-4);P.y=clamp(P.y,2*T+4,R.h-P.r);
-    for(const p of S.placed)if(FURN[p.t].block)pushOut(P,furnRect(p,6));
+    for(const p of S.placed)if(FURN[p.t].block)pushOut(P,furnRect(p,6));if(walkIn(dt))return;
   } else if(scene==='dungeon'&&D){
     P.x=clamp(P.x,P.r+18,D.w-P.r-18);P.y=clamp(P.y,P.r+28,D.h-P.r-28);collideRocks(P);collideWalls(P);apart(D.mobs);updateDungeonMap(dt);
     for(const m of D.mobs)if(m.hp>0)updateMob(m,dt);

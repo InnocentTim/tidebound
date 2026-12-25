@@ -108,7 +108,7 @@ function statusTick(t,dt){if(t.soak>0){t.soak-=dt;if(Math.random()<dt*5)emit(t.x
   if(t.mark>0)t.mark-=dt;if(t.burn>0){t.burn-=dt;if(Math.random()<dt*9)emit(t.x+rnd(-t.r,t.r)*0.7,t.y-6,1,['#ff8c42','#ffd166'],20,0.5,4,-120);t.bT=(t.bT||0.5)-dt;if(t.bT<=0){t.bT=0.5;if(!coGuest())rawHit(t,t.burnD||1,'#ff8c42');}}
   return t.chill>0?(t===D.boss?0.82:0.65):1;}
 const foe=r=>targets().filter(t=>!t.node&&dist(P,t)<r&&los(P,t)).sort((a,b)=>dist(P,a)-dist(P,b))[0]||null;
-const aheadOf=d=>{const e=foe(340);if(e)return{x:e.x,y:e.y};for(let q=d;q>0;q-=20){const x=P.x+P.fx*q,y=P.y+P.fy*q;if(tileFloor(Math.floor(x/T),Math.floor(y/T))||!D.walls)return{x,y};}return{x:P.x,y:P.y};};
+const aheadOf=d=>{const e=foe(340);if(e)return{x:e.x,y:e.y};let o={x:P.x,y:P.y};for(let q=10;q<=d;q+=10){const x=P.x+P.fx*q,y=P.y+P.fy*q;if(D.walls&&!tileFloor(Math.floor(x/T),Math.floor(y/T)))break;o={x,y};}return o;};/* never past a wall */
 const zone=o=>{D.zones=D.zones||[];D.zones.push(Object.assign({tick:0.05},o));if(D.zones.length>40)D.zones.shift();};
 /* the drawing of a jet or a spark; also used for friends */
 function useArt(s,fa,w){
@@ -131,7 +131,7 @@ function useArt(s,fa,w){
   else if(s==='leap'){P.dashT=0.34;P.dashV=460;P.inv=Math.max(P.inv,0.4);P.dashHit=null;P.leap=1;SFX.dash();}
   else if(s==='edge'){P.edgeEl='fire';P.edgeT=8;P.tipN=0;SFX.magic();popText(P.x,P.y-40,`${elTag(P.edgeEl)} edge`,ELS[P.edgeEl].col,1);}
   else if(s==='tipped'){P.edgeEl='frost';P.tipN=8;P.edgeT=0;SFX.magic();popText(P.x,P.y-40,`${elTag(P.edgeEl)} arrows`,ELS[P.edgeEl].col,1);}
-  else if(s==='hold'){P.holdT=5;SFX.roar();fx.push({type:'ring',x:P.x,y:P.y,t:0.35,col:'233,196,106'});for(const m of D.mobs)if(m.hp>0&&dist(m,P)<360){m.aggro=true;m.taunt=5;}popText(P.x,P.y-40,'HOLD!','#e9c46a',1);}
+  else if(s==='hold'){P.holdT=5;SFX.roar();fx.push({type:'ring',x:P.x,y:P.y,t:0.35,col:'233,196,106'});for(const m of D.mobs)if(m.hp>0&&!hid(m)&&dist(m,P)<360){m.aggro=true;m.taunt=5;}popText(P.x,P.y-40,'HOLD!','#e9c46a',1);}
   else if(s==='spin'){P.spinT=1.5;P.spinK=0;SFX.slash();}
   else if(s==='hop'){for(const o of [-0.18,0,0.18])shoot({a:fa+o,v:600,r:6,dmg:primBase(),skill:'hop',life:0.8,look:'arrow',col:w.col,mul:0.75});P.fx=-Math.cos(fa);P.fy=-Math.sin(fa);P.hopBack=1;P.dashT=0.16;P.dashV=820;P.inv=Math.max(P.inv,0.28);P.dashHit=null;SFX.arrow();SFX.dash();}
   else if(s==='gull'){P.gullT=12;P.gull={x:P.x-60,y:P.y-120,k:0.3,to:null};tone(1300,0.12,'triangle',0.05,-400);tone(1100,0.16,'triangle',0.05,-300,0.14);}
@@ -162,7 +162,7 @@ function artsReset(){fightReset();for(const k of ['edgeT','parT','holdT','bubT',
 /* zones of the learnable skills; called for every zone that is not a trap or arrow rain */
 function artZone(z,dt){z.tick-=dt;if(z.type==='haz'){hazZone(z,dt);return;}
   if(z.fr&&z.type!=='pool')return;
-  if(z.type==='pool'){for(const m of D.mobs)if(m.hp>0){const d=dist(m,z);if(d<z.r&&d>12&&los(z,m)){const k=(m.t==='golem'?60:170)*dt/d;shove(m,(z.x-m.x)*k,(z.y-m.y)*k);}}if(z.tick<=0&&!z.fr){z.tick=0.5;areaHit(z.x,z.y,z.r,14,'pool',0.4);}}
+  if(z.type==='pool'){for(const m of D.mobs)if(m.hp>0&&!hid(m)){const d=dist(m,z);if(d<z.r&&d>12&&los(z,m)){const k=(m.t==='golem'?60:170)*dt/d;shove(m,(z.x-m.x)*k,(z.y-m.y)*k);}}if(z.tick<=0&&!z.fr){z.tick=0.5;areaHit(z.x,z.y,z.r,14,'pool',0.4);}}
   else if(z.type==='boil'){if(z.tick<=0){z.tick=0.5;areaHit(z.x,z.y,z.r,9,z.sm?'estep':'boil',z.sm?0.13:0.36);}}
   else if(z.type==='geyser'){if(z.t<=0){boom(z.x,z.y,z.r,'144,224,239');SFX.splash();addShake(5);emit(z.x,z.y,34,['#90e0ef','#ffffff','#48cae4'],300,0.8,5,500);areaHit(z.x,z.y,z.r,34,'geyser',1,null,1);}}
   else if(z.type==='lamp'){if(z.tick<=0){z.tick=0.9;const e=near(z.x,z.y,z.r).sort((a,b)=>dist(z,a)-dist(z,b))[0];if(e){fx.push({type:'arcline',x:z.x,y:z.y-26,x2:e.x,y2:e.y-8,t:0.18});tone(1100,0.05,'sawtooth',0.025,-600);hit(e,15,'lamp',0.5);}}}}
