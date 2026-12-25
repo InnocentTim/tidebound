@@ -75,7 +75,7 @@ function goHouse(nearBed,door){if(door)S.lastDoor=[Math.round(door.x),Math.round
 
 /* ---------- time & days ---------- */
 const EVENING=1080;/* a night only counts for crops and visitors from 6pm on, so sleeping all day is no farm */
-function dayInfo(){const h=S.min/60;const night=scene==='dungeon'||flatOn()?0:clamp((h-19.2)/1.6,0,1)*clamp((30-h)/1.5,0,1);const dusk=clamp(1-Math.abs(h-18.6)/1.4,0,1);return{h,night:HUNT&&scene==='island'&&HM===S&&!flatOn()?Math.max(night,Math.min(0.95,HUNT.t*0.7)):night,dusk,isNight:h>=19.5&&h<29.5};}
+function dayInfo(){const h=S.min/60;const night=scene==='dungeon'||flatOn()?0:clamp((h-19.2)/1.6,0,1)*clamp((30-h)/1.5,0,1);const dusk=clamp(1-Math.abs(h-18.6)/1.4,0,1);return{h,night:EVE&&scene==='island'?0.85:HUNT&&scene==='island'&&HM===S&&!flatOn()?Math.max(night,Math.min(0.95,HUNT.t*0.7)):night,dusk,isNight:h>=19.5&&h<29.5};}
 /* a day can start in bed (slept) or simply at sunrise while you keep playing */
 function newDay(slept){
   const eve=S.min>=EVENING;S.day++;S.stats.days++;S.min=360;
@@ -144,7 +144,7 @@ function bossDefeated(b){
   if(b.kind==='warden'){const ns=2+cyc+(first?1:0);add('scale',ns);add('core',2);earn(1200+500*cyc);sub=`+${ns} 🐉 · +2 🪨 · +${1200+500*cyc}g`;if(first){S.furn.trophy_warden=(S.furn.trophy_warden||0)+1;sub+=' · Warden Trophy';}}
   else if(b.kind==='mother'){add('lantern',5);add('ink',5);add('scale',4+cyc);earn(5000+800*cyc);sub=`+5 🏮 · +5 🫧 · +${4+cyc} 🐉 · +${5000+800*cyc}g`;if(first){S.furn.trophy_mother=(S.furn.trophy_mother||0)+1;sub+=' · Lantern Trophy';}}
   else{add('heart',1);add('pearl',4);add('scale',3+cyc);earn(3000+600*cyc);sub=`+1 💙 · +4 🔮 · +${3+cyc} 🐉 · +${3000+600*cyc}g`;if(first){S.furn.trophy_serpent=(S.furn.trophy_serpent||0)+1;sub+=' · Serpent Trophy';}}
-  gainXP({warden:200,serpent:500,mother:700}[b.kind]);S.stats.kills++;
+  bossThanks(b.kind);gainXP({warden:200,serpent:500,mother:700}[b.kind]);S.stats.kills++;
   bossSay(b,BOSSLINES[b.kind].defeat);showBanner(BOSSLINES[b.kind].name.toUpperCase()+' DEFEATED',sub,'#e0aaff');
   emit(b.x,b.y,70,['#c77dff','#e0aaff','#ffd60a','#ffffff','#4cc9f0'],340,1.3,5);addShake(14);SFX.win();
   proj=proj.filter(p=>p.from!=='b');D.cleared=true;for(const m of D.mobs)m.died=true;D.mobs=[];

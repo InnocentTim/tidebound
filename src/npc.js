@@ -59,7 +59,7 @@ function npcLine(id){const w=S.mem.warden,sp=S.mem.serpent,h=hearts(id),st=S.sta
   }
   if(id==='kiki'){
     if(w.attempts&&!w.wins)L.push(`Is it true the Warden has TENTACLES? And it beat you ${w.attempts} times?! Can I come next time? Pleeeease?`);
-    if(w.wins)L.push('YOU BEAT THE WARDEN! I told everyone at school! Nobody believed me!');
+    if(w.wins)L.push('YOU BEAT THE WARDEN! I told everyone! Even the crab! Nobody believed me!');
     if(sp.wins)L.push('I drew you fighting the Tide Serpent! You have muscles in my drawing. Big ones.');
     if(comfort()<20)L.push('Your house is SO boring. You need a rug. And a lamp. And a fish tank!');
     else L.push(`Your house is cozy now! ${comfort()} comfort points! Mine is only like... 3.`);
