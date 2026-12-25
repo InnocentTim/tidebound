@@ -47,10 +47,10 @@ function popText(x,y,s,c,big){texts.push({x,y,s,c,t:big?1.2:0.9,T:big?1.2:0.9,bi
 /* ---------- player ---------- */
 const P={x:0,y:0,r:14,hp:100,en:100,shieldT:0,healT:0,fx:1,fy:0,inv:0,cd:{},cryT:0,windT:0,dashV:900,swing:0,dashT:0,dashHit:new Set(),buff:null,lastHitBy:null,walk:0,moving:false,dustT:0};
 const restB=()=>COMFORT_TIERS[S.rested||0];
-const maxHp=()=>100+12*S.lost.bl[1]+(CLASSES[S.cls]?CLASSES[S.cls].hp:0)+(S.blessing||0)+ARMORS[S.armor].hp+offHp()+(wishOn('grotto')?15:0)+(S.level-1)*5+((P.buff&&P.buff.hp)||0)+restB().hp;
-const dmgMul=()=>(P.cryT>0?1.3:1)*(1+0.02*S.lost.bl[0])*(setOn()?1+SET_BONUS:1)*(1+((P.buff&&P.buff.dmg)||0)+(pot('pstr')?0.15:0)+restB().dmg);
+const maxHp=()=>100+12*S.lost.bl[1]+(CLASSES[S.cls]?CLASSES[S.cls].hp:0)+(S.blessing||0)+Math.round(ARMORS[S.armor].hp*plusK(S.armor))+offHp()+(wishOn('grotto')?15:0)+(S.level-1)*5+((P.buff&&P.buff.hp)||0)+restB().hp;
+const dmgMul=()=>(P.cryT>0?1.3:1)*(1+ringPerk('pow'))*(1+0.02*S.lost.bl[0])*(setOn()?1+SET_BONUS:1)*(1+((P.buff&&P.buff.dmg)||0)+(pot('pstr')?0.15:0)+restB().dmg);
 const gearDmg=()=>weaponDmg()+(S.level-1)+(S.sharp||0)+3*(S.reforge||0);
-const maxEn=()=>100+(CLASSES[S.cls]?CLASSES[S.cls].en:0)+gearPerk('en')+(S.level-1)*3+restB().hp;
+const maxEn=()=>100+(CLASSES[S.cls]?CLASSES[S.cls].en:0)+Math.round(gearPerk('en'))+(S.level-1)*3+restB().hp;
 const xpNeed=l=>Math.round(60*Math.pow(l,1.45));
 function gainXP(n){if(KIDGET&&n>4)n=Math.ceil(n/2);S.xp+=n;while(S.xp>=xpNeed(S.level)){S.xp-=xpNeed(S.level);S.level++;showBanner('LEVEL UP!',`Level ${S.level} · +5 HP · +1 damage${S.level%2?'':' · ⭐ skill point'}`,'#ffd166');SFX.level();P.hp=maxHp();}}
 P.hp=maxHp();P.en=maxEn();
@@ -122,7 +122,7 @@ function enterFloor(n,seed,party){const from=scene==='dungeon'&&D?D.floor:0;
   const sd=seed||1+Math.floor(Math.random()*1.9e9),R=rand(sd),th=themeFor(n),bk=bossKind(n);
   D={floor:n,seed:sd,direct:from!==n-1,k:party||1,w:26*T,h:15*T,th,rocks:[],nodes:[],mobs:[],chest:null,zones:[],cleared:false,boss:null,bossIntro:bk?2:0,exit:{x:1.4*T,y:7.5*T},down:{x:24.5*T,y:7.5*T},crystals:[],lights:[]};
   if(n>S.maxFloor&&n<LV0)S.maxFloor=n;P.hp=Math.min(P.hp,maxHp());P.dashT=0;P.inv=1.2;artsReset();
-  if(bk){D.boss=makeBoss(bk,n);if(n===RAIDF)setWells();else setTwist(D,n);bossArena(R);P.x=3.2*T;P.y=7.5*T;}else fillMap(depOf(n),R,th);foesIn();
+  if(bk){D.boss=makeBoss(bk,n);if(n===RAIDF)setWells();else setTwist(D,n);bossArena(R);P.x=3.2*T;P.y=7.5*T;}else fillMap(depOf(n),R,th);foesIn();cartsIn();
   D.bg=buildFloorBG(D,R);if(VF(n))volcMap(n);
   showBanner(n===RAIDF?'REEF TITAN':VF(n)?`LEVEL ${vLvl(n)}`:`B${n}`,th.name+(bk?' · '+(twistOf()?twistOf().n.toUpperCase()+' ':'')+'BOSS':''),`rgb(${th.acc})`);SFX.portal();dgStart(n);checkQuests();updateTopbar();save();
 }
@@ -189,7 +189,7 @@ function hit(t,base,skill,mul){
   SFX.hit();popText(t.x+rnd(-10,10),t.y-t.r,String(Math.round(d))+(crit?'!':''),crit?'#ffd166':ek>1?'#ffe08a':ek<1?'#ced4da':'#fff',crit);
   if(t.hp<=0)mobDie(t);else{breakOff(t,skill);applyEl(t,el,d);}
 }
-function mobDie(t){if(t.died)return;t.died=true;if(D&&D.dg&&S.dg&&S.dg.k==='el'&&t.lel===S.dg.el)D.dg.k++;t.hp=Math.min(0,t.hp);const m=MOBS[t.t];if(t.t==='mender'){emit(t.x,t.y,16,['#80ed99','#ffffff'],200,0.6,4,300);SFX.gel();return;}if(!called(t))D.kc=(D.kc||0)+1;const RK1=RNK[t.rk]||{loot:1,gold:1,xp:1};let n=1+(Math.random()<0.3?1:0);if(pot('pluck')&&Math.random()<0.3)n*=2;n*=RK1.loot;add(m.drop,n);const g=Math.round(RK1.gold*(m.gold*(1+depOf(D.floor)*0.3)*(1+(mobHpK()-1)*0.25)+rnd(0,3))*(S.lucky?1.25:1));earn(g);gainXP(Math.round(RK1.xp*m.xp*(1+0.1*depOf(D.floor))*(1+(mobHpK()-1)*0.25)));S.stats.kills++;
+function mobDie(t){if(t.died)return;t.died=true;if(D&&D.dg&&S.dg&&S.dg.k==='el'&&t.lel===S.dg.el)D.dg.k++;t.hp=Math.min(0,t.hp);const m=MOBS[t.t];if(t.t==='mender'){emit(t.x,t.y,16,['#80ed99','#ffffff'],200,0.6,4,300);SFX.gel();return;}if(!called(t))D.kc=(D.kc||0)+1;const RK1=RNK[t.rk]||{loot:1,gold:1,xp:1};let n=1+(Math.random()<0.3?1:0);if(pot('pluck')&&Math.random()<0.3)n*=2;n*=RK1.loot;if(Math.random()<ringPerk('luck'))n*=2;ringFeast();add(m.drop,n);const g=Math.round(RK1.gold*(m.gold*(1+depOf(D.floor)*0.3)*(1+(mobHpK()-1)*0.25)+rnd(0,3))*(S.lucky?1.25:1));earn(g);gainXP(Math.round(RK1.xp*m.xp*(1+0.1*depOf(D.floor))*(1+(mobHpK()-1)*0.25)));S.stats.kills++;
   popText(t.x,t.y-12,`+${n}${ITEMS[m.drop].e} +${g}g`,'#9be564');emit(t.x,t.y,16,t.t==='slime'?['#7bd389','#b7efc5']:['#ffffff','#adb5bd',SK.slash.col],200,0.6,4,300);SFX.gel();
   foeDied(t);
   if(!D.boss&&!D.cleared&&D.kc>=D.need){D.cleared=true;toast(noDown(D.floor)?'The treasure of the mountain is open!':'The way down is open! Find the purple portal.');SFX.portal();}}
@@ -391,7 +391,7 @@ function getAct1(){
     if(exitOn&&dist(P,D.exit)<46)return{l:'Return home',x:D.exit.x,y:D.exit.y-56,f:()=>{SFX.portal();goIsland({x:island.cave.x,y:island.cave.y+T*1.6});}};
     if(D.cleared&&!noDown(D.floor)&&dist(P,D.down)<46)return{l:VF(D.floor)?`Down to level ${vLvl(D.floor)+1}`:`Descend to B${D.floor+1}`,x:D.down.x,y:D.down.y-56,f:()=>coEnter(D.floor+1)};
     if(D.chest&&!D.chest.open&&dist(P,D.chest)<40)return{l:'Open chest',x:D.chest.x,y:D.chest.y-34,f:()=>openChest(D.chest)};
-    {const o=capAct()||oreAct();if(o)return o;}
+    {const o=capAct()||oreAct()||cartShip();if(o)return o;}
   }
   return null;
 }
@@ -447,7 +447,7 @@ function update(dt){
   if(P.dashT>0){P.dashT-=dt;if(scene==='dungeon')slide(P,P.fx*P.dashV*dt,P.fy*P.dashV*dt);else{P.x+=P.fx*P.dashV*dt;P.y+=P.fy*P.dashV*dt;}fx.push({type:'ghost',x:P.x,y:P.y,fl:P.fx<0,t:0.2});dashHits();}
   for(const k in P.cd)P.cd[k]=Math.max(0,P.cd[k]-dt);
   P.inv=Math.max(0,P.inv-dt);if(P.dodT>0)P.dodT-=dt;if(P.slowT>0)P.slowT-=dt;
-  if(P.buff){P.buff.t-=dt;if(P.buff.t<=0){P.buff=null;toast('Meal buff wore off.');}}brewTick(dt);
+  if(P.buff){P.buff.t-=dt;if(P.buff.t<=0){P.buff=null;toast('Meal buff wore off.');}}brewTick(dt);ringHeal(dt);
   P.hp=Math.min(P.hp,maxHp());
 
   if(scene==='island'){

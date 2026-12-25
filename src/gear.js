@@ -36,7 +36,23 @@ const OFFHANDS={
   galequiver:{n:'Gale Quiver',cls:'ranger',tier:2,crit:0.18,move:0.04,perk:'18% chance to hit for double · move 4% faster',cost:{scale:1,wing:8},gold:500,col:'#219ebc'},
   deepquiver:{n:'Deepsea Quiver',cls:'ranger',tier:3,crit:0.28,move:0.06,perk:'28% chance to hit for double · move 6% faster',cost:{fang:6,ink:4,lantern:1},gold:1800,col:'#06d6a0'}
 };
-const GEAR={weapon:{t:WEAPONS,own:'weapons',eq:'weapon',stat:'dmg'},armor:{t:ARMORS,own:'armors',eq:'armor',stat:'hp'},off:{t:OFFHANDS,own:'offs',eq:'off',stat:'tier'}};
+/* rings: every path can wear every ring, one at a time. mend = health a second, feast = health for every monster that falls, luck = chance of double loot, glow = you see farther, pow = all damage */
+const RINGS={
+  slimering:{n:'Slime Band',tier:1,mend:0.6,perk:'Heals you a little all the time in the Grotto',cost:{gel:30,coral:10},gold:300,col:'#7ddf64'},
+  crabring:{n:'Crab Claw Ring',tier:1,guard:0.05,perk:'Take 5% less damage',cost:{shell:30,coral:10},gold:300,col:'#f27a4f'},
+  batring:{n:'Bat Wing Ring',tier:1,move:0.07,perk:'Walk 7% faster',cost:{wing:30,gel:15},gold:300,col:'#8a7ad8'},
+  coralring:{n:'Coral Ring',tier:1,feast:4,perk:'Every monster you beat gives 4 health',cost:{coral:30,shell:10},gold:400,col:'#ff8fab'},
+  pearlring:{n:'Void Pearl Ring',tier:2,en:30,regen:0.1,perk:'+30 max energy · energy refills 10% faster',cost:{pearl:24,coral:20},gold:1200,col:'#c77dff'},
+  corering:{n:'Golem Ring',tier:2,hp:40,perk:'+40 max HP',cost:{core:24,shell:20},gold:1200,col:'#b0a89c'},
+  fangring:{n:'Fang Ring',tier:2,crit:0.06,perk:'6% more chance to hit for double',cost:{fang:28,wing:20},gold:1200,col:'#e8f0f2'},
+  magpiering:{n:'Magpie Ring',tier:2,luck:0.15,perk:'15% chance of double loot from a monster',cost:{quartz:6,jade:4,amber:3},gold:1500,col:'#7ae0c0'},
+  inkring:{n:'Ink Ring',tier:3,dodge:0.06,perk:'6% chance to dodge a hit',cost:{ink:26,pearl:16},gold:3000,col:'#5a4ab8'},
+  lampring:{n:'Lantern Ring',tier:3,glow:80,haste:0.05,perk:'You see much farther in the dark · skills come back 5% sooner',cost:{lantern:16,fang:16},gold:3000,col:'#ffd166'},
+  emberring:{n:'Ember Ring',tier:3,pow:0.06,perk:'6% more damage',cost:{embers:24,garnet:3},gold:3500,col:'#ff7b2e'},
+  echoring:{n:'Ring of Echoes',tier:3,speed:0.08,haste:0.05,perk:'Main attack 8% faster · skills come back 5% sooner',cost:{bronze:8,ink:16,core:16},gold:5000,col:'#d8b45a'},
+  serpentring:{n:"Serpent's Heart Ring",tier:3,pow:0.05,hp:30,feast:3,perk:'5% more damage · +30 max HP · 3 health for every monster you beat',cost:{heart:1,pearl:30,fang:30,lantern:10},gold:8000,col:'#4cc9f0'}
+};
+const GEAR={weapon:{t:WEAPONS,own:'weapons',eq:'weapon',stat:'dmg'},armor:{t:ARMORS,own:'armors',eq:'armor',stat:'hp'},off:{t:OFFHANDS,own:'offs',eq:'off',stat:'tier'},ring:{t:RINGS,own:'rings',eq:'ring',stat:'tier'}};
 /* S.forged remembers every piece you ever had, so selling an old one never locks the next one */
 const everOwned=id=>S.forged.includes(id);
 function gotGear(kind,id){const o=S[GEAR[kind].own];S.sold=(S.sold||[]).filter(q=>q[1]!==id);if(!o.includes(id))o.push(id);if(!S.forged.includes(id))S.forged.push(id);}
@@ -65,8 +81,8 @@ const SET_BONUS=0.1;
 const gearFor=(tbl,cls)=>Object.keys(tbl).filter(id=>tbl[id].cls===cls);
 const canWear=(it,cls)=>!it.cls||it.cls===cls;
 const offOn=()=>S.off&&WEAPONS[S.weapon].hands===1?OFFHANDS[S.off]:null;
-function gearPerk(k){const o=offOn();return (WEAPONS[S.weapon][k]||0)+(ARMORS[S.armor][k]||0)+(o&&k!=='hp'?o[k]||0:0);}
-const offHp=()=>{const o=offOn();return o?o.hp||0:0;};
+function gearPerk(k){const o=offOn();return (WEAPONS[S.weapon][k]||0)+(ARMORS[S.armor][k]||0)+(o&&k!=='hp'?(o[k]||0)*plusK(S.off):0)+ringPerk(k);}
+const offHp=()=>{const o=offOn();return Math.round((o?(o.hp||0)*plusK(S.off):0)+ringPerk('hp'));};
 function setOn(){const w=WEAPONS[S.weapon],a=ARMORS[S.armor];return !!a.cls&&w.cls===a.cls&&w.tier===a.tier;}
 /* strongest owned piece this class can wear; class armor wins close calls because of its perks */
 function bestGear(tbl,owned,stat,cls){let best=null,bv=-1;for(const id of owned){const it=tbl[id];if(!it||!canWear(it,cls))continue;const v=it[stat]+(stat==='hp'&&it.cls?25:0);if(v>bv){bv=v;best=id;}}return best;}
@@ -83,7 +99,7 @@ function fixGear(s){
   if(!s.weapons.includes(s.weapon)||!canWear(WEAPONS[s.weapon],cls))s.weapon=bestGear(WEAPONS,s.weapons,'dmg',cls);
   if(!s.armors.includes(s.armor)||!canWear(ARMORS[s.armor],cls))s.armor=bestGear(ARMORS,s.armors,'hp',cls);
   if(!s.offs.includes(s.off)||!canWear(OFFHANDS[s.off],cls))s.off=bestGear(OFFHANDS,s.offs,'tier',cls);
-  s.forged=[...new Set([...(s.forged||[]),...s.weapons,...s.armors,...s.offs])];
+  fixHoard(s,!s.cls);s.forged=[...new Set([...(s.forged||[]),...s.weapons,...s.armors,...s.offs,...s.rings])];
   if(s.forgeJob&&!(GEAR[s.forgeJob.kind]&&GEAR[s.forgeJob.kind].t[s.forgeJob.id]))s.forgeJob=null;
   return s;
 }

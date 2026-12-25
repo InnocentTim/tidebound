@@ -19,7 +19,7 @@ canvas{display:block}
 .chips .note{padding:6px 4px;font-size:12.5px;flex:1;min-width:150px}.skgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:7px;margin-top:6px}.sk{background:#fff1cf;border:2px solid #d9a066;border-radius:11px;padding:7px 9px;display:flex;flex-direction:column;gap:3px;color:#4a2c14}.sk.on{border-color:#4a8a26;background:#e3f5c9}.sk.lock{background:#ecd9ab}.sk .btn{align-self:flex-start}.skt{display:flex;align-items:center;gap:6px}.skt span{font-size:20px}.skt b{font-size:13.5px;flex:1}.skt i{font:900 12px/20px system-ui;width:20px;height:20px;text-align:center;border-radius:50%;background:#4a8a26;color:#fff}.sk small{font-size:11.5px;line-height:1.3;color:#6b3f1d}.sk .ski{color:#94663a;font-weight:700}
 .two{display:block}.boxtop{display:flex;gap:8px;align-items:flex-start}.boxtop input.name{margin:0;flex:1;min-width:0}.chips.tight{gap:4px;margin:6px 0;align-items:center}.chips.tight .chip{padding:6px 8px;font-size:11.5px}.lab{font-weight:800;font-size:12px;color:#8b5a2b;margin-right:4px}
 button.cell{font-family:inherit;color:#4a2c14}.cell.pick{border-color:#e0a100;background:#fff3b0}.slots.three{grid-template-columns:repeat(3,1fr)}.row.worn{border-color:#4a8a26;background:#e3f5c9}
-.gtree{display:flex;flex-wrap:wrap;gap:6px}.gt{position:relative;width:78px;background:#fff1cf;border:2px solid #d9a066;border-radius:10px;padding:6px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#4a2c14;font-family:inherit}.gt span{font-size:22px;line-height:1.1}.gt small{font-size:10px;font-weight:700;line-height:1.1;min-height:22px}.gt i{position:absolute;right:3px;top:2px;font-style:normal;font-size:12px;font-weight:900;color:#2f5d16}.gt.own{background:#e3f5c9;border-color:#7bb04f}.gt.can{border-color:#4a8a26;border-width:3px}.gt.lock{opacity:.55}.gt.on{outline:3px solid #ffb703}
+.stars{color:#e08a00;letter-spacing:1px;white-space:nowrap}.stars i{font-style:normal;color:#c9b48c}.gtree{display:flex;flex-wrap:wrap;gap:6px}.gt{position:relative;width:78px;background:#fff1cf;border:2px solid #d9a066;border-radius:10px;padding:6px 2px 5px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#4a2c14;font-family:inherit}.gt span{font-size:22px;line-height:1.1}.gt small{font-size:10px;font-weight:700;line-height:1.1;min-height:22px}.gt i{position:absolute;right:3px;top:2px;font-style:normal;font-size:12px;font-weight:900;color:#2f5d16}.gt.own{background:#e3f5c9;border-color:#7bb04f}.gt.can{border-color:#4a8a26;border-width:3px}.gt.lock{opacity:.55}.gt.on{outline:3px solid #ffb703}
 .gc{background:#fff8e4;border:2px solid #b5835a;border-radius:12px;padding:10px}.gch{display:flex;align-items:center;gap:8px}.gch span{font-size:28px}.gch b{font-size:16px}.gc p{margin:5px 0;font-size:12.5px;line-height:1.35;color:#5c3a1a}.up{color:#2f7d16}.dn{color:#a4161a}
 .weak .two2{grid-template-columns:1fr 2.2fr}.weak div{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;padding:5px 6px;border-bottom:1px dashed #d9a066;font-size:12.5px;color:#5c3a1a}
 .two.forge{display:flex;flex-direction:column}.two.forge .detail{order:-1;margin:6px 0}
@@ -609,7 +609,23 @@ const OFFHANDS={
   galequiver:{n:'Gale Quiver',cls:'ranger',tier:2,crit:0.18,move:0.04,perk:'18% chance to hit for double · move 4% faster',cost:{scale:1,wing:8},gold:500,col:'#219ebc'},
   deepquiver:{n:'Deepsea Quiver',cls:'ranger',tier:3,crit:0.28,move:0.06,perk:'28% chance to hit for double · move 6% faster',cost:{fang:6,ink:4,lantern:1},gold:1800,col:'#06d6a0'}
 };
-const GEAR={weapon:{t:WEAPONS,own:'weapons',eq:'weapon',stat:'dmg'},armor:{t:ARMORS,own:'armors',eq:'armor',stat:'hp'},off:{t:OFFHANDS,own:'offs',eq:'off',stat:'tier'}};
+/* rings: every path can wear every ring, one at a time. mend = health a second, feast = health for every monster that falls, luck = chance of double loot, glow = you see farther, pow = all damage */
+const RINGS={
+  slimering:{n:'Slime Band',tier:1,mend:0.6,perk:'Heals you a little all the time in the Grotto',cost:{gel:30,coral:10},gold:300,col:'#7ddf64'},
+  crabring:{n:'Crab Claw Ring',tier:1,guard:0.05,perk:'Take 5% less damage',cost:{shell:30,coral:10},gold:300,col:'#f27a4f'},
+  batring:{n:'Bat Wing Ring',tier:1,move:0.07,perk:'Walk 7% faster',cost:{wing:30,gel:15},gold:300,col:'#8a7ad8'},
+  coralring:{n:'Coral Ring',tier:1,feast:4,perk:'Every monster you beat gives 4 health',cost:{coral:30,shell:10},gold:400,col:'#ff8fab'},
+  pearlring:{n:'Void Pearl Ring',tier:2,en:30,regen:0.1,perk:'+30 max energy · energy refills 10% faster',cost:{pearl:24,coral:20},gold:1200,col:'#c77dff'},
+  corering:{n:'Golem Ring',tier:2,hp:40,perk:'+40 max HP',cost:{core:24,shell:20},gold:1200,col:'#b0a89c'},
+  fangring:{n:'Fang Ring',tier:2,crit:0.06,perk:'6% more chance to hit for double',cost:{fang:28,wing:20},gold:1200,col:'#e8f0f2'},
+  magpiering:{n:'Magpie Ring',tier:2,luck:0.15,perk:'15% chance of double loot from a monster',cost:{quartz:6,jade:4,amber:3},gold:1500,col:'#7ae0c0'},
+  inkring:{n:'Ink Ring',tier:3,dodge:0.06,perk:'6% chance to dodge a hit',cost:{ink:26,pearl:16},gold:3000,col:'#5a4ab8'},
+  lampring:{n:'Lantern Ring',tier:3,glow:80,haste:0.05,perk:'You see much farther in the dark · skills come back 5% sooner',cost:{lantern:16,fang:16},gold:3000,col:'#ffd166'},
+  emberring:{n:'Ember Ring',tier:3,pow:0.06,perk:'6% more damage',cost:{embers:24,garnet:3},gold:3500,col:'#ff7b2e'},
+  echoring:{n:'Ring of Echoes',tier:3,speed:0.08,haste:0.05,perk:'Main attack 8% faster · skills come back 5% sooner',cost:{bronze:8,ink:16,core:16},gold:5000,col:'#d8b45a'},
+  serpentring:{n:"Serpent's Heart Ring",tier:3,pow:0.05,hp:30,feast:3,perk:'5% more damage · +30 max HP · 3 health for every monster you beat',cost:{heart:1,pearl:30,fang:30,lantern:10},gold:8000,col:'#4cc9f0'}
+};
+const GEAR={weapon:{t:WEAPONS,own:'weapons',eq:'weapon',stat:'dmg'},armor:{t:ARMORS,own:'armors',eq:'armor',stat:'hp'},off:{t:OFFHANDS,own:'offs',eq:'off',stat:'tier'},ring:{t:RINGS,own:'rings',eq:'ring',stat:'tier'}};
 /* S.forged remembers every piece you ever had, so selling an old one never locks the next one */
 const everOwned=id=>S.forged.includes(id);
 function gotGear(kind,id){const o=S[GEAR[kind].own];S.sold=(S.sold||[]).filter(q=>q[1]!==id);if(!o.includes(id))o.push(id);if(!S.forged.includes(id))S.forged.push(id);}
@@ -638,8 +654,8 @@ const SET_BONUS=0.1;
 const gearFor=(tbl,cls)=>Object.keys(tbl).filter(id=>tbl[id].cls===cls);
 const canWear=(it,cls)=>!it.cls||it.cls===cls;
 const offOn=()=>S.off&&WEAPONS[S.weapon].hands===1?OFFHANDS[S.off]:null;
-function gearPerk(k){const o=offOn();return (WEAPONS[S.weapon][k]||0)+(ARMORS[S.armor][k]||0)+(o&&k!=='hp'?o[k]||0:0);}
-const offHp=()=>{const o=offOn();return o?o.hp||0:0;};
+function gearPerk(k){const o=offOn();return (WEAPONS[S.weapon][k]||0)+(ARMORS[S.armor][k]||0)+(o&&k!=='hp'?(o[k]||0)*plusK(S.off):0)+ringPerk(k);}
+const offHp=()=>{const o=offOn();return Math.round((o?(o.hp||0)*plusK(S.off):0)+ringPerk('hp'));};
 function setOn(){const w=WEAPONS[S.weapon],a=ARMORS[S.armor];return !!a.cls&&w.cls===a.cls&&w.tier===a.tier;}
 /* strongest owned piece this class can wear; class armor wins close calls because of its perks */
 function bestGear(tbl,owned,stat,cls){let best=null,bv=-1;for(const id of owned){const it=tbl[id];if(!it||!canWear(it,cls))continue;const v=it[stat]+(stat==='hp'&&it.cls?25:0);if(v>bv){bv=v;best=id;}}return best;}
@@ -656,7 +672,7 @@ function fixGear(s){
   if(!s.weapons.includes(s.weapon)||!canWear(WEAPONS[s.weapon],cls))s.weapon=bestGear(WEAPONS,s.weapons,'dmg',cls);
   if(!s.armors.includes(s.armor)||!canWear(ARMORS[s.armor],cls))s.armor=bestGear(ARMORS,s.armors,'hp',cls);
   if(!s.offs.includes(s.off)||!canWear(OFFHANDS[s.off],cls))s.off=bestGear(OFFHANDS,s.offs,'tier',cls);
-  s.forged=[...new Set([...(s.forged||[]),...s.weapons,...s.armors,...s.offs])];
+  fixHoard(s,!s.cls);s.forged=[...new Set([...(s.forged||[]),...s.weapons,...s.armors,...s.offs,...s.rings])];
   if(s.forgeJob&&!(GEAR[s.forgeJob.kind]&&GEAR[s.forgeJob.kind].t[s.forgeJob.id]))s.forgeJob=null;
   return s;
 }
@@ -894,7 +910,7 @@ const weaponTag=id=>{const w=WEAPONS[id],t=tuneOf(id);return w.cls==='mage'?`${S
 
 /* ---------- which skills you know, and the three free buttons ---------- */
 const ranksOf=c=>{S.ranks=S.ranks||{};return S.ranks[c]=S.ranks[c]||{};};
-const ptsSpent=c=>Object.values(ranksOf(c)).reduce((a,b)=>a+b,0),skillPts=()=>Math.max(0,Math.floor(S.level/2)-ptsSpent(curCls()));
+const ptsSpent=c=>Object.values(ranksOf(c)).reduce((a,b)=>a+b,0),skillPts=()=>Math.max(0,Math.floor(S.level/2)+(S.scroll||0)-ptsSpent(curCls()));
 const canLearn=s=>LEARN[curCls()].includes(s),rankMax=s=>canLearn(s)?3:2;
 const rankUps=s=>{const r=ranksOf(curCls())[s]||0;return canLearn(s)?Math.max(0,r-1):r;};
 const rankMul=s=>1+0.15*rankUps(s);
@@ -3170,10 +3186,10 @@ function boxAct(){let best=null,bd=50;for(const o of S.deco)if(DECO[o.t].box){co
 /* Mira swaps harvest for things from the Grotto, so builders never have to fight for them. It always takes clearly longer than going down yourself, and boss things most of all */
 const TRADES=[['gel','sunfruit',3,()=>true],['wing','aloe',3,()=>true],['shell','aloe',3,()=>true],['coral','aloe',3,()=>true],['core','pepper',6,()=>gLevel()>=1||S.maxFloor>=6],['fang','papaya',4,()=>gLevel()>=1||S.maxFloor>=8],['pearl','papaya',4,()=>gLevel()>=2||S.maxFloor>=6],['ink','starfruit',10,()=>gLevel()>=3||S.maxFloor>=11],['lantern','starfruit',12,()=>gLevel()>=3||S.maxFloor>=13],['scale','starfruit',30,()=>gLevel()>=3||S.mem.warden.wins>0]];
 function tradeTab(b){note(b,'Things from the Grotto, for your harvest. No fighting needed, but the Grotto itself pays far better, and bosses best of all.');for(const [m,c,n,ok] of TRADES){const o=ok(),h=avail(c),lf=tradeLeft(m);row(b,{icon:ITEMS[m].e,title:`${ITEMS[m].n}${have(m)?` (have ${have(m)})`:''}`,sub:o?`for ${n} ${ITEMS[c].e} ${ITEMS[c].n} · you have ${h}${TRADEMAX[m]?`<br>${lf?`Mira has ${lf} now`:`Sold out. New ones in ${tradeWait(m)}`}`:''}`:'🔒 With a prettier garden, or deeper in the Grotto',dim:!o,btns:o?(TRADEMAX[m]?[1]:[1,5]).map(k=>({l:`x${k}`,off:lf<k?' ':short({[c]:n*k},0,m,k),f:()=>{tradeDone(m,k);pay({[c]:n*k});add(m,k);SFX.buy();save();refresh();}})):[]});}}
-/* ================= BAG: a limited number of slots with stacks of 20. Forge, kitchen, garden and gifts only use what is in it =================
+/* ================= BAG: a limited number of slots with stacks of 50. Forge, kitchen, garden and gifts only use what is in it =================
    Nothing is ever thrown away. What does not fit, the tide brings to your pier. Chests hold the same stacks. */
-const STACK=20;
-const BAGS=[{n:'Canvas Bag',slots:16},{n:'Sailcloth Bag',slots:20,cost:{wing:4,gel:6},gold:250},{n:'Crabhide Pack',slots:24,cost:{shell:12,coral:8},gold:900},{n:'Diver\'s Pack',slots:30,cost:{pearl:6,fang:6},gold:2500},{n:'Tidebound Trunk',slots:36,cost:{ink:8,lantern:4},gold:6000}];
+const STACK=50;
+const BAGS=[{n:'Canvas Bag',slots:16},{n:'Sailcloth Bag',slots:20,cost:{wing:4,gel:6},gold:250},{n:'Crabhide Pack',slots:24,cost:{shell:12,coral:8},gold:900},{n:'Diver\'s Pack',slots:30,cost:{pearl:6,fang:6},gold:2500},{n:'Tidebound Trunk',slots:36,cost:{ink:8,lantern:4},gold:6000},{n:'Grotto Pack',slots:44,cost:{fang:24,pearl:20,ink:12},gold:12000},{n:'Leviathan Trunk',slots:54,cost:{lantern:20,core:24,bronze:6},gold:25000}];
 const bagNow=()=>BAGS[S.bag||0],bagSlots=()=>bagNow().slots;
 const slotsOf=inv=>{let n=0;for(const id in inv)if(inv[id]>0)n+=Math.ceil(inv[id]/STACK);return n;};
 const bagUsed=()=>slotsOf(S.inv),bagFull=()=>bagUsed()>=bagSlots();
@@ -3187,18 +3203,18 @@ const inBag=id=>S.lock[id]?0:cnt(id);
 function spend(id,n){const k=Math.min(cnt(id),n);if(k>0)add(id,-k);n-=k;const B=boxes();for(const b in B){if(n<=0)break;if(B[b].off)continue;const v=B[b].inv,q=Math.min(v[id]||0,n);if(!q)continue;v[id]-=q;if(!v[id])delete v[id];n-=q;}}
 /* every kind of thing you can use now */
 const usable=f=>Object.keys(S.inv).filter(id=>itemOf(id)&&inBag(id)>0&&(!f||f(id)));
-/* chests hold the same stacks of 20 in a set number of slots. A chest from an older save that holds more keeps everything */
+/* chests hold the same stacks of 50 in a set number of slots. A chest from an older save that holds more keeps everything */
 const boxRoom=(b,id)=>{const n=b.inv[id]||0;return Math.max(0,(b.s||24)-slotsOf(b.inv))*STACK+(n%STACK?STACK-n%STACK:0);};
 let fullT=0;
 function overflow(id,n){const it=itemOf(id),say=t=>{if(!(fullT>time)){fullT=time+5;toast(t);}};
-  S.wash=S.wash||{};S.wash[id]=(S.wash[id]||0)+n;say(`🎒 Bag full. ${it.e} ${it.n} washes ashore at your pier.`);if(started&&!fullT.shown&&scene==='dungeon')popText(P.x,P.y-52,'BAG FULL','#ffb3b3');}
+  S.wash=S.wash||{};S.wash[id]=(S.wash[id]||0)+n;say(scene==='dungeon'&&D&&D.carts&&D.carts.length?`🎒 Bag full. ${it.e} ${it.n} goes to your pier. The cart by the portal sends everything home.`:`🎒 Bag full. ${it.e} ${it.n} washes ashore at your pier.`);if(started&&!fullT.shown&&scene==='dungeon')popText(P.x,P.y-52,'BAG FULL','#ffb3b3');}
 const washN=()=>Object.values(S.wash||{}).reduce((a,b)=>a+b,0);
 const washAt=()=>({x:island.pier.x+1.55*T,y:island.pier.y-0.15*T});
 function washAct(){return HM===S&&washN()>0&&dist(P,washAt())<54?{l:'Gather',x:washAt().x,y:washAt().y-46,f:openWash}:null;}
 function washTake(id){const n=Math.min(S.wash[id]||0,bagRoom(id));if(n){add(id,n);S.wash[id]-=n;if(!S.wash[id])delete S.wash[id];}return n;}
 function openWash(){openPanel('Washed ashore',b=>{const l=sorted(S.wash||{});note(b,l.length?'What did not fit in your bag. It stays here until you pick it up.':'All gathered.');if(!l.length)return;
   b.appendChild(itemGrid(S.wash,id=>{if(!washTake(id))toast('Your bag is full. Put something in a chest first.');else SFX.place();save();refresh();},''));const r=el('div','actions'),B=(t,f,c)=>{const k=el('button','btn'+(c||''),t);k.onclick=f;r.appendChild(k);};
-  B('🎒 Take what fits',()=>{let n=0;for(const id of l)n+=washTake(id);if(n)SFX.chest();else toast('Your bag is full.');save();if(washN())refresh();else closePanel();});b.appendChild(r);bagBar(b);},openWash);}
+  B('🎒 Take what fits',()=>{let n=0;for(const id of l)n+=washTake(id);if(n)SFX.chest();else toast('Your bag is full.');save();if(washN())refresh();else closePanel();});B('📦 Into my chests',()=>{let n=0;for(const id of l){const q=storeHome(id,S.wash[id]||0);n+=q;S.wash[id]-=q;if(!(S.wash[id]>0))delete S.wash[id];}if(n)SFX.chest();else toast('No room in your chests, or no chest yet.');save();if(washN())refresh();else closePanel();},' alt');b.appendChild(r);bagBar(b);},openWash);}
 function drawWash(){const w=washAt(),x=w.x,y=w.y,b=Math.sin(time*2)*1.5;shadow(x+3,y,26,7);drawArt(iart('wash',70,56,g=>{ell(g,0,-4,30,8,'#3f8a6a');for(let i=0;i<9;i++)strk(g,i%2?'#52b788':'#2d6a4f',4,-26+i*6.4,-3,-30+i*7.2,-12-(i%3)*4);box(g,'#7a4d2b',-20,-28,26,24);box(g,'#a9744a',-20,-28,26,6);box(g,'#5c3a1a',-20,-17,26,3);strk(g,'#c98f5b',2.5,-18,-7,4,-26);ell(g,14,-11,11,10,'#8a5a34');ell(g,14,-13,9,8,'#b98250');box(g,'#6c737d',4,-14,20,3);ell(g,-7,-32,6,5,'#ff8fab');ell(g,1,-31,4,4,'#ffd166');}),x,y);if(Math.random()<0.05)emit(x+rnd(-20,20),y-rnd(6,34),1,'#fff6c9',12,0.7,2.5,-10);label('✨',x,y-40+b,14);}
 /* how full the bag is, as a bar */
 function bagBar(b,big){const u=bagUsed(),m=bagSlots(),o=u>m;b.appendChild(el('div','bagbar'+(o?' over':u>=m?' full':''),`<span>🎒 ${bagNow().n}</span><i><u style="width:${Math.min(100,u/m*100)}%"></u></i><b>${u} / ${m}</b>`));
@@ -3211,6 +3227,7 @@ function slotGrid(inv,max,sel,f,named){const g=el('div','tray'+(named?' named':'
 function fixBag(s,fresh){s.bag=clamp(Math.floor(+s.bag||0),0,BAGS.length-1);const w={};for(const id in s.wash||{})if(itemOf(id)&&s.wash[id]>0)w[id]=Math.floor(s.wash[id]);s.wash=w;
   if(s.bal)return;s.bal=1;if(fresh||!s.cls)return;s.bag=Math.max(1,s.bag);const g=Math.min(10,2*((s.mem.serpent||{}).wins||0)+3*((s.mem.mother||{}).wins||0));if(g)s.inv.scale=(s.inv.scale||0)+g;const t=Object.keys(s.tune||{}).length*25;s.gold+=t;delete s.tune;s.whats={scale:g,gold:t};}
 function openWhats(){const w=S.whats||{},n=S.news13,g=S.newLand;delete S.whats;delete S.news13;delete S.newLand;save();openPanel('What is new',b=>{const L=(i,t,s,f)=>row(b,{icon:i,title:t,sub:s,btns:f?[f]:[]});
+  if(S.new35){delete S.new35;save();b.appendChild(el('div','sh','Your loot is worth something now'));L('🛒','A cart in the Grotto','One stands by the way home and one by the way down. It sends your loot straight into your chests. Food, potions and locked things stay with you.');L('🎒','Much more room','Every slot in bags and chests holds 50 now, and Marco can sew two bigger bags.');L('⭐','Stars for your gear','Every weapon, armor, book, shield and quiver can get five stars at the forge, from the materials it is made of.');L('💍','Rings','A new slot, and thirteen rings that every path can wear. Marco makes them under Rings.');L('📜','Skill scrolls','Turn materials into skill points, in ☰ Skills.');}
   if(S.new34){delete S.new34;save();b.appendChild(el('div','sh','Eight elements, and foes worth a detour'));L('🌪️','Wind, Earth, Poison and Shadow','They join Fire, Water, Frost and Storm. No two pieces in one row at the forge share an element any more, so some of yours have a new one. The sign stands in front of the name.');L('📖','Books, shields and quivers','Each has an element now. It makes your hits of that element stronger and guards you against it.');L('💥','Nine new reactions','Firestorm, Hail, Mud, Sandstorm, Toxic Blast, Plague, Magnet, Eclipse and Decay. Every boss has a second one that cracks its guard.');L('⭐','New skills to learn','Cyclone, Stone Spikes, Poison Mist, Viper Edge, Dark Reaping, Boulder Shot and Poison Flask.');L('👾','Monsters use elements too','From B3 down their hits burn, soak, slow or poison you. Monsters come back about a minute after you beat them.');L('💜','Rare and epic foes','Blue and purple names. They are bigger, can do more, and leave more. Epic ones often carry a charm that makes one element stronger for good.');}
   if(S.new33){delete S.new33;save();b.appendChild(el('div','sh','Potions, bombs and new skills'));L('🍄','Herbs and mushrooms','Look for things that glitter: near the beach, in the Old Forest, in the Quarry, on Lost Isle and in the Grotto. New ones come up every 15 minutes, and one of them only opens in the evening.');L('🧪','The cauldron','Build one under Build, Machines. Put three things into it and find out what comes of it. There are ten potions, and nobody tells you the recipes.');L('🥤','Drinking','Potions are on the Eat button. One timed potion works beside your meal.');L('💣','Bombs','You make them at the cauldron. They break rock and ore and hurt monsters, and you too if you stand too close.');L('⛏️','Two new skills','Mining and Potion making, each with its own choices, in ☰ Island life. What you mined before counts already.');L('🗿','The Reef Titan woke up properly','Two blows that nearly kill, each with its own sign: fists up, get out of the circle. Chest open, get in. At half health Menders heal it until you hit them. Take friends along.');}
   if(S.new32){delete S.new32;save();b.appendChild(el('div','sh','The world got bigger'));L('🏝️','Your island grew','There is a lot of new land in the east and the south, with room for a second village. Everything you built stands where it was. Things that floated where there is land now wait under Build, Put away.');L('🛤️','Minecart','An old station stands on your island. Repair it and ride to the Quarry, to the Old Forest, or across your own island. You can build more stations under Build, Machines.');L('⛏️','The Quarry','Veins of every kind of ore, back again after 25 minutes, and an old crane that brings up a load a day.');L('🌳','The Old Forest','Giant stumps full of hardwood, trees in every direction, and a very old tree that likes gifts.');L('⛵','Lost Isle',"Mend Teo's old boat at the end of your pier and sail to a second, wild island. Friends who sail there meet you.");L('🌋','Fire Mountain','A volcano with ten levels, three heats and no lift. Pour water on lava, mine shards and geodes, and look for shafts that skip levels.');L(ITEMS.goldsh.e,'24 golden shells','They are hidden all over Lost Isle. Six parrots take them and open something new for each: a way east, a hot spring, a shop.');L(ITEMS.geode.e,'Geodes','Ore sometimes hides one. Marco cracks them open, and there are eleven minerals to collect.');L(ITEMS.cpot.e,'Crab pots','Teo makes them. Put one in shallow water, add bait, and empty it after ten minutes.');}
@@ -4653,11 +4670,27 @@ const book=(g,c)=>{p(g,shade(c,-0.45),-24,-56,18,-62,25,-10,-18,-3);p(g,'#fff6dc
 const quiver=(g,c)=>{for(const [x,q] of [[-9,'#ff6b6b'],[2,'#ffffff'],[13,'#ffd166']]){l(g,'#c98f5b',4,x-3,-30,x+4,-56);p(g,q,x,-50,x-4,-62,x+4,-66,x+9,-60,x+8,-52);}g.save();g.translate(-2,0);g.rotate(0.12);p(g,shade(c,-0.35),-19,-44,17,-44,12,-3,-14,-3);p(g,c,-15,-42,8,-42,5,-6,-11,-6);b(g,'#8a5a34',-21,-46,40,9);b(g,'#ffcb2d',-16,-24,30,5);g.restore();};
 const xbowI=c=>dots({c,l:shadeHex(c,0.36),d:shadeHex(c,-0.3),w:'#b9804c',b:'#80512f',s:'#f3e8d0',t:'#dfe8f2',g:'#ffcb2d'},XBOW),lbowI=c=>dots({c,l:shadeHex(c,0.36),d:shadeHex(c,-0.3),w:'#80512f',s:'#f3e8d0',a:'#d9a262',t:'#dfe8f2',f:'#ff6b6b'},LBOW);
 const TRI=dots({l:'#ffe58f',g:'#ffc021',d:'#c9821a',w:'#b9804c',b:'#80512f'},["..l...lg...g..","..l...lg...g..",".llg..lg..lgd.","..lg..lg..gd..","..lgg.lg.ggd..","...lgglgggd...","....dgggdd....","......wb......","......wb......",".....gggd.....","......wb......","......wb......","......wb......","......wb......"]);
+/* rings: the same gold band for all, and on top what it is made of */
+const RBAND=['....lggggd....','...lg....gd...','..lg......gd..','..lg......gd..','..lg......gd..','...lg....gd...','....gggddd....'],RHEAD={
+slimering:[{w:'#f0ffe0',b:'#7ddf64',q:'#b8f59a',k:'#3a9a58'},['..............','.....qqq......','....qwqbbb....','...qwqbbbbk...','...qqbbbbbk...','...bbbbbbkk...','....kkkkkk....']],
+crabring:[{q:'#ffc09a',b:'#f27a4f',k:'#a83a48'},['...q......q...','..qqb....qbb..','..qbb....bbk..','..qbbq..bbbk..','...qbbbbbbk...','....bbbbbk....','.....kkkk.....']],
+batring:[{w:'#ffe26a',q:'#b8a8ff',b:'#8a7ad8',k:'#4a3a9a'},['..q........q..','.qqb......bbk.','.qbbb.bb.bbbk.','.b.bbwbbwb.k..','....bbbbbk....','.....bbbk.....','......kk......']],
+coralring:[{q:'#ffd0dc',b:'#ff8fab',k:'#c04a78'},['...q..q...q...','...qb.qb.qb...','....qbqbbb....','...q.qbbb.b...','...bqbbbbkk...','....bbbbbk....','.....kkkk.....']],
+pearlring:[{w:'#fff4ff',q:'#e8c0ff',b:'#c77dff',k:'#7a3ac0'},['.....qqqq.....','....qwwqbb....','...qwwqbbbk...','...qwqbbbbk...','...qqbbbbbk...','....bbbbkk....','.....kkkk.....']],
+corering:[{w:'#fff0c8',q:'#d8d0c4',b:'#a49c94',k:'#625a68'},['..............','...qqqqqqqb...','...qqbbbbbk...','...qbbwwbbk...','...qbbwwbbk...','...bbbbbbkk...','....kkkkkk....']],
+fangring:[{w:'#fffdf4',q:'#e8f0f2',b:'#b0c4d0',k:'#6a86a0'},['......q.......','......qb......','.....qqb......','..q..qqb..q...','..qb.qwb.qbk..','..qqbqwbqqbk..','...bbbbbbbk...']],
+magpiering:[{w:'#fffdf4',q:'#7ae0c0',b:'#2fa890',y:'#ffc04a',v:'#7ab8ff',k:'#3a6ab8'},['..............','......ww......','..yy.wqqb.vv..','.ywyyqqqbvwvk.','.yyyyqqbbvvvk.','..yy.bbbb.kk..','.....bbbb.....']],
+inkring:[{w:'#d8d0ff',q:'#8a7ae8',b:'#5a4ab8',k:'#2e2470'},['......q.......','......qb......','.....qqbb.....','....qwqbbb....','....qwqbbk....','....qbbbbk....','.....bkkk.....']],
+lampring:[{w:'#fffbe0',q:'#ffe28a',b:'#ffb83a',k:'#a8622a'},['......kk......','.....kkkk.....','....qwwqqb....','....qwwqqb....','....qwqqbb....','....qqqbbb....','.....kkkk.....']],
+emberring:[{w:'#fff2b0',q:'#ffb04a',b:'#ff6b2e',k:'#b02a3a'},['.......b......','......bb......','..b..bqb..b...','..bb.bqqb.b...','..bbqqwqqbb...','...bqwwwqbk...','....bbbbkk....']],
+echoring:[{w:'#fff2c8',q:'#7fd0ac',b:'#4a9a80',k:'#24586a'},['......qq......','.....qqbb.....','....qwqbbk....','....qwqbbk....','....qqqbbk....','...qqqbbbbk...','......kk......']],
+serpentring:[{w:'#f0ffff',q:'#9aecff',b:'#38b0f0',k:'#2458b0'},['...qqq.qbb....','..qwwqqbbbb...','..qwqqbbbbk...','..qqqbbbbbk...','...qbbbbbk....','....bbbbk.....','.....bbk......']]};
+const ringI=id=>dots({l:'#fff0a0',g:'#ffc23a',d:'#b8702a',...RHEAD[id][0]},[...RHEAD[id][1],...RBAND]);
 const GC={straw:'#e0bb62',shell:'#f27a4f',coralmail:'#ff7f9d',abyssplate:'#7a5cc9'};
-for(const k in GEAR)for(const id in GEAR[k].t){const it=GEAR[k].t[id],c=it.col||GC[id]||'#9aa7b5';I[k+':'+id]=k==='off'?(it.cls==='warrior'?g=>shield(g,c,id):it.cls==='mage'?g=>book(g,c):g=>quiver(g,c)):k==='armor'?(it.cls==='mage'?g=>robe(g,c):it.cls==='ranger'?g=>coat(g,c):g=>chestp(g,c,id==='straw')):it.cls==='mage'?(it.hands===2?g=>staff(g,c,id):g=>wands(g,c,id)):it.cls==='ranger'?(it.hands===2?lbowI(c):xbowI(c)):id==='trident'?TRI:it.hands===2?g=>blade(g,c,11,1):g=>blade(g,c,7,id!=='driftwood');}
+for(const k in GEAR)for(const id in GEAR[k].t){const it=GEAR[k].t[id],c=it.col||GC[id]||'#9aa7b5';I[k+':'+id]=k==='ring'?ringI(id):k==='off'?(it.cls==='warrior'?g=>shield(g,c,id):it.cls==='mage'?g=>book(g,c):g=>quiver(g,c)):k==='armor'?(it.cls==='mage'?g=>robe(g,c):it.cls==='ranger'?g=>coat(g,c):g=>chestp(g,c,id==='straw')):it.cls==='mage'?(it.hands===2?g=>staff(g,c,id):g=>wands(g,c,id)):it.cls==='ranger'?(it.hands===2?lbowI(c):xbowI(c)):id==='trident'?TRI:it.hands===2?g=>blade(g,c,11,1):g=>blade(g,c,7,id!=='driftwood');}
 for(const c in CROPS)I['seed_'+c]=g=>packet(g,CROPS[c].col==='#d8f3dc'?'#57b87a':CROPS[c].col,c);
 /* only ever add to the end of this list: texts that were saved keep their icon */
-const order=['sunfruit','aloe','pepper','papaya','starfruit','gel','shell','wing','coral','pearl','core','fang','scale','heart','ink','lantern','tomato','corn','strawberry','melon','pineapple','pampuna','coconut','banana','orange','cherry','lemon','blueberry','egg','gegg','milk','wool','jam','juice','cheese','cloth','feed','compost','honey','fhoney','ghoney','wood','stone','fiber','clay','sandb','resin','acorn','hard','coal','cuore','feore','auore','gem','plank','brickb','glass','cubar','febar','aubar','sardine','snapper','parrot','moon','storm','grouper','stew','tonic','pepperpot','smoothie','feast','starpie','grill','fishstew','coffee','yambo','omelet','funchi','batido','pastechi','fsalad','psoup','honeycake',...['sunfruit','aloe','pepper','papaya','starfruit','tomato','corn','strawberry','melon','pineapple','pampuna'].map(c=>'seed_'+c),...Object.keys(GEAR).flatMap(k=>Object.keys(GEAR[k].t).filter(i=>!GEAR[k].t[i].late).map(i=>k+':'+i)),'sorghum','markusa','okra','batata','flyfish','needle','dradu','lobster','lionfish','octopus','mula','barra','jambo','mashi','mjuice','bpie','seed_sorghum','seed_markusa','seed_okra','seed_batata','bronze',...Object.keys(GEAR).flatMap(k=>Object.keys(GEAR[k].t).filter(i=>GEAR[k].t[i].late).map(i=>k+':'+i)),'geode','fgeode','quartz','agate','jade','amber','ameth','garnet','aqua','opal','obsid','starsap','dragon','goldsh','embers','bait','cpot','shrimp','mussel','cray','redcap','bluecap','fennel','moonfl','kelp','driftroot','pheal','penergy','pstr','pstone','pspeed','pluck','pfish','pmine','pnight','plife','bomb','bigbomb','gbait'];
+const order=['sunfruit','aloe','pepper','papaya','starfruit','gel','shell','wing','coral','pearl','core','fang','scale','heart','ink','lantern','tomato','corn','strawberry','melon','pineapple','pampuna','coconut','banana','orange','cherry','lemon','blueberry','egg','gegg','milk','wool','jam','juice','cheese','cloth','feed','compost','honey','fhoney','ghoney','wood','stone','fiber','clay','sandb','resin','acorn','hard','coal','cuore','feore','auore','gem','plank','brickb','glass','cubar','febar','aubar','sardine','snapper','parrot','moon','storm','grouper','stew','tonic','pepperpot','smoothie','feast','starpie','grill','fishstew','coffee','yambo','omelet','funchi','batido','pastechi','fsalad','psoup','honeycake',...['sunfruit','aloe','pepper','papaya','starfruit','tomato','corn','strawberry','melon','pineapple','pampuna'].map(c=>'seed_'+c),...Object.keys(GEAR).filter(k=>k!=='ring').flatMap(k=>Object.keys(GEAR[k].t).filter(i=>!GEAR[k].t[i].late).map(i=>k+':'+i)),'sorghum','markusa','okra','batata','flyfish','needle','dradu','lobster','lionfish','octopus','mula','barra','jambo','mashi','mjuice','bpie','seed_sorghum','seed_markusa','seed_okra','seed_batata','bronze',...Object.keys(GEAR).filter(k=>k!=='ring').flatMap(k=>Object.keys(GEAR[k].t).filter(i=>GEAR[k].t[i].late).map(i=>k+':'+i)),'geode','fgeode','quartz','agate','jade','amber','ameth','garnet','aqua','opal','obsid','starsap','dragon','goldsh','embers','bait','cpot','shrimp','mussel','cray','redcap','bluecap','fennel','moonfl','kelp','driftroot','pheal','penergy','pstr','pstone','pspeed','pluck','pfish','pmine','pnight','plife','bomb','bigbomb','gbait',...Object.keys(RINGS).map(k=>'ring:'+k)];
 order.forEach((id,i)=>{ICOLIST.push(id);ICO[id]=String.fromCharCode(ICOCODE+i);ICOF[id]=I[id];});})();
 for(const id in ITEMS)if(ICO[id])ITEMS[id].e=ICO[id];
 for(const id in MEALS)if(ICO[id])MEALS[id].e=ICO[id];
@@ -5097,6 +5130,50 @@ function introType(q,s){clearInterval(INTRO.iv);INTRO.full=()=>{clearInterval(IN
 function introNext(){if(!INTRO)return;if(INTRO.iv){INTRO.full();return;}if(INTRO.tale){if(INTRO.tale.q===1)return;SFX.click();if(++INTRO.i<INTRO.l.length){introDraw();deepSit();}else if(INTRO.tale.q===2)taleOver();else taleAsk();return;}SFX.click();if(++INTRO.i>=INTRO.l.length)introEnd();else introDraw();}
 function introEnd(){if(INTRO)clearInterval(INTRO.iv);INTRO=null;introDraw();paused=false;P.y=island.pier.y-0.9*T;P.fy=-1;P.fx=0;pushAllOut();showBanner('YOUR FIRST DAY',activeQuests(0)[0]?activeQuests(0)[0].t:'','#ffd166');updateTopbar();save();}
 document.getElementById('talk').addEventListener('click',introNext);
+/* ================= HOARD: what the Grotto's loot is good for, and how it gets home =================
+   Stars on gear (S.plus), rings (S.rings, S.ring), skill scrolls (S.scroll), and the cart on every floor. */
+/* ---------- stars: every piece can be improved five times. Weapons, armor and the other hand grow 4% a star, rings 8% ---------- */
+const STARS=5,STARQ=[1,1.5,2.5,4,6],STARG=[0.2,0.3,0.45,0.7,1],RAREMAT=['scale','heart','bronze'],STARLOW={weapon:'wing',armor:'shell',off:'gel',ring:'coral'};
+function starsOf(id){return S.plus&&S.plus[id]||0;}
+function plusK(id){return 1+(RINGS[id]?0.08:0.04)*starsOf(id);}
+function starRow(id){const n=starsOf(id);return`<span class="stars">${'★'.repeat(n)}<i>${'★'.repeat(STARS-n)}</i></span>`;}
+/* the piece's own materials again. Boss parts only for the last star */
+function starCost(kind,id){const n=starsOf(id),it=GEAR[kind].t[id],c={},base=it.cost||{gel:6};if(n>=STARS)return null;
+  for(const k in base){if(RAREMAT.includes(k)){if(n===STARS-1)c[k]=1;}else c[k]=Math.ceil(base[k]*(kind==='ring'?0.35:1)*STARQ[n]);}
+  const l=STARLOW[kind];c[l]=(c[l]||0)+Math.round(5*STARQ[n]);return{cost:c,gold:Math.round(Math.max(120,it.gold||0)*STARG[n]/10)*10};}
+function starUp(kind,id){const c=starCost(kind,id);if(!c||!S[GEAR[kind].own].includes(id)||!canPay(c.cost,disc(c.gold)))return false;pay(c.cost,disc(c.gold));S.plus=S.plus||{};S.plus[id]=starsOf(id)+1;save();return true;}
+function starLine(kind,id){return`${starRow(id)} ${starsOf(id)?`+${Math.round((plusK(id)-1)*100)}% ${kind==='weapon'?'weapon damage':kind==='armor'?'armor health':'to all it does'}`:'No stars yet'}`;}
+function starBox(c,kind,id){const n=starsOf(id),q=starCost(kind,id);c.appendChild(el('div','sh','Improve it'));c.insertAdjacentHTML('beforeend',`<p>${starLine(kind,id)}</p>`);if(!q){c.appendChild(el('p','','Five stars. Marco cannot make it any better.'));return;}
+  c.insertAdjacentHTML('beforeend',costText(q.cost,disc(q.gold)));const r=el('div','actions'),k=el('button','btn',`★ Star ${n+1}`);k.disabled=!canPay(q.cost,disc(q.gold));k.onclick=()=>work('★ Improving',1.2,'hammer',0.32,()=>{if(starUp(kind,id)){SFX.level();showBanner(`${GEAR[kind].t[id].n.toUpperCase()} ${'★'.repeat(n+1)}`,`+${Math.round((plusK(id)-1)*100)}%`,'#ffd166');}refresh();});r.appendChild(k);c.appendChild(r);}
+/* ---------- rings ---------- */
+function ringPerk(k){const r=S.ring&&RINGS[S.ring];return r&&r[k]?r[k]*plusK(S.ring):0;}
+/* 'mend' and 'feast': health back over time and for every monster that falls */
+function ringHeal(dt){const m=ringPerk('mend');if(m&&scene==='dungeon'&&P.hp>0&&!(P.down>0)&&!dead&&P.hp<maxHp())P.hp=Math.min(maxHp(),P.hp+m*dt);}
+function ringFeast(){const n=Math.round(ringPerk('feast'));if(n&&P.hp>0&&!(P.down>0)&&P.hp<maxHp()){P.hp=Math.min(maxHp(),P.hp+n);popText(P.x,P.y-34,'+'+n,'#95d5b2');}}
+/* ---------- skill scrolls: materials become a skill point, for every path at once ---------- */
+const SCROLLS=12,SCROLLM=[['gel','wing','coral'],['shell','coral','gel'],['wing','core','coral'],['pearl','fang','shell'],['ink','core','pearl'],['fang','lantern','pearl']];
+function scrollCost(){const n=S.scroll||0;if(n>=SCROLLS)return null;const c={};SCROLLM[n%6].forEach((k,i)=>c[k]=k==='lantern'?6+n:k==='ink'?8+n:12+n*2-(i?2:0));return{cost:c,gold:Math.round((200+n*n*40)/50)*50};}
+function scrollRow(b){const q=scrollCost(),n=S.scroll||0;if(!q){note(b,`📜 All ${SCROLLS} skill scrolls are written.`);return;}
+  row(b,{icon:'📜',title:`Skill Scroll ${n+1} of ${SCROLLS}`,sub:`One more skill point, on every path${costText(q.cost,disc(q.gold))}`,btns:[{l:'Write it',off:!canPay(q.cost,disc(q.gold)),f:()=>work('📜 Writing the scroll',1.4,'hammer',0.4,()=>{const w=scrollCost();if(!w||!canPay(w.cost,disc(w.gold)))return;pay(w.cost,disc(w.gold));S.scroll=(S.scroll||0)+1;SFX.level();showBanner('SKILL SCROLL','+1 skill point','#ffd166');save();refresh();})}]});}
+/* ---------- the way home for your loot ---------- */
+/* puts n of something into your chests: first where it lies already, then by label, then anywhere. Says how many fit */
+function storeHome(id,n){const B=boxes(),k=itemOf(id).k,l=Object.keys(B).map(b=>B[b]).filter(b=>!b.off),t=[l.filter(b=>b.inv[id]>0),l.filter(b=>b.k===k),l.filter(b=>b.k==='any')];let got=0;
+  for(const g of t)for(const b of g){const q=Math.min(n-got,boxRoom(b,id));if(q>0){b.inv[id]=(b.inv[id]||0)+q;got+=q;}}return got;}
+/* everything but food, potions, bombs, seeds and what you locked */
+const shipOk=id=>!S.lock[id]&&!!itemOf(id)&&!['meal','seed'].includes(itemOf(id).k)&&!POTIONS[id]&&!['bomb','bigbomb'].includes(id);
+function shipHome(){let box=0,pier=0;for(const id of Object.keys(S.inv)){if(!(S.inv[id]>0)||!shipOk(id))continue;const n=S.inv[id],q=storeHome(id,n);add(id,-n);box+=q;if(q<n){S.wash=S.wash||{};S.wash[id]=(S.wash[id]||0)+n-q;pier+=n-q;}}
+  if(!(box+pier)){toast('Nothing in your bag to send. Food, potions and locked things stay with you.');return 0;}
+  SFX.chest();toast(`🛒 Sent home: ${[box?`${box} into your chests`:'',pier?`${pier} to your pier`:''].filter(Boolean).join(', ')}.`);updateTopbar();save();return box+pier;}
+/* a cart by the way home and one by the way down. Everybody on the floor has them in the same places, nobody bumps into them */
+function cartsIn(){D.carts=[];if(D.boss)return;const busy=[D.exit,D.down,...(D.chest?[D.chest]:[]),...(D.anvil?[D.anvil]:[])],put=a=>{for(const [i,j] of [[-96,8],[96,8],[-78,72],[78,72],[-80,-62],[80,-62],[0,104],[-140,10],[140,10],[0,-96]]){const x=a.x+i,y=a.y+j;
+    if([[-26,0],[26,0],[0,-20],[0,10],[-26,-20],[26,-20]].some(([u,v])=>solidAt(x+u,y+v,8))||busy.some(q=>q!==a&&Math.hypot(q.x-x,q.y-y)<90)||[...D.rocks.filter(r=>!r.deco),...D.nodes].some(r=>Math.hypot(r.x-x,r.y-y)<r.r+34)||(D.lava||[]).some(r=>Math.hypot(r.x-x,r.y-y)<r.r+44)||!los(a,{x,y}))continue;
+    D.carts.push({x,y});D.lights.push({x,y:y-34,r:105,rgb:'255,200,110'});return;}};put(D.exit);if(!noDown(D.floor))put(D.down);}
+function cartShip(){if(!D||!D.carts)return null;for(const c of D.carts)if(Math.hypot(P.x-c.x,P.y-c.y)<46)return{l:'Ship loot',x:c.x,y:c.y-84,f:shipHome};return null;}
+function cartEnts(ents){if(D.carts)for(const c of D.carts)ents.push({y:c.y,d:()=>drawCart(c.x,c.y,1)});}
+/* what the loot can still become, for the card of a material */
+function starUses(id){const l=[];for(const k in GEAR){const g=S[GEAR[k].eq];if(!g||!S[GEAR[k].own].includes(g))continue;const c=starCost(k,g);if(c&&c.cost[id])l.push(`${GEAR[k].t[g].n} (${c.cost[id]})`);}const s=scrollCost();if(s&&s.cost[id])l.push(`Skill Scroll (${s.cost[id]})`);return l;}
+/* a save from before, or a broken one */
+function fixHoard(s,fresh){const N=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v)||0));s.rings=[...new Set(Array.isArray(s.rings)?s.rings:[])].filter(id=>RINGS[id]);if(!s.rings.includes(s.ring))s.ring=s.rings[0]||null;const p=s.plus&&typeof s.plus==='object'?s.plus:{};s.plus={};for(const k in GEAR)for(const id in GEAR[k].t)if(N(p[id],STARS))s.plus[id]=N(p[id],STARS);s.scroll=N(s.scroll,SCROLLS);if(!s.n35){s.n35=1;if(!fresh)s.new35=1;}}
 /* ================= WORLD: save state, scenes, farming, combat, bosses ================= */
 const freshMem=()=>({attempts:0,wins:0,use:{},lastDeath:null,feared:null});
 function newSave(){return{v:6,day:1,name:'',isle:'meadow',isles:{},st:null,min:360,gold:150,inv:{seed_sunfruit:6},furn:{},placed:[{t:'bed',x:1,y:1}],house:0,
@@ -5146,10 +5223,10 @@ function popText(x,y,s,c,big){texts.push({x,y,s,c,t:big?1.2:0.9,T:big?1.2:0.9,bi
 /* ---------- player ---------- */
 const P={x:0,y:0,r:14,hp:100,en:100,shieldT:0,healT:0,fx:1,fy:0,inv:0,cd:{},cryT:0,windT:0,dashV:900,swing:0,dashT:0,dashHit:new Set(),buff:null,lastHitBy:null,walk:0,moving:false,dustT:0};
 const restB=()=>COMFORT_TIERS[S.rested||0];
-const maxHp=()=>100+12*S.lost.bl[1]+(CLASSES[S.cls]?CLASSES[S.cls].hp:0)+(S.blessing||0)+ARMORS[S.armor].hp+offHp()+(wishOn('grotto')?15:0)+(S.level-1)*5+((P.buff&&P.buff.hp)||0)+restB().hp;
-const dmgMul=()=>(P.cryT>0?1.3:1)*(1+0.02*S.lost.bl[0])*(setOn()?1+SET_BONUS:1)*(1+((P.buff&&P.buff.dmg)||0)+(pot('pstr')?0.15:0)+restB().dmg);
+const maxHp=()=>100+12*S.lost.bl[1]+(CLASSES[S.cls]?CLASSES[S.cls].hp:0)+(S.blessing||0)+Math.round(ARMORS[S.armor].hp*plusK(S.armor))+offHp()+(wishOn('grotto')?15:0)+(S.level-1)*5+((P.buff&&P.buff.hp)||0)+restB().hp;
+const dmgMul=()=>(P.cryT>0?1.3:1)*(1+ringPerk('pow'))*(1+0.02*S.lost.bl[0])*(setOn()?1+SET_BONUS:1)*(1+((P.buff&&P.buff.dmg)||0)+(pot('pstr')?0.15:0)+restB().dmg);
 const gearDmg=()=>weaponDmg()+(S.level-1)+(S.sharp||0)+3*(S.reforge||0);
-const maxEn=()=>100+(CLASSES[S.cls]?CLASSES[S.cls].en:0)+gearPerk('en')+(S.level-1)*3+restB().hp;
+const maxEn=()=>100+(CLASSES[S.cls]?CLASSES[S.cls].en:0)+Math.round(gearPerk('en'))+(S.level-1)*3+restB().hp;
 const xpNeed=l=>Math.round(60*Math.pow(l,1.45));
 function gainXP(n){if(KIDGET&&n>4)n=Math.ceil(n/2);S.xp+=n;while(S.xp>=xpNeed(S.level)){S.xp-=xpNeed(S.level);S.level++;showBanner('LEVEL UP!',`Level ${S.level} · +5 HP · +1 damage${S.level%2?'':' · ⭐ skill point'}`,'#ffd166');SFX.level();P.hp=maxHp();}}
 P.hp=maxHp();P.en=maxEn();
@@ -5221,7 +5298,7 @@ function enterFloor(n,seed,party){const from=scene==='dungeon'&&D?D.floor:0;
   const sd=seed||1+Math.floor(Math.random()*1.9e9),R=rand(sd),th=themeFor(n),bk=bossKind(n);
   D={floor:n,seed:sd,direct:from!==n-1,k:party||1,w:26*T,h:15*T,th,rocks:[],nodes:[],mobs:[],chest:null,zones:[],cleared:false,boss:null,bossIntro:bk?2:0,exit:{x:1.4*T,y:7.5*T},down:{x:24.5*T,y:7.5*T},crystals:[],lights:[]};
   if(n>S.maxFloor&&n<LV0)S.maxFloor=n;P.hp=Math.min(P.hp,maxHp());P.dashT=0;P.inv=1.2;artsReset();
-  if(bk){D.boss=makeBoss(bk,n);if(n===RAIDF)setWells();else setTwist(D,n);bossArena(R);P.x=3.2*T;P.y=7.5*T;}else fillMap(depOf(n),R,th);foesIn();
+  if(bk){D.boss=makeBoss(bk,n);if(n===RAIDF)setWells();else setTwist(D,n);bossArena(R);P.x=3.2*T;P.y=7.5*T;}else fillMap(depOf(n),R,th);foesIn();cartsIn();
   D.bg=buildFloorBG(D,R);if(VF(n))volcMap(n);
   showBanner(n===RAIDF?'REEF TITAN':VF(n)?`LEVEL ${vLvl(n)}`:`B${n}`,th.name+(bk?' · '+(twistOf()?twistOf().n.toUpperCase()+' ':'')+'BOSS':''),`rgb(${th.acc})`);SFX.portal();dgStart(n);checkQuests();updateTopbar();save();
 }
@@ -5288,7 +5365,7 @@ function hit(t,base,skill,mul){
   SFX.hit();popText(t.x+rnd(-10,10),t.y-t.r,String(Math.round(d))+(crit?'!':''),crit?'#ffd166':ek>1?'#ffe08a':ek<1?'#ced4da':'#fff',crit);
   if(t.hp<=0)mobDie(t);else{breakOff(t,skill);applyEl(t,el,d);}
 }
-function mobDie(t){if(t.died)return;t.died=true;if(D&&D.dg&&S.dg&&S.dg.k==='el'&&t.lel===S.dg.el)D.dg.k++;t.hp=Math.min(0,t.hp);const m=MOBS[t.t];if(t.t==='mender'){emit(t.x,t.y,16,['#80ed99','#ffffff'],200,0.6,4,300);SFX.gel();return;}if(!called(t))D.kc=(D.kc||0)+1;const RK1=RNK[t.rk]||{loot:1,gold:1,xp:1};let n=1+(Math.random()<0.3?1:0);if(pot('pluck')&&Math.random()<0.3)n*=2;n*=RK1.loot;add(m.drop,n);const g=Math.round(RK1.gold*(m.gold*(1+depOf(D.floor)*0.3)*(1+(mobHpK()-1)*0.25)+rnd(0,3))*(S.lucky?1.25:1));earn(g);gainXP(Math.round(RK1.xp*m.xp*(1+0.1*depOf(D.floor))*(1+(mobHpK()-1)*0.25)));S.stats.kills++;
+function mobDie(t){if(t.died)return;t.died=true;if(D&&D.dg&&S.dg&&S.dg.k==='el'&&t.lel===S.dg.el)D.dg.k++;t.hp=Math.min(0,t.hp);const m=MOBS[t.t];if(t.t==='mender'){emit(t.x,t.y,16,['#80ed99','#ffffff'],200,0.6,4,300);SFX.gel();return;}if(!called(t))D.kc=(D.kc||0)+1;const RK1=RNK[t.rk]||{loot:1,gold:1,xp:1};let n=1+(Math.random()<0.3?1:0);if(pot('pluck')&&Math.random()<0.3)n*=2;n*=RK1.loot;if(Math.random()<ringPerk('luck'))n*=2;ringFeast();add(m.drop,n);const g=Math.round(RK1.gold*(m.gold*(1+depOf(D.floor)*0.3)*(1+(mobHpK()-1)*0.25)+rnd(0,3))*(S.lucky?1.25:1));earn(g);gainXP(Math.round(RK1.xp*m.xp*(1+0.1*depOf(D.floor))*(1+(mobHpK()-1)*0.25)));S.stats.kills++;
   popText(t.x,t.y-12,`+${n}${ITEMS[m.drop].e} +${g}g`,'#9be564');emit(t.x,t.y,16,t.t==='slime'?['#7bd389','#b7efc5']:['#ffffff','#adb5bd',SK.slash.col],200,0.6,4,300);SFX.gel();
   foeDied(t);
   if(!D.boss&&!D.cleared&&D.kc>=D.need){D.cleared=true;toast(noDown(D.floor)?'The treasure of the mountain is open!':'The way down is open! Find the purple portal.');SFX.portal();}}
@@ -5490,7 +5567,7 @@ function getAct1(){
     if(exitOn&&dist(P,D.exit)<46)return{l:'Return home',x:D.exit.x,y:D.exit.y-56,f:()=>{SFX.portal();goIsland({x:island.cave.x,y:island.cave.y+T*1.6});}};
     if(D.cleared&&!noDown(D.floor)&&dist(P,D.down)<46)return{l:VF(D.floor)?`Down to level ${vLvl(D.floor)+1}`:`Descend to B${D.floor+1}`,x:D.down.x,y:D.down.y-56,f:()=>coEnter(D.floor+1)};
     if(D.chest&&!D.chest.open&&dist(P,D.chest)<40)return{l:'Open chest',x:D.chest.x,y:D.chest.y-34,f:()=>openChest(D.chest)};
-    {const o=capAct()||oreAct();if(o)return o;}
+    {const o=capAct()||oreAct()||cartShip();if(o)return o;}
   }
   return null;
 }
@@ -5546,7 +5623,7 @@ function update(dt){
   if(P.dashT>0){P.dashT-=dt;if(scene==='dungeon')slide(P,P.fx*P.dashV*dt,P.fy*P.dashV*dt);else{P.x+=P.fx*P.dashV*dt;P.y+=P.fy*P.dashV*dt;}fx.push({type:'ghost',x:P.x,y:P.y,fl:P.fx<0,t:0.2});dashHits();}
   for(const k in P.cd)P.cd[k]=Math.max(0,P.cd[k]-dt);
   P.inv=Math.max(0,P.inv-dt);if(P.dodT>0)P.dodT-=dt;if(P.slowT>0)P.slowT-=dt;
-  if(P.buff){P.buff.t-=dt;if(P.buff.t<=0){P.buff=null;toast('Meal buff wore off.');}}brewTick(dt);
+  if(P.buff){P.buff.t-=dt;if(P.buff.t<=0){P.buff=null;toast('Meal buff wore off.');}}brewTick(dt);ringHeal(dt);
   P.hp=Math.min(P.hp,maxHp());
 
   if(scene==='island'){
@@ -6422,7 +6499,7 @@ function drawWorld(){
   if(scene==='island'){if(VIN)drawInside(VIN);else{drawWater();drawBG(islandBG);drawFoam();drawGround();drawPier();drawDigs();drawFarm();}cropEnts(ents);barnEnts(ents);{const I=island,E=(y,d)=>ents.push({y,d});const X=(k,y,d)=>!HM.st[k]||!stSeen(k)?0:turnedNow(k)?E((HM.st[k][1]+sd(k).h)*T-8,()=>drawTurned(k)):E(y,d);if(I.house)X('house',I.house.y+I.house.h-4,drawHouseOut);if(!VIN&&ISLES[I.type].mount)E((ISLES[I.type].mount.y+ISLES[I.type].mount.ry)*T-6,drawMount);X('forge',I.forge.y+I.forge.h-2,drawForge);if(HM.st.forge&&!turnedNow('forge')&&stSeen('forge'))E(I.forge.y+I.forge.h+4,drawAnvil);if(I.nbench)X('nbench',I.nbench.y+2,drawNanaBench);X('cave',I.cave.y+40,atLost()?()=>drawPeak(I.cave.x,I.cave.y+48):drawCave);landEnts(ents);if(I.stove)X('stove',I.stove.y+16,drawStove);X('bin',I.bin.y+14,drawBin);if(HM===S&&washN()&&inSpot(washAt().x,washAt().y))E(washAt().y,drawWash);X('stall',I.stall.y,drawStall);}gardenEnts(ents);houseEnts(ents);kidEnts(ents);for(const id in NPCS)if(npcState[id].vis&&inSpot(npcState[id].x,npcState[id].y))ents.push({y:npcState[id].y,d:()=>drawNPC(id)});}
   else if(scene==='house'){drawBack();drawHouseInterior();houseEntities(ents);}
   else if(D){drawBG(D.bg);const exitOn=!D.boss||!D.boss.alive;drawPortal(D.exit,'76,201,240','HOME',exitOn);if(VF(D.floor))volcDraw(ents);if(!noDown(D.floor))drawPortal(D.down,'199,125,255',VF(D.floor)?`LEVEL ${vLvl(D.floor)+1}`:`B${D.floor+1}`,D.cleared);if(D.wells)for(const w of D.wells)ents.push({y:w.y,d:()=>drawWell(w.el,true,w.x,w.y)});
-    drawZones();drawFoeRings();drawRings();if(D.boss&&D.boss.alive&&D.boss.kind==='keeper')drawEar(D.boss);brewEnts(ents);if(D.gongs)for(const z of D.gongs)ents.push({y:z.y,d:()=>drawGong(z)});if(D.chest)drawChest(D.chest);for(const o of D.rocks)if(o.x>camX-90&&o.x<camX+W/zoom+90&&o.y>camY-60&&o.y<camY+H/zoom+130)ents.push({y:o.y,d:()=>drawProp(o)});for(const n of D.nodes)if(n.hp>0)ents.push({y:n.y,d:()=>drawNode(n)});for(const m of D.mobs)if(m.hp>0)ents.push({y:m.y,d:()=>{drawMob(m);if(!hid(m))drawStatus(m);}});
+    drawZones();drawFoeRings();drawRings();if(D.boss&&D.boss.alive&&D.boss.kind==='keeper')drawEar(D.boss);brewEnts(ents);cartEnts(ents);if(D.gongs)for(const z of D.gongs)ents.push({y:z.y,d:()=>drawGong(z)});if(D.chest)drawChest(D.chest);for(const o of D.rocks)if(o.x>camX-90&&o.x<camX+W/zoom+90&&o.y>camY-60&&o.y<camY+H/zoom+130)ents.push({y:o.y,d:()=>drawProp(o)});for(const n of D.nodes)if(n.hp>0)ents.push({y:n.y,d:()=>drawNode(n)});for(const m of D.mobs)if(m.hp>0)ents.push({y:m.y,d:()=>{drawMob(m);if(!hid(m))drawStatus(m);}});
     if(D.braz)for(const z of D.braz)ents.push({y:z.y,d:()=>drawBraz(z)});if(D.boss&&D.boss.alive){if(D.boss.kind==='serpent'){drawSerpentTele(D.boss);ents.push({y:D.boss.y,d:()=>drawSerpent(D.boss)});}else if(D.boss.kind==='mother'){drawMotherTele(D.boss);ents.push({y:D.boss.y,d:()=>drawMother(D.boss)});}else if(D.boss.kind==='keeper')ents.push({y:D.boss.y,d:()=>drawKeeper(D.boss)});else if(D.boss.kind==='titan')ents.push({y:D.boss.y,d:()=>drawTitan(D.boss)});else ents.push({y:D.boss.y,d:()=>drawWarden(D.boss)});}else if(D.boss&&D.boss.sit)ents.push({y:D.boss.y,d:()=>drawKeeper(D.boss)});}
   if((!buildMode||scene==='island')&&EYE!==2)ents.push({y:P.y,d:()=>{drawPlayer();drawTool();}});if(!buildMode)coEnts(ents);if(flatOn()){ents.length=0;drawFlat();}ents.sort((a,b)=>a.y-b.y);for(const e of ents)e.d();if(VIN)insideDoors(VIN);else if(scene==='island'&&!flatOn())drawFalls();
   if(scene==='house')drawBuildGhost();else{drawGardenGrid();planDraw();selDraw();footDraw();}
@@ -6430,7 +6507,7 @@ function drawWorld(){
   cx.restore();
   if(INS.f>0){cx.globalAlpha=Math.min(1,Math.ceil(INS.f*5)/5);cx.fillStyle='#1c3233';cx.fillRect(0,0,W+PX*4,H+PX*4);cx.globalAlpha=1;}
   if(vivid()){cx.globalCompositeOperation='soft-light';cx.globalAlpha=0.38;cx.drawImage(pix,0,0,pix.width*PX,pix.height*PX);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';}
-  if(scene==='dungeon'&&D){const mb=D.boss&&D.boss.alive&&D.boss.kind==='mother'?D.boss:null,dk=mb?mb.dark:0;const L=[{x:P.x,y:P.y-10,r:(pot('pnight')?310:190)-dk*85+Math.sin(time*7)*6},...(CO.run?mates():[]).map(o=>({x:o.x,y:o.y-10,r:150-dk*70})),...D.lights.map(k=>({x:k.x,y:k.y,r:k.r*(1+Math.sin(time*3+k.x)*0.04),a:0.85*(1-dk)+0.01})),...proj.filter(p=>p.from==='b').map(p=>({x:p.x,y:p.y,r:50,a:0.6})),...D.mobs.filter(m=>m.hp>0&&(m.t==='angler'||m.t==='jelly'||m.t==='chimer')).map(m=>({x:m.x+(m.t==='angler'?(m.face||(P.x<m.x?-1:1))*24:0),y:m.y-14,r:m.t==='angler'?62:54,a:0.65}))];
+  if(scene==='dungeon'&&D){const mb=D.boss&&D.boss.alive&&D.boss.kind==='mother'?D.boss:null,dk=mb?mb.dark:0;const L=[{x:P.x,y:P.y-10,r:(pot('pnight')?310:190)+ringPerk('glow')-dk*85+Math.sin(time*7)*6},...(CO.run?mates():[]).map(o=>({x:o.x,y:o.y-10,r:150-dk*70})),...D.lights.map(k=>({x:k.x,y:k.y,r:k.r*(1+Math.sin(time*3+k.x)*0.04),a:0.85*(1-dk)+0.01})),...proj.filter(p=>p.from==='b').map(p=>({x:p.x,y:p.y,r:50,a:0.6})),...D.mobs.filter(m=>m.hp>0&&(m.t==='angler'||m.t==='jelly'||m.t==='chimer')).map(m=>({x:m.x+(m.t==='angler'?(m.face||(P.x<m.x?-1:1))*24:0),y:m.y-14,r:m.t==='angler'?62:54,a:0.65}))];
     if(D.braz)for(const z of D.braz)if(z.t>0)L.push({x:z.x,y:z.y-20,r:330+Math.sin(time*8+z.x)*8});
     if(D.boss&&D.boss.sit)L.push({x:D.boss.x,y:D.boss.y-50,r:210});if(!D.boss||!D.boss.alive)L.push({x:D.exit.x,y:D.exit.y,r:150});if(D.cleared||noDown(D.floor))L.push({x:D.down.x,y:D.down.y,r:150});if(mb){const l=lureOf(mb);L.push({x:l.x,y:l.y,r:90,a:0.9},{x:mb.x,y:mb.y-50,r:230,a:0.85*(1-dk)+0.01});}else if(D.boss&&D.boss.alive)L.push({x:D.boss.x,y:D.boss.y-50,r:230,a:0.85});
     {const dk2=darkOf(D.th.dark)*(1-dk)+dk*Math.max(0.5,LT().max);if(LT().lift){cx.globalCompositeOperation='screen';cx.fillStyle=`rgba(190,205,235,${LT().lift*(1-dk)})`;cx.fillRect(0,0,W,H);cx.globalCompositeOperation='source-over';}lightPass(`rgba(6,2,16,${dk2})`,L);}}
@@ -7060,7 +7137,7 @@ function drawNanaBench(){const b=island.nbench;shadow(b.x,b.y+9,42,7);drawArt(de
      they have; everyone else runs the same monsters locally and is corrected ten times a second. Dodging is judged on your own
      screen, so it stays fair with a slow connection. If the leader leaves, the next player takes over.
    Everything that arrives from others is checked before use. */
-const BUILD='1.34.2',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
+const BUILD='1.35',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
 const EMOTES=['👋','❤️','😂','👍','❗','🍲'];
 const E36=(v,w)=>clamp(Math.round(v)||0,0,Math.pow(36,w)-1).toString(36).padStart(w,'0'),D36=(s,i,w)=>{const n=parseInt(s.substr(i,w),36);return isFinite(n)?n:0;};
 const num=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d;
@@ -7309,8 +7386,8 @@ function breakOff(t,k){if(S.cls!=='warrior'||(k!=='slash'&&k!=='whirl')||t.hp<=0
 const wantLv=n=>n<6?Math.max(1,n):n+2,wantTier=n=>n<3?0:n<6?1:n<11?2:3;
 const myTier=()=>Math.min(WEAPONS[S.weapon].tier||0,ARMORS[S.armor].tier||0);
 /* older weapons learn from your best one, so holding a lower wand for its element is a real choice */
-function bestDmg(){let m=0;for(const id of S.forged||[]){const w=WEAPONS[id];if(w&&w.cls===curCls())m=Math.max(m,w.dmg);}return m;}
-const weaponDmg=(id=S.weapon)=>{const d=WEAPONS[id].dmg;return d+Math.round(Math.max(0,bestDmg()-d)*0.6);};
+function bestDmg(){let m=0;for(const id of S.forged||[]){const w=WEAPONS[id];if(w&&w.cls===curCls())m=Math.max(m,w.dmg*plusK(id));}return m;}
+const weaponDmg=(id=S.weapon)=>{const d=Math.round(WEAPONS[id].dmg*plusK(id));return d+Math.round(Math.max(0,bestDmg()-d)*0.6);};
 
 /* ---------- reactions: two elements meet ---------- */
 const REACT={steam:{n:'Steam',e:'♨️',a:'water',b:'fire',d:'Bursts and hurts everything close by'},freeze:{n:'Freeze',e:'🧊',a:'water',b:'frost',d:'Monsters stand still, bosses slow down'},shock:{n:'Shock',e:'⚡',a:'water',b:'storm',d:'Lightning jumps to everything nearby'},shatter:{n:'Shatter',e:'💥',a:'frost',b:'fire',d:'Sudden heat cracks it: one heavy hit'},
@@ -8507,11 +8584,11 @@ function usesOf(id){const out=[],put=(l,t,n,w)=>{l=[...new Set(l)];if(l.length)o
   for(const k in TOOLS){const t=TOOLS[k][toolLv(k)+1];if(t&&t.cost[id])forge.push(t.n);}for(const t of [CANS[(S.can||0)+1],BAGS[(S.bag||0)+1],...SPRINKLERS])if(t&&t.cost[id])forge.push(t.n);put(forge,'🔨 Marco makes:',3);
   put(Object.keys(RC).filter(t=>DECO[t]&&recBase(t).m[id]).map(t=>DECO[t].n),'🏠 Build:',3,' pieces');
   put(Object.keys(POTIONS).filter(k=>potKnown(k)&&POTIONS[k].need.includes(id)).map(k=>POTIONS[k].n),'🧪 Brew:',3);put(BREWMAKE.filter(q=>q[2][id]).map(q=>ITEMS[q[0]].n),'🧪 At the cauldron:',3);
-  put(TRADES.filter(t=>t[1]===id&&t[3]()).map(t=>ITEMS[t[0]].n),'💱 Mira swaps it for',3);return out;}
+  put(TRADES.filter(t=>t[1]===id&&t[3]()).map(t=>ITEMS[t[0]].n),'💱 Mira swaps it for',3);return (l=>{if(l.length)out.push('★ Improves '+someOf(l,3));})(starUses(id)),out;}
 /* what the card says: {icon, name, kind, lines} */
 function aboutItem(id){const L=[];
   if(id[0]==='#'){const [t,v]=id.slice(1).split('|'),d=DECO[t],r=recOf(t,+v),ready=readyN(t,+v),c=Object.keys(r.m).map(k=>`${ITEMS[k].e} ${r.m[k]} ${ITEMS[k].n}`).concat(r.g?[`💰 ${r.g} gold`]:[]).join(', ');return{piece:[t,+v],n:d.n,k:'Building piece',L:[c?`Made from ${c}${r.n>1?`, for ${r.n} pieces`:''}`:'',ready?`You have ${ready} ready to place`:'',d.b?`🌷 +${d.b} garden beauty`:''].filter(Boolean)};}
-  if(id.includes(':')){const [k,g]=id.split(':'),G=GEAR[k],it=G.t[g];const x=gearExtra(k,g);L.push(gearLine(k,it)||'Simple, but it is what you start with');if(x)L.push(...x.split('<br>'));if(it.cls)L.push(`For the ${CLASSES[it.cls].n} path`);L.push(S[G.own].includes(g)?(S[G.eq]===g?'✓ You are wearing this':'✓ Yours'):'Marco makes it at his forge');return{e:ICO[id],n:it.n,k:{weapon:'Weapon',armor:'Armor',off:'Other hand'}[k],L};}
+  if(id.includes(':')){const [k,g]=id.split(':'),G=GEAR[k],it=G.t[g];const x=gearExtra(k,g);L.push(gearLine(k,it)||'Simple, but it is what you start with');if(x)L.push(...x.split('<br>'));if(it.cls)L.push(`For the ${CLASSES[it.cls].n} path`);L.push(S[G.own].includes(g)?(S[G.eq]===g?'✓ You are wearing this':'✓ Yours'):'Marco makes it at his forge');return{e:ICO[id],n:it.n,k:{weapon:'Weapon',armor:'Armor',off:'Other hand',ring:'Ring'}[k],L};}
   const it=itemOf(id);if(!it)return null;const sd=it.k==='seed'?id.slice(5):'';
   if(sd){const c=CROPS[sd];L.push(`Plant it in a garden bed and water it. Ready in ${clock(c.secs)}${c.give>1?`, and gives ${c.give}`:''}.`,`📍 Mira sells it for ${seedPrice(sd)}g${c.ok()?'':`. ${c.ul}`}`,c.sea?`Its season: ${seaNames(c.sea)}. In another season it grows at half speed.`:'Grows all year.');}
   else if(MEALS[id]){const m=MEALS[id];L.push(m.desc,m.buy?`📍 Mira sells it for ${m.buy}g`:`📍 Cook it from ${Object.keys(m.need).map(k=>`${ITEMS[k].e} ${m.need[k]} ${ITEMS[k].n}`).join(', ')}`);}
@@ -8574,7 +8651,7 @@ function helloDraw(){const h=$('#hello');if(!HELLO.on||!h||started)return;h.inne
   if(now){const q=plInfo(now),b=el('button','hgo');b.appendChild(facePic(q));b.appendChild(el('span','',`<b>${now.cf?'Choose a version':'Continue'}</b><small>${esc(q.n||'Farmer')} · ${q.c?CLASSES[q.c].n+' · ':''}level ${q.l} · day ${q.d}</small>`));b.onclick=()=>{audio();helloGo();};card.appendChild(b);
     const r=el('div','actions');r.appendChild(B(PLIST.length>1?`👥 Characters (${PLIST.length})`:'👥 Characters','ghost',openPlayers));r.appendChild(B('🌱 New character','ghost',openSignIn));card.appendChild(r);}
   else{const tr=trashOf();if(tr)card.appendChild(B(`↩ Bring back ${esc(tr.sum.n||'Farmer')}`,'ghost',()=>{trashBack();helloDraw();}));card.appendChild(el('p','','An island of your own, a sea full of secrets, and something old waking up below.'));card.appendChild(B('🌱 Start your island','big',openSignIn));card.appendChild(B('I already have an island','ghost',openBring));}
-  card.appendChild(el('div','where',plWhere()));if(ON&&CL.st!=='wait'){const r=el('div','actions');r.appendChild(B(ON.btn(),'ghost',ON.open));if(ON.ask&&ON.canInst())r.appendChild(B('📲 Install app','ghost',ON.inst));card.appendChild(r);}h.appendChild(card);h.appendChild(el('div','ver','v1.34.2 alpha'));if(typeof PAD!=='undefined'&&PAD.on&&!vis('#modal'))padKeep(h);}
+  card.appendChild(el('div','where',plWhere()));if(ON&&CL.st!=='wait'){const r=el('div','actions');r.appendChild(B(ON.btn(),'ghost',ON.open));if(ON.ask&&ON.canInst())r.appendChild(B('📲 Install app','ghost',ON.inst));card.appendChild(r);}h.appendChild(card);h.appendChild(el('div','ver','v1.35 alpha'));if(typeof PAD!=='undefined'&&PAD.on&&!vis('#modal'))padKeep(h);}
 /* go on with the player on screen. An island that also lives in the account waits a moment for news from there */
 function helloGo(n){const e=plNow();if(!e){openSignIn();return;}if(CL.st==='wait'&&e.sync&&!(n>12)){const t=$('.hgo b');if(t)t.textContent='Looking for your newest day…';clearTimeout(HELLO.t);HELLO.t=setTimeout(()=>{if(!started)helloGo((n||0)+1);},400);return;}if(e.cf){clAsk(startGame);return;}startGame();}
 /* step one of a new island: where it is kept. The account is the one of Claude itself, so there is no password to make up or lose */
@@ -8739,7 +8816,7 @@ function drawStart(){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'
 const keys=new Set(),joy={id:null,ox:0,oy:0,dx:0,dy:0};
 function startGame(){if(started)return;started=true;hbPush();helloHide();onFirstTap();audio();SFX.click();goIsland(homePoint());giveBoard();festTable();
   if(S.migrated){delete S.migrated;setTimeout(()=>toast('The Grotto Warden still remembers your old fights...'),1500);}
-  buildPlayerSprites();if(!S.cls||S.made===0)setTimeout(()=>openCharacter(true),400);else if(S.newIsles)setTimeout(openNewIsles,500);else if(S.whats||S.news13||S.new14||S.new15||S.new16||S.new17||S.new18||S.new19||S.new20||S.new21||S.new34||S.new33||S.new32||S.new31||S.new30||S.new29||S.new28||S.new27||S.new26||S.new25||S.new24||S.new23||S.new22)setTimeout(openWhats,500);else if(!S.stats.planted&&!S.trk)setTimeout(()=>scene==='island'&&toast('Your farm is the fenced field. Tap Act there to plant. The board by the market has orders.'),600);updateTopbar();}
+  buildPlayerSprites();if(!S.cls||S.made===0)setTimeout(()=>openCharacter(true),400);else if(S.newIsles)setTimeout(openNewIsles,500);else if(S.whats||S.news13||S.new14||S.new15||S.new16||S.new17||S.new18||S.new19||S.new20||S.new21||S.new35||S.new34||S.new33||S.new32||S.new31||S.new30||S.new29||S.new28||S.new27||S.new26||S.new25||S.new24||S.new23||S.new22)setTimeout(openWhats,500);else if(!S.stats.planted&&!S.trk)setTimeout(()=>scene==='island'&&toast('Your farm is the fenced field. Tap Act there to plant. The board by the market has orders.'),600);updateTopbar();}
 function endEye(){EYE=0;updateTopbar();}
 function press(id){audio();if(EYE){endEye();return;}if(!started){helloGo();return;}if(paused||dead)return;
   if(id==='act'){const a=getAct();if(a){a.f();if(a.hand)return;if(a.farm)farmHoldStart(a.farm);else if(TOOLHOLD)toolTick.on=true;}else if(UIP.merge)openEat();}else if(id==='eat')openEat();else if(id==='bomb')bombGo();else if(id==='seed')openSeedPicker();else if(id==='swap')swapSet();else if(id==='ilook')lookOut();else if(id==='build')startGarden();else if(id.startsWith('h:'))handBtn(id.slice(2));else if(id[0]==='i')useIsk(id);else useSkill(id);}
@@ -8862,20 +8939,20 @@ function gearRow(b,kind,id,busy){const G=GEAR[kind],it=G.t[id],own=S[G.own].incl
 let forgeSel=null;
 const elNote=o=>({plain:'Full damage to everything',fire:'Sets enemies on fire',water:'Soaks them: sets up many reactions',frost:'Slows them down',storm:'Jumps on from soaked enemies',wind:'Pushes back, and carries fire, ice and poison on',earth:'Cracks armor: 8% more damage from everything',poison:'Hurts for 6 seconds',shadow:'Gives you a little health back'})[o];
 /* difference to what you wear, in one line */
-function gearDiff(kind,id){const G=GEAR[kind],it=G.t[id],c=G.t[S[G.eq]];if(!c||S[G.eq]===id)return'';const k=kind==='weapon'?'dmg':'hp',d=(it[k]||0)-(c[k]||0);return kind==='off'&&!d?'':`<b class="${d>0?'up':d<0?'dn':''}">${d>0?'+':''}${d} ${k==='dmg'?'damage':'HP'} compared to what you wear</b>`.replace(/0 (damage|HP) compared to/,(m,q)=>d?m:`Same ${q} as`);}
-function gearExtra(kind,id){const it=GEAR[kind].t[id];return[kind==='weapon'&&weaponTag(id)?`Attack: ${weaponTag(id)}`:'',kind==='weapon'&&gearEl(kind,id)?elNote(gearEl(kind,id)):'',kind==='off'&&it.el?`<b>${elTag(it.el)}</b>: your ${ELS[it.el].n.toLowerCase()} hits +${OFFUP*100}%, ${ELS[it.el].n.toLowerCase()} hits on you -${OFFWARD*100}%`:'',it.lend?`Lends you ${SKILLS[it.lend].e} <b>${SKILLS[it.lend].n}</b>`:'',it.hands===2?'Needs both hands':''].filter(Boolean).join('<br>');}
+function gearDiff(kind,id){const G=GEAR[kind],it=G.t[id],c=G.t[S[G.eq]];if(!c||S[G.eq]===id)return'';const k=kind==='weapon'?'dmg':'hp',d=(it[k]||0)-(c[k]||0);return (kind==='off'||kind==='ring')&&!d?'':`<b class="${d>0?'up':d<0?'dn':''}">${d>0?'+':''}${d} ${k==='dmg'?'damage':'HP'} compared to what you wear</b>`.replace(/0 (damage|HP) compared to/,(m,q)=>d?m:`Same ${q} as`);}
+function gearExtra(kind,id){const it=GEAR[kind].t[id];return[starsOf(id)?starLine(kind,id):'',kind==='weapon'&&weaponTag(id)?`Attack: ${weaponTag(id)}`:'',kind==='weapon'&&gearEl(kind,id)?elNote(gearEl(kind,id)):'',kind==='off'&&it.el?`<b>${elTag(it.el)}</b>: your ${ELS[it.el].n.toLowerCase()} hits +${OFFUP*100}%, ${ELS[it.el].n.toLowerCase()} hits on you -${OFFWARD*100}%`:'',it.lend?`Lends you ${SKILLS[it.lend].e} <b>${SKILLS[it.lend].n}</b>`:'',it.hands===2?'Needs both hands':''].filter(Boolean).join('<br>');}
 function gearCard(b,kind,id,busy){const G=GEAR[kind],it=G.t[id],own=S[G.own].includes(id),need=own?null:gearNeeds(kind,id);
   b.appendChild(el('div','gc',`<div class="gch"><span>${gearIcon(kind,it)}</span><b>${it.n}</b></div><p>${gearLine(kind,it)}</p>${gearExtra(kind,id)?`<p>${gearExtra(kind,id)}</p>`:''}${gearDiff(kind,id)?`<p>${gearDiff(kind,id)}</p>`:''}`));
-  const c=b.lastChild,r=el('div','actions');if(own){c.appendChild(el('p','',S[G.eq]===id?'✓ You are wearing this.':canWear(it,curCls())?'✓ Yours.':'✓ Yours, for the other path.'));if(S[G.eq]!==id&&canWear(it,curCls())){const w=el('button','btn','Put on');w.onclick=()=>{equipGear(kind,id);SFX.click();save();refresh();};r.appendChild(w);}const k=el('button','btn ghost','🎒 Open bag');k.onclick=()=>{bagTab='gear';bagKind=kind;openBag();};r.appendChild(k);}
+  const c=b.lastChild,r=el('div','actions');if(own){c.appendChild(el('p','',S[G.eq]===id?'✓ You are wearing this.':canWear(it,curCls())?'✓ Yours.':'✓ Yours, for the other path.'));if(S[G.eq]!==id&&canWear(it,curCls())){const w=el('button','btn','Put on');w.onclick=()=>{equipGear(kind,id);SFX.click();save();refresh();};r.appendChild(w);}const k=el('button','btn ghost','🎒 Open bag');k.onclick=()=>{bagTab='gear';bagKind=kind;openBag();};r.appendChild(k);starBox(c,kind,id);}
   else{if(everOwned(id))c.appendChild(el('p','','You sold this one. You can make a new one.'));if(need)c.appendChild(el('p','',`🔒 Make the ${G.t[need].n} first.`));c.insertAdjacentHTML('beforeend',costText(it.cost,disc(it.gold)));const k=el('button','btn big',`🔨 Make it · ${clock(forgeSecs(kind,it))}`);k.disabled=!!need||busy||!canPay(it.cost,disc(it.gold));k.onclick=()=>{forgeStart(kind,id);refresh();};r.appendChild(k);if(busy)c.appendChild(el('p','','Marco is still busy with another piece.'));else if(k.disabled&&!need)c.appendChild(el('p','no',short(it.cost,disc(it.gold))));}c.appendChild(r);}
 function openForge(tab){tab=tab&&tab!=='tune'?tab:'gear';
   const build=b=>{
     const j=S.forgeJob,ready=jobReady();
     note(b,sayBox('marco',`<b>Marco</b> · Blacksmith<br>${j?(ready?`Your ${GEAR[j.kind].t[j.id].n} is done. Finest work on the island, if I say so myself.`:`Hammering your ${GEAR[j.kind].t[j.id].n}: <b data-left="job">${clock(jobLeft())}</b> to go.`):(saidLine||(saidLine=!marcoAtForge()?'Marco is off for the evening, but his fire is still hot. You can order and collect as always.':pick(['Bring me materials, I bring you steel.','Order something and go do your thing. You will hear it when it is done.','Sprinklers! Stop watering by hand, farmer.'])))}`));
     if(ready){const r=el('div','actions');const c=el('button','btn big','Collect '+GEAR[j.kind].t[j.id].n);c.onclick=()=>{forgeCollect();refresh();};r.appendChild(c);b.appendChild(r);}
-    goldLine(b);tabs(b,[['gear','⚔️ Weapons'],['armor','🛡️ Armor'],['reforge','✨ Reforge'],['tools','💧 Tools'],['geode','🪨 Geodes'],['decor','🪸 Decor']],tab,t=>{forgeSel=null;openForge(t);});
+    goldLine(b);tabs(b,[['gear','⚔️ Weapons'],['armor','🛡️ Armor'],['ring','💍 Rings'],['reforge','✨ Reforge'],['tools','💧 Tools'],['geode','🪨 Geodes'],['decor','🪸 Decor']],tab,t=>{forgeSel=null;openForge(t);});
     const busy=!!j;
-    if(tab==='gear'||tab==='armor'){const cl=curCls(),c=CLASSES[cl],L=LINES[cl],secs=tab==='gear'?[['weapon',L.one[0]+' · one hand',L.one[1]],['weapon',L.two[0],L.two[1]],['off',L.off[0]+' · other hand',L.off[1]]]:[['armor',`${c.n} armor`,gearFor(ARMORS,cl)],['armor','For everyone',Object.keys(ARMORS).filter(id=>!ARMORS[id].cls)]];
+    if(tab==='gear'||tab==='armor'||tab==='ring'){const cl=curCls(),c=CLASSES[cl],L=LINES[cl],secs=tab==='ring'?[['ring','From the first floors',Object.keys(RINGS).filter(i=>RINGS[i].tier===1)],['ring','From the middle',Object.keys(RINGS).filter(i=>RINGS[i].tier===2)],['ring','From the deep',Object.keys(RINGS).filter(i=>RINGS[i].tier===3)]]:tab==='gear'?[['weapon',L.one[0]+' · one hand',L.one[1]],['weapon',L.two[0],L.two[1]],['off',L.off[0]+' · other hand',L.off[1]]]:[['armor',`${c.n} armor`,gearFor(ARMORS,cl)],['armor','For everyone',Object.keys(ARMORS).filter(id=>!ARMORS[id].cls)]];
       const all=secs.flatMap(([k,,l])=>l.map(id=>[k,id])),mine=([k,id])=>S[GEAR[k].own].includes(id),can=([k,id])=>!mine([k,id])&&!gearNeeds(k,id)&&canPay(GEAR[k].t[id].cost,disc(GEAR[k].t[id].gold));
       let sel=all.find(q=>q[1]===forgeSel)||all.find(can)||all.find(q=>!mine(q)&&!gearNeeds(...q))||all[0];
       const two=el('div','two forge'),A=el('div'),Z=el('div','detail');
@@ -8917,7 +8994,7 @@ function openSpellbook(){openPanel('Skills',b=>{const cl=curCls(),L=gearSets(),n
   const bar=el('div','chips');[0,1].forEach(i=>{const q=el('button','chip'+(L.on===i?' on':''),`Setup ${i?'B':'A'}${(L.gear||[])[i]&&WEAPONS[L.gear[i][0]]?` · ${WEAPONS[L.gear[i][0]].n}`:''}`);q.onclick=()=>{if(fighting||L.on===i)return;swapCd=0;swapSet();refresh();};bar.appendChild(q);});bar.appendChild(el('span','note',`<b>Button ${skSlot+1}</b> is selected. Tap a skill to put it there.`));b.appendChild(bar);
   if(fighting)note(b,'You can change skills again after this fight. You can still swap between setup A and B with ⇄.','warn');
   if(pts>0)note(b,`⭐ <b>${pts} skill point${pts>1?'s':''}</b> to spend. You get one at every second level.`,'warn');
-  const g=el('div','skgrid');b.appendChild(g);
+  if(!fighting&&pts<1)scrollRow(b);const g=el('div','skgrid');b.appendChild(g);
   const info=s=>{const q=SKILLS[s],e=q.el==='w'?weaponEl():q.el;return`${q.cost?`⚡${skillCost(s)} · `:''}${skillCd(s).toFixed(1)}s${e?` · ${elTag(e)}`:''}`;};
   const tile=(s,o)=>{const q=SKILLS[s],at=now.indexOf(s),lv=(r[s]||0),mx=rankMax(s),c=el('div','sk'+(o.lock?' lock':'')+(at>=0?' on':''),`<div class="skt"><span>${q.e}</span><b>${q.n}</b>${at>=0?`<i>${at+1}</i>`:''}</div><small>${q.desc}</small><small class="ski">${info(s)}${rankUps(s)?` · +${Math.round(rankUps(s)*15)}%`:''}${o.from?` · from ${o.from}`:''}${o.lock?`<br>🔒 ${o.lock}`:''}</small>`);
     if(o.known&&!fighting)c.onclick=()=>{SFX.click();setSlot(skSlot,s);skSlot=(skSlot+1)%3;refresh();};
@@ -8928,14 +9005,14 @@ function openSpellbook(){openPanel('Skills',b=>{const cl=curCls(),L=gearSets(),n
   for(const s of kn)tile(s,{known:1,from:!r[s]&&from[s],pt:!from[s]||canLearn(s)});
   if(pts<1)learn();if(sps.some(([id])=>!S.spells.includes(id)))g.appendChild(el('div','sh wide','From adventures'));
   for(const [id,s] of sps)if(!S.spells.includes(id))tile(s,{lock:UNLOCKS[id].ul});
-  comboList(b);reactList(b);note(b,'Each setup keeps its own weapon and other hand. In the Grotto the ⇄ button swaps them, also during a fight, so you can soak with one wand and burn with the other.');
+  if(!fighting&&pts>0)scrollRow(b);comboList(b);reactList(b);note(b,'Each setup keeps its own weapon and other hand. In the Grotto the ⇄ button swaps them, also during a fight, so you can soak with one wand and burn with the other.');
   note(b,'Some gear lends you a skill while you hold it: shields, greatswords, spell books, staffs, quivers and longbows. Every path keeps its own points.');
 },openSpellbook);}
 let bagTab='gear',bagKind='weapon',bagItem=null;
 function openBag(){openPanel('Bag',b=>{
   note(b,`<b>${esc(myName())}</b> · ${CLASSES[curCls()].e} Level <b>${S.level}</b> · 💰 <b>${S.gold}g</b> · ❤ ${maxHp()} · ⚡ ${maxEn()} · 🗡️ +${gearDmg()}`);
   tabs(b,[['gear','🛡️ Gear'],['items','🎒 Items'],['boxes','📦 Chests'],['furn','🛋️ Furniture']],bagTab,t=>{bagTab=t;openBag();});
-  if(bagTab==='gear'){const two=hands=>WEAPONS[S.weapon].hands===2,top=el('div','slots three'),K=[['weapon','Weapon'],['off','Other hand'],['armor','Armor']];
+  if(bagTab==='gear'){const two=hands=>WEAPONS[S.weapon].hands===2,top=el('div','slots'),K=[['weapon','Weapon'],['off','Other hand'],['armor','Armor'],['ring','Ring']];
     for(const [k,l] of K){const G=GEAR[k],id=S[G.eq],it=k==='off'&&!offOn()?null:G.t[id],c=el('button','slot'+(bagKind===k?' on':''),`<small>${l}</small><span>${it?gearIcon(k,it):k==='off'&&two()?'✋':'➕'}</span><b>${it?it.n:k==='off'&&two()?'Both hands full':'Empty'}</b>`);c.onclick=()=>{bagKind=k;SFX.click();refresh();};top.appendChild(c);}b.appendChild(top);
     if(setOn())note(b,`✨ Matching set: <b>+${Math.round(SET_BONUS*100)}% damage</b>`);
     const G=GEAR[bagKind],own=S[G.own].filter(id=>canWear(G.t[id],curCls())).sort((x,y)=>(S[G.eq]===y)-(S[G.eq]===x)||(G.t[y][G.stat]||0)-(G.t[x][G.stat]||0));

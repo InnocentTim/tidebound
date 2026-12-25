@@ -1,0 +1,44 @@
+/* ================= HOARD: what the Grotto's loot is good for, and how it gets home =================
+   Stars on gear (S.plus), rings (S.rings, S.ring), skill scrolls (S.scroll), and the cart on every floor. */
+/* ---------- stars: every piece can be improved five times. Weapons, armor and the other hand grow 4% a star, rings 8% ---------- */
+const STARS=5,STARQ=[1,1.5,2.5,4,6],STARG=[0.2,0.3,0.45,0.7,1],RAREMAT=['scale','heart','bronze'],STARLOW={weapon:'wing',armor:'shell',off:'gel',ring:'coral'};
+function starsOf(id){return S.plus&&S.plus[id]||0;}
+function plusK(id){return 1+(RINGS[id]?0.08:0.04)*starsOf(id);}
+function starRow(id){const n=starsOf(id);return`<span class="stars">${'★'.repeat(n)}<i>${'★'.repeat(STARS-n)}</i></span>`;}
+/* the piece's own materials again. Boss parts only for the last star */
+function starCost(kind,id){const n=starsOf(id),it=GEAR[kind].t[id],c={},base=it.cost||{gel:6};if(n>=STARS)return null;
+  for(const k in base){if(RAREMAT.includes(k)){if(n===STARS-1)c[k]=1;}else c[k]=Math.ceil(base[k]*(kind==='ring'?0.35:1)*STARQ[n]);}
+  const l=STARLOW[kind];c[l]=(c[l]||0)+Math.round(5*STARQ[n]);return{cost:c,gold:Math.round(Math.max(120,it.gold||0)*STARG[n]/10)*10};}
+function starUp(kind,id){const c=starCost(kind,id);if(!c||!S[GEAR[kind].own].includes(id)||!canPay(c.cost,disc(c.gold)))return false;pay(c.cost,disc(c.gold));S.plus=S.plus||{};S.plus[id]=starsOf(id)+1;save();return true;}
+function starLine(kind,id){return`${starRow(id)} ${starsOf(id)?`+${Math.round((plusK(id)-1)*100)}% ${kind==='weapon'?'weapon damage':kind==='armor'?'armor health':'to all it does'}`:'No stars yet'}`;}
+function starBox(c,kind,id){const n=starsOf(id),q=starCost(kind,id);c.appendChild(el('div','sh','Improve it'));c.insertAdjacentHTML('beforeend',`<p>${starLine(kind,id)}</p>`);if(!q){c.appendChild(el('p','','Five stars. Marco cannot make it any better.'));return;}
+  c.insertAdjacentHTML('beforeend',costText(q.cost,disc(q.gold)));const r=el('div','actions'),k=el('button','btn',`★ Star ${n+1}`);k.disabled=!canPay(q.cost,disc(q.gold));k.onclick=()=>work('★ Improving',1.2,'hammer',0.32,()=>{if(starUp(kind,id)){SFX.level();showBanner(`${GEAR[kind].t[id].n.toUpperCase()} ${'★'.repeat(n+1)}`,`+${Math.round((plusK(id)-1)*100)}%`,'#ffd166');}refresh();});r.appendChild(k);c.appendChild(r);}
+/* ---------- rings ---------- */
+function ringPerk(k){const r=S.ring&&RINGS[S.ring];return r&&r[k]?r[k]*plusK(S.ring):0;}
+/* 'mend' and 'feast': health back over time and for every monster that falls */
+function ringHeal(dt){const m=ringPerk('mend');if(m&&scene==='dungeon'&&P.hp>0&&!(P.down>0)&&!dead&&P.hp<maxHp())P.hp=Math.min(maxHp(),P.hp+m*dt);}
+function ringFeast(){const n=Math.round(ringPerk('feast'));if(n&&P.hp>0&&!(P.down>0)&&P.hp<maxHp()){P.hp=Math.min(maxHp(),P.hp+n);popText(P.x,P.y-34,'+'+n,'#95d5b2');}}
+/* ---------- skill scrolls: materials become a skill point, for every path at once ---------- */
+const SCROLLS=12,SCROLLM=[['gel','wing','coral'],['shell','coral','gel'],['wing','core','coral'],['pearl','fang','shell'],['ink','core','pearl'],['fang','lantern','pearl']];
+function scrollCost(){const n=S.scroll||0;if(n>=SCROLLS)return null;const c={};SCROLLM[n%6].forEach((k,i)=>c[k]=k==='lantern'?6+n:k==='ink'?8+n:12+n*2-(i?2:0));return{cost:c,gold:Math.round((200+n*n*40)/50)*50};}
+function scrollRow(b){const q=scrollCost(),n=S.scroll||0;if(!q){note(b,`📜 All ${SCROLLS} skill scrolls are written.`);return;}
+  row(b,{icon:'📜',title:`Skill Scroll ${n+1} of ${SCROLLS}`,sub:`One more skill point, on every path${costText(q.cost,disc(q.gold))}`,btns:[{l:'Write it',off:!canPay(q.cost,disc(q.gold)),f:()=>work('📜 Writing the scroll',1.4,'hammer',0.4,()=>{const w=scrollCost();if(!w||!canPay(w.cost,disc(w.gold)))return;pay(w.cost,disc(w.gold));S.scroll=(S.scroll||0)+1;SFX.level();showBanner('SKILL SCROLL','+1 skill point','#ffd166');save();refresh();})}]});}
+/* ---------- the way home for your loot ---------- */
+/* puts n of something into your chests: first where it lies already, then by label, then anywhere. Says how many fit */
+function storeHome(id,n){const B=boxes(),k=itemOf(id).k,l=Object.keys(B).map(b=>B[b]).filter(b=>!b.off),t=[l.filter(b=>b.inv[id]>0),l.filter(b=>b.k===k),l.filter(b=>b.k==='any')];let got=0;
+  for(const g of t)for(const b of g){const q=Math.min(n-got,boxRoom(b,id));if(q>0){b.inv[id]=(b.inv[id]||0)+q;got+=q;}}return got;}
+/* everything but food, potions, bombs, seeds and what you locked */
+const shipOk=id=>!S.lock[id]&&!!itemOf(id)&&!['meal','seed'].includes(itemOf(id).k)&&!POTIONS[id]&&!['bomb','bigbomb'].includes(id);
+function shipHome(){let box=0,pier=0;for(const id of Object.keys(S.inv)){if(!(S.inv[id]>0)||!shipOk(id))continue;const n=S.inv[id],q=storeHome(id,n);add(id,-n);box+=q;if(q<n){S.wash=S.wash||{};S.wash[id]=(S.wash[id]||0)+n-q;pier+=n-q;}}
+  if(!(box+pier)){toast('Nothing in your bag to send. Food, potions and locked things stay with you.');return 0;}
+  SFX.chest();toast(`🛒 Sent home: ${[box?`${box} into your chests`:'',pier?`${pier} to your pier`:''].filter(Boolean).join(', ')}.`);updateTopbar();save();return box+pier;}
+/* a cart by the way home and one by the way down. Everybody on the floor has them in the same places, nobody bumps into them */
+function cartsIn(){D.carts=[];if(D.boss)return;const busy=[D.exit,D.down,...(D.chest?[D.chest]:[]),...(D.anvil?[D.anvil]:[])],put=a=>{for(const [i,j] of [[-96,8],[96,8],[-78,72],[78,72],[-80,-62],[80,-62],[0,104],[-140,10],[140,10],[0,-96]]){const x=a.x+i,y=a.y+j;
+    if([[-26,0],[26,0],[0,-20],[0,10],[-26,-20],[26,-20]].some(([u,v])=>solidAt(x+u,y+v,8))||busy.some(q=>q!==a&&Math.hypot(q.x-x,q.y-y)<90)||[...D.rocks.filter(r=>!r.deco),...D.nodes].some(r=>Math.hypot(r.x-x,r.y-y)<r.r+34)||(D.lava||[]).some(r=>Math.hypot(r.x-x,r.y-y)<r.r+44)||!los(a,{x,y}))continue;
+    D.carts.push({x,y});D.lights.push({x,y:y-34,r:105,rgb:'255,200,110'});return;}};put(D.exit);if(!noDown(D.floor))put(D.down);}
+function cartShip(){if(!D||!D.carts)return null;for(const c of D.carts)if(Math.hypot(P.x-c.x,P.y-c.y)<46)return{l:'Ship loot',x:c.x,y:c.y-84,f:shipHome};return null;}
+function cartEnts(ents){if(D.carts)for(const c of D.carts)ents.push({y:c.y,d:()=>drawCart(c.x,c.y,1)});}
+/* what the loot can still become, for the card of a material */
+function starUses(id){const l=[];for(const k in GEAR){const g=S[GEAR[k].eq];if(!g||!S[GEAR[k].own].includes(g))continue;const c=starCost(k,g);if(c&&c.cost[id])l.push(`${GEAR[k].t[g].n} (${c.cost[id]})`);}const s=scrollCost();if(s&&s.cost[id])l.push(`Skill Scroll (${s.cost[id]})`);return l;}
+/* a save from before, or a broken one */
+function fixHoard(s,fresh){const N=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v)||0));s.rings=[...new Set(Array.isArray(s.rings)?s.rings:[])].filter(id=>RINGS[id]);if(!s.rings.includes(s.ring))s.ring=s.rings[0]||null;const p=s.plus&&typeof s.plus==='object'?s.plus:{};s.plus={};for(const k in GEAR)for(const id in GEAR[k].t)if(N(p[id],STARS))s.plus[id]=N(p[id],STARS);s.scroll=N(s.scroll,SCROLLS);if(!s.n35){s.n35=1;if(!fresh)s.new35=1;}}

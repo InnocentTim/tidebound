@@ -87,7 +87,7 @@ const weaponTag=id=>{const w=WEAPONS[id],t=tuneOf(id);return w.cls==='mage'?`${S
 
 /* ---------- which skills you know, and the three free buttons ---------- */
 const ranksOf=c=>{S.ranks=S.ranks||{};return S.ranks[c]=S.ranks[c]||{};};
-const ptsSpent=c=>Object.values(ranksOf(c)).reduce((a,b)=>a+b,0),skillPts=()=>Math.max(0,Math.floor(S.level/2)-ptsSpent(curCls()));
+const ptsSpent=c=>Object.values(ranksOf(c)).reduce((a,b)=>a+b,0),skillPts=()=>Math.max(0,Math.floor(S.level/2)+(S.scroll||0)-ptsSpent(curCls()));
 const canLearn=s=>LEARN[curCls()].includes(s),rankMax=s=>canLearn(s)?3:2;
 const rankUps=s=>{const r=ranksOf(curCls())[s]||0;return canLearn(s)?Math.max(0,r-1):r;};
 const rankMul=s=>1+0.15*rankUps(s);

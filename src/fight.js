@@ -19,8 +19,8 @@ function breakOff(t,k){if(S.cls!=='warrior'||(k!=='slash'&&k!=='whirl')||t.hp<=0
 const wantLv=n=>n<6?Math.max(1,n):n+2,wantTier=n=>n<3?0:n<6?1:n<11?2:3;
 const myTier=()=>Math.min(WEAPONS[S.weapon].tier||0,ARMORS[S.armor].tier||0);
 /* older weapons learn from your best one, so holding a lower wand for its element is a real choice */
-function bestDmg(){let m=0;for(const id of S.forged||[]){const w=WEAPONS[id];if(w&&w.cls===curCls())m=Math.max(m,w.dmg);}return m;}
-const weaponDmg=(id=S.weapon)=>{const d=WEAPONS[id].dmg;return d+Math.round(Math.max(0,bestDmg()-d)*0.6);};
+function bestDmg(){let m=0;for(const id of S.forged||[]){const w=WEAPONS[id];if(w&&w.cls===curCls())m=Math.max(m,w.dmg*plusK(id));}return m;}
+const weaponDmg=(id=S.weapon)=>{const d=Math.round(WEAPONS[id].dmg*plusK(id));return d+Math.round(Math.max(0,bestDmg()-d)*0.6);};
 
 /* ---------- reactions: two elements meet ---------- */
 const REACT={steam:{n:'Steam',e:'♨️',a:'water',b:'fire',d:'Bursts and hurts everything close by'},freeze:{n:'Freeze',e:'🧊',a:'water',b:'frost',d:'Monsters stand still, bosses slow down'},shock:{n:'Shock',e:'⚡',a:'water',b:'storm',d:'Lightning jumps to everything nearby'},shatter:{n:'Shatter',e:'💥',a:'frost',b:'fire',d:'Sudden heat cracks it: one heavy hit'},
