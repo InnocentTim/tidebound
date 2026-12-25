@@ -1,14 +1,14 @@
 /* ================= HOARD: what the Grotto's loot is good for, and how it gets home =================
    Stars on gear (S.plus), rings (S.rings, S.ring), skill scrolls (S.scroll), and the cart on every floor. */
 /* ---------- stars: every piece can be improved five times. Weapons, armor and the other hand grow 4% a star, rings 8% ---------- */
-const STARS=5,STARQ=[1,1.5,2.5,4,6],STARG=[0.2,0.3,0.45,0.7,1],RAREMAT=['scale','heart','bronze'],STARLOW={weapon:'wing',armor:'shell',off:'gel',ring:'coral'};
+const STARS=5,STARQ=[1,1.5,2.5,4,6],STARG=[0.2,0.3,0.45,0.7,1],RAREMAT=['scale','heart','bronze'],STARLOW={weapon:'wing',armor:'shell',off:'gel',ring:'coral'},STARDEEP={weapon:'core',armor:'coral',off:'ink',ring:'lantern'};
 function starsOf(id){return S.plus&&S.plus[id]||0;}
 function plusK(id){return 1+(RINGS[id]?0.08:0.04)*starsOf(id);}
 function starRow(id){const n=starsOf(id);return`<span class="stars">${'★'.repeat(n)}<i>${'★'.repeat(STARS-n)}</i></span>`;}
 /* the piece's own materials again. Boss parts only for the last star */
 function starCost(kind,id){const n=starsOf(id),it=GEAR[kind].t[id],c={},base=it.cost||{gel:6};if(n>=STARS)return null;
   for(const k in base){if(RAREMAT.includes(k)){if(n===STARS-1)c[k]=1;}else c[k]=Math.ceil(base[k]*(kind==='ring'?0.35:1)*STARQ[n]);}
-  const l=STARLOW[kind];c[l]=(c[l]||0)+Math.round(5*STARQ[n]);return{cost:c,gold:Math.round(Math.max(120,it.gold||0)*STARG[n]/10)*10};}
+  const l=((it.tier||0)>=3?STARDEEP:STARLOW)[kind];c[l]=(c[l]||0)+Math.round(5*STARQ[n]);return{cost:c,gold:Math.round(Math.max(120,it.gold||0)*STARG[n]/10)*10};}
 function starUp(kind,id){const c=starCost(kind,id);if(!c||!S[GEAR[kind].own].includes(id)||!canPay(c.cost,disc(c.gold)))return false;pay(c.cost,disc(c.gold));S.plus=S.plus||{};S.plus[id]=starsOf(id)+1;save();return true;}
 function starLine(kind,id){return`${starRow(id)} ${starsOf(id)?`+${Math.round((plusK(id)-1)*100)}% ${kind==='weapon'?'weapon damage':kind==='armor'?'armor health':'to all it does'}`:'No stars yet'}`;}
 function starBox(c,kind,id){const n=starsOf(id),q=starCost(kind,id);c.appendChild(el('div','sh','Improve it'));c.insertAdjacentHTML('beforeend',`<p>${starLine(kind,id)}</p>`);if(!q){c.appendChild(el('p','','Five stars. Marco cannot make it any better.'));return;}
@@ -19,8 +19,8 @@ function ringPerk(k){const r=S.ring&&RINGS[S.ring];return r&&r[k]?r[k]*plusK(S.r
 function ringHeal(dt){const m=ringPerk('mend');if(m&&scene==='dungeon'&&P.hp>0&&!(P.down>0)&&!dead&&P.hp<maxHp())P.hp=Math.min(maxHp(),P.hp+m*dt);}
 function ringFeast(){const n=Math.round(ringPerk('feast'));if(n&&P.hp>0&&!(P.down>0)&&P.hp<maxHp()){P.hp=Math.min(maxHp(),P.hp+n);popText(P.x,P.y-34,'+'+n,'#95d5b2');}}
 /* ---------- skill scrolls: materials become a skill point, for every path at once ---------- */
-const SCROLLS=12,SCROLLM=[['gel','wing','coral'],['shell','coral','gel'],['wing','core','coral'],['pearl','fang','shell'],['ink','core','pearl'],['fang','lantern','pearl']];
-function scrollCost(){const n=S.scroll||0;if(n>=SCROLLS)return null;const c={};SCROLLM[n%6].forEach((k,i)=>c[k]=k==='lantern'?6+n:k==='ink'?8+n:12+n*2-(i?2:0));return{cost:c,gold:Math.round((200+n*n*40)/50)*50};}
+const SCROLLS=12,SCROLLM=[['gel','wing','coral'],['shell','coral','gel'],['wing','core','coral'],['pearl','fang','shell'],['ink','core','pearl'],['fang','lantern','pearl']],SCROLLD=[['coral','core'],['ink','fang'],['core','lantern'],['coral','ink'],['fang','core'],['lantern','ink','coral']];
+function scrollCost(){const n=S.scroll||0;if(n>=SCROLLS)return null;const c={};if(n<6)SCROLLM[n].forEach((k,i)=>c[k]=k==='lantern'?6+n:k==='ink'?8+n:12+n*2-(i?2:0));else SCROLLD[n-6].forEach(k=>c[k]=20+(k==='lantern'?4:5)*n);return{cost:c,gold:Math.round((200+n*n*40)/50)*50};}
 function scrollRow(b){const q=scrollCost(),n=S.scroll||0;if(!q){note(b,`📜 All ${SCROLLS} skill scrolls are written.`);return;}
   row(b,{icon:'📜',title:`Skill Scroll ${n+1} of ${SCROLLS}`,sub:`One more skill point, on every path${costText(q.cost,disc(q.gold))}`,btns:[{l:'Write it',off:!canPay(q.cost,disc(q.gold)),f:()=>work('📜 Writing the scroll',1.4,'hammer',0.4,()=>{const w=scrollCost();if(!w||!canPay(w.cost,disc(w.gold)))return;pay(w.cost,disc(w.gold));S.scroll=(S.scroll||0)+1;SFX.level();showBanner('SKILL SCROLL','+1 skill point','#ffd166');save();refresh();})}]});}
 /* ---------- the way home for your loot ---------- */
@@ -38,7 +38,16 @@ function cartsIn(){D.carts=[];if(D.boss)return;const busy=[D.exit,D.down,...(D.c
     D.carts.push({x,y});D.lights.push({x,y:y-34,r:105,rgb:'255,200,110'});return;}};put(D.exit);if(!noDown(D.floor))put(D.down);}
 function cartShip(){if(!D||!D.carts)return null;for(const c of D.carts)if(Math.hypot(P.x-c.x,P.y-c.y)<46)return{l:'Ship loot',x:c.x,y:c.y-84,f:shipHome};return null;}
 function cartEnts(ents){if(D.carts)for(const c of D.carts)ents.push({y:c.y,d:()=>drawCart(c.x,c.y,1)});}
+/* ---------- the order of the day: two materials you have most of, for something that is not gold. It never runs out ----------
+   S.go={d day, w:{material:amount}, r reward, done}, S.goN orders filled. Charms every third time, until you have them all */
+const ORDM=['gel','shell','wing','coral','pearl','core','fang','ink','lantern'],ORDP=['pheal','pstr','pstone','pluck','pnight'];
+function dayOrder(){if(S.maxFloor<4)return null;if(S.go&&S.go.d===S.day)return S.go;const l=ORDM.slice().sort((a,b)=>have(b)-have(a)).slice(0,2),n=S.goN||0,w={},q=20+2*Math.min(30,S.maxFloor),R=rand(S.day*5113+29);for(const k of l)w[k]=Math.round(q*(['pearl','ink','lantern'].includes(k)?0.75:1)/5)*5;
+  const e=Object.keys(ELS).filter(e=>e!=='plain'&&charms(e)<CHMAX).sort((a,b)=>charms(a)-charms(b))[0];
+  S.go={d:S.day,w,r:n%3===0&&e?{ch:e}:n%3===1?{geode:3,fgeode:1}:{[ORDP[Math.floor(R()*ORDP.length)]]:2}};return S.go;}
+const orderPrize=o=>o.r.ch?`${elTag(o.r.ch)} charm (+${Math.round(CHUP*100)}% to those hits, for good)`:Object.keys(o.r).map(k=>`${o.r[k]} ${ITEMS[k].e} ${ITEMS[k].n}`).join(' and ');
+function orderFill(){const o=dayOrder();if(!o||o.done||!canPay(o.w,0))return false;pay(o.w,0);o.done=1;S.goN=(S.goN||0)+1;SFX.level();if(o.r.ch)charmFound(o.r.ch);else{for(const k in o.r)add(k,o.r[k]);showBanner('ORDER FILLED',orderPrize(o),'#ffd166');}save();updateTopbar();return true;}
+function orderRow(b){const o=dayOrder();if(!o)return;row(b,{icon:'📦',title:`Order of the day${o.done?' <small>done</small>':''}`,sub:o.done?`You got ${orderPrize(o)}. Tomorrow there is a new one.`:`Reward: ${orderPrize(o)}${costText(o.w,0)}`,dim:!!o.done,btns:o.done?[]:[{l:'Hand in',off:!canPay(o.w,0),f:()=>{if(orderFill())openElevator();}}]});}
 /* what the loot can still become, for the card of a material */
-function starUses(id){const l=[];for(const k in GEAR){const g=S[GEAR[k].eq];if(!g||!S[GEAR[k].own].includes(g))continue;const c=starCost(k,g);if(c&&c.cost[id])l.push(`${GEAR[k].t[g].n} (${c.cost[id]})`);}const s=scrollCost();if(s&&s.cost[id])l.push(`Skill Scroll (${s.cost[id]})`);return l;}
+function starUses(id){const l=[];for(const k in GEAR){const g=S[GEAR[k].eq];if(!g||!S[GEAR[k].own].includes(g))continue;const c=starCost(k,g);if(c&&c.cost[id])l.push(`${GEAR[k].t[g].n} (${c.cost[id]})`);}const s=scrollCost();if(s&&s.cost[id])l.push(`Skill Scroll (${s.cost[id]})`);const o=S.go;if(o&&o.d===S.day&&!o.done&&o.w[id])l.push(`Order of the day (${o.w[id]})`);return l;}
 /* a save from before, or a broken one */
-function fixHoard(s,fresh){const N=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v)||0));s.rings=[...new Set(Array.isArray(s.rings)?s.rings:[])].filter(id=>RINGS[id]);if(!s.rings.includes(s.ring))s.ring=s.rings[0]||null;const p=s.plus&&typeof s.plus==='object'?s.plus:{};s.plus={};for(const k in GEAR)for(const id in GEAR[k].t)if(N(p[id],STARS))s.plus[id]=N(p[id],STARS);s.scroll=N(s.scroll,SCROLLS);if(!s.n35){s.n35=1;if(!fresh)s.new35=1;}}
+function fixHoard(s,fresh){const N=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v)||0));s.rings=[...new Set(Array.isArray(s.rings)?s.rings:[])].filter(id=>RINGS[id]);if(!s.rings.includes(s.ring))s.ring=s.rings[0]||null;const p=s.plus&&typeof s.plus==='object'?s.plus:{};s.plus={};for(const k in GEAR)for(const id in GEAR[k].t)if(N(p[id],STARS))s.plus[id]=N(p[id],STARS);s.scroll=N(s.scroll,SCROLLS);{const o=s.go,ok=q=>q&&typeof q==='object'&&Object.keys(q).length&&Object.keys(q).every(k=>k==='ch'?ELS[q[k]]:ITEMS[k]&&q[k]>0);if(!o||typeof o!=='object'||!ok(o.w)||!ok(o.r))delete s.go;s.goN=N(s.goN,1e6);}if(!s.n35){s.n35=1;if(!fresh)s.new35=1;}if(!s.n36){s.n36=1;if(!fresh)s.new36=1;}}

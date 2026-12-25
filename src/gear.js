@@ -85,7 +85,7 @@ function gearPerk(k){const o=offOn();return (WEAPONS[S.weapon][k]||0)+(ARMORS[S.
 const offHp=()=>{const o=offOn();return Math.round((o?(o.hp||0)*plusK(S.off):0)+ringPerk('hp'));};
 function setOn(){const w=WEAPONS[S.weapon],a=ARMORS[S.armor];return !!a.cls&&w.cls===a.cls&&w.tier===a.tier;}
 /* strongest owned piece this class can wear; class armor wins close calls because of its perks */
-function bestGear(tbl,owned,stat,cls){let best=null,bv=-1;for(const id of owned){const it=tbl[id];if(!it||!canWear(it,cls))continue;const v=it[stat]+(stat==='hp'&&it.cls?25:0);if(v>bv){bv=v;best=id;}}return best;}
+function bestGear(tbl,owned,stat,cls,plus=S.plus){let best=null,bv=-1;for(const id of owned){const it=tbl[id];if(!it||!canWear(it,cls))continue;const v=it[stat]*(1+0.04*((plus&&plus[id])||0))+(stat==='hp'&&it.cls?25:0);if(v>bv){bv=v;best=id;}}return best;}
 /* keeps a save valid: known ids only, every class has its starter, and never another class's gear in hand */
 function fixGear(s){
   const cls=s.cls||'warrior';s.offs=(s.offs||[]).filter(id=>OFFHANDS[id]);
@@ -94,11 +94,11 @@ function fixGear(s){
     for(const b in s.mem){const m=s.mem[b];if(m.use&&m.use.harpoon){m.use.arrow=(m.use.arrow||0)+m.use.harpoon;delete m.use.harpoon;}if(m.feared==='harpoon')m.feared='arrow';}}
   s.weapons=[...new Set(s.weapons)].filter(id=>WEAPONS[id]);s.armors=[...new Set(s.armors)].filter(id=>ARMORS[id]);
   /* on the list of sold pieces and still in the bag: the sale counts */
-  s.sold=(s.sold||[]).filter(q=>Array.isArray(q)&&GEAR[q[0]]&&GEAR[q[0]].t[q[1]]);for(const [k,id] of s.sold)s[GEAR[k].own]=s[GEAR[k].own].filter(q=>q!==id);
+  fixHoard(s,!s.cls);s.sold=(s.sold||[]).filter(q=>Array.isArray(q)&&GEAR[q[0]]&&GEAR[q[0]].t[q[1]]);for(const [k,id] of s.sold)s[GEAR[k].own]=s[GEAR[k].own].filter(q=>q!==id);
   grantRank(s,0);if(!s.armors.includes('straw'))s.armors.unshift('straw');
-  if(!s.weapons.includes(s.weapon)||!canWear(WEAPONS[s.weapon],cls))s.weapon=bestGear(WEAPONS,s.weapons,'dmg',cls);
-  if(!s.armors.includes(s.armor)||!canWear(ARMORS[s.armor],cls))s.armor=bestGear(ARMORS,s.armors,'hp',cls);
-  if(!s.offs.includes(s.off)||!canWear(OFFHANDS[s.off],cls))s.off=bestGear(OFFHANDS,s.offs,'tier',cls);
+  if(!s.weapons.includes(s.weapon)||!canWear(WEAPONS[s.weapon],cls))s.weapon=bestGear(WEAPONS,s.weapons,'dmg',cls,s.plus);
+  if(!s.armors.includes(s.armor)||!canWear(ARMORS[s.armor],cls))s.armor=bestGear(ARMORS,s.armors,'hp',cls,s.plus);
+  if(!s.offs.includes(s.off)||!canWear(OFFHANDS[s.off],cls))s.off=bestGear(OFFHANDS,s.offs,'tier',cls,s.plus);
   fixHoard(s,!s.cls);s.forged=[...new Set([...(s.forged||[]),...s.weapons,...s.armors,...s.offs,...s.rings])];
   if(s.forgeJob&&!(GEAR[s.forgeJob.kind]&&GEAR[s.forgeJob.kind].t[s.forgeJob.id]))s.forgeJob=null;
   return s;

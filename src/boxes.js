@@ -12,7 +12,7 @@ const have=id=>cnt(id)+stored(id);
 const boxT=o=>FURN[o.t]&&FURN[o.t].deco||o.t;
 /* the colours of a piece are kept behind its name as one sign: 0 to 9, then a to z */
 const vk=v=>(v||0).toString(36),stockT=k=>k.slice(0,-1),stockV=k=>parseInt(k.slice(-1),36)||0;
-function boxStamp(B,l,on){for(const o of l||[])if(o&&o.bx){on.add(o.bx);const b=B[o.bx];if(b){b.t=boxT(o);if(o.v)b.v=o.v;else delete b.v;}}}
+function boxStamp(B,l,on){for(const o of l||[])if(o&&o.bx){on.add(o.bx);const b=B[o.bx];if(b){b.s=boxSlots(o);b.t=boxT(o);if(o.v)b.v=o.v;else delete b.v;}}}
 function boxSeen(s){const B=s.boxes||{},on=new Set();boxStamp(B,s.deco,on);boxStamp(B,s.placed,on);for(const k in s.isles||{})boxStamp(B,s.isles[k]&&s.isles[k].deco,on);return on;}
 /* a chest that is put away keeps everything in it, whichever way it was put away. It waits under "Put away" until it is placed again, here or in another house */
 function syncBoxes(){const B=boxes(),on=boxSeen(S),n={};for(const k in B){const b=B[k];if(on.has(k)){delete b.off;continue;}if(!sorted(b.inv).length&&!boxNamed(b)){delete B[k];continue;}if(!b.off)b.off=Date.now();if(!DECO[b.t]||!DECO[b.t].box){b.t='sbox';delete b.v;}const q=b.t+vk(b.v);n[q]=(n[q]||0)+1;}

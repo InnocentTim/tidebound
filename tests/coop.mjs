@@ -111,10 +111,10 @@ ok(await p.evaluate("HM===S&&!CO.visit&&homeId()===CO.id"),'and Ben stands on hi
 await a.evaluate("(()=>{const k=new Set(S.deco.map(o=>gk(o.x,o.y))),t=Object.keys(DECO).find(t=>!DECO[t].block&&dd({t}).w===1&&dd({t}).h===1&&t!=='soil');for(let y=2;y<IH-2&&S.deco.length<2500;y++)for(let x=2;x<IW-2&&S.deco.length<2500;x++)if(!k.has(gk(x,y)))S.deco.push({t,x,y});setHome(S);})()");await until(p,'HM.deco.length===2500','an island with 2,500 pieces arrives',20000);console.log('     parts it was sent in: '+await p.evaluate('CO.parts.n'));}
 if(!P2&&!P3)await a.close();await until(p,"HM===S&&!CO.visit",'the host is gone: guests are back on their own island',9000);
 if(P1){/* leaving the group, logging out */
-await c.evaluate('openFriends()');await zz(300);await c.screenshot({path:'shots/co9-list.png'});await tap(c,'Leave this group');await tap(c,'Tap again');await until(c,'!GRP.code&&!CO.room','Cleo leaves the group');await until(p,'CO.peers.size===1','the others notice');
+await c.evaluate('openFriends()');await zz(300);await c.screenshot({path:'shots/co9-list.png'});await tap(c,'Leave this group');await c.evaluate('refresh()');await tap(c,'Tap again');await until(c,'!GRP.code&&!CO.room','Cleo leaves the group');await until(p,'CO.peers.size===1','the others notice');
 await c.reload();await zz(1500);ok(await c.evaluate('GRP.code')===null,'and stays out after a restart');
 await d.reload();await until(d,`GRP.code===${JSON.stringify(code.replace('-',''))}`,'Dian is still in the group after a restart');
 const e=await dev('Dian');await login(e,mails[3]);await until(e,`GRP.code===${JSON.stringify(code.replace('-',''))}`,'the group follows the account to another device');
 await p.evaluate('CO.open=false');await d.evaluate("startGame()");await until(d,"[...CO.peers.values()].some(o=>o.nm==='Ben'&&!o.open)",'a closed island is shown as closed');}
-}catch(x){ok(false,'stopped: '+x.message.slice(0,500));}
+}catch(x){ok(false,'stopped: '+x.message.slice(0,900));for(const q of b.contexts().flatMap(c=>c.pages()))console.log('     '+q.nm,await q.evaluate("[scene,paused,document.querySelector('#modal').innerText.slice(0,160)]").catch(()=>'closed'));}
 console.log([...new Set(errs)].join('\n')||'no page errors');console.log((bad?bad+' FAILED':'ALL OK')+' in '+Math.round((Date.now()-t00)/1000)+' s');await b.close();process.exit(bad?1:0);
