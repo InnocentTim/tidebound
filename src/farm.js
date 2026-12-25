@@ -67,7 +67,7 @@ function bedAct(guest){const x=P.x,y=P.y+4;let best=null,bs=1e9;const s=guest?nu
   if(!best)return null;const {n,p,q,k}=best,X=q.x,Y=q.y-44,A=(l,f)=>({l,x:X,y:Y,f,farm:k,bx:q.x,by:q.y});
   if(k==='plant')return A(`Plant ${ITEMS[s].n}`,()=>plant(n,s));if(k==='none')return A('No seeds',()=>toast(Object.keys(CROPS).some(c=>have('seed_'+c))?'Your seeds are locked. Unlock them in your bag.':'Buy seeds from Mira at the market stall.'));
   if(k==='comp')return A('Compost',()=>{spend('compost',1);p.cp=1;SFX.dig();emit(q.x,q.y,8,['#6b4226','#7cb342'],70,0.5,3,200);save();});if(k==='pick')return A('Harvest',()=>guest?coHelp('h',n):bagStop(p.c)||harvest(n));if(k==='water')return A('Water',()=>guest?coHelp('w',n):water(n));
-  const c=CROPS[p.c];return A(`Ripe in ${clock(c.secs-p.d)}`,()=>toast(`${ITEMS[p.c].n} is growing: ready in ${clock(c.secs-p.d)}.`));}
+  return A(`Ripe in ${clock(cropLeft(p))}`,()=>toast(`${ITEMS[p.c].n} is growing: ready in ${clock(cropLeft(p))}.${inSea(p.c)?'':` It grows at half speed now. Its season: ${seaNames(CROPS[p.c].sea)}.`}`));}
 /* keep Act pressed and walk: the same job goes on along the row */
 let FARMHOLD=null,farmHoldT=0;
 const actHeld=()=>keys.has('e')||keys.has(' ')||Object.values(HELD).includes('act')||!!PAD.actHeld;

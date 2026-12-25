@@ -21,7 +21,8 @@ const houseAt=(x,y)=>{const k=gk(Math.floor(x/T),Math.floor(y/T));return ROOMAT.
 /* the house you are standing in, also in its doorway */
 const inHouse=()=>scene==='island'?houseAt(P.x,P.y):null;
 /* when is a roof out of the way? Always while you build or stand inside, and as you like it otherwise: when you come near (as it comes), never, or always */
-const roofMode=()=>UIP.roof||'near';let ROOFSEE={k:'',t:0};
+/* the inside is a place of its own, so the roof stays on until you go in, unless somebody chose otherwise */
+const roofMode=()=>UIP.roof||'on';let ROOFSEE={k:'',t:0};
 function roofOff(h,me){if(h.rs===5)return true;if(EYE===2)return false;if(ROOFSEE.k===h.sh&&time<ROOFSEE.t)return false;if(me||buildMode)return true;const m=roofMode();if(m==='off')return true;if(m==='on')return false;const x=Math.max(h.x0*T-P.x,0,P.x-(h.x1+1)*T),y=Math.max(h.y0*T-P.y,0,P.y-(h.y1+1)*T);return Math.hypot(x,y)<(h.ro>0.5?T*2.8:T*2.1);}
 let doorV=new Map();
 function houseTick(dt){if(scene!=='island'||!started)return;findHouses();const me=inHouse();for(const h of HOUSES){const t=(buildMode||h===me)&&EYE!==2?1:0,u=roofOff(h,h===me)?1:0;h.a+=clamp(t-h.a,-dt*5,dt*5);h.ro+=clamp(u-h.ro,-dt*5,dt*5);}
@@ -104,7 +105,7 @@ function openRoof(o){findHouses();const h0=HWALL.get(gk(o.x,o.y));if(!h0)return;
     const chips=(t,l,cur,set)=>{opts.appendChild(el('div','sh',t));const g=el('div','chips');l.forEach(([v,n])=>{const q=el('button','chip'+(v===cur?' on':''),n);q.onclick=()=>set(v);g.appendChild(q);});opts.appendChild(g);};
     chips('Shape',ROOFS_.map((r,i)=>[i,r[1]]),h.rs,v=>{roofSet(sh,'rs',v);go();});if(h.rs!==5){chips('Made of',ROOFM.map((r,i)=>[i,r[1]]),h.rm,v=>{roofSet(sh,'rm',v);go();});opts.appendChild(el('div','sh','Colour'));const g=el('div','swatches');ROOFC.forEach((v,i)=>{const q=el('button','sw'+(h.rc===i?' on':''));q.style.background=v;q.setAttribute('aria-label','Roof colour '+(i+1));q.onclick=()=>{roofSet(sh,'rc',i);go();};g.appendChild(q);});opts.appendChild(g);}
     roofRow(opts,chips,go);const r=el('div','actions sticky'),d=el('button','btn big','Done');d.style.flex='1';d.onclick=()=>{SFX.click();closePanel();ROOFSEE={k:sh,t:time+4.5};};r.appendChild(d);b.appendChild(r);},go);};go();}
-function roofRow(b,chips,again){chips('All roofs on the island',[['near','Open when I come near'],['off','Always off'],['on','Open only when I go in']],roofMode(),v=>{UIP.roof=v;saveUI();SFX.click();again();});}
+function roofRow(b,chips,again){chips('All roofs on the island',[['on','Open only when I go in'],['near','Open when I come near'],['off','Always off']],roofMode(),v=>{UIP.roof=v;saveUI();SFX.click();again();});}
 /* floor under the walls: only the side that faces a room */
 function wallFloor(g,x,y){const k=gk(x,y);if(!HWALL.has(k))return false;for(const [i,j] of [[-1,-1],[1,-1],[-1,1],[1,1]]){const n=[[x+i,y],[x,y+j],[x+i,y+j]].find(([a,b])=>ROOMAT.has(gk(a,b))&&gGround.has(gk(a,b)));if(!n)continue;if(!ROOMAT.has(gk(x+i,y))&&!ROOMAT.has(gk(x,y+j))&&!(ROOMAT.has(gk(x+i,y+j))))continue;const o=gGround.get(gk(n[0],n[1]));if(o.t==='pond'||o.t==='soil')continue;
     g.save();g.beginPath();g.rect((x+(i>0?0.5:0))*T,j>0?y*T+22:y*T,T/2,j>0?T-22:22);g.clip();paintGround(g,Object.assign({},o,{x,y}));g.restore();}return true;}

@@ -336,7 +336,7 @@ function drawWorld(){
     if(dn.night>0.02){const L=[{x:P.x,y:P.y-10,r:130}];if(VIN)gardenLights((x,y,g)=>L.push({x,y,r:g[1],a:0.75}));else if(scene==='island'){const h=island.house,f=island.forge;{const m=ISLES[island.type].mount;if(m)L.push({x:m.x*T,y:(m.y-5.4)*T,r:190,a:0.9});}if(island.stove)L.push({x:island.stove.x,y:island.stove.y,r:90,a:0.7});if(h)L.push({x:h.x+h.w/2,y:h.y+h.h*0.6,r:120,a:0.8});L.push({x:island.cave.x,y:island.cave.y,r:120,a:0.6},{x:island.stall.x,y:island.stall.y-20,r:90,a:0.6},{x:f.x+f.w/2,y:f.y+f.h,r:110,a:0.8});gardenLights((x,y,g)=>L.push({x,y,r:g[1],a:0.75}));}
       else for(const p of S.placed){if(FURN[p.t].glow){const r2=furnRect(p);L.push({x:r2.x+r2.w/2,y:r2.y+10,r:150});}}
       lightPass(`rgba(10,18,50,${(scene==='house'||VIN?0.45:0.58)*[1,0.8,0.4][UIP.light]*dn.night})`,L);}
-    drawRain();}
+    drawRain();drawAir();}
   cx.save();worldT();drawAdditive(dn);cx.restore();
   /* the finished picture, enlarged in whole steps */
   deferText=false;cx=MAINCX;cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=false;cx.drawImage(pix,0,0,pix.width*PN,pix.height*PN);cx.setTransform(DPR,0,0,DPR,0,0);cx.imageSmoothingEnabled=true;

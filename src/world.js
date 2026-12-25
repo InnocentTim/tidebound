@@ -47,7 +47,7 @@ function popText(x,y,s,c,big){texts.push({x,y,s,c,t:big?1.2:0.9,T:big?1.2:0.9,bi
 /* ---------- player ---------- */
 const P={x:0,y:0,r:14,hp:100,en:100,shieldT:0,healT:0,fx:1,fy:0,inv:0,cd:{},cryT:0,windT:0,dashV:900,swing:0,dashT:0,dashHit:new Set(),buff:null,lastHitBy:null,walk:0,moving:false,dustT:0};
 const restB=()=>COMFORT_TIERS[S.rested||0];
-const maxHp=()=>100+(CLASSES[S.cls]?CLASSES[S.cls].hp:0)+(S.blessing||0)+ARMORS[S.armor].hp+offHp()+(S.level-1)*5+((P.buff&&P.buff.hp)||0)+restB().hp;
+const maxHp=()=>100+(CLASSES[S.cls]?CLASSES[S.cls].hp:0)+(S.blessing||0)+ARMORS[S.armor].hp+offHp()+(wishOn('grotto')?15:0)+(S.level-1)*5+((P.buff&&P.buff.hp)||0)+restB().hp;
 const dmgMul=()=>(P.cryT>0?1.3:1)*(setOn()?1+SET_BONUS:1)*(1+((P.buff&&P.buff.dmg)||0)+restB().dmg);
 const gearDmg=()=>weaponDmg()+(S.level-1)+(S.sharp||0)+3*(S.reforge||0);
 const maxEn=()=>100+(CLASSES[S.cls]?CLASSES[S.cls].en:0)+gearPerk('en')+(S.level-1)*3+restB().hp;
@@ -80,11 +80,11 @@ function dayInfo(){const h=S.min/60;const night=scene==='dungeon'||flatOn()?0:cl
 function newDay(slept){
   const eve=S.min>=EVENING;S.day++;S.stats.days++;S.min=360;
   if(slept&&eve)growBy(600);if(slept&&S.forgeJob)S.forgeJob.ready=Math.min(S.forgeJob.ready,Date.now());/* a night is long enough for everything already growing or on the anvil */
-  S.rain=Math.random()<0.2;if(S.rain)for(const p of S.plots)if(p.c&&!plotReady(p))p.w=true;
+  S.rain=Math.random()<SEAS[ownSea()].rain;if(S.rain)for(const p of S.plots)if(p.c&&!plotReady(p))p.w=true;
   sprinkleAll(S);for(const k in S.isles)if(S.isles[k]&&S.isles[k].deco)sprinkleAll(S.isles[k]);
-  S.rested=slept?comfortTier(comfort()):0;if(slept){P.buff=null;P.hp=maxHp();P.en=maxEn();}crossFlowers();const tips=slept&&!eve?0:Math.round(Math.min(gBeauty,2500)*0.5*(pk('build',6,0)?1.5:1));if(tips>4){earn(tips);logIt('🌷',`Visitors loved your garden and left ${tips}g in tips.`);setTimeout(()=>toast(`🌷 Visitors left ${tips}g in tips for your garden.`),2600);}save();
+  S.rested=slept?comfortTier(comfort()):0;if(slept){P.buff=null;P.hp=maxHp();P.en=maxEn();}crossFlowers();const tips=slept&&!eve?0:Math.round(Math.min(gBeauty,2500)*0.5*(pk('build',6,0)?1.5:1));if(tips>4){earn(tips);logIt('🌷',`Visitors loved your garden and left ${tips}g in tips.`);setTimeout(()=>toast(`🌷 Visitors left ${tips}g in tips for your garden.`),2600);}festDawn();save();
   if(scene==='dungeon'){logIt('🌅',`Day ${S.day} began while you were in the Grotto.`);return;}
-  showBanner(`DAY ${S.day}`,(S.rain?'🌧️ Rain watered your crops':'☀️ Sunny day')+(S.rested?` · ${COMFORT_TIERS[S.rested].n} rest bonus`:''),'#ffd166');
+  if(dayNews())return;showBanner(`${SEAS[ownSea()].n.toUpperCase()} · DAY ${seaDay()}`,(S.rain?'🌧️ Rain watered your crops':'☀️ Sunny day')+(S.rested?` · ${COMFORT_TIERS[S.rested].n} rest bonus`:''),'#ffd166');
 }
 function doSleep(){SFX.sleep();sleepFade=1.6;const out=scene==='island';setTimeout(()=>{newDay(true);if(!out)goHouse(true);else save();},700);}
 function checkSpells(){for(const id in UNLOCKS){if(S.spells.includes(id))continue;let ok=false;try{ok=UNLOCKS[id].ok();}catch(e){}if(ok){S.spells.push(id);if(!S.spell)S.spell=id;
@@ -336,7 +336,7 @@ function getAct(){const a=getAct1();return actInside(a)?a:null;}
 function getAct1(){
   if(P.hp<=0||dead||buildMode)return null;if(handOn())return{hand:1,l:HAND.er?'Pick up':'Place',f:handAct};
   if(scene==='island'){
-    const guest=HM!==S;if(!guest||coHelpOK()){const b=bedAct(guest);if(b)return b;}
+    const guest=HM!==S;{const f=festAct(guest);if(f)return f;}if(!guest||coHelpOK()){const b=bedAct(guest);if(b)return b;}
     {const b=barnAct(guest),m=b&&b.f===openOrders&&mainAct();if(b&&!(m&&(guideWants(m.k)||m.d<Math.hypot(b.x-P.x,b.y+86-P.y))))return b;}
     const I=island;
     if(P.y>I.pier.y+16&&Math.abs(P.x-I.pier.x)<0.7*T)return{l:'Fish',x:I.pier.x,y:I.pier.y+20,f:()=>{FISHAT=null;startFishing();}};

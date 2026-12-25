@@ -3,6 +3,8 @@
    Works wherever an item shows its icon: chests, bag, item bar, forge, kitchen, market, trades. Holding never moves or uses the item. */
 const ABOUT={
   sunfruit:'A sweet yellow fruit that grows quickly.',aloe:'A thick, juicy leaf that loves the sun.',pepper:'Small, red and very hot.',papaya:'A soft orange fruit. Every plant gives two.',starfruit:'Cut it, and every slice is a star. Every plant gives two.',
+  sorghum:'Tall red grain. The harvest songs are about it.',markusa:'Purple outside, golden and sour inside.',okra:'Green pods that make a thick soup.',batata:'Orange and sweet, grown under the ground.',
+  flyfish:'It jumps out of the waves and glides.',needle:'Long, thin and quick.',dradu:'Green and gold, and very strong.',lobster:'It hides under the pier in summer.',lionfish:'Beautiful, but mind the spines.',octopus:'It pulls back with all its arms.',mula:'The fastest fish around the island.',barra:'All teeth.',
   tomato:'Red, ripe and full of juice.',corn:'Golden ears of corn. Your animals like it ground.',strawberry:'Small and sweet.',melon:'A big, heavy watermelon.',pineapple:'Prickly outside, sweet inside.',pampuna:'The island pumpkin, large and orange.',
   coconut:'Falls from your coconut palms.',banana:'Picked from your banana plants.',orange:'Fresh from a fruit tree.',cherry:'The little red cherry of the island.',lemon:'Yellow and very sour.',blueberry:'Dark berries from the bush.',
   egg:'Laid by your hens.',gegg:'A rare egg from a hen that is very fond of you.',milk:'Fresh milk from your goats.',wool:'Soft wool from your sheep.',jam:'A jar of fruit that keeps forever.',juice:'A bottle of pressed fruit.',cheese:'A wheel of goat cheese.',cloth:'Cloth woven from wool.',
@@ -11,7 +13,7 @@ const ABOUT={
   wood:'Plain wood, the start of almost everything you build.',stone:'Solid grey stone.',fiber:'Tough strands of grass and leaves.',clay:'Soft clay from the beach.',sandb:'Very fine, clean sand.',resin:'Sticky golden sap from pine trees.',acorn:'Grows into a tree when you build one.',hard:'Dense, dark wood from strong trees.',
   coal:'Burns hot. Every bar you smelt needs one.',cuore:'Rock with orange copper in it.',feore:'Rock with grey iron in it.',auore:'Rock with a golden glow.',gem:'A clear blue gem from deep in the rock.',plank:'Wood, sawn straight.',brickb:'Clay, baked hard.',glass:'Sand, melted clear.',cubar:'A bar of pure copper.',febar:'A bar of pure iron.',aubar:'A bar that shines like the sun.',
   sardine:'A small silver fish.',snapper:'A red fish that puts up a fight.',parrot:'As colourful as a parrot.',moon:'Pale and round, like the moon.',storm:'Only comes up when the weather is rough.',grouper:'The oldest fish in these waters.'};
-const fishWhere=k=>{const f=FISH[k];return'Fish at the pier'+(f.day?', by day':f.night?', at night':f.rain?', when it rains':f.legend?', early in the morning. Ask around about it first':'');};
+const fishWhere=k=>{const f=FISH[k];return'Fish at the pier'+(f.sea>=0?`, in ${SEAS[f.sea].n.toLowerCase()}`:f.day?', by day':f.night?', at night':f.rain?', when it rains':f.legend?', early in the morning. Ask around about it first':'');};
 /* a few names, then how many more there are */
 const someOf=(l,n,w)=>l.slice(0,n).join(', ')+(l.length>n?` and ${l.length-n} more${w||''}`:'');
 /* everything one item goes into, read from the recipes themselves */
@@ -27,7 +29,7 @@ function aboutItem(id){const L=[];
   if(id[0]==='#'){const [t,v]=id.slice(1).split('|'),d=DECO[t],r=recOf(t,+v),ready=readyN(t,+v),c=Object.keys(r.m).map(k=>`${ITEMS[k].e} ${r.m[k]} ${ITEMS[k].n}`).concat(r.g?[`💰 ${r.g} gold`]:[]).join(', ');return{piece:[t,+v],n:d.n,k:'Building piece',L:[c?`Made from ${c}${r.n>1?`, for ${r.n} pieces`:''}`:'',ready?`You have ${ready} ready to place`:'',d.b?`🌷 +${d.b} garden beauty`:''].filter(Boolean)};}
   if(id.includes(':')){const [k,g]=id.split(':'),G=GEAR[k],it=G.t[g];const x=gearExtra(k,g);L.push(gearLine(k,it)||'Simple, but it is what you start with');if(x)L.push(...x.split('<br>'));if(it.cls)L.push(`For the ${CLASSES[it.cls].n} path`);L.push(S[G.own].includes(g)?(S[G.eq]===g?'✓ You are wearing this':'✓ Yours'):'Marco makes it at his forge');return{e:ICO[id],n:it.n,k:{weapon:'Weapon',armor:'Armor',off:'Other hand'}[k],L};}
   const it=itemOf(id);if(!it)return null;const sd=it.k==='seed'?id.slice(5):'';
-  if(sd){const c=CROPS[sd];L.push(`Plant it in a garden bed and water it. Ready in ${clock(c.secs)}${c.give>1?`, and gives ${c.give}`:''}.`,`📍 Mira sells it for ${c.seed}g${c.ok()?'':`. ${c.ul}`}`);}
+  if(sd){const c=CROPS[sd];L.push(`Plant it in a garden bed and water it. Ready in ${clock(c.secs)}${c.give>1?`, and gives ${c.give}`:''}.`,`📍 Mira sells it for ${seedPrice(sd)}g${c.ok()?'':`. ${c.ul}`}`,c.sea?`Its season: ${seaNames(c.sea)}. In another season it grows at half speed.`:'Grows all year.');}
   else if(MEALS[id]){const m=MEALS[id];L.push(m.desc,m.buy?`📍 Mira sells it for ${m.buy}g`:`📍 Cook it from ${Object.keys(m.need).map(k=>`${ITEMS[k].e} ${m.need[k]} ${ITEMS[k].n}`).join(', ')}`);}
   else{if(ABOUT[id])L.push(ABOUT[id]);const w=WHERE[id]||(FISH[id]&&fishWhere(id));if(w)L.push('📍 '+(FISH[id]?fishWhere(id):w));L.push(...usesOf(id));}
   if(it.sell)L.push(`💰 Sells for ${sellOf(id)}g`);const a=cnt(id),b=stored(id);L.push(`🎒 ${a} in your bag${b?` · 📦 ${b} in chests`:''}${S.lock[id]?' · 🔒 locked':''}`);

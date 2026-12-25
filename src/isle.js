@@ -141,7 +141,7 @@ function fixIsle(s){fixBoxes(s);const v=s.v||2,v3=v<4;if(!ISLES[s.isle])s.isle='
 /* every island keeps its own buildings, so you can travel back and forth without losing anything */
 function goIsle(type){if(type===S.isle)return;S.isles[S.isle]={st:S.st,deco:S.deco};const q=S.isles[type];delete S.isles[type];S.isle=type;S.st=q?q.st:freshSt(type);S.deco=q?q.deco:starterDeco(type);S.lastDoor=null;setHome(S);if(scene==='island')goIsland();save();}
 /* shows this home on screen: your own, or a friend's while you visit */
-function setHome(h){HM=h;applyLayout(h);gIndex();buildIsland();gCv=null;gUndo=[];for(const id in npcState){npcState[id].nav=null;npcState[id].vis=false;}}
+function setHome(h){HM=h;applyLayout(h);if(h===S)festTable(true);gIndex();buildIsland();gCv=null;gUndo=[];for(const id in npcState){npcState[id].nav=null;npcState[id].vis=false;}}
 /* ---------- picture of an island for the chooser ---------- */
 function isleThumb(c,type,s){const w=c.width=IW*2,h=c.height=IH*2;c.style.width=Math.min(picSize(w,150,1),picSize(w,150))+'px';const g=c.getContext('2d'),f=isleField(type),Y=ISLES[type],P0=Y.pal,im=g.createImageData(w,h),rgb=x=>{const n=parseInt(x.slice(1),16);return[n>>16,(n>>8)&255,n&255];},cs={sea:[26,119,165],sh:[95,195,205],sand:rgb(P0.sand),grass:rgb(P0.grass)};
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const q=sampleF(f,(x+0.5)*20,(y+0.5)*20),k=q<-34?cs.sea:q<0?cs.sh:q<Y.sand?cs.sand:cs.grass;im.data.set([k[0],k[1],k[2],255],(y*w+x)*4);}g.putImageData(im,0,0);

@@ -74,10 +74,10 @@ function openNewPass(){openPanel('Choose a new password',b=>{onForm(b,[['pass','
 function openAccount(){if(!ON.user){openLogin();return;}openPanel('Your account',b=>{row(b,{icon:'👤',title:esc(ON.user.email||''),sub:ON.where(true)});
   onLink(b,['New password',openNewPass],['Log out',onOut]);note(b,'<a href="privacy.html" target="_blank" rel="noopener">What we keep about you</a>');
   b.appendChild(el('div','sh','Danger zone'));const r=el('div','actions'),k=el('button','btn red','Delete my account');k.onclick=async()=>{if(!k.armed){k.armed=true;k.textContent='Tap again: delete my account for good';setTimeout(()=>{k.armed=false;k.textContent='Delete my account';},5000);return;}
-    k.disabled=true;const q=await ON.sb.rpc('delete_account');if(q.error){k.disabled=false;k.textContent=onErr(q.error);return;}
+    k.disabled=true;try{await MKT.forget();}catch(e){k.disabled=false;k.textContent=mktErr(e);return;}const q=await ON.sb.rpc('delete_account');if(q.error){k.disabled=false;k.textContent=onErr(q.error);return;}
     /* the islands on this device stay, as islands without an account */
     const me=ON.user.id;for(const e of PLIST)if(e.uid===me){delete e.uid;e.sync=0;}plStore();await ON.sb.auth.signOut({scope:'local'}).catch(()=>{});ON.off();onDone();toast('Your account is deleted.');};r.appendChild(k);b.appendChild(r);
-  note(b,'This deletes your account and the islands kept in it. What is on this device stays here.');},openAccount);}
+  note(b,'This deletes your account, the islands kept in it and everything you have on the player market. What is on this device stays here.');},openAccount);}
 /* logging out takes the islands off this device once they are safe in the account, so the next person here cannot open them */
 async function onOut(){const me=ON.user.id;if(started)save();try{await Promise.race([clPush(),new Promise(r=>setTimeout(r,6000))]);}catch(q){}
   const safe=PLIST.filter(e=>e.uid===me&&!e.cf&&e.at<=e.sync);noSave=true;ON.cb=null;await ON.sb.auth.signOut({scope:'local'}).catch(()=>{});

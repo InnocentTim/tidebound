@@ -68,7 +68,7 @@ function drawHUD(dn){if(!started){drawStart();drawToast();return;}
   const bar=(y,v,max,a,b2,ic)=>{rrg(cx,37,y-1,barW+1,14.5,4);cx.fillStyle='#1d0e05';cx.fill();const q=clamp(v/max,0,1);if(q>0.01){const g=cx.createLinearGradient(38,0,38+barW,0);g.addColorStop(0,a);g.addColorStop(1,b2);rrg(cx,38,y,Math.max(6,(barW-1)*q),12.5,3);cx.fillStyle=g;cx.fill();rrg(cx,39,y+1,Math.max(4,(barW-1)*q-2),3.4,1.5);cx.fillStyle='rgba(255,255,255,0.38)';cx.fill();}olabel(`${ic} ${Math.max(0,Math.ceil(v-0.001))}/${max}`,38+barW/2,y+10.5,11,'#fff','rgba(0,0,0,0.65)');};
   bar(4.5,P.hp,maxHp(),'#d92f59','#ff6b8b','❤');bar(19.8,Math.floor(P.en),maxEn(),'#1f7fc4','#3fb0dd','⚡');
   circle(18,18,19,'#2a1508');circle(18,18,17.5,'#a9693a');circle(18,16.5,16,'#c98a4c');circle(18,18,15,'#3a1f0d');cx.lineWidth=3.4;cx.strokeStyle='rgba(255,255,255,0.14)';cx.beginPath();cx.arc(18,18,12.6,0,7);cx.stroke();cx.strokeStyle='#ffd166';cx.beginPath();cx.arc(18,18,12.6,-Math.PI/2,-Math.PI/2+Math.PI*2*clamp(S.xp/xpNeed(S.level),0,1));cx.stroke();label(String(S.level),18,23,14,'#fff6d8','center',900);
-  let info;if(scene==='dungeon'&&D){const n=Math.max(0,D.need-D.mobs.filter(m=>m.hp<=0).length);info=`B${D.floor} · ${fmtTime(S.min)}`+(D.boss&&D.boss.alive?'':D.cleared?' · 🌀 way down open':` · 👾 ${n} to go`);}else info=`💰${S.gold} · ${fmtTime(S.min)} ${S.min>=1500&&!S.no2?'🥱':S.rain?'🌧️':dn.isNight?'🌙':'☀️'}${scene==='house'?` · 🏠${comfort()}`:''}`;
+  let info;if(scene==='dungeon'&&D){const n=Math.max(0,D.need-D.mobs.filter(m=>m.hp<=0).length);info=`B${D.floor} · ${fmtTime(S.min)}`+(D.boss&&D.boss.alive?'':D.cleared?' · 🌀 way down open':` · 👾 ${n} to go`);}else info=`💰${S.gold} · ${SEAS[seaNow()].e}${seaDay()} · ${fmtTime(S.min)} ${S.min>=1500&&!S.no2?'🥱':S.rain?'🌧️':dn.isNight?'🌙':'☀️'}${scene==='house'?` · 🏠${comfort()}`:''}`;
   if(P.buff)info+=` · ✨${Math.ceil(P.buff.t)}s`;{cx.font='800 10.5px system-ui';const w=cx.measureText(info).width+18;woodRect(4,40,w,19,'#f6e2b3',5);label(info,13,53.4,10.5,'#4a2c14','left',800);}
   cx.restore();}const chh=hh*hk;
   if(started&&!dead&&!ARR&&!INTRO)drawTracker(HUDR.y+chh+4,HUDR.x+2);
@@ -102,9 +102,9 @@ function drawStart(){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'
 
 /* ---------- input ---------- */
 const keys=new Set(),joy={id:null,ox:0,oy:0,dx:0,dy:0};
-function startGame(){if(started)return;started=true;hbPush();helloHide();onFirstTap();audio();SFX.click();goIsland(homePoint());giveBoard();
+function startGame(){if(started)return;started=true;hbPush();helloHide();onFirstTap();audio();SFX.click();goIsland(homePoint());giveBoard();festTable();
   if(S.migrated){delete S.migrated;setTimeout(()=>toast('The Grotto Warden still remembers your old fights...'),1500);}
-  buildPlayerSprites();if(!S.cls||S.made===0)setTimeout(()=>openCharacter(true),400);else if(S.newIsles)setTimeout(openNewIsles,500);else if(S.whats||S.news13||S.new14||S.new15||S.new16||S.new17||S.new18||S.new19||S.new20||S.new21||S.new26||S.new25||S.new24||S.new23||S.new22)setTimeout(openWhats,500);else if(!S.stats.planted&&!S.trk)setTimeout(()=>scene==='island'&&toast('Your farm is the fenced field. Tap Act there to plant. The board by the market has orders.'),600);updateTopbar();}
+  buildPlayerSprites();if(!S.cls||S.made===0)setTimeout(()=>openCharacter(true),400);else if(S.newIsles)setTimeout(openNewIsles,500);else if(S.whats||S.news13||S.new14||S.new15||S.new16||S.new17||S.new18||S.new19||S.new20||S.new21||S.new27||S.new26||S.new25||S.new24||S.new23||S.new22)setTimeout(openWhats,500);else if(!S.stats.planted&&!S.trk)setTimeout(()=>scene==='island'&&toast('Your farm is the fenced field. Tap Act there to plant. The board by the market has orders.'),600);updateTopbar();}
 function endEye(){EYE=0;updateTopbar();}
 function press(id){audio();if(EYE){endEye();return;}if(!started){helloGo();return;}if(paused||dead)return;
   if(id==='act'){const a=getAct();if(a){a.f();if(a.hand)return;if(a.farm)farmHoldStart(a.farm);else if(TOOLHOLD)toolTick.on=true;}else if(UIP.merge)openEat();}else if(id==='eat')openEat();else if(id==='seed')openSeedPicker();else if(id==='swap')swapSet();else if(id==='ilook')lookOut();else if(id==='build')startGarden();else if(id.startsWith('h:'))handBtn(id.slice(2));else if(id[0]==='i')useIsk(id);else useSkill(id);}
@@ -163,7 +163,7 @@ function row(body,o){const r=el('div','row'+(o.dim?' dim':''));r.appendChild(el(
     /* a grey button says why it is grey */if(typeof b.off==='string'&&b.off){const w=el('div','bw');w.appendChild(bt);w.appendChild(el('small','',b.off));r.appendChild(w);}else r.appendChild(bt);}body.appendChild(r);return r;}
 function note(body,html,cls){body.appendChild(el('div','note'+(cls?' '+cls:''),html));}
 function tabs(body,list,cur,go){const t=el('div','tabs');for(const [id,l] of list){const b=el('button','tab'+(id===cur?' on':''),l);b.onclick=()=>{SFX.click();go(id);};t.appendChild(b);}body.appendChild(t);}
-function goldLine(){const t=$('#modal .ph'),x=t&&t.querySelector('.px');if(x)t.insertBefore(el('b','hg',`💰 ${S.gold}g`),x);}
+function goldLine(){const t=$('#modal .ph'),x=t&&[...t.querySelectorAll('.px')].pop();if(x)t.insertBefore(el('b','hg',`💰 ${S.gold}g`),x);}
 
 function miraLine(){
   if(!S.met){S.met=true;save();return "Bon día, "+esc(myName())+"! I'm Mira. Seeds, furniture, land... if you've got the gold, I've got the goods. Plant, water once, harvest when it's ready, and ship your harvest in the bin by my stall!";}
@@ -186,8 +186,7 @@ function openShop(tab){
     note(b,sayBox('mira',`<b>Mira</b><br>${saidLine||(saidLine=miraLine())}`));goldLine(b);
     tabs(b,[['seeds','🌱 Goods'],['pets','🐔 Animals'],['trade','🔁 Trade'],['furn','🛋️ Furniture'],['land','🏡 Land'],['sell','💱 Sell']],tab,t=>openShop(t));
     if(tab==='pets')petShop(b);
-    if(tab==='seeds')for(const id in CROPS){const c=CROPS[id],ok=c.ok();row(b,{icon:ICO['seed_'+id],title:`${ITEMS[id].n} seeds`,sub:ok?`${c.seed}g · ready in ${clock(c.secs)} · one harvest${c.give?` of ${c.give} or more`:''} · sells ${sellOf(id)}g · you have ${have('seed_'+id)}`:`🔒 ${c.ul}`,dim:!ok,
-      btns:ok?[{l:'x1',off:short({},c.seed),f:()=>{S.gold-=c.seed;add('seed_'+id,1);SFX.buy();save();refresh();}},{l:'x5',off:short({},c.seed*5),f:()=>{S.gold-=c.seed*5;add('seed_'+id,5);SFX.buy();save();refresh();}}]:[]});}
+    if(tab==='seeds')seedShop(b);
     if(tab==='seeds'){const m=MEALS.coffee;row(b,{icon:m.e,title:`${m.n}${cnt('coffee')?` (have ${cnt('coffee')})`:''}`,sub:`${m.buy}g · ${m.desc}`,btns:[{l:'Buy',off:short({},m.buy,'coffee'),f:()=>{S.gold-=m.buy;add('coffee',1);SFX.buy();save();refresh();}}]});}
     if(tab==='trade')tradeTab(b);
     if(tab==='furn'){for(const id in FURN){const f=FURN[id];if(!f.price||f.deco)continue;row(b,{furn:id,title:f.n,sub:`${f.price}g · +${f.c} comfort · ${f.w}x${f.h}${f.rug?' rug':''} · own ${(S.furn[id]||0)+S.placed.filter(p=>p.t===id).length}`,btns:[{l:'Buy',off:short({},f.price),f:()=>{S.gold-=f.price;S.furn[id]=(S.furn[id]||0)+1;SFX.buy();save();refresh();}}]});}
@@ -196,7 +195,7 @@ function openShop(tab){
       row(b,{icon:'🌱',title:`Garden beds: ${S.plots.length} of ${bedMax()}`,sub:'Beds stand loose: put them anywhere, move them with the crop in them, or leave them out. Every farming level allows 6 more.',btns:scene==='island'&&HM===S?[{l:'🔨 Place',f:()=>{closePanel();startGarden(true);gCat='farm';renderGarden();}}]:[]});
       for(const [k,g] of [[3,125],[9,350]])row(b,{icon:'🟫',title:`${k} garden beds`,sub:`You have ${S.bulbs.soil0||0} ready to place${costText({},g)}`,btns:[{l:'Buy',off:short({},g),f:()=>{pay({},g);S.bulbs.soil0=(S.bulbs.soil0||0)+k;SFX.buy();save();refresh();}}]});
       const up=ROOMUP[(S.house||0)+1];row(b,{icon:'🏠',title:up?up.n:'Mansion',sub:up?`The cottage inside becomes ${ROOMS[(S.house||0)+1].join(' by ')} tiles, now ${ROOMS[S.house||0].join(' by ')}${costText(up.c,up.g)}`:'✅ The biggest there is: 24 by 13 tiles',btns:up?[{l:'Build',off:short(up.c,up.g),f:()=>{pay(up.c,up.g);S.house=(S.house||0)+1;SFX.win();showBanner(up.n.toUpperCase(),'More room to decorate','#ffd166');checkQuests();save();refresh();}}]:[]});}
-    if(tab==='sell'){const old=sellable();b.appendChild(el('div','sh','Old gear'));
+    if(tab==='sell'){mktHint(b);const old=sellable();b.appendChild(el('div','sh','Old gear'));
       if(!old.length)note(b,'Nothing to sell here. What you wear, and your free starter gear, stay with you.');
       for(const [k,id] of old){const it=GEAR[k].t[id],o=it.cls&&it.cls!==S.cls;row(b,{icon:gearIcon(k,it),title:it.n,sub:gearLine(k,it)+(o?`<br>For the ${CLASSES[it.cls].n} path`:''),btns:[{l:`Sell ${gearValue(k,id)}g`,f:()=>{if(sellGear(k,id)){SFX.coin();save();refresh();}}}]});}
       const back=(S.sold||[]).filter(([k,id])=>!S[GEAR[k].own].includes(id));if(back.length){b.appendChild(el('div','sh','Changed your mind?'));for(const [k,id] of back)row(b,{icon:gearIcon(k,GEAR[k].t[id]),title:GEAR[k].t[id].n,sub:'Mira still has it, for the same price.',btns:[{l:`Buy ${gearValue(k,id)}g`,off:short({},gearValue(k,id)),f:()=>{if(buyBack(k,id)){SFX.buy();save();refresh();}}}]});}
@@ -207,7 +206,7 @@ function openShop(tab){
 /* what stays with you: remembered per crop, so cooks and gift givers set it once */
 const keepOf=id=>S.lock[id]?cnt(id):clamp((S.keep||{})[id]||0,0,cnt(id));
 function setKeep(id,n){S.keep=S.keep||{};n=clamp(n,0,cnt(id));if(n)S.keep[id]=n;else delete S.keep[id];SFX.click();save();refresh();}
-function openShip(){openPanel('Shipping Bin',b=>{let total=0,n=0,any=0;for(const id in S.inv){const it=ITEMS[id];if(!it||(it.k!=='crop'&&it.k!=='fish'))continue;any++;const g=sellOf(id),h=S.inv[id];if(S.lock[id]){row(b,{icon:it.e,title:`${it.n} ×${h}`,sub:'🔒 Locked, stays with you',dim:true});continue;}const k=keepOf(id),q=h-k,gs=sellSum(id,q);total+=gs;n+=q;
+function openShip(){openPanel('Shipping Bin',b=>{mktHint(b);let total=0,n=0,any=0;for(const id in S.inv){const it=ITEMS[id];if(!it||(it.k!=='crop'&&it.k!=='fish'))continue;any++;const g=sellOf(id),h=S.inv[id];if(S.lock[id]){row(b,{icon:it.e,title:`${it.n} ×${h}`,sub:'🔒 Locked, stays with you',dim:true});continue;}const k=keepOf(id),q=h-k,gs=sellSum(id,q);total+=gs;n+=q;
     const r=row(b,{icon:it.e,title:`${it.n} ×${h}`,sub:`${g}g for the next${mktFull(id)?' <span class="noc">↘ plenty here</span>':''} · ${q?`ship ${q} for <b>${gs}g</b>`:'all stay with you'}`,dim:!q}),c=el('div','keep'),B=(l,a,f,off)=>{const t=el('button','btn sm ghost',l);t.setAttribute('aria-label',a);t.disabled=off;t.onclick=f;c.appendChild(t);};B('−',`Keep less ${it.n}`,()=>setKeep(id,k-1),!k);c.appendChild(el('b','',`Keep ${k}`));B('+',`Keep more ${it.n}`,()=>setKeep(id,k+1),k>=h);const t=el('button','btn sm ghost',k>=h?'None':'All');t.setAttribute('aria-label',`Keep ${k>=h?'none':'all'} ${it.n}`);t.onclick=()=>setKeep(id,k>=h?0:h);c.appendChild(t);r.appendChild(c);}
   if(any)note(b,'The island market pays the least, and less with every piece of the same kind. It recovers with time. Orders on the board pay much more.');if(!any)note(b,'Nothing to ship yet. Harvest crops from your farm first.');else{const r=el('div','actions sticky'),bt=el('button','btn big',n?`Ship ${n} for ${total}g`:'Everything stays with you');bt.disabled=!n;bt.onclick=()=>{shipAll();closePanel();};r.appendChild(bt);b.appendChild(r);}},openShip);}
 /* one pot, or a few of the same in a row */
@@ -318,12 +317,12 @@ function openBag(){openPanel('Bag',b=>{
 },openBag);}
 let jTab=store.get('tb_jtab','quests'),sTab=store.get('tb_stab','screen');
 function openJournal(){openPanel('Journal',b=>{
-  tabs(b,[['quests','📜 Quests'],['people','❤️ Islanders'],['mats','🪸 Materials'],['boss','👹 Bosses'],['diary','📖 Diary']],jTab,t=>{jTab=t;store.set('tb_jtab',t);openJournal();});
+  tabs(b,[['quests','📜 Quests'],['people','❤️ Islanders'],['mats','🪸 Materials'],['boss','👹 Bosses'],['year','📅 Year'],['diary','📖 Diary']],jTab,t=>{jTab=t;store.set('tb_jtab',t);openJournal();});
   if(jTab==='quests'){
-  b.appendChild(el('div','sh','Right now'));{const r=readyPlots(),t=thirstyPlots(),g=S.plots.map((p,i)=>[p,i]).filter(([p])=>p.c&&p.w&&!plotReady(p)).sort((x,y)=>(CROPS[x[0].c].secs-x[0].d)-(CROPS[y[0].c].secs-y[0].d));
+  b.appendChild(el('div','sh','Right now'));{const r=readyPlots(),t=thirstyPlots(),g=S.plots.map((p,i)=>[p,i]).filter(([p])=>p.c&&p.w&&!plotReady(p)).sort((x,y)=>(cropLeft(x[0]))-(cropLeft(y[0])));
     if(r.length)row(b,{icon:'🌱',title:'Ready to harvest',sub:cropNames(r)}).classList.add('hot');
     if(t.length)row(b,{icon:'💧',title:'Waiting for water',sub:cropNames(t)});
-    if(g.length)row(b,{icon:ITEMS[g[0][0].c].e,title:`Growing: ${g.length} crop${g.length>1?'s':''}`,sub:`Next is ${ITEMS[g[0][0].c].n} in <b data-left="${g[0][1]}">${clock(CROPS[g[0][0].c].secs-g[0][0].d)}</b>`});
+    if(g.length)row(b,{icon:ITEMS[g[0][0].c].e,title:`Growing: ${g.length} crop${g.length>1?'s':''}`,sub:`Next is ${ITEMS[g[0][0].c].n} in <b data-left="${g[0][1]}">${clock(cropLeft(g[0][0]))}</b>`});
     const j=S.forgeJob;if(j){const it=GEAR[j.kind].t[j.id],ok=jobReady();const q=row(b,{icon:'🔨',title:it.n,sub:ok?'Finished. Marco sent it over.':`On the anvil: <b data-left="job">${clock(jobLeft())}</b> to go`,btns:ok?[{l:'Collect',f:()=>{forgeCollect();refresh();}}]:[]});if(ok)q.classList.add('hot');}
     barnJournal(b);if(!r.length&&!t.length&&!g.length&&!j)note(b,'Nothing growing and nothing on the anvil. Plant some seeds or order gear, and this page keeps track of it.');}
   b.appendChild(el('div','sh',`Quests (${S.quests.length}/${QUESTS.length} done)`));if(S.quests.length>=QUESTS.length)note(b,'🏆 Every quest complete. You truly bound the tide.');
@@ -342,6 +341,7 @@ function openJournal(){openPanel('Journal',b=>{
   {const l=Object.keys(MOBN).filter(k=>knows(k,1)||knows(k,2)||(S.mem[k]&&S.mem[k].attempts));b.appendChild(el('div','sh','Weak spots'));if(!l.length)note(b,'Hit monsters with different elements. What they fear and what they shrug off is written down here. The monsters before a boss share its weakness.');
     if(l.length){const g=el('div','weak');for(const k of l)g.appendChild(el('div','',`<b>${MOBN[k]}</b><span>▲ ${knows(k,1)?elTag(WEAK[k][0]):'?'}</span><span>▼ ${knows(k,2)?elTag(WEAK[k][1]):'?'}</span>`));b.appendChild(g);note(b,`▲ takes ${Math.round((EL_UP-1)*100)}% more damage, ▼ takes ${Math.round((1-EL_DOWN)*100)}% less. Every weapon keeps its own element.`);reactList(b);note(b,FIGHTTIPS);for(const k in OPENINGS)if(S.mem[k].attempts)note(b,`💡 <b>${MOBN[k]}:</b> ${knowsR(k)?`<b>${reactTag(WEAKR[k])}</b> (${reactHow(WEAKR[k])}) cracks its guard. `:''}${OPENINGS[k]}`);if(S.maxFloor>=20)note(b,'From B20 down every boss has something new: '+Object.values(TWISTS).map(t=>`${t.e} ${t.n}`).join(', ')+'.');}}
   }
+  if(jTab==='year')yearTab(b);
   if(jTab==='diary'){
   if(S.log.length){b.appendChild(el('div','diary',S.log.slice(0,14).map(l=>`<div><span>${l.e}</span><p>${l.s}<small>Day ${l.d}, ${fmtTime(l.m)}</small></p></div>`).join('')));}
   b.appendChild(el('div','sh','Stats'));const st=S.stats;note(b,`📅 Day ${S.day} · 🌱 ${st.planted} planted · 📦 ${st.shipped} shipped · 🍲 ${st.cooked} cooked<br>⚔️ ${st.kills} defeated · 💀 ${st.deaths} deaths · 🕳️ deepest B${S.maxFloor} · 💰 ${st.earned}g earned total<br>🏠 ${comfort()} comfort (${COMFORT_TIERS[comfortTier(comfort())].n}) · 🌷 ${gBeauty} garden beauty (${GLEVELS[gLevel()].n})`);
@@ -358,6 +358,7 @@ function openSettings(t){if(typeof t==='string')sTab=t;openPanel('Settings',b=>{
   pickRow('👆','Start in full screen','Your first tap on the game also hides the bars.',[[1,'Yes'],[0,'No']],UIP.full===0?0:1,v=>UIP.full=v);
   pickRow('🔆','Light','How dark the Grotto and the night get. Sunlight is for playing outdoors.',LIGHTS.map((l,i)=>[i,l.n]),UIP.light,v=>UIP.light=v);
   pickRow('🎨','Colours','Vivid makes everything deeper and brighter. Soft is how it looked before.',[[1,'Vivid'],[0,'Soft']],vivid(),v=>UIP.vivid=v);
+  pickRow('🌸','Petals, leaves and snow','What the wind carries past in spring, autumn and winter.',[[1,'Show'],[0,'Hide']],UIP.air===0?0:1,v=>UIP.air=v);
   pickRow('🔭','View','The mouse wheel, or + and - on a keyboard, does the same. Whole steps, so every pixel stays sharp.',[[-1,'Far'],[0,'Normal'],[1,'Near']],(l=>playSize()<homeSize()?-1:playSize()>homeSize()?1:0)(),v=>UIP.zm=v);
   pickRow('❤️','Status bar','',[[0.85,'Small'],[1,'Normal'],[1.25,'Large']],UIP.hud,v=>UIP.hud=v);
   pickRow('🕹️','Buttons','See-through buttons hide less of the fight.',[[1,'Solid'],[0.7,'See-through'],[0.45,'Faint']],UIP.see,v=>UIP.see=v);
@@ -369,7 +370,7 @@ function openSettings(t){if(typeof t==='string')sTab=t;openPanel('Settings',b=>{
   pickRow('✅','Building','First look, then build: green builds it, red cancels.',[[1,'Ask before building'],[0,'Build at once']],UIP.two===0?0:1,v=>{UIP.two=v;pendDrop();});
   pickRow('🗺️','View while building','The floor plan shows every wall as one tile, from straight above. F switches it on a keyboard.',[[null,'By itself for houses'],[true,'Always floor plan'],[false,'Always normal']],UIP.flat===undefined?null:UIP.flat,v=>UIP.flat=v);
   pickRow('▦','Grid while building','Clear also counts the tiles of your house from both sides and marks the middle.',[[2,'Clear'],[1,'Soft'],[0,'Off']],gridMode(),v=>UIP.grid=v);
-  pickRow('🏠','Roofs of your buildings','You can also give every house its own roof: hold a wall, then tap Roof.',[['near','Open when I come near'],['off','Always off'],['on','Open only when I go in']],roofMode(),v=>UIP.roof=v);
+  pickRow('🏠','Roofs of your buildings','You can also give every house its own roof: hold a wall, then tap Roof.',[['on','Open only when I go in'],['near','Open when I come near'],['off','Always off']],roofMode(),v=>UIP.roof=v);
   pickRow('😴','2am','Asleep on the spot costs some gold and energy, as in Stardew Valley. Or the night simply goes on until sunrise.',[[0,'Fall asleep'],[1,'Stay up']],S.no2?1:0,v=>{if(v)S.no2=1;else{delete S.no2;S.min=Math.min(S.min,1500);}save();});
   pickRow('🤏','Act and Eat','One button opens your meals whenever there is nothing to do nearby.',[[0,'Two buttons'],[1,'One button']],UIP.merge?1:0,v=>UIP.merge=v);
   pickRow('🎒','Item bar','Seeds and meals at the bottom of the screen, one tap away.',[[1,'Show'],[0,'Hide']],UIP.bar===0?0:1,v=>UIP.bar=v);
@@ -417,7 +418,7 @@ const topW=()=>{const t=$('#topbar');return t?t.offsetWidth+12:200;};
 function updateTopbar(){const t=$('#topbar');if(!t)return;t.innerHTML='';if(!started||buildMode||ARR||EYE||INTRO)return;const add2=(ic,f,n,l)=>{const b=el('button','tb',ic);b.setAttribute('aria-label',l);b.onclick=e=>{e.stopPropagation();audio();SFX.click();f();};if(n)b.appendChild(el('span','badge',String(n)));t.appendChild(b);};
   if(scene==='house')add2('🛋️',startBuild,0,'Decorate');if(showFull())add2('⛶',tryFull,0,'Full screen');add2('🎒',openBag,bagFull()?'!':0,'Bag');add2('☰',openMenu,Math.max(0,badgeN),'Menu');}
 function openMenu(){openPanel('Menu',b=>{const g=el('div','tiles'),T=(e,l,f,n)=>{const q=el('button','tile',`<span>${e}</span>${l}`);if(n>0||n==='!')q.appendChild(el('i','badge',String(n)));q.onclick=()=>{SFX.click();f();};g.appendChild(q);return q;};
-    T('📖','Skills',openSpellbook);T('📜','Journal',openJournal,badgeN);T('🌴','Island life',openLife,openPerks());T('🐚','Collection',openMuseum);T('👥','Friends',openFriends,CO.peers.size);T('🧒🏽','Kids',openKids,kidRoom()>kids().length&&!kids().length&&HM===S?1:0);T('👤','You',()=>openCharacter(false));T('🏝️','Characters',toChars);T('📋','Shopping list',openShopList,shopOK()?'!':0);
+    T('📖','Skills',openSpellbook);T('📜','Journal',openJournal,badgeN);T('🌴','Island life',openLife,openPerks());T('🐚','Collection',openMuseum);T('👥','Friends',openFriends,CO.peers.size);if(MKT&&scene!=='dungeon')T('🤝','Player market',openMarket,MKT.news);T('🧒🏽','Kids',openKids,kidRoom()>kids().length&&!kids().length&&HM===S?1:0);T('👤','You',()=>openCharacter(false));T('🏝️','Characters',toChars);T('📋','Shopping list',openShopList,shopOK()?'!':0);
     T('⛶',inFull()?'Leave full screen':'Full screen',()=>{const on=inFull();if(!on)closePanel();tryFull();if(on)refresh();});T(['🌙','🔆','☀️'][UIP.light],`Light: ${LT().n}`,()=>{UIP.light=(UIP.light+1)%3;saveUI();refresh();});T('🎛️','Move buttons',startArrange);T('🎮','Controller',openPad);if(ON&&ON.canInst())T('📲','Install app',ON.inst);T('⚙️','Settings',openSettings);b.appendChild(g);
     if(scene==='dungeon')note(b,'Playing in the sun? Set the light to <b>Sunlight</b>.');},openMenu);}
 const GAME_LINK=ON?location.origin+location.pathname:'https://claude.ai/artifact/XJTrMLMG6Mf5s9vuAoHdaZ';

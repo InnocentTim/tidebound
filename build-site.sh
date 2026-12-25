@@ -3,10 +3,13 @@
 # For a local Supabase: SB_URL=http://127.0.0.1:54321 SB_KEY=<publishable key> sh build-site.sh
 set -e
 cd "$(dirname "$0")"
+# both or neither, so that a local key never ends up on the real site
+[ -n "$SB_URL" ] || unset SB_KEY
 url=${SB_URL:-https://pkfeqekujvqiyfqqzado.supabase.co}
 # the publishable key is meant to be public: what a player may do is decided in the database
 key=${SB_KEY:-sb_publishable_ajdm9MgvnA0zd2-Kk7Ue2Q_AyHDN9HR}
 sh src/build.sh
+python3 tools/items.py worker/items.js
 rm -rf public && mkdir public
 cp tools/supabase-2.121.0.js tools/privacy.html tools/manifest.webmanifest public/
 python3 tools/icon/make_icon.py public

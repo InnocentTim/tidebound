@@ -17,12 +17,12 @@ const MARKET_OFF={teo:-30,marco:30,kiki:0,nana:58};
 const NPCLOOK={teo:{body:'m',skin:'#c68642',hair:'short',hairC:'#6b4a35',eye:'#2b1d0e',outfit:'overalls',shirt:'#f0c348',pants:'#3f7fae',hat:'beanie',hatC:'#2f5f8f',extra:'beard'},marco:{body:'m',skin:'#8d5524',hair:'short',hairC:'#3a2430',eye:'#2b1d0e',outfit:'vest',shirt:'#6b4326',pants:'#4a4f7a',hat:'bandana',hatC:'#d64533',extra:'stache'},kiki:{body:'n',skin:'#d9a066',hair:'braids',hairC:'#6b3a20',eye:'#2b1d0e',outfit:'shirt',shirt:'#ffdf3d',pants:'#2f9fe0',hat:'cap',hatC:'#f15bb5',extra:'freckles'},nana:{body:'f',skin:'#7a4a24',hair:'bun',hairC:'#e4e0ee',eye:'#2b1d0e',outfit:'dress',shirt:'#9b5de5',pants:'#ffd166',hat:'none',hatC:'#9b5de5',extra:'glasses'},mira:{body:'f',skin:'#8d5524',hair:'long',hairC:'#4a2430',eye:'#2b1d0e',outfit:'dress',shirt:'#1fa39a',pants:'#ffe08a',hat:'flowers',hatC:'#ff6fa5',extra:'earring'}};
 const NPC_SPR={};function npcSprites(id){return NPC_SPR[id]||(NPC_SPR[id]=heroSprites(NPCLOOK[id],null,id==='kiki'));}
 const npcState={};for(const id in NPCS)npcState[id]={x:NPC_SPOTS[NPCS[id].sched[0][1]].x,y:NPC_SPOTS[NPCS[id].sched[0][1]].y,vis:true,walk:0,face:1,moving:false};
-function npcTarget(id){const h=S.min/60,sc=NPCS[id].sched;let spot=sc[0][1];for(const [t,s] of sc)if(h>=t)spot=s;if(h<sc[0][0])spot='home';if(spot==='home')return null;const p=NPC_SPOTS[spot];return{x:p.x+(spot==='market'?MARKET_OFF[id]:0),y:p.y};}
-function updateNPCs(dt){for(const id in NPCS){const st=npcState[id],tg=npcTarget(id);if(!tg){st.vis=false;continue;}if(!st.vis){st.vis=true;st.x=tg.x;st.y=tg.y;}
+function npcTarget(id){const h=S.min/60,sc=NPCS[id].sched;{const f=festStand(id,h);if(f)return f;}let spot=sc[0][1];for(const [t,s] of sc)if(h>=t)spot=s;if(h<sc[0][0])spot='home';if(spot==='home')return null;const p=NPC_SPOTS[spot];return{x:p.x+(spot==='market'?MARKET_OFF[id]:0),y:p.y};}
+function updateNPCs(dt){huntTick(dt);for(const id in NPCS){const st=npcState[id],tg=npcTarget(id);if(!tg){st.vis=false;continue;}if(!st.vis){st.vis=true;st.x=tg.x;st.y=tg.y;}
   const d=Math.hypot(tg.x-st.x,tg.y-st.y);st.moving=d>4;if(st.moving){const sp=Math.min(d,60*dt);const ox=st.x,oy=st.y;walkNPC(st,tg,sp);st.walk+=sp;if(Math.hypot(st.x-ox,st.y-oy)>0.05){st.fx=st.x-ox;st.fy=st.y-oy;}}
   else{st.face=P.x<st.x?-1:1;const near=dist(P,st)<120;st.fx=near?P.x-st.x:0;st.fy=near?P.y-st.y:1;}}}
 const frPts=id=>S.fr[id]||0,hearts=id=>Math.min(10,Math.floor(frPts(id)/100));
-function addFr(id,n){const before=hearts(id);S.fr[id]=clamp(frPts(id)+n,0,1000);const after=hearts(id);if(after>before){showBanner(`${NPCS[id].n} ❤ ${after}`,'Your friendship grew!','#ff8fab');SFX.level();}checkRewards();}
+function addFr(id,n){if(n>0&&wishOn('love'))n=Math.round(n*1.25);const before=hearts(id);S.fr[id]=clamp(frPts(id)+n,0,1000);const after=hearts(id);if(after>before){showBanner(`${NPCS[id].n} ❤ ${after}`,'Your friendship grew!','#ff8fab');SFX.level();}checkRewards();}
 const REWARDS={
   teo:[{h:0,t:'Fishing rod',f:()=>{S.rod=true;}},{h:2,t:'Tasty bait: fish bite faster',f:()=>{S.bait=true;}},{h:4,t:'Aquarium (furniture)',f:()=>{S.furn.aquarium=(S.furn.aquarium||0)+1;}},{h:6,t:'Golden Rod: bigger catch bar',f:()=>{S.goldrod=true;}},{h:8,t:'Secret: the Old Grouper bites at dawn',f:()=>{S.grouper=true;}}],
   marco:[{h:2,t:'Blade sharpening: +2 damage forever',f:()=>{S.sharp=(S.sharp||0)+2;}},{h:4,t:'Friend price: 25% off forge gold costs',f:()=>{S.discount=true;}},{h:6,t:'Master sharpening: +4 more damage',f:()=>{S.sharp=(S.sharp||0)+4;}},{h:8,t:'Marco\'s spare rank 2 weapon, made for your class',f:()=>{if(!S.weapons.includes('reef'))grantRank(S,2);else add('scale',1);}}],
@@ -33,7 +33,7 @@ function learnSpell(id){if(!S.spells.includes(id))S.spells.push(id);if(!S.spell)
 function checkRewards(){for(const id in REWARDS)for(const r of REWARDS[id]){const k=id+r.h;if(S.rew[k])continue;if(hearts(id)>=r.h&&(r.h>0||S.talked[id])){S.rew[k]=1;r.f();setTimeout(()=>toast(`🎁 ${NPCS[id].n}: ${r.t}`),700);SFX.chest();save();}}}
 
 /* ---------- dialogue (characters remember you) ---------- */
-function npcLine(id){const w=S.mem.warden,sp=S.mem.serpent,h=hearts(id),st=S.stats,L=[];
+function npcLine(id){const w=S.mem.warden,sp=S.mem.serpent,h=hearts(id),st=S.stats,L=[];if(S.talked[id]||S.rew.teo0||id!=='teo'){const q=seaLine(id);if(q)return q;}
   const lastBoss=sp.attempts&&sp.lastDeath?'serpent':w.attempts&&w.lastDeath?'warden':null;
   if(id==='teo'){
     if(!S.talked[id]&&!S.rew.teo0)return "New farmer, eh? Name's Teo. Here, take my old rod. The pier is down by the water. Hold to reel, let go to let the fish run!";
@@ -100,13 +100,15 @@ function openLore(){openPanel('Nana\'s stories',b=>{
 
 /* ---------- fishing ---------- */
 const FISH={sardine:{n:'Sardine',e:'🐟',sell:25,diff:0.25,w:30},snapper:{n:'Red Snapper',e:'🐠',sell:60,diff:0.45,w:22},parrot:{n:'Parrotfish',e:'🐡',sell:85,diff:0.55,w:14,day:1},
+  flyfish:{n:'Flying Fish',e:'🐟',sell:70,diff:0.45,w:18,sea:0},needle:{n:'Needlefish',e:'🐟',sell:115,diff:0.62,w:12,sea:0},dradu:{n:'Mahi-mahi',e:'🐠',sell:120,diff:0.62,w:13,sea:1},lobster:{n:'Spiny Lobster',e:'🦞',sell:75,diff:0.4,w:15,sea:1},
+  lionfish:{n:'Lionfish',e:'🐡',sell:80,diff:0.5,w:16,sea:2},octopus:{n:'Octopus',e:'🐙',sell:125,diff:0.65,w:12,sea:2},mula:{n:'Wahoo',e:'🐟',sell:130,diff:0.67,w:12,sea:3},barra:{n:'Barracuda',e:'🐟',sell:72,diff:0.48,w:16,sea:3},
   moon:{n:'Moonfish',e:'🌕',sell:150,diff:0.7,w:12,night:1},storm:{n:'Stormfish',e:'🌩️',sell:180,diff:0.75,w:12,rain:1},grouper:{n:'Old Grouper',e:'👑',sell:700,diff:0.93,w:4,legend:1}};
 for(const k in FISH){FISH[k].e=ICO[k]||FISH[k].e;ITEMS[k]={n:FISH[k].n,e:FISH[k].e,sell:FISH[k].sell,k:'fish'};}
 let FISHING=null;const barH=()=>(S.goldrod?0.34:0.26)*(pk('fish',3,0)?1.25:1);
-function rollFish(){const dn=dayInfo(),pool=[];for(const k in FISH){const f=FISH[k];if(f.day&&dn.isNight)continue;if(f.night&&!dn.isNight)continue;if(f.rain&&!S.rain)continue;if(f.legend&&!(S.grouper&&S.min<9*60))continue;pool.push([k,f.w*(f.diff>0.5&&pk('fish',3,1)?1.9:1)]);}
+function rollFish(){const dn=dayInfo(),pool=[];for(const k in FISH){const f=FISH[k];if(f.day&&dn.isNight)continue;if(f.night&&!dn.isNight)continue;if(f.rain&&!S.rain||f.sea>=0&&f.sea!==ownSea())continue;if(f.legend&&!(S.grouper&&S.min<9*60))continue;pool.push([k,f.w*(f.diff>0.5&&pk('fish',3,1)?1.9:1)]);}
   let r=Math.random()*pool.reduce((a,b)=>a+b[1],0);for(const [k,w] of pool){r-=w;if(r<=0)return k;}return'sardine';}
 function startFishing(){if(!S.rod){toast('You need a fishing rod. Talk to Teo the fisherman!');return;}if(P.en<6){toast('Too tired to cast. Eat something or rest.');return;}
-  P.en-=6;FISHING={phase:'wait',t:rnd(1.2,3.5)*(S.bait?0.6:1)*(pk('fish',6,0)?0.5:1),fish:rollFish(),bar:0.6,bv:0,fy:0.5,fv:0,ft:0.5,prog:0.3,hold:false};SFX.splash();joy.id=null;joy.dx=joy.dy=0;
+  P.en-=6;FISHING={phase:'wait',t:rnd(1.2,3.5)*(S.bait?0.6:1)*(pk('fish',6,0)?0.5:1)*(wishOn('sea')?0.75:1),fish:rollFish(),bar:0.6,bv:0,fy:0.5,fv:0,ft:0.5,prog:0.3,hold:false};SFX.splash();joy.id=null;joy.dx=joy.dy=0;
   /* look at the water */const q=FISHAT||{x:island.pier.x,y:island.pier.y+150},dx=q.x-P.x,dy=q.y-P.y;P.moving=false;if(Math.abs(dy)>Math.abs(dx)){P.fx=0;P.fy=dy>0?1:-1;}else{P.fx=dx<0?-1:1;P.fy=0;}}
 let FSTOP=null;
 /* reels the line in again before anything has bitten */
@@ -119,7 +121,7 @@ function updateFishing(dt){const F=FISHING;if(!F)return;F.t-=dt;
     F.bv+=(F.hold?-2.6:2.1)*dt;F.bv=clamp(F.bv,-1.4,1.4);F.bar+=F.bv*dt;if(F.bar<0){F.bar=0;F.bv=0;}if(F.bar>1-bh){F.bar=1-bh;F.bv=0;}
     if(Math.random()<dt*(0.6+f.diff*3))F.ft=clamp(F.fy+rnd(-0.6,0.6)*(0.4+f.diff),0.03,0.97);F.fv+=(F.ft-F.fy)*(4+f.diff*14)*dt;F.fv*=1-3*dt;F.fy=clamp(F.fy+F.fv*dt,0.02,0.98);
     const inside=F.fy>=F.bar&&F.fy<=F.bar+bh;F.prog+=(inside?0.3:-0.2*(0.6+f.diff))*dt;
-    if(F.prog>=1){F.phase='done';F.res='caught';F.t=2;F.n=pk('fish',6,1)&&Math.random()<0.25?2:1;add(F.fish,F.n);lifeXP('fish',Math.round(7+f.diff*16));if(pk('fish',9,1)&&Math.random()<0.2){F.ex=pick(['coral','shell','pearl','fang']);add(F.ex,1);}SFX.win();S.stats.fished=(S.stats.fished||0)+1;gainXP(Math.round(5+f.diff*30));checkQuests();save();}
+    if(F.prog>=1){F.phase='done';F.res='caught';F.t=2;F.n=pk('fish',6,1)&&Math.random()<0.25?2:1;add(F.fish,F.n);festFish(F.fish,F.n);lifeXP('fish',Math.round(7+f.diff*16));if(pk('fish',9,1)&&Math.random()<0.2){F.ex=pick(['coral','shell','pearl','fang']);add(F.ex,1);}SFX.win();S.stats.fished=(S.stats.fished||0)+1;gainXP(Math.round(5+f.diff*30));checkQuests();save();}
     else if(F.prog<=0){F.phase='done';F.res='lost';F.t=1.6;SFX.hurt();}}
   else if(F.phase==='done'&&F.t<=0)FISHING=null;}
 function drawFishing(){const F=FISHING;FSTOP=null;if(!F)return;if(F.phase!=='done'){const r=26,x=W-r-16,y=H-r-18;FSTOP={x,y,r};circle(x,y,r+2.5,'#2a1508');circle(x,y,r,'#a9433a');circle(x,y,r-5,'#c65a4c');label('✕',x,y+3,17,'#fff','center',900);label('Stop',x,y+16,10,'#fff','center',800);}

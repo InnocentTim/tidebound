@@ -99,7 +99,7 @@ function padTick(dt){const fresh=padRead();const N=PAD.now;let any=Math.hypot(PA
   if(!PAD.on)return;
   const box=padBoxAll(),ctx=box?'menu':buildMode||ARR?'build':FISHING?'fish':EYE?'eye':dead?'dead':'world';
   if(ctx!==PAD.ctx){PAD.mx=PAD.my=0;delete HELD.pad;if(PAD.ctx==='menu'){padMark(null);}if(ctx==='build'){PAD.zone=ARR?'field':'list';PAD.cur={x:W*0.35,y:H*0.45};PAD.fk='';}if(ctx==='menu')PAD.navT=0.36;PAD.ctx=ctx;padHint();}
-  if(ctx==='menu'){const l=padKeep(box),d=padDir(dt,true);if(d)padNav(d,box);const pb=box.querySelector('.pb');if(pb&&PAD.ry)pb.scrollTop+=PAD.ry*620*dt;
+  if(ctx==='menu'){if(DANCE&&DANCE.on){for(const [k,i] of [['left',0],['down',1],['up',2],['right',3],['x',0],['a',1],['y',2],['b',3]])if(pdn(k))danceHit(i);return;}const l=padKeep(box),d=padDir(dt,true);if(d)padNav(d,box);const pb=box.querySelector('.pb');if(pb&&PAD.ry)pb.scrollTop+=PAD.ry*620*dt;
     if(pdn('a')){tipHide();padClick();}else if(pdn('y'))tipPad();else if(pdn('b')||pdn('start')){if(TIP.id)tipHide();else padBack();}else if(pdn('lb'))padTabs(-1,box);else if(pdn('rb'))padTabs(1,box);}
   else if(ctx==='build')padBuild(dt);
   else if(ctx==='fish'){if(pdn('b')){fishStop();return;}for(const k of ['a','x','rt']){if(pdn(k))fishPress(true);if(pup(k))fishPress(false);}}
