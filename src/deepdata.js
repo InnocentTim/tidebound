@@ -4,7 +4,8 @@ Object.assign(MOBS,{
   hermit:{hp:135,spd:44,dmg:19,xp:36,r:18,drop:'core',gold:12},
   urchin:{hp:100,spd:32,dmg:15,xp:32,r:15,drop:'fang',gold:11},
   chimer:{hp:70,spd:80,dmg:14,xp:34,r:13,drop:'lantern',gold:11,fly:1},
-  listener:{hp:145,spd:138,dmg:23,xp:40,r:17,drop:'ink',gold:14}
+  listener:{hp:145,spd:138,dmg:23,xp:40,r:17,drop:'ink',gold:14},
+  mender:{hp:100,spd:120,dmg:18,xp:0,r:18,drop:'coral',gold:0}
 });
 const BOSSK=['warden','serpent','mother','keeper','titan'];
 BOSSLINES.keeper={name:'Drowned Bell',
@@ -18,7 +19,7 @@ BOSSLINES.keeper={name:'Drowned Bell',
   learn:s=>`${cap(s)} again. I know that song now.`,stance:s=>pick([`I hear your ${s} before you do it.`,`Go on. Your ${s}. I am listening.`]),
   counter:s=>`I heard that ${s} coming!`,afraid:"That sound! Not that sound!",rent:n=>`${n} times on my stairs. The seventh step creaks for you.`};
 WEAK.hermit=['storm','water'];WEAK.urchin=['fire','storm'];WEAK.chimer=['frost','water'];WEAK.listener=['frost','fire'];WEAK.keeper=['frost','water'];
-Object.assign(MOBN,{hermit:'Anchor Crab',urchin:'Spine Urchin',chimer:'Chimer',listener:'Listener',keeper:'Drowned Bell'});
+WEAK.mender=['none','none'];Object.assign(MOBN,{mender:'Mender',hermit:'Anchor Crab',urchin:'Spine Urchin',chimer:'Chimer',listener:'Listener',keeper:'Drowned Bell'});
 
 /* ---------- places ---------- */
 Object.assign(BIOMES,{

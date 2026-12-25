@@ -117,6 +117,19 @@ function cauldronDraw(v,f){const B=bossPad(26,30,13,25),bub=(x,y,k)=>{if(k===1)B
   B.line('brew',2,[[6,-12],[6,-9+(f>1?1:0)]],1);B.dot('brew',3,6,-9+(f>1?1:0),1);return B.done({pot:[WLINK,'#3a3560','#5f6488','#a3b4b8'],wood:[WLINK,'#6e3a30','#b0703c','#b0703c'],fire:['#6e3a30','#e8562a','#ff9d2a','#ff9d2a'],brew:[WLINK,...(BREW[v]||BREW[0]).slice(1)]});}
 function drawCauldron(x,y,v){const f=beat(4,5,Math.round(x/T));shadow(x+2,y+2,22,6);putBoss0(tpic('caul'+(v||0)+f,()=>cauldronDraw(v||0,f)),x,y);if(Math.random()<0.03)emit(x+rnd(-10,10),y-40,1,BREW[v||0][2],10,0.9,3,-26);}
 
+/* ---------- a bomb on the ground. x, y: where it lies. big: iron bands and an ember inside. f 0 to 2: the spark on the fuse ---------- */
+const BOMBP={ball:[WLINK,'#34325c','#565a86','#b4bccc'],iron:[WLINK,'#565a86','#93a0b8','#e8ecdf'],rope:[WLINK,'#8a4a34','#c98a4a','#c98a4a'],fire:['#8a2a34','#ff5a2a','#ff9d2a','#fff09a']};
+function bombDraw(big,f){const B=bossPad(30,34,14,28),r=big?7.2:5.2,y=-r+1,tx=big?6:5,ty=y-r-(big?6:5);
+  /* fuse and spark. The spark is a small star that turns */
+  B.line('rope',0,[[1,y-r],[2,ty+1],[tx,ty-1]]);B.line('rope',2,[[0,y-r],[1,ty+1],[tx-1,ty]]);
+  B.blob('ball',0,y,r,r);B.poly(big?'iron':'ball',[[-2,y-r-2],[2,y-r-2],[2,y-r+1],[-2,y-r+1]],{edge:1,dark:1,lv:2,cast:1});
+  if(big){B.poly('iron',[[-7.4,y-1.5],[7.4,y-1.5],[7.4,y+1.5],[-7.4,y+1.5]],{edge:1,dark:1,cast:1});for(const x of [-5.5,5])B.dot('iron',0,x,y,1);
+    B.blob('iron',0,y,3.8,3.8,{cast:0});B.blob('fire',0,y,2.6,2.6,{lv:f===1?2:1,bare:1,cast:0});B.blob('fire',0,y,1.4,1.4,{lv:3,bare:1,cast:0});}
+  B.map([['..o..','..y..','oywyo','..y..','..o..'],['o...o','.yoy.','.owo.','.yoy.','o...o'],['.....','..y..','.ywy.','..yo.','...o.']][f],{o:['fire',1],y:['fire',2],w:['fire',3]},tx-2,ty-3);
+  if(f!==0)B.dot('fire',f===1?2:1,tx+(f===1?4:-3),ty+(f===1?1:-4));
+  return B.done(BOMBP);}
+function drawBomb(x,y,big,f){f=((f||0)|0)%3;shadow(x+2,y+2,big?20:15,big?6:5);putBoss0(tpic('bomb'+(big?1:0)+f,()=>bombDraw(big?1:0,f)),x,y);}
+
 /* ---------- the same pictures as pieces to place. art() puts its own dark line around a piece, so the outer one comes off first ---------- */
 function padPiece(g,a,low){const w=a.c.width,h=a.c.height,c=makeCanvas(w,h),q=c.getContext('2d',{willReadFrequently:true});q.drawImage(a.c,0,0);const im=q.getImageData(0,0,w,h),d=im.data,o=new Uint8Array(w*h);for(let i=0;i<w*h;i++)o[i]=d[i*4+3]?1:0;const at=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&o[y*w+x];
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(d[i+3]&&d[i]+d[i+1]+d[i+2]<200&&!(at(x-1,y)&&at(x+1,y)&&at(x,y-1)&&at(x,y+1)))d[i+3]=0;}

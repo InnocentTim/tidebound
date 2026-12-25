@@ -1,7 +1,7 @@
 /* ================= STORAGE: chests you place on the island, name and label. You carry things in and out yourself ================= */
-const KINDS={any:['📦','Anything'],seed:['🌱','Seeds'],crop:['🥭','Crops'],fish:['🐟','Fish'],farm:['🌾','Supplies'],raw:['🪵','Building'],mat:['🪸','Materials'],meal:['🍲','Meals']};
+const KINDS={any:['📦','Anything'],seed:['🌱','Seeds'],crop:['🥭','Crops'],fish:['🐟','Fish'],farm:['🌾','Supplies'],raw:['🪵','Building'],mat:['🪸','Materials'],brew:['🧪','Potions'],meal:['🍲','Meals']};
 const itemOf=id=>id.startsWith('seed_')?{n:ITEMS[id.slice(5)].n+' seeds',e:ICO[id],k:'seed'}:ITEMS[id]||(MEALS[id]?{n:MEALS[id].n,e:MEALS[id].e,k:'meal'}:null);
-const kindRank=id=>['seed','farm','meal','crop','fish','raw','mat'].indexOf(itemOf(id).k);
+const kindRank=id=>['seed','farm','meal','crop','fish','brew','raw','mat'].indexOf(itemOf(id).k);
 const sorted=inv=>Object.keys(inv).filter(id=>inv[id]>0&&itemOf(id)).sort((a,b)=>kindRank(a)-kindRank(b)||(itemOf(a).sell||0)-(itemOf(b).sell||0));
 const boxes=()=>S.boxes=S.boxes||{};
 const boxSlots=o=>(DECO[o.t]||DECO[(FURN[o.t]||{}).deco]||{}).slots||24;

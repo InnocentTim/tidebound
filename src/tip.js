@@ -2,6 +2,8 @@
 /* ================= WHAT IS THIS: hold any item and a card says what it is, where it comes from and what it is for =================
    Works wherever an item shows its icon: chests, bag, item bar, forge, kitchen, market, trades. Holding never moves or uses the item. */
 const ABOUT={
+  redcap:'Red with white dots. Nana says it warms you from inside.',bluecap:'It glows a little when nobody looks.',fennel:'Smells of salt and liquorice.',moonfl:'It opens when the sun is gone and closes before breakfast.',kelp:'Slippery, green and full of sea.',driftroot:'Tough as rope. It holds on to bare rock.',
+  bomb:'Round, heavy, impatient. Put it down and step back.',bigbomb:'A shard of the mountain sits in the middle and cannot wait.',gbait:'Crabs come from far away to see what shines there.',
   geode:'A round stone that rattles. Something is inside.',fgeode:'Warm to the touch, even days later.',embers:'A piece of the mountain that never goes out.',goldsh:'It shines even at night. Parrots cannot resist it.',cpot:'A basket for the shallow water. What crawls in does not find the way out.',bait:'Small, wet and wriggling.',
   shrimp:'Tiny and quick.',mussel:'Shut tight until it meets hot water.',cray:'It walks backwards when you are not looking.',
   quartz:'Clear blue, like the sea at noon.',agate:'Every ring in it took a hundred years.',jade:'Smooth, green and cool.',amber:'Old resin. Sometimes there is a leaf in it.',ameth:'Violet all the way through.',garnet:'Dark red, like the last light of the day.',aqua:'A drop of the deep that turned to stone.',opal:'Fire that got lost inside a stone.',obsid:'Lava that cooled in a hurry.',starsap:'Hold it to the light and a star looks back.',dragon:'It seems to follow you with its gaze.',
@@ -16,6 +18,7 @@ const ABOUT={
   wood:'Plain wood, the start of almost everything you build.',stone:'Solid grey stone.',fiber:'Tough strands of grass and leaves.',clay:'Soft clay from the beach.',sandb:'Very fine, clean sand.',resin:'Sticky golden sap from pine trees.',acorn:'Grows into a tree when you build one.',hard:'Dense, dark wood from strong trees.',
   coal:'Burns hot. Every bar you smelt needs one.',cuore:'Rock with orange copper in it.',feore:'Rock with grey iron in it.',auore:'Rock with a golden glow.',gem:'A clear blue gem from deep in the rock.',plank:'Wood, sawn straight.',brickb:'Clay, baked hard.',glass:'Sand, melted clear.',cubar:'A bar of pure copper.',febar:'A bar of pure iron.',aubar:'A bar that shines like the sun.',
   sardine:'A small silver fish.',snapper:'A red fish that puts up a fight.',parrot:'As colourful as a parrot.',moon:'Pale and round, like the moon.',storm:'Only comes up when the weather is rough.',grouper:'The oldest fish in these waters.'};
+for(const k in POTIONS)ABOUT[k]=POTIONS[k].d+(POTIONS[k].secs?`, for ${clock(POTIONS[k].secs)}`:'')+'.';
 const fishWhere=k=>{const f=FISH[k];return'Fish at the pier'+(f.sea>=0?`, in ${SEAS[f.sea].n.toLowerCase()}`:f.day?', by day':f.night?', at night':f.rain?', when it rains':f.legend?', early in the morning. Ask around about it first':'');};
 /* a few names, then how many more there are */
 const someOf=(l,n,w)=>l.slice(0,n).join(', ')+(l.length>n?` and ${l.length-n} more${w||''}`:'');
@@ -26,6 +29,7 @@ function usesOf(id){const out=[],put=(l,t,n,w)=>{l=[...new Set(l)];if(l.length)o
   const forge=[];for(const k in GEAR)for(const g in GEAR[k].t){const it=GEAR[k].t[g];if((it.cost||{})[id]&&canWear(it,curCls())&&!S[GEAR[k].own].includes(g))forge.push(it.n);}
   for(const k in TOOLS){const t=TOOLS[k][toolLv(k)+1];if(t&&t.cost[id])forge.push(t.n);}for(const t of [CANS[(S.can||0)+1],BAGS[(S.bag||0)+1],...SPRINKLERS])if(t&&t.cost[id])forge.push(t.n);put(forge,'🔨 Marco makes:',3);
   put(Object.keys(RC).filter(t=>DECO[t]&&recBase(t).m[id]).map(t=>DECO[t].n),'🏠 Build:',3,' pieces');
+  put(Object.keys(POTIONS).filter(k=>potKnown(k)&&POTIONS[k].need.includes(id)).map(k=>POTIONS[k].n),'🧪 Brew:',3);put(BREWMAKE.filter(q=>q[2][id]).map(q=>ITEMS[q[0]].n),'🧪 At the cauldron:',3);
   put(TRADES.filter(t=>t[1]===id&&t[3]()).map(t=>ITEMS[t[0]].n),'💱 Mira swaps it for',3);return out;}
 /* what the card says: {icon, name, kind, lines} */
 function aboutItem(id){const L=[];
@@ -37,7 +41,7 @@ function aboutItem(id){const L=[];
   else{if(ABOUT[id])L.push(ABOUT[id]);const w=WHERE[id]||(FISH[id]&&fishWhere(id));if(w)L.push('📍 '+(FISH[id]?fishWhere(id):w));L.push(...usesOf(id));}
   if(it.sell)L.push(`💰 Sells for ${sellOf(id)}g`);const a=cnt(id),b=stored(id);L.push(`🎒 ${a} in your bag${b?` · 📦 ${b} in chests`:''}${S.lock[id]?' · 🔒 locked':''}`);
   {const n=shopNeeds(id);if(n)L.push(`📋 Your building plan needs ${n}`);}
-  return{e:it.e,n:it.n,k:{seed:'Seeds',crop:'From the farm',fish:'Fish',farm:'Farm supplies',raw:'Building material',mat:'Material from the Grotto',meal:'Meal'}[it.k],L};}
+  return{e:it.e,n:it.n,k:{seed:'Seeds',crop:'From the farm',fish:'Fish',farm:'Farm supplies',raw:'Building material',mat:'Material from the Grotto',meal:'Meal',brew:POTIONS[id]?'Potion':'For the cauldron'}[it.k],L};}
 
 /* ---------- the card ---------- */
 const TIP={ms:380,at:null,id:'',eat:false,t:0,end:0,pt:null,by:''};

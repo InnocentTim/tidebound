@@ -38,9 +38,9 @@ function veinUp(v){const q='v'+v.i,t=S.rail.ore[q];if(t){if(t>Date.now())return 
 const bigUp=q=>S.rail.big[RPL.type[0]+q.i]!==S.day,BIGLV={stump:['axe',1],rock:['pick',1]};
 function redoSolids(){applyLayout(LAND);wildSolids();}
 /* mined out: called when a vein of the quarry breaks */
-function veinDone(v){if(scene!=='island'||!away()||LAND.isle!=='quarry'||v.i===undefined)return;S.rail.ore['v'+v.i]=Date.now()+VEINMS;S.stats.qore=(S.stats.qore||0)+1;redoSolids();}
+function veinDone(v){if(scene!=='island'||!away()||LAND.isle!=='quarry'||v.i===undefined)return;S.rail.ore['v'+v.i]=Date.now()+VEINMS*(pk('mine',6,1)?0.5:1);S.stats.qore=(S.stats.qore||0)+1;redoSolids();}
 function bigHit(q,pw){const st=q.k==='stump';if(q.day!==S.day){q.day=S.day;q.hp=16;}q.hp-=pw;q.hurtT=time+0.25;emit(q.x,q.y-20,8,st?['#c98f5b','#6cbd55','#e8c08c']:['#aeb5bd','#dfe3e7','#8b929c'],150,0.45,3,260);if(q.hp>0)return;TOOLHOLD=null;S.rail.big[RPL.type[0]+q.i]=S.day;const a=toolLv(st?'axe':'pick');
-  give(q.x,q.y-10,st?{hard:4+a+ROLL(0.5),wood:4,resin:ROLL(0.5,2)}:{stone:14,coal:4,geode:2+ROLL(0.4),gem:ROLL(0.06)},pk('gather',3,st?0:1)&&Math.random()<0.3);SFX.breakit();SFX.slam();addShake(6);emit(q.x,q.y-14,34,st?['#c98f5b','#8a5a34','#6cbd55']:['#aeb5bd','#8b929c','#dfe3e7'],240,0.8,5,300);const k=st?'bigw':'bigr';S.stats[k]=(S.stats[k]||0)+1;lifeXP('gather',12);gainXP(6);redoSolids();checkQuests();save();}
+  give(q.x,q.y-10,st?{hard:4+a+ROLL(0.5),wood:4,resin:ROLL(0.5,2)}:{stone:14,coal:4,geode:2+ROLL(0.4),gem:ROLL(0.06)},pk('gather',3,st?0:1)&&Math.random()<0.3);SFX.breakit();SFX.slam();addShake(6);emit(q.x,q.y-14,34,st?['#c98f5b','#8a5a34','#6cbd55']:['#aeb5bd','#8b929c','#dfe3e7'],240,0.8,5,300);const k=st?'bigw':'bigr';S.stats[k]=(S.stats[k]||0)+1;lifeXP(st?'gather':'mine',12);gainXP(6);redoSolids();checkQuests();save();}
 
 /* ---------- what you can do there ---------- */
 function bigAct(){let b=null,bd=78;for(const q of RPL.big)if(bigUp(q)){const d=Math.hypot(P.x-q.x,(P.y-q.y+8)*1.2);if(d<bd){bd=d;b=q;}}if(!b)return null;const [k,l]=BIGLV[b.k],ok=toolLv(k)>=l;return{l:ok?b.k==='stump'?'Split':'Break':`Needs ${TOOLS[k][l].n}`,x:b.x,y:b.y-66,f:()=>ok?swing({big:b,q:b,kind:k}):(SFX.hurt(),toast(`Too tough for your ${TOOLS[k][toolLv(k)].n.toLowerCase()}. Marco can forge a ${TOOLS[k][l].n}.`))};}
@@ -48,7 +48,7 @@ function veinAct(){let b=null,bd=56;for(const n of RPL.veins)if(veinUp(n)){const
 /* what a held Act goes on with */
 const toolAway=()=>atLost()?wildAct():bigAct()||veinAct()||wildAct();
 function railAct(){const I=island,L=RPL;if(P.y>I.pier.y+16&&Math.abs(P.x-I.pier.x)<0.7*T)return{l:'Fish',x:I.pier.x,y:I.pier.y+20,f:()=>{FISHAT=null;startFishing();}};
-  {const z=cartAct();if(z)return z;}
+  {const z=cartAct()||herbAct();if(z)return z;}
   if(L.crane&&Math.abs(P.x-L.crane.x)<78&&Math.abs(P.y-L.crane.y)<46)return{l:S.rail.cr?S.rail.cd===S.day?'Crane':'Empty the crane':'Broken crane',x:L.crane.x,y:L.crane.y-96,f:()=>S.rail.cr&&S.rail.cd!==S.day?craneLoad():openCrane()};
   if(L.elder&&Math.abs(P.x-L.elder.x)<118&&Math.abs(P.y-L.elder.y)<54)return{l:'Elder Tree',x:L.elder.x,y:L.elder.y-120,f:openElder};
   return toolAway()||potAct();}

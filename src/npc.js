@@ -110,11 +110,11 @@ const FISH={sardine:{n:'Sardine',e:'🐟',sell:25,diff:0.25,w:30},snapper:{n:'Re
   lionfish:{n:'Lionfish',e:'🐡',sell:80,diff:0.5,w:16,sea:2},octopus:{n:'Octopus',e:'🐙',sell:125,diff:0.65,w:12,sea:2},mula:{n:'Wahoo',e:'🐟',sell:130,diff:0.67,w:12,sea:3},barra:{n:'Barracuda',e:'🐟',sell:72,diff:0.48,w:16,sea:3},
   moon:{n:'Moonfish',e:'🌕',sell:150,diff:0.7,w:12,night:1},storm:{n:'Stormfish',e:'🌩️',sell:180,diff:0.75,w:12,rain:1},grouper:{n:'Old Grouper',e:'👑',sell:700,diff:0.93,w:4,legend:1}};
 for(const k in FISH){FISH[k].e=ICO[k]||FISH[k].e;ITEMS[k]={n:FISH[k].n,e:FISH[k].e,sell:FISH[k].sell,k:'fish'};}
-let FISHING=null;const barH=()=>(S.goldrod?0.34:0.26)*(pk('fish',3,0)?1.25:1);
-function rollFish(){const dn=dayInfo(),pool=[];for(const k in FISH){const f=FISH[k];if(f.day&&dn.isNight)continue;if(f.night&&!dn.isNight)continue;if(f.rain&&!S.rain||f.sea>=0&&f.sea!==ownSea())continue;if(f.legend&&!(S.grouper&&S.min<9*60))continue;pool.push([k,f.w*(f.diff>0.5&&pk('fish',3,1)?1.9:1)]);}
+let FISHING=null;const barH=()=>(S.goldrod?0.34:0.26)*(pk('fish',3,0)?1.25:1)*(pot('pfish')?1.2:1);
+function rollFish(){const dn=dayInfo(),pool=[];for(const k in FISH){const f=FISH[k];if(f.day&&dn.isNight)continue;if(f.night&&!dn.isNight)continue;if(f.rain&&!S.rain||f.sea>=0&&f.sea!==ownSea())continue;if(f.legend&&!(S.grouper&&S.min<9*60))continue;pool.push([k,f.w*(f.diff>0.5&&pk('fish',3,1)?1.9:1)*(f.diff>0.5&&pot('pfish')?1.6:1)]);}
   let r=Math.random()*pool.reduce((a,b)=>a+b[1],0);for(const [k,w] of pool){r-=w;if(r<=0)return k;}return'sardine';}
 function startFishing(){if(!S.rod){toast('You need a fishing rod. Talk to Teo the fisherman!');return;}if(P.en<6){toast('Too tired to cast. Eat something or rest.');return;}
-  P.en-=6;FISHING={phase:'wait',t:rnd(1.2,3.5)*(S.bait?0.6:1)*(pk('fish',6,0)?0.5:1)*(wishOn('sea')?0.75:1),fish:rollFish(),bar:0.6,bv:0,fy:0.5,fv:0,ft:0.5,prog:0.3,hold:false};SFX.splash();joy.id=null;joy.dx=joy.dy=0;
+  P.en-=6;FISHING={phase:'wait',t:rnd(1.2,3.5)*(S.bait?0.6:1)*(pk('fish',6,0)?0.5:1)*(wishOn('sea')?0.75:1)*(pot('pfish')?0.6:1),fish:rollFish(),bar:0.6,bv:0,fy:0.5,fv:0,ft:0.5,prog:0.3,hold:false};SFX.splash();joy.id=null;joy.dx=joy.dy=0;
   /* look at the water */const q=FISHAT||{x:island.pier.x,y:island.pier.y+150},dx=q.x-P.x,dy=q.y-P.y;P.moving=false;if(Math.abs(dy)>Math.abs(dx)){P.fx=0;P.fy=dy>0?1:-1;}else{P.fx=dx<0?-1:1;P.fy=0;}}
 let FSTOP=null;
 /* reels the line in again before anything has bitten */

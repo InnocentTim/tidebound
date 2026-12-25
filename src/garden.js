@@ -208,6 +208,7 @@ function behind(x,y,w,h){return scene==='island'&&P.y<y-6&&P.y>y-h+12&&Math.abs(
 function spinBlades(o,d,x,y){const e=(o.r||0)&1,s=o.r===3?-1:1,bx=x+(e?s*40:0),by=y+d.blades[1];cx.save();cx.translate(bx,by);if(e)cx.scale(0.28*s,1);cx.rotate(beat(8,4)*Math.PI/16);for(let k=0;k<4;k++){cx.rotate(Math.PI/2);cx.fillStyle='#6b4a2f';cx.fillRect(-2.5,0,5,62);cx.fillStyle='#fff3d6';cx.fillRect(2,14,15,46);cx.fillStyle='#d9c39a';for(let q=0;q<5;q++)cx.fillRect(2,14+q*11,15,3);}cx.restore();circle(bx,by,6,'#c98f5b');}
 function drawDeco(o,a){if(flatOn())return flatPiece(o,a);if(isKit(o))return drawWall(o,a);const d=dd(o);if(d.rug)return drawRug(o,a);if(d.top)return drawTop(o,a);if(d.hang){drawArt(decoArt(o.t,o.v||0,0),(o.x+d.w/2)*T,(o.y+1)*T-28);return;}if(d.furn){cx.globalAlpha=a||1;drawFurnR(d.furn,o.x*T,o.y*T,d.w*T,d.h*T,o.r||0,o.mf);cx.globalAlpha=1;return;}let x=(o.x+d.w/2)*T;const y=(o.y+d.h)*T-(d.flat?0:5);a=a||(d.ah>84&&behind(x,y,d.aw,d.ah)?0.42:1);cx.globalAlpha=a;
   const cut=WILD[o.t]&&isCut(o);if(cut){drawArt(stumpArt(o.t),x,y);cx.globalAlpha=1;return;}if(d.bridge){brDraw(o,a);return;}if(d.step){stairDraw(o,a);return;}{const k=SHK.get(o);if(k>time)x+=Math.sin(time*70)*2.4;}
+  if(d.brew){drawCauldron(x,y-6,o.v||0);cx.globalAlpha=1;return;}
   if(!d.flat&&!d.join){shadow(x+4,y-3,Math.max(13,d.w*T*0.46),d.w>1?11:6);}
   if(d.blades&&o.r===2&&!o.mf)spinBlades(o,d,x,y);
   drawArt(FRUIT[o.t]&&HM===S&&!o.ghost&&fruitLeft(o)>0&&bareTurned(o)||decoArtR(o,d.join?gMask(o):0),x,y);if(!buildMode)barnSign(o,x,y,d);

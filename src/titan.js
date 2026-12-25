@@ -143,12 +143,37 @@ function drawWell(el,on,x,y){const f=on?beat(4,8):0;putBoss0(tpic('w'+el+(on?1:0
 const TMODES=['calm','raise','down','open','kneel','plant'];
 function drawTitan(b){
   const a=b.atk,k=lookOf(b),mad=b.enraged?1:0,heal=b.heal?1:0,t=a&&a.type;if(t==='slam')b.fist=time+0.35;if(t==='walk'&&a.dx!==undefined)b.side=a.dx<0?-1:1;if(t==='spout'&&!b.sp0)b.side=P.x<b.x?-1:1;b.sp0=t==='spout';
-  const tele=t==='walk'&&a.phase==='tele',m=b.stag>0?'kneel':!a&&b.fist>time?'down':t==='slam'?'raise':t==='toll'?'open':t==='walk'?(tele?'low':'run'):t==='spout'?'plant':'calm',F=m==='low'||m==='run'||m==='plant'||m==='kneel'?b.side||1:1;
+  const tele=t==='walk'&&a.phase==='tele',m=b.big?(b.big.k?'open':'raise'):b.stag>0?'kneel':!a&&b.fist>time?'down':t==='slam'?'raise':t==='toll'?'open':t==='walk'?(tele?'low':'run'):t==='spout'?'plant':'calm',F=m==='low'||m==='run'||m==='plant'||m==='kneel'?b.side||1:1;
   const f=beat(4,m==='kneel'?3:m==='run'?10:mad?6:4),shake=t==='slam'||tele?[0,PS][beat(2,12)]:0;
-  shadow(b.x,b.y+PS*6,PS*52,PS*13);if(tele&&a.dx!==undefined)lane(b,a.dx,a.dy,340,0.2);if(t==='slam'&&a.r)spot(a,'255,93,115');
+  titanRing(b);shadow(b.x,b.y+PS*6,PS*52,PS*13);if(tele&&a.dx!==undefined)lane(b,a.dx,a.dy,340,0.2);if(t==='slam'&&a.r)spot(a,'255,93,115');
   if(m!=='kneel')drawShield(b,0);
   if(b.hurtT>0)cx.filter='brightness(1.7)';putBoss(bossPic('titan',k,m+f+F+mad+heal,()=>titanDraw(k,m,f,F,mad,heal)),b.x+shake,b.y);cx.filter='none';
   if(m!=='kneel')drawShield(b,1);
   bossAhead('titan',k,()=>[0,1].flatMap(e=>[...TMODES.map(q=>[q,1]),['low',-1],['low',1],['run',-1],['run',1],['plant',-1],['kneel',-1]].flatMap(([q,s])=>[0,1,2,3].map(n=>[q+n+s+e+0,()=>titanDraw(k,q,n,s,e,0)]))));
   if(t==='slam'&&a.r)spot(a,'255,93,115',1);if(t==='spout'&&a.spots)for(const s of a.spots)if(s.on&&!s.done)spot(s,'76,201,240',1);drawStance(b,b.r);
 }
+
+/* ---------- the Mender: a soft leafy creature that swims in and heals the Titan. Calm it is mint green with a golden heart, its eyes
+   shut, and little plus signs rise from it. Angry it is red, its leaves are thorns and its eyes are open ---------- */
+const MENDP=[{body:['#12363c','#2f9a6c','#74e39a','#e6ffc4'],leaf:['#12363c','#1f7d58','#3fbf62','#b4f070'],gold:['#8a4a1c','#f0a020','#ffd23f','#fff3b0']},
+  {body:['#3a0f2c','#a8243c','#f0523c','#ffb070'],leaf:['#3a0f2c','#6a1c48','#a8243c','#f0523c'],gold:['#3a0f2c','#ff9d2a','#ffe26a','#fff3b0']}];
+function menderDraw(f,mad){const B=bossPad(36,40,18,25,0.76),u=[0,-1,-1,0][f],w=[-4,-1,3,0][f],s=[0,1,0,-1][f];
+  /* a tail that curls like a seahorse's */
+  B.tube('body',[[0,-3+u,4.4],[1+s*0.5,3+u,3],[4+s,7+u,2],[7+s,5+u,1.5],[6+s,2.6+u,1.1]],{cast:0});
+  /* two pairs of leaves for fins */
+  for(const e of [-1,1]){const lv=e<0?2:1;
+    if(mad){B.poly('leaf',[[e*5,-13+u],[e*11,-19+w],[e*19,-21+w],[e*14.6,-15+w],[e*19,-12+w],[e*12.6,-10+w*0.6],[e*14,-5+w*0.5],[e*6,-6+u]],{lv,edge:1,dark:1});B.line('leaf',3,[[e*7,-10+u],[e*16,-18+w]],1);}
+    else{B.poly('leaf',[[e*5,-11+u],[e*9,-17+w],[e*14,-19+w],[e*18,-17+w],[e*17,-12+w],[e*12,-8+w*0.6],[e*6,-7+u]],{lv,edge:1,dark:1});B.poly('leaf',[[e*5,-6+u],[e*10,-6+w*0.4],[e*13,-2+w*0.4],[e*8,0+u],[e*4,-2+u]],{lv,edge:1,dark:1});B.line('leaf',3,[[e*7,-10+u],[e*15,-16+w]],1);}}
+  /* round body, and what grows on its head */
+  if(mad)for(const [x,h] of [[-5,6],[0,8],[5,6]])B.poly('leaf',[[x-2.4,-17+u],[x+2.4,-17+u],[x*1.5,-18-h+u]],{lv:2,edge:1,dark:1});
+  else{B.line('leaf',0,[[-1,-19+u],[-1,-23+u]]);B.line('leaf',2,[[0,-19+u],[0,-23+u]]);B.line('leaf',0,[[1,-19+u],[1,-23+u]]);B.poly('leaf',[[0,-21+u],[-4,-25+u],[-8,-24+u],[-5,-20+u]],{lv:2,edge:1,dark:1,cast:0});B.poly('leaf',[[0,-21+u],[4,-25+u],[8,-24+u],[5,-20+u]],{lv:2,edge:1,dark:1,cast:0});B.blob('gold',0,-24.6+u,2.4,2.4,{cast:0});}
+  B.blob('body',0,-11+u,8.6,8.4);
+  /* the face */
+  if(mad){for(const e of [-1,1])B.map(['0...','0y0.','0yy0','.00.'],{0:['body',0],y:['gold',3]},e<0?-6.2:1.4,-15+u,e>0);B.map(['.0000.','0y00y0','.0000.'],{0:['body',0],y:['gold',3]},-4,-8.6+u);}
+  else{for(const e of [-1,1])B.map(['0..0','.00.'],{0:['body',0]},e<0?-6.2:1.4,-13.4+u);B.dot('body',0,-1,-10+u);B.dot('body',0,0,-10+u);B.dot('gold',1,-6,-10+u,1);B.dot('gold',1,5,-10+u,1);}
+  /* the heart it gives away, and beats with */
+  if(mad)B.map(['g.g','.g.','g.g'],{g:['gold',1]},-1.5,-5+u);else B.map(f%2?['.gg.gg.','gwggggg','ggggggg','.ggggg.','..ggg..','...g...']:['.......','.gg.gg.','.gwggg.','..ggg..','...g...','.......'],{g:['gold',2],w:['gold',3]},-4.4,-7.4+u);
+  if(!mad)for(const [x,y,o] of [[-14,-20,0],[13,-24,2],[-10,-6,1]]){const k=(f+o)%4;if(k<3)B.map(k===1?['.0.','0g0','.0.']:['.g.','ggg','.g.'],{g:['gold',k===2?2:3],0:['gold',2]},x-1,y-k*2);}
+  return B.done(MENDP[mad?1:0]);}
+/* m.x, m.y as with the other swimmers; m.aggro: it leaves the Titan and comes for you */
+function drawMender(m,f){f=((f||0)|0)&3;const mad=m.aggro?1:0;shadow(m.x,m.y+20,m.r,m.r*0.32);if(m.hurtT>0)cx.filter='brightness(1.7)';putBoss0(tpic('mend'+mad+f,()=>menderDraw(f,mad)),m.x,m.y+4);cx.filter='none';}

@@ -15,6 +15,7 @@ function tollSound(big){for(const [f,v,t] of big?[[73,0.16,1.8],[146,0.08,1.4],[
 /* ---------- the four monsters ----------
    Each says where it wants to go: [vx, vy]. m.st is move, tele, charge or lunge, as with the older ones */
 const DEEPAI={
+  mender(m,dt,q){return q.d>20?[q.tx*m.spd,q.ty*m.spd]:[0,0];},
   /* an anchor for a shield: hits from the front bounce off, until it has charged */
   hermit(m,dt,q){if(m.fa===undefined)m.fa=Math.atan2(q.ay,q.ax);if(m.open>0){m.open-=dt;return[0,0];}
     if(m.st==='move'){m.fa+=clamp(angDiff(Math.atan2(q.ty,q.tx),m.fa),-1.9*dt,1.9*dt);if(m.stT<=0&&q.d<210&&q.see&&Math.abs(angDiff(Math.atan2(q.ay,q.ax),m.fa))<0.5){m.st='tele';m.stT=0.7;m.lx=q.ax;m.ly=q.ay;m.fa=Math.atan2(q.ay,q.ax);}return[q.tx*m.spd,q.ty*m.spd];}
@@ -38,6 +39,7 @@ function chimerPic(f,tele){const s=tele?[-5,0,5,0][f]:[-2,0,2,0][f],c=tele?'#ffd
 function listenerPic(f,on,fc){const s=on?[0,2,0,-2][f]:0,c=on?'#7f97a0':'#8a8f98',d='#4b535e',l='#c2ccd2';cx.scale(fc,1);box(cx,d,-9+s,0,8,13);box(cx,d,2-s,0,8,13);poly(cx,d,-15,-34,14,-34,17,4,-17,4);poly(cx,c,-15,-34,5,-34,7,2,-17,2);poly(cx,l,-13,-32,-6,-32,-8,-4,-14,-4);strk(cx,d,7,13,-28,on?25:16,on?-24:-10,on?33:15,on?-28+s:0);strk(cx,c,4,13,-29,on?25:16,on?-26:-10,on?32:15,on?-30+s:0);ell(cx,0,-43,12,12,d);ell(cx,-2,-44,9.6,10,c);ell(cx,-5,-48,4,3.4,l);
   for(const q of [-1,1]){poly(cx,d,q*9,-50,q*22,-60,q*20,-40,q*10,-36);poly(cx,on?'#59e0c8':'#6b737e',q*11,-48,q*19,-55,q*17,-43,q*11,-39);}box(cx,'#2c3340',-7,-46,13,3);box(cx,on?'#59e0c8':'#2c3340',-4,-37,7,3);for(const [x,y] of [[-10,-12],[4,-20]])ell(cx,x,y,3.4,2.4,'#5cae6a');}
 const DEEPPIC={
+  mender(m){drawMender(m,beat(4,m.aggro?8:5));return[null,m.y];},
   hermit(m,f,t){const s=m.open>0?'open':m.st,fc=Math.cos(m.fa===undefined?0:m.fa)<0?-1:1;if(t){cx.save();cx.translate(m.x,m.y);cx.rotate(Math.atan2(m.ly,m.lx));cx.fillStyle='rgba(255,93,115,0.24)';cx.fillRect(0,-m.r,165,m.r*2);cx.restore();}shadow(m.x,m.y+10,24,6);if(m.open>0&&Math.random()<0.1)emit(m.x+rnd(-12,12),m.y-40,1,'#ffd166',20,0.6,3,-20);return[posed(['hm',f,s,fc].join(),96,76,48,54,()=>hermitPic(f,s,fc)),m.y+10];},
   urchin(m,f,t){shadow(m.x,m.y+9,18,5);const k=beat(4,m.st==='move'&&m.aggro?6:2);return[posed('uc'+k+t,70,66,35,46,()=>urchinPic(k,t)),m.y+10];},
   chimer(m,f,t){shadow(m.x,m.y+20,13,4);const k=beat(4,t?12:4);return[posed('cm'+k+t,56,62,28,34,()=>chimerPic(k,t)),m.y-8];},

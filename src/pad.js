@@ -87,7 +87,7 @@ function padWorld(dt){const N=PAD.now,dx=(N.right?1:0)-(N.left?1:0),dy=(N.down?1
   if(PAD.rx||PAD.ry){if(!(PAD.curT>time))PAD.cur={x:W/2,y:H/2};PAD.curT=time+2.5;padPointer(dt,PAD.rx,PAD.ry);}
   if(pdn('r3')&&PAD.curT>time){const c=PAD.cur,b=btnAt(c.x,c.y);if(b)press(b.id);else if(!mapTap(c.x,c.y)&&inTracker(c.x,c.y)){SFX.click();openJournal();}return;}
   if(pendN()){if(pdn('start')){planGo();return;}if(pdn('b')){planNo();return;}}
-  if(pdn('start')){SFX.click();openMenu();return;}if(pdn('back')){SFX.click();openBag();return;}if(pdn('l3')){SFX.click();openJournal();return;}
+  if(pdn('start')){SFX.click();openMenu();return;}if(pdn('back')){SFX.click();openBag();return;}if(pdn('l3')){if(bombHere()&&bombId()){press('bomb');return;}SFX.click();openJournal();return;}
   if(scene==='house'&&pdn('y')){startBuild();return;}
   if(handOn()){if(pdn('rb'))handNext(1);if(pdn('lb'))handNext(-1);}
   const m=padKeys(),have=new Set(rawButtons().map(b=>b.id));

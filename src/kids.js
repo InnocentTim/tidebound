@@ -1,6 +1,6 @@
 /* ================= KIDS: children who live with you and help on the island. You learn together =================
    A child needs a small bed. They work by day, come home in the evening, and never go into the Grotto. */
-const KIDJOBS={wood:{e:'🪓',n:'Gather wood',life:'gather',d:'Wood, fiber and acorns'},fish:{e:'🎣',n:'Fish at the pier',life:'fish',d:'Fish to cook or sell'},farm:{e:'🌱',n:'Help on the field',life:'farm',d:'Waters, and picks what is ready'},stone:{e:'⛏️',n:'Gather stone',life:'gather',d:'Stone, clay and coal'},play:{e:'🎈',n:'Play',d:'A free day costs nothing'}};
+const KIDJOBS={wood:{e:'🪓',n:'Gather wood',life:'gather',d:'Wood, fiber and acorns'},fish:{e:'🎣',n:'Fish at the pier',life:'fish',d:'Fish to cook or sell'},farm:{e:'🌱',n:'Help on the field',life:'farm',d:'Waters, and picks what is ready'},stone:{e:'⛏️',n:'Gather stone',life:'mine',d:'Stone, clay and coal'},play:{e:'🎈',n:'Play',d:'A free day costs nothing'}};
 const KIDAT=[10,16,22],KIDCOST=[1500,3000,6000],KIDMAX=10,KIDTRIP=38,KIDBAG=80;
 const kids=()=>Array.isArray(S.kids)?S.kids:(S.kids=[]);
 const kidNeed=l=>Math.round(22*Math.pow(l-1,1.6));/* experience for a level */

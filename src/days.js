@@ -7,7 +7,7 @@ function clockTick(dt){const a=S.min,k=clockRate();S.min+=dt*DAYRATE*k;if(S.no2)
   if(S.min>=LATE){if(HM!==S&&!away()||sleepFade>0||P.hp<=0||dead){S.min=LATE-0.01;return;}passOut();}}
 /* 2am: somebody carries you home. It costs a little gold, and you start the day tired */
 function passOut(){const lost=Math.min(1000,Math.floor(S.gold*0.1)),deep=scene==='dungeon'&&D?D.floor:0;S.gold-=lost;if(FISHING)fishStop();handOff();fighting=false;SFX.sleep();sleepFade=2.4;S.min=LATE-0.01;S.stats.late=(S.stats.late||0)+1;
-  setTimeout(()=>{landOff();newDay(false);P.buff=null;P.en=Math.round(maxEn()/2);P.hp=Math.max(P.hp,Math.round(maxHp()/2));P.inv=1.5;toHome(true);const who=deep?'Marco':'Teo';logIt('😴',`You fell asleep at 2am${deep?` in ${flName(deep)}`:''}. ${who} carried you home.`);
+  setTimeout(()=>{landOff();newDay(false);P.buff=null;potsOff();P.en=Math.round(maxEn()/2);P.hp=Math.max(P.hp,Math.round(maxHp()/2));P.inv=1.5;toHome(true);const who=deep?'Marco':'Teo';logIt('😴',`You fell asleep at 2am${deep?` in ${flName(deep)}`:''}. ${who} carried you home.`);
     showBanner('YOU FELL ASLEEP',`${who} carried you home${lost?` · -${lost}g`:''} · half energy`,'#cdb4db');toast('In bed before 2am you wake up rested, with everything on the field and the anvil 10 minutes further.');save();},900);}
 
 /* ---------- the house you wake up in ---------- */

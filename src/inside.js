@@ -35,8 +35,8 @@ function drawPlaced(p,x,y,w,h){const f=FURN[p.t];if(!f.deco){drawFurnR(p.t,x,y,w
   if(FIND&&p.bx&&FIND.ids.includes(p.bx)){if(FIND.end<time)FIND=null;else label('👇',X,Y-d.ah-8+Math.sin(time*6)*6,24,'#fff');}}
 /* ---------- things you use inside ---------- */
 const mid=p=>{const r=furnRect(p);return{x:r.x+r.w/2,y:r.y+r.h/2,t:r.y,w:r.w};};
-function insideAct(){let b=null,bd=64;for(const p of S.placed){const d=DECO[FURN[p.t].deco];if(!d||!(d.box||d.cook||d.sleep||d.mach))continue;const m=mid(p),q=Math.hypot(Math.max(0,Math.abs(P.x-m.x)-m.w/2+20),P.y-m.y);if(q<bd){bd=q;b={p,d,m};}}
-  if(!b)return null;const {p,d,m}=b,y=m.t-d.ah+40;return d.mach?machAct(p,{x:m.x,y:m.t+20}):d.box?{l:boxWord(p),x:m.x,y,f:()=>openBox(p)}:d.cook?{l:'Kitchen',x:m.x,y,f:openKitchen}:{l:'Sleep',x:m.x,y,f:openSleep};}
+function insideAct(){let b=null,bd=64;for(const p of S.placed){const d=DECO[FURN[p.t].deco];if(!d||!(d.box||d.cook||d.sleep||d.mach||d.brew))continue;const m=mid(p),q=Math.hypot(Math.max(0,Math.abs(P.x-m.x)-m.w/2+20),P.y-m.y);if(q<bd){bd=q;b={p,d,m};}}
+  if(!b)return null;const {p,d,m}=b,y=m.t-d.ah+40;return d.brew?{l:'Cauldron',x:m.x,y,f:openBrew}:d.mach?machAct(p,{x:m.x,y:m.t+20}):d.box?{l:boxWord(p),x:m.x,y,f:()=>openBox(p)}:d.cook?{l:'Kitchen',x:m.x,y,f:openKitchen}:{l:'Sleep',x:m.x,y,f:openSleep};}
 /* a stove you built in anywhere cooks just like the old one */
 function cookAct(){const o=HM.deco.find(o=>DECO[o.t].cook&&dist(P,{x:(o.x+dd(o).w/2)*T,y:(o.y+dd(o).h/2)*T})<58);return o?{l:'Kitchen',x:(o.x+dd(o).w/2)*T,y:o.y*T-34,f:openKitchen}:null;}
 /* ---------- decorating the cottage: you stand still, the room slides ---------- */
