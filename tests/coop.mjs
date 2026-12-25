@@ -20,6 +20,7 @@ await until(d,'CO.peers.size===3','a whole link and a code in small letters both
 /* visiting */
 const aid=await a.evaluate('CO.id');for(const q of G){await q.evaluate(`closePanel();coVisit(${JSON.stringify(aid)})`);}for(const q of G)await until(q,`CO.visit===${JSON.stringify(aid)}&&HM!==S`,q.nm+' stands on Anna\'s island');
 ok(await p.evaluate('HM.deco.length')===await a.evaluate('S.deco.length'),'every piece of the island is there',[await p.evaluate('HM.deco.length'),await a.evaluate('S.deco.length')]);
+{const col=h=>`JSON.stringify(${h}.deco.map(o=>[o.t,o.x,o.y,o.v||0]).sort((a,b)=>a[2]-b[2]||a[1]-b[1]||(a[0]<b[0]?-1:1)))`,x=await a.evaluate(col('S'));ok(await p.evaluate(col('HM'))===x&&/[1-9]\]/.test(x),'in the same place and colour');}
 await a.evaluate('goIsland({x:island.pier.x,y:island.pier.y-34})');await zz(800);await a.screenshot({path:'shots/co6-visit.png'});ok((await a.evaluate("here().length"))===3,'Anna has three guests');
 if(P1){/* helping on the farm */
 await a.evaluate("(()=>{const p=island.pier,x=Math.floor(p.x/T),y=Math.floor(p.y/T)-6;S.deco=S.deco.filter(o=>o.x!==x||o.y!==y);S.deco.push({t:'soil',x,y,c:Object.keys(CROPS)[0],d:1,w:false});setHome(S);window.PI=BEDAT.get(gk(x,y));window.PK=gk(x,y);})()");const pk=await a.evaluate('PK');

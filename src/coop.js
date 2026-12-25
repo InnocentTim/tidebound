@@ -5,7 +5,7 @@
      they have; everyone else runs the same monsters locally and is corrected ten times a second. Dodging is judged on your own
      screen, so it stays fair with a slow connection. If the leader leaves, the next player takes over.
    Everything that arrives from others is checked before use. */
-const BUILD='1.37',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
+const BUILD='1.37.1',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
 const EMOTES=['👋','❤️','😂','👍','❗','🍲'];
 const E36=(v,w)=>clamp(Math.round(v)||0,0,Math.pow(36,w)-1).toString(36).padStart(w,'0'),D36=(s,i,w)=>{const n=parseInt(s.substr(i,w),36);return isFinite(n)?n:0;};
 const num=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d;
@@ -66,7 +66,7 @@ function coReceive(o,dt){const l=o.il;if(CO.going){CO.goT-=dt;if(CO.goT<=0){CO.g
   for(let i=0;i<n;i++)if(CO.parts.a[i]===undefined)return;const h=isleFrom(CO.parts.a.slice(0,n).join(''),o);CO.parts.done=1;if(!h){return;}CO.want=[o.id,l.v];coShow(h,o);}
 function isleFrom(c,o){try{const a=c.split('|'),q=JSON.parse(a[0]);if(!ISLES[q[0]])return null;const h={isle:q[0],st:{},mk:!!q[4],deco:[],name:o.nm,sea:Math.round(num(q[5],0,3,1))};
     for(const k in ST){const p=q[1]&&q[1][k];if(Array.isArray(p)){const r=Math.round(num(p[2],0,3,0)),d=sdim(k,r);h.st[k]=[Math.round(num(p[0],0,IW-d.w,1)),Math.round(num(p[1],0,IH-d.h,1))];if(r)h.st[k].push(r);}else h.st[k]=ST[k].store?null:ISLES[h.isle].st[k].slice();}
-    for(let i=0;i+8<=a[2].length;i+=8){const t=DECOK[D36(a[2],i,2)],x=D36(a[2],i+2,2),y=D36(a[2],i+4,2),vr=D36(a[2],i+6,2),v=vr%36,r=Math.floor(vr/36)&3,xt=Math.floor(vr/144);if(t&&x<IW&&y<IH){const o={t,x,y};if(v)o.v=v;if(r)o.r=r;if(DECO[t].g&&xt%3)o.u=xt%3;if(xt>2)o.dk=1;h.deco.push(o);}}
+    for(let i=0;i+8<=a[2].length;i+=8){const t=DECOK[D36(a[2],i,2)],x=D36(a[2],i+2,2),y=D36(a[2],i+4,2),vr=D36(a[2],i+6,2),v=vr%36,r=Math.floor(vr/36)&3,xt=Math.floor(vr/144);if(t&&x<IW&&y<IH){const o={t,x,y};if(v&&okCol(t,v))o.v=v;if(r)o.r=r;if(DECO[t].g&&xt%3)o.u=xt%3;if(xt>2)o.dk=1;h.deco.push(o);}}
     for(let i=0;a[3]&&i+7<=a[3].length;i+=7){const x=D36(a[3],i,2),y=D36(a[3],i+2,2),w=h.deco.find(q=>isKit(q)&&q.x===x&&q.y===y);if(w){w.rc=D36(a[3],i+4,1)%ROOFC.length;w.rs=D36(a[3],i+5,1)%ROOFS_.length;w.rm=D36(a[3],i+6,1)%ROOFM.length;}}
     /* what grows in the beds, in the same order */
     h.deco.filter(p=>p.t==='soil').forEach((p,i)=>{const s=a[1].substr(i*3,3),id=s[0]&&s[0]!=='-'?CROPK[parseInt(s[0],36)]:null;if(!id)return;Object.assign(p,{c:id,d:s[1]==='9'?CROPS[id].secs:CROPS[id].secs*(parseInt(s[1],36)||0)/8,w:s[2]==='1',seen:1});if(s[2]==='2')p.big=gk(p.x,p.y);});

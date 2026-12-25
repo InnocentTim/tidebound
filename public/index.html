@@ -3103,7 +3103,7 @@ function buildUp(sx,sy){const u=buildTouch;if(!u)return;buildTouch=null;if(u.run
   if(buildSel&&!u.moved)buildHover=hoverAt(raw);
   if(buildSel&&!HBACK&&twoStep()&&placeOK(buildSel,buildHover.x,buildHover.y,null,buildRot)){const w=fStock(buildSel,buildV)?null:FURN[buildSel].price?needWhy(fNeed(buildSel,buildV)):'You have none left.';if(w){INP=false;buildHover=null;toast(w);return;}if(!INP)tone(420,0.06,'triangle',0.04);INP=true;PEND.ask=-9;planSaid();return;}
   if(buildSel&&placeOK(buildSel,buildHover.x,buildHover.y,null,buildRot)){inPlace();return;}
-  const p=furnAt(raw.x,raw.y);if(p&&FURN[p.t].flo&&inCat!=='walls')return;if(p&&p.m){toast('Take out what is inside first.');return;}if(p){putHand();liftPiece(p);SFX.click();toast(`Picked up ${boxName(p)||FURN[p.t].n}. Drag it or tap a spot. ↻ turns it, Done puts it back.`);save();renderDrawer();return;}
+  const p=furnAt(raw.x,raw.y);if(p&&FURN[p.t].flo&&inCat!=='walls')return;if(p&&p.m){toast('Take out what is inside first.');return;}if(p){/* what you carry goes back first, with what is on it */putHand();liftPiece(p);SFX.click();toast(`Picked up ${boxName(p)||FURN[p.t].n}. Drag it or tap a spot. ↻ turns it, Done puts it back.`);save();renderDrawer();return;}
   if(INP){INP=false;buildHover=null;}if(buildSel)toast("Can't place there (blocked, out of room, or in front of the door).");}
 function startBuild(quiet){if(scene!=='house'||HM!==S)return;ERA=false;RUNP=null;buildMode=true;buildSel=null;buildHover=null;buildV=0;joy.id=null;const R=room();hCam={x:R.w>W?P.x:R.w/2,y:R.h/2};hZoom=0;$('#drawer').style.display='block';renderDrawer();updateTopbar();if(!quiet)toast('Pick something below and tap a spot. Tap what stands there to move it. Drag slides the room.');}
 /* what was still in your hand goes back to where it stood */
@@ -4600,13 +4600,15 @@ function showDrop(){if(!S.shk)return;const o={sh:S.shk.k};delete S.shk;showBack(
 /* old saves, and whatever a save should not hold */
 function fixShow(s){const F=s.furn=s.furn||{};if(s.shk){const q=showOf(s.shk.k);delete s.shk;if(q&&q.a==='f')F[q.id]=(F[q.id]||0)+1;else if(q&&q.a==='i'){s.inv=s.inv||{};s.inv[q.id]=(s.inv[q.id]||0)+1;}}
   const l=[...(s.placed||[]),...(s.deco||[])];for(const k in s.isles||{})l.push(...((s.isles[k]&&s.isles[k].deco)||[]));for(const o of l)if(o&&o.sh!==undefined&&!showOf(o.sh))delete o.sh;
-  /* two bosses had no trophy before 1.37 */
-  if(!s.tr37){s.tr37=1;for(const [t,b] of [['trophy_bell','keeper'],['trophy_titan','titan']])if(s.mem&&s.mem[b]&&s.mem[b].wins>0)F[t]=1;}}
+  /* once: every boss you have beaten has its trophy somewhere. Two had none before 1.37, and 1.37 could lose one */
+  if(s.tr37!==2){s.tr37=2;const on=new Set();for(const o of l)if(o){on.add(o.t);on.add(String(o.t).replace(/^f_/,''));if(o.sh)on.add(o.sh.slice(2));}for(const t in TROBOSS){const m=s.mem&&s.mem[TROBOSS[t]];if(m&&m.wins>0&&!(F[t]>0)&&!on.has(t))F[t]=1;}}}
 /* ---------- the cottage and the stands for visitors ---------- */
+/* a colour the piece really has: what others send is checked before it is drawn */
+const okCol=(t,v)=>v<DECO[t].vars||!!CROSS[t]&&!!RARE[v];
 let FURNK=null;const furnK=()=>FURNK||(FURNK=Object.keys(FURN));
 function cotCode(){return E36(S.house||0,1)+S.placed.slice(0,450).map(p=>E36(furnK().indexOf(p.t),2)+E36(p.x,1)+E36(p.y,1)+E36((p.v||0)+36*(p.r||0)+144*(p.mf?1:0),2)).join('');}
 function showCode(){const l=[];for(const [k,a] of [['p',S.placed],['d',S.deco]])for(const o of a)if(o.sh&&l.length<90)l.push([k,o.x,o.y,o.sh,showWins(o)].join(','));return l.join(';');}
-function cotFrom(h,c,sh){h.house=0;h.placed=[];if(typeof c==='string'&&c){h.house=clamp(D36(c,0,1),0,3);const [w,r]=ROOMS[h.house];for(let i=1;i+6<=c.length;i+=6){const t=furnK()[D36(c,i,2)],x=D36(c,i+2,1),y=D36(c,i+3,1),z=D36(c,i+4,2);if(!t||!FURN[t]||x>=w||y>=r)continue;const p={t,x,y,r:Math.floor(z/36)&3},v=z%36;if(v)p.v=v;if(z>=144)p.mf=1;h.placed.push(p);}}
+function cotFrom(h,c,sh){h.house=0;h.placed=[];if(typeof c==='string'&&c){h.house=clamp(D36(c,0,1),0,3);const [w,r]=ROOMS[h.house];for(let i=1;i+6<=c.length;i+=6){const t=furnK()[D36(c,i,2)],x=D36(c,i+2,1),y=D36(c,i+3,1),z=D36(c,i+4,2);if(!t||!FURN[t]||x>=w||y>=r)continue;const p={t,x,y,r:Math.floor(z/36)&3},v=z%36;if(v&&FURN[t].deco&&okCol(FURN[t].deco,v))p.v=v;if(z>=144)p.mf=1;h.placed.push(p);}}
   for(const q of (sh||'').split(';').slice(0,90)){const [k,x,y,s,n]=q.split(',');if(!showOf(s))continue;const o=(k==='p'?h.placed:h.deco).find(e=>e.x===+x&&e.y===+y&&(DECO[k==='p'?FURN[e.t].deco:e.t]||{}).show);if(o){o.sh=s;o.shn=Math.round(num(+n,0,1e5,0));}}}
 /* ================= ICONS: every item has its own drawing, and you can replace any of them with yours =================
    An icon is 16 by 16 pixels. In texts it is one character from a private range, which is swapped for the drawing on screen. */
@@ -7348,7 +7350,7 @@ function drawNanaBench(){const b=island.nbench;shadow(b.x,b.y+9,42,7);drawArt(de
      they have; everyone else runs the same monsters locally and is corrected ten times a second. Dodging is judged on your own
      screen, so it stays fair with a slow connection. If the leader leaves, the next player takes over.
    Everything that arrives from others is checked before use. */
-const BUILD='1.37',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
+const BUILD='1.37.1',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
 const EMOTES=['👋','❤️','😂','👍','❗','🍲'];
 const E36=(v,w)=>clamp(Math.round(v)||0,0,Math.pow(36,w)-1).toString(36).padStart(w,'0'),D36=(s,i,w)=>{const n=parseInt(s.substr(i,w),36);return isFinite(n)?n:0;};
 const num=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d;
@@ -7409,7 +7411,7 @@ function coReceive(o,dt){const l=o.il;if(CO.going){CO.goT-=dt;if(CO.goT<=0){CO.g
   for(let i=0;i<n;i++)if(CO.parts.a[i]===undefined)return;const h=isleFrom(CO.parts.a.slice(0,n).join(''),o);CO.parts.done=1;if(!h){return;}CO.want=[o.id,l.v];coShow(h,o);}
 function isleFrom(c,o){try{const a=c.split('|'),q=JSON.parse(a[0]);if(!ISLES[q[0]])return null;const h={isle:q[0],st:{},mk:!!q[4],deco:[],name:o.nm,sea:Math.round(num(q[5],0,3,1))};
     for(const k in ST){const p=q[1]&&q[1][k];if(Array.isArray(p)){const r=Math.round(num(p[2],0,3,0)),d=sdim(k,r);h.st[k]=[Math.round(num(p[0],0,IW-d.w,1)),Math.round(num(p[1],0,IH-d.h,1))];if(r)h.st[k].push(r);}else h.st[k]=ST[k].store?null:ISLES[h.isle].st[k].slice();}
-    for(let i=0;i+8<=a[2].length;i+=8){const t=DECOK[D36(a[2],i,2)],x=D36(a[2],i+2,2),y=D36(a[2],i+4,2),vr=D36(a[2],i+6,2),v=vr%36,r=Math.floor(vr/36)&3,xt=Math.floor(vr/144);if(t&&x<IW&&y<IH){const o={t,x,y};if(v)o.v=v;if(r)o.r=r;if(DECO[t].g&&xt%3)o.u=xt%3;if(xt>2)o.dk=1;h.deco.push(o);}}
+    for(let i=0;i+8<=a[2].length;i+=8){const t=DECOK[D36(a[2],i,2)],x=D36(a[2],i+2,2),y=D36(a[2],i+4,2),vr=D36(a[2],i+6,2),v=vr%36,r=Math.floor(vr/36)&3,xt=Math.floor(vr/144);if(t&&x<IW&&y<IH){const o={t,x,y};if(v&&okCol(t,v))o.v=v;if(r)o.r=r;if(DECO[t].g&&xt%3)o.u=xt%3;if(xt>2)o.dk=1;h.deco.push(o);}}
     for(let i=0;a[3]&&i+7<=a[3].length;i+=7){const x=D36(a[3],i,2),y=D36(a[3],i+2,2),w=h.deco.find(q=>isKit(q)&&q.x===x&&q.y===y);if(w){w.rc=D36(a[3],i+4,1)%ROOFC.length;w.rs=D36(a[3],i+5,1)%ROOFS_.length;w.rm=D36(a[3],i+6,1)%ROOFM.length;}}
     /* what grows in the beds, in the same order */
     h.deco.filter(p=>p.t==='soil').forEach((p,i)=>{const s=a[1].substr(i*3,3),id=s[0]&&s[0]!=='-'?CROPK[parseInt(s[0],36)]:null;if(!id)return;Object.assign(p,{c:id,d:s[1]==='9'?CROPS[id].secs:CROPS[id].secs*(parseInt(s[1],36)||0)/8,w:s[2]==='1',seen:1});if(s[2]==='2')p.big=gk(p.x,p.y);});
@@ -8863,7 +8865,7 @@ function helloDraw(){const h=$('#hello');if(!HELLO.on||!h||started)return;h.inne
   if(now){const q=plInfo(now),b=el('button','hgo');b.appendChild(facePic(q));b.appendChild(el('span','',`<b>${now.cf?'Choose a version':'Continue'}</b><small>${esc(q.n||'Farmer')} · ${q.c?CLASSES[q.c].n+' · ':''}level ${q.l} · day ${q.d}</small>`));b.onclick=()=>{audio();helloGo();};card.appendChild(b);
     const r=el('div','actions');r.appendChild(B(PLIST.length>1?`👥 Characters (${PLIST.length})`:'👥 Characters','ghost',openPlayers));r.appendChild(B('🌱 New character','ghost',openSignIn));card.appendChild(r);}
   else{const tr=trashOf();if(tr)card.appendChild(B(`↩ Bring back ${esc(tr.sum.n||'Farmer')}`,'ghost',()=>{trashBack();helloDraw();}));card.appendChild(el('p','','An island of your own, a sea full of secrets, and something old waking up below.'));card.appendChild(B('🌱 Start your island','big',openSignIn));card.appendChild(B('I already have an island','ghost',openBring));}
-  card.appendChild(el('div','where',plWhere()));if(ON&&CL.st!=='wait'){const r=el('div','actions');r.appendChild(B(ON.btn(),'ghost',ON.open));if(ON.ask&&ON.canInst())r.appendChild(B('📲 Install app','ghost',ON.inst));card.appendChild(r);}h.appendChild(card);h.appendChild(el('div','ver','v1.37 alpha'));if(typeof PAD!=='undefined'&&PAD.on&&!vis('#modal'))padKeep(h);}
+  card.appendChild(el('div','where',plWhere()));if(ON&&CL.st!=='wait'){const r=el('div','actions');r.appendChild(B(ON.btn(),'ghost',ON.open));if(ON.ask&&ON.canInst())r.appendChild(B('📲 Install app','ghost',ON.inst));card.appendChild(r);}h.appendChild(card);h.appendChild(el('div','ver','v1.37.1 alpha'));if(typeof PAD!=='undefined'&&PAD.on&&!vis('#modal'))padKeep(h);}
 /* go on with the player on screen. An island that also lives in the account waits a moment for news from there */
 function helloGo(n){const e=plNow();if(!e){openSignIn();return;}if(CL.st==='wait'&&e.sync&&!(n>12)){const t=$('.hgo b');if(t)t.textContent='Looking for your newest day…';clearTimeout(HELLO.t);HELLO.t=setTimeout(()=>{if(!started)helloGo((n||0)+1);},400);return;}if(e.cf){clAsk(startGame);return;}startGame();}
 /* step one of a new island: where it is kept. The account is the one of Claude itself, so there is no password to make up or lose */

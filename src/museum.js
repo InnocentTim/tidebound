@@ -75,11 +75,13 @@ function showDrop(){if(!S.shk)return;const o={sh:S.shk.k};delete S.shk;showBack(
 /* old saves, and whatever a save should not hold */
 function fixShow(s){const F=s.furn=s.furn||{};if(s.shk){const q=showOf(s.shk.k);delete s.shk;if(q&&q.a==='f')F[q.id]=(F[q.id]||0)+1;else if(q&&q.a==='i'){s.inv=s.inv||{};s.inv[q.id]=(s.inv[q.id]||0)+1;}}
   const l=[...(s.placed||[]),...(s.deco||[])];for(const k in s.isles||{})l.push(...((s.isles[k]&&s.isles[k].deco)||[]));for(const o of l)if(o&&o.sh!==undefined&&!showOf(o.sh))delete o.sh;
-  /* two bosses had no trophy before 1.37 */
-  if(!s.tr37){s.tr37=1;for(const [t,b] of [['trophy_bell','keeper'],['trophy_titan','titan']])if(s.mem&&s.mem[b]&&s.mem[b].wins>0)F[t]=1;}}
+  /* once: every boss you have beaten has its trophy somewhere. Two had none before 1.37, and 1.37 could lose one */
+  if(s.tr37!==2){s.tr37=2;const on=new Set();for(const o of l)if(o){on.add(o.t);on.add(String(o.t).replace(/^f_/,''));if(o.sh)on.add(o.sh.slice(2));}for(const t in TROBOSS){const m=s.mem&&s.mem[TROBOSS[t]];if(m&&m.wins>0&&!(F[t]>0)&&!on.has(t))F[t]=1;}}}
 /* ---------- the cottage and the stands for visitors ---------- */
+/* a colour the piece really has: what others send is checked before it is drawn */
+const okCol=(t,v)=>v<DECO[t].vars||!!CROSS[t]&&!!RARE[v];
 let FURNK=null;const furnK=()=>FURNK||(FURNK=Object.keys(FURN));
 function cotCode(){return E36(S.house||0,1)+S.placed.slice(0,450).map(p=>E36(furnK().indexOf(p.t),2)+E36(p.x,1)+E36(p.y,1)+E36((p.v||0)+36*(p.r||0)+144*(p.mf?1:0),2)).join('');}
 function showCode(){const l=[];for(const [k,a] of [['p',S.placed],['d',S.deco]])for(const o of a)if(o.sh&&l.length<90)l.push([k,o.x,o.y,o.sh,showWins(o)].join(','));return l.join(';');}
-function cotFrom(h,c,sh){h.house=0;h.placed=[];if(typeof c==='string'&&c){h.house=clamp(D36(c,0,1),0,3);const [w,r]=ROOMS[h.house];for(let i=1;i+6<=c.length;i+=6){const t=furnK()[D36(c,i,2)],x=D36(c,i+2,1),y=D36(c,i+3,1),z=D36(c,i+4,2);if(!t||!FURN[t]||x>=w||y>=r)continue;const p={t,x,y,r:Math.floor(z/36)&3},v=z%36;if(v)p.v=v;if(z>=144)p.mf=1;h.placed.push(p);}}
+function cotFrom(h,c,sh){h.house=0;h.placed=[];if(typeof c==='string'&&c){h.house=clamp(D36(c,0,1),0,3);const [w,r]=ROOMS[h.house];for(let i=1;i+6<=c.length;i+=6){const t=furnK()[D36(c,i,2)],x=D36(c,i+2,1),y=D36(c,i+3,1),z=D36(c,i+4,2);if(!t||!FURN[t]||x>=w||y>=r)continue;const p={t,x,y,r:Math.floor(z/36)&3},v=z%36;if(v&&FURN[t].deco&&okCol(FURN[t].deco,v))p.v=v;if(z>=144)p.mf=1;h.placed.push(p);}}
   for(const q of (sh||'').split(';').slice(0,90)){const [k,x,y,s,n]=q.split(',');if(!showOf(s))continue;const o=(k==='p'?h.placed:h.deco).find(e=>e.x===+x&&e.y===+y&&(DECO[k==='p'?FURN[e.t].deco:e.t]||{}).show);if(o){o.sh=s;o.shn=Math.round(num(+n,0,1e5,0));}}}
