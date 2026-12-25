@@ -1,0 +1,76 @@
+
+/* ================= WHAT IS THIS: hold any item and a card says what it is, where it comes from and what it is for =================
+   Works wherever an item shows its icon: chests, bag, item bar, forge, kitchen, market, trades. Holding never moves or uses the item. */
+const ABOUT={
+  sunfruit:'A sweet yellow fruit that grows quickly.',aloe:'A thick, juicy leaf that loves the sun.',pepper:'Small, red and very hot.',papaya:'A soft orange fruit. Every plant gives two.',starfruit:'Cut it, and every slice is a star. Every plant gives two.',
+  tomato:'Red, ripe and full of juice.',corn:'Golden ears of corn. Your animals like it ground.',strawberry:'Small and sweet.',melon:'A big, heavy watermelon.',pineapple:'Prickly outside, sweet inside.',pampuna:'The island pumpkin, large and orange.',
+  coconut:'Falls from your coconut palms.',banana:'Picked from your banana plants.',orange:'Fresh from a fruit tree.',cherry:'The little red cherry of the island.',lemon:'Yellow and very sour.',blueberry:'Dark berries from the bush.',
+  egg:'Laid by your hens.',gegg:'A rare egg from a hen that is very fond of you.',milk:'Fresh milk from your goats.',wool:'Soft wool from your sheep.',jam:'A jar of fruit that keeps forever.',juice:'A bottle of pressed fruit.',cheese:'A wheel of goat cheese.',cloth:'Cloth woven from wool.',
+  feed:'Food for the trough. Animals give something back after eating.',compost:'Put it on a bed: the crop grows 30% faster and gives one more.',honey:'Honey from a beehive.',fhoney:'Honey that tastes of flowers.',ghoney:'The finest honey there is.',
+  gel:'Sticky goo that slimes leave behind.',shell:'A hard piece of crab armor.',wing:'A thin, leathery wing.',coral:'A pink branch of coral.',pearl:'A dark pearl that hums a little.',core:'The heavy heart of a golem.',fang:'A long, sharp tooth.',scale:'A hard scale from a boss of the Grotto.',heart:'The cold blue heart of the Tide Serpent.',ink:'Pitch-dark ink from the deep.',lantern:'The light an anglerfish hunts with.',
+  wood:'Plain wood, the start of almost everything you build.',stone:'Solid grey stone.',fiber:'Tough strands of grass and leaves.',clay:'Soft clay from the beach.',sandb:'Very fine, clean sand.',resin:'Sticky golden sap from pine trees.',acorn:'Grows into a tree when you build one.',hard:'Dense, dark wood from strong trees.',
+  coal:'Burns hot. Every bar you smelt needs one.',cuore:'Rock with orange copper in it.',feore:'Rock with grey iron in it.',auore:'Rock with a golden glow.',gem:'A clear blue gem from deep in the rock.',plank:'Wood, sawn straight.',brickb:'Clay, baked hard.',glass:'Sand, melted clear.',cubar:'A bar of pure copper.',febar:'A bar of pure iron.',aubar:'A bar that shines like the sun.',
+  sardine:'A small silver fish.',snapper:'A red fish that puts up a fight.',parrot:'As colourful as a parrot.',moon:'Pale and round, like the moon.',storm:'Only comes up when the weather is rough.',grouper:'The oldest fish in these waters.'};
+const fishWhere=k=>{const f=FISH[k];return'Fish at the pier'+(f.day?', by day':f.night?', at night':f.rain?', when it rains':f.legend?', early in the morning. Ask around about it first':'');};
+/* a few names, then how many more there are */
+const someOf=(l,n,w)=>l.slice(0,n).join(', ')+(l.length>n?` and ${l.length-n} more${w||''}`:'');
+/* everything one item goes into, read from the recipes themselves */
+function usesOf(id){const out=[],put=(l,t,n,w)=>{l=[...new Set(l)];if(l.length)out.push(`${t} ${someOf(l,n,w)}`);};
+  put(Object.keys(MEALS).filter(k=>(MEALS[k].need||{})[id]).map(k=>MEALS[k].n),'🍲 Cook:',3);
+  put(Object.keys(MACH).filter(k=>machIns(k).includes(id)||id==='coal'&&MACH[k].fuel).map(k=>{const r=id==='coal'?null:machRec(MACH[k],id);return DECO[k].n+(r?` (${ITEMS[r[1]].n.toLowerCase()})`:'');}),'⚙️ Goes in:',3);
+  const forge=[];for(const k in GEAR)for(const g in GEAR[k].t){const it=GEAR[k].t[g];if((it.cost||{})[id]&&canWear(it,curCls())&&!S[GEAR[k].own].includes(g))forge.push(it.n);}
+  for(const k in TOOLS){const t=TOOLS[k][toolLv(k)+1];if(t&&t.cost[id])forge.push(t.n);}for(const t of [CANS[(S.can||0)+1],BAGS[(S.bag||0)+1],...SPRINKLERS])if(t&&t.cost[id])forge.push(t.n);put(forge,'🔨 Marco makes:',3);
+  put(Object.keys(RC).filter(t=>DECO[t]&&recBase(t).m[id]).map(t=>DECO[t].n),'🏠 Build:',3,' pieces');
+  put(TRADES.filter(t=>t[1]===id&&t[3]()).map(t=>ITEMS[t[0]].n),'💱 Mira swaps it for',3);return out;}
+/* what the card says: {icon, name, kind, lines} */
+function aboutItem(id){const L=[];
+  if(id[0]==='#'){const [t,v]=id.slice(1).split('|'),d=DECO[t],r=recOf(t,+v),ready=readyN(t,+v),c=Object.keys(r.m).map(k=>`${ITEMS[k].e} ${r.m[k]} ${ITEMS[k].n}`).concat(r.g?[`💰 ${r.g} gold`]:[]).join(', ');return{piece:[t,+v],n:d.n,k:'Building piece',L:[c?`Made from ${c}${r.n>1?`, for ${r.n} pieces`:''}`:'',ready?`You have ${ready} ready to place`:'',d.b?`🌷 +${d.b} garden beauty`:''].filter(Boolean)};}
+  if(id.includes(':')){const [k,g]=id.split(':'),G=GEAR[k],it=G.t[g];const x=gearExtra(k,g);L.push(gearLine(k,it)||'Simple, but it is what you start with');if(x)L.push(...x.split('<br>'));if(it.cls)L.push(`For the ${CLASSES[it.cls].n} path`);L.push(S[G.own].includes(g)?(S[G.eq]===g?'✓ You are wearing this':'✓ Yours'):'Marco makes it at his forge');return{e:ICO[id],n:it.n,k:{weapon:'Weapon',armor:'Armor',off:'Other hand'}[k],L};}
+  const it=itemOf(id);if(!it)return null;const sd=it.k==='seed'?id.slice(5):'';
+  if(sd){const c=CROPS[sd];L.push(`Plant it in a garden bed and water it. Ready in ${clock(c.secs)}${c.give>1?`, and gives ${c.give}`:''}.`,`📍 Mira sells it for ${c.seed}g${c.ok()?'':`. ${c.ul}`}`);}
+  else if(MEALS[id]){const m=MEALS[id];L.push(m.desc,m.buy?`📍 Mira sells it for ${m.buy}g`:`📍 Cook it from ${Object.keys(m.need).map(k=>`${ITEMS[k].e} ${m.need[k]} ${ITEMS[k].n}`).join(', ')}`);}
+  else{if(ABOUT[id])L.push(ABOUT[id]);const w=WHERE[id]||(FISH[id]&&fishWhere(id));if(w)L.push('📍 '+(FISH[id]?fishWhere(id):w));L.push(...usesOf(id));}
+  if(it.sell)L.push(`💰 Sells for ${sellOf(id)}g`);const a=cnt(id),b=stored(id);L.push(`🎒 ${a} in your bag${b?` · 📦 ${b} in chests`:''}${S.lock[id]?' · 🔒 locked':''}`);
+  {const n=shopNeeds(id);if(n)L.push(`📋 Your building plan needs ${n}`);}
+  return{e:it.e,n:it.n,k:{seed:'Seeds',crop:'From the farm',fish:'Fish',farm:'Farm supplies',raw:'Building material',mat:'Material from the Grotto',meal:'Meal'}[it.k],L};}
+
+/* ---------- the card ---------- */
+const TIP={ms:380,at:null,id:'',eat:false,t:0,end:0,pt:null,by:''};
+const tipBox=(b=>{b.id='tip';b.setAttribute('role','tooltip');document.body.appendChild(b);return b;})(el('div'));
+function tipHide(){clearTimeout(TIP.t);clearTimeout(TIP.end);TIP.t=0;TIP.at=null;TIP.id='';TIP.by='';tipBox.classList.remove('on');}
+/* r: where the item is on the screen. The card goes above it, and beside it when there is no room, so a finger never covers it */
+function tipShow(id,r,at,by){const a=aboutItem(id);if(!a)return false;tipHide();tipBox.innerHTML='';const h=el('div','tph',`<span>${a.e||''}</span><div><b>${a.n}</b><small>${a.k}</small></div>`);
+  if(a.piece){const p=pieceArt(a.piece[0],a.piece[1]),c=document.createElement('canvas');c.width=p.width;c.height=p.height;c.getContext('2d').drawImage(p,0,0);const k=Math.min(2,44/p.width,44/p.height);c.style.width=p.width*k+'px';h.firstChild.appendChild(c);}
+  tipBox.appendChild(h);for(const l of a.L)tipBox.appendChild(el('p','',l));icoWalk(tipBox);
+  const w=tipBox.offsetWidth,t=tipBox.offsetHeight,vw=innerWidth,vh=innerHeight,cl=(v,a,b)=>Math.max(a,Math.min(b,v));let x=cl((r.left+r.right)/2-w/2,6,vw-w-6),y=r.top-t-12;
+  if(y<6){const R=vw-r.right-16>=w,Lf=r.left-16>=w;if(R||Lf){x=Lf&&(!R||(r.left+r.right)/2>vw/2)?r.left-w-14:r.right+14;y=cl((r.top+r.bottom)/2-t,6,vh-t-6);}else y=vh-r.bottom-t>44?r.bottom+38:6;}
+  tipBox.style.left=x+'px';tipBox.style.top=Math.min(y,vh-t-6)+'px';tipBox.classList.add('on');TIP.at=at||null;TIP.id=id;TIP.by=by||'';return true;}
+const tipEnd=()=>{clearTimeout(TIP.end);TIP.end=setTimeout(tipHide,8000);};
+/* which item is under the finger: the icon itself, or the box or row that belongs to one */
+function tipFind(t){if(!t||!t.closest||!t.closest('#modal,#drawer'))return null;const i=t.closest('.ic[data-i]');if(i)return{id:i.dataset.i,e:i.closest('.slotc,.cell,.slot')||i};
+  const c=t.closest('.slotc,.cell,.slot,.nd,.gch');if(c){const q=c.querySelector('.ic[data-i]');return q?{id:q.dataset.i,e:c}:null;}
+  if(t.closest('button,input,textarea'))return null;const w=t.closest('.row'),q=w&&w.querySelector('.ri .ic[data-i]');return q?{id:q.dataset.i,e:q}:null;}
+const tipFeel=()=>{SFX.click();try{if(navigator.vibrate)navigator.vibrate(12);}catch(e){}};
+addEventListener('pointerdown',e=>{TIP.eat=false;tipHide();TIP.pt=null;if(e.button)return;const f=tipFind(e.target);if(!f)return;TIP.pt={id:e.pointerId,x:e.clientX,y:e.clientY};
+  TIP.t=setTimeout(()=>{if(!TIP.pt||!f.e.isConnected)return;if(tipShow(f.id,f.e.getBoundingClientRect(),f.e)){TIP.eat=true;tipFeel();}},TIP.ms);},true);
+addEventListener('pointermove',e=>{const p=TIP.pt;if(p&&p.id===e.pointerId&&!TIP.eat&&Math.hypot(e.clientX-p.x,e.clientY-p.y)>10){clearTimeout(TIP.t);TIP.pt=null;}},true);
+/* the card stays a while after the finger is gone, so it can be read in peace */
+addEventListener('pointerup',()=>{TIP.pt=null;if(TIP.id&&!TIP.by)tipEnd();else if(!TIP.id)clearTimeout(TIP.t);},true);
+addEventListener('pointercancel',()=>{TIP.pt=null;if(TIP.id)tipEnd();else clearTimeout(TIP.t);},true);
+addEventListener('click',e=>{if(!TIP.eat)return;TIP.eat=false;if(e.isTrusted){e.preventDefault();e.stopImmediatePropagation();}},true);
+addEventListener('contextmenu',e=>{const f=tipFind(e.target);if(!f)return;e.preventDefault();if(!TIP.id&&e.button===2&&!TIP.pt)tipShow(f.id,f.e.getBoundingClientRect(),f.e);},true);
+addEventListener('scroll',()=>{if(TIP.id&&TIP.at)tipHide();},true);
+/* a mouse only has to rest on it */
+addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||e.buttons)return;const f=tipFind(e.target);if(TIP.by==='mouse'&&(!f||f.e!==TIP.at))tipHide();if(!f||TIP.id||f.e.closest('.ic')&&!f.e.closest('.ri,.nd,.gch'))return;clearTimeout(TIP.t);TIP.t=setTimeout(()=>{if(f.e.isConnected&&!TIP.pt)tipShow(f.id,f.e.getBoundingClientRect(),f.e,'mouse');},450);},true);
+addEventListener('pointerout',e=>{if(e.pointerType==='mouse'&&!TIP.pt&&!TIP.id)clearTimeout(TIP.t);},true);
+/* the card goes when what it belongs to is gone */
+setInterval(()=>{if(TIP.id&&TIP.at&&(!TIP.at.isConnected||!TIP.at.offsetWidth))tipHide();},120);
+/* with a controller: the button that explains what is chosen */
+function tipPad(){if(TIP.id){tipHide();return;}const f=PAD.f&&(tipFind(PAD.f)||(q=>q&&{id:q.dataset.i,e:PAD.f})(PAD.f.querySelector('.ic[data-i]')||(PAD.f.closest('.row')||PAD.f).querySelector('.ri .ic[data-i]')));if(f&&tipShow(f.id,f.e.getBoundingClientRect(),f.e))tipEnd();}
+
+/* ---------- the bar at the bottom: a tap acts when the finger leaves, holding explains ---------- */
+let BHOLD=null;
+function barDown(k,id,i){clearTimeout(BHOLD&&BHOLD.t);const b=BHOLD={k,id,done:false};b.t=setTimeout(()=>{if(BHOLD!==b)return;const x=BAR.x+i*BAR.c;if(tipShow(id,{left:x,right:x+BAR.c,top:BAR.y,bottom:BAR.y+BAR.c})){b.done=true;tipFeel();}},TIP.ms);}
+function barUp(k){const b=BHOLD;if(!b||b.k!==k)return;BHOLD=null;clearTimeout(b.t);if(b.done)tipEnd();else if(!paused&&!dead)barPick(b.id);}
+function barDrop(){if(BHOLD){clearTimeout(BHOLD.t);BHOLD=null;}}
+addEventListener('mouseup',()=>barUp('mouse'));

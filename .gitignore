@@ -1,0 +1,5 @@
+tidebound.html
+node_modules/
+shots/
+.wrangler/
+.env*

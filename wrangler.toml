@@ -1,0 +1,7 @@
+# Tidebound runs on Cloudflare as plain files. Every push to main goes online.
+name = "tidebound"
+compatibility_date = "2026-12-17"
+workers_dev = true
+
+[assets]
+directory = "public"

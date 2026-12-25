@@ -1,0 +1,78 @@
+/* ================= FIGHT: boss guard, chains, class combos, perfect dodges, reactions and swapping setups =================
+   A boss has a guard. While it is up most damage bounces off. Reactions, chains, combos and dodges at the last moment break it. */
+const GUARD_UP=0.6,GUARD_OPEN=1.6,CHAIN_T=4,CHAIN_MAX=5;
+/* boss health and strength per floor: B5, B10, B15 and so on */
+const BOSS_HP=[1900,3700,10800,12800,17500],BOSS_DM=[1,1.05,1.5,1.55,1.75];
+function bossStats(kind,n){const i=Math.max(0,Math.round(n/5)-1),k=Math.min(i,4),x=Math.max(0,i-4);return{hp:Math.round((BOSS_HP[k]+x*6000)*(1+0.05*Math.min((S.mem[kind]||{}).wins||0,3))),dm:+(BOSS_DM[k]+x*0.2).toFixed(2)};}
+/* monsters get tougher a little faster than your gear does */
+const mobScale=n=>1+0.18*(n-1)+0.075*Math.max(0,n-5)*Math.min(10,Math.max(0,n-5))/10;
+/* what a floor expects, shown where you pick one */
+const wantLv=n=>n<6?Math.max(1,n):n+2,wantTier=n=>n<3?0:n<6?1:n<11?2:3;
+const myTier=()=>Math.min(WEAPONS[S.weapon].tier||0,ARMORS[S.armor].tier||0);
+/* older weapons learn from your best one, so holding a lower wand for its element is a real choice */
+function bestDmg(){let m=0;for(const id of S.forged||[]){const w=WEAPONS[id];if(w&&w.cls===curCls())m=Math.max(m,w.dmg);}return m;}
+const weaponDmg=(id=S.weapon)=>{const d=WEAPONS[id].dmg;return d+Math.round(Math.max(0,bestDmg()-d)*0.6);};
+
+/* ---------- reactions: two elements meet ---------- */
+const REACT={steam:{n:'Steam',e:'♨️',a:'water',b:'fire',d:'Bursts and hurts everything close by'},freeze:{n:'Freeze',e:'🧊',a:'water',b:'frost',d:'Monsters stand still, bosses slow down'},shock:{n:'Shock',e:'⚡',a:'water',b:'storm',d:'Lightning jumps to everything nearby'},shatter:{n:'Shatter',e:'💥',a:'frost',b:'fire',d:'Sudden heat cracks it: one heavy hit'}};
+const RK=Object.keys(REACT);
+/* which reaction breaks each boss's guard fastest */
+const WEAKR={warden:'steam',serpent:'shock',mother:'shatter'};
+const reactTag=r=>`${REACT[r].e} ${REACT[r].n}`,reactHow=r=>`${elTag(REACT[r].a)} + ${elTag(REACT[r].b)}`;
+const knowsR=k=>!!((S.dex||{})[k]&4)||(!!S.mem[k]&&!!(S.secrets||S.mem[k].lastDeath||S.mem[k].wins));
+function reaction(t,r,d){const boss=t===D.boss,good=boss&&WEAKR[t.kind]===r;t.cmbT=time+1.4;coCombo(t,RK.indexOf(r));
+  if(r==='steam'){t.soak=t.burn=0;emit(t.x,t.y,18,['#ffffff','#dfe7ee'],170,0.7,5,-60);SFX.sizzle();for(const q of near(t.x,t.y,80))rawHit(q,d*0.5,'#ffffff');}
+  else if(r==='freeze'){t.soak=0;SFX.counter();emit(t.x,t.y,16,['#bfe9ff','#ffffff'],150,0.6,4);if(boss)t.chill=5;else t.stun=Math.max(t.stun||0,1.6);}
+  else if(r==='shock'){t.soak=t.zap=0;tone(900,0.12,'sawtooth',0.04,-500);const l=near(t.x,t.y,180,t).slice(0,3);for(const q of l){fx.push({type:'arcline',x:t.x,y:t.y-8,x2:q.x,y2:q.y-8,t:0.22});rawHit(q,d*0.6,'#ffe066');}if(!l.length)rawHit(t,d*0.35,'#ffe066');}
+  else{t.chill=t.burn=0;SFX.breakit();emit(t.x,t.y,18,['#ffb38a','#bfe9ff','#ffffff'],220,0.6,5,200);rawHit(t,d*0.7,'#ffb38a');}
+  if(boss&&t.alive){if(good){learnDex(t.kind,4);comboTxt({x:t.x,y:t.y-20,r:t.r},'GUARD CRACKS!','#ffd166');}guardHit(t,good?42:10);}}
+/* guard damage in percent. Bigger groups face a sturdier guard */
+function guardHit(b,pts){if(!b||!b.alive||b.stag>0||!fighting)return;if(coGuest()){coHit(b,pts,6);return;}b.gT=time+4;b.brk=(b.brk||0)+b.max*0.15*pts/100/(1+0.4*((CO.run?mates().length+1:1)-1));if(b.brk>=b.max*0.15)stagger(b);}
+function guardTick(b,dt){if(!(b.stag>0)&&b.brk>0&&!(b.gT>time))b.brk=Math.max(0,b.brk-b.max*0.15*0.04*dt);
+  /* a boss cannot be burst past these points: it changes how it fights */
+  const ph=b.hp<=b.max/3+1?2:b.hp<=b.max*2/3+1?1:0;if(ph>(b.ph||0)){b.ph=(b.ph||0)+1;if(b.hp>0)phaseUp(b);}}
+const phaseGate=b=>b.ph===2?-1e9:b.max*(b.ph?1/3:2/3);
+function phaseUp(b){comboTxt(b,b.ph===2?'LAST STAND!':'IT CHANGES!','#ff8fab');fx.push({type:'ring',x:b.x,y:b.y,t:0.4,col:'255,93,115'});addShake(9);SFX.roar();if(b.stag>0)return;b.atk=null;b.atkT=0.9;
+  const n=b.ph===2?14:10;for(let i=0;i<n;i++){const a=i/n*Math.PI*2;proj.push({x:b.x,y:b.y,vx:Math.cos(a)*190,vy:Math.sin(a)*190,r:8,dmg:Math.round(9*b.dm),from:'b',src:'ring',life:2.6});}}
+/* attacks follow each other faster, and later on some come in pairs */
+const phaseWait=b=>(b.ph&&Math.random()<b.ph*0.2?0.35:1)*(1-0.1*(b.ph||0));
+
+/* ---------- chains and class combos ---------- */
+const CLASSCOMBOS={
+  mage:[['blink','orb','Tidefall'],['wave','storm','Thunderhead'],['pool','nova','Maelstrom'],['fring','boil','Hot and Cold'],['boil','wave','Scalding Tide'],['geyser','storm','Skyfall'],['estep','orb','Fire and Foam'],['fring','orb','Iceberg']],
+  warrior:[['dash','whirl','Riptide'],['whirl','quake','Shorebreak'],['leap','whirl','Breaker Spin'],['anchor','heavy','Keelhaul'],['bash','cleave','Open the Gates'],['quake','cleave','Split the Sea'],['parry','whirl','The Answer'],['spin','leap','Waterspout']],
+  ranger:[['dash','volley','Drive-by'],['trap','volley','Shooting Gallery'],['hop','arain','Falling Back'],['mark','gale','Marked for the Storm'],['net','volley','Full Net'],['arain','gale','Eye of the Storm'],['mark','longs','One Shot'],['hop','volley','Kick Off']]
+};
+let HIST=[],CAST={},LANDED={},CHAIN={n:0,t:0,r:[]},CMBO=null,CMBCD={},PERF=null,SLOWMO=0,swapCd=0,perfCd=0;
+function fightReset(){HIST=[];CAST={};LANDED={};CHAIN={n:0,t:0,r:[]};CMBO=null;CMBCD={};PERF=null;SLOWMO=0;P.dodT=0;}
+function noteCast(s){HIST.push({s,t:time});if(HIST.length>8)HIST.shift();CAST[s]=(CAST[s]||0)+1;}
+/* called when a skill lands. Only the first hit of a cast counts */
+function chainMul(t,s){const c=CAST[s]||0;let k=1;
+  if(c&&LANDED[s]!==c){LANDED[s]=c;if(time>CHAIN.t){CHAIN.n=0;CHAIN.r=[];}
+    if(!CHAIN.r.includes(s)){CHAIN.n=Math.min(CHAIN_MAX,CHAIN.n+1);CHAIN.r=[...CHAIN.r,s].slice(-2);CHAIN.t=time+CHAIN_T;if(CHAIN.n>1){tone(420+CHAIN.n*90,0.06,'triangle',0.03);if(t===D.boss)guardHit(t,2+CHAIN.n);}}
+    const m=CLASSCOMBOS[curCls()].find(q=>q[1]===s&&!(CMBCD[q[2]]>time)&&HIST.some(h=>h.s===q[0]&&time-h.t<3.2));
+    if(m){CMBCD[m[2]]=time+7;CMBO={s,c};S.combos=S.combos||{};const nw=!S.combos[m[2]];S.combos[m[2]]=(S.combos[m[2]]||0)+1;popText(P.x,P.y-56,m[2].toUpperCase()+'!','#ffd166',1);SFX.level();P.en=Math.min(maxEn(),P.en+8);if(t===D.boss)guardHit(t,14);if(nw){gainXP(20);toast(`New combo: ${m[2]} (${SKILLS[m[0]].n}, then ${SKILLS[m[1]].n})`);}}
+    if(PERF&&PERF.end>time&&!PERF.s){PERF.s=s;PERF.c=c;}}
+  if(CMBO&&CMBO.s===s&&CMBO.c===c)k*=1.45;if(PERF&&PERF.s===s&&PERF.c===c)k*=1.5;return k*(1+0.08*Math.max(0,(time<CHAIN.t?CHAIN.n:0)-1));}
+/* moving out of a blow at the last moment */
+function threatAt(x,y){for(const p of proj)if(p.from==='b'&&Math.hypot(p.x-x,p.y-y)<62)return true;const b=D&&D.boss,a=b&&b.alive&&b.atk;
+  if(a){const d=Math.hypot(b.x-x,b.y-y);if(a.type==='slam'&&a.t<0.4&&Math.hypot(a.x-x,a.y-y)<a.r+14)return true;
+    if(a.type==='spout'&&a.spots.some(s=>s.on&&!s.done&&s.t<0.4&&Math.hypot(s.x-x,s.y-y)<s.r+14))return true;
+    if(['charge','lunge','bite'].includes(a.type)&&(a.phase==='go'&&d<150||a.phase==='tele'&&a.t<0.16&&d<230))return true;
+    if(a.type==='beam'&&(a.phase==='go'||a.t<0.3)){const l=lureOf(b);if(beamAngles(a).some(g=>Math.abs(angDiff(Math.atan2(y-l.y,x-l.x),g))<0.25))return true;}}
+  return !!D&&D.mobs.some(m=>m.hp>0&&(m.st==='charge'||m.st==='lunge')&&Math.hypot(m.x-x,m.y-y)<72);}
+function perfect(){if(perfCd>time)return;perfCd=time+2;PERF={end:time+3,s:null};SLOWMO=0.28;P.en=Math.min(maxEn(),P.en+16);popText(P.x,P.y-44,'PERFECT DODGE!','#80ed99',1);fx.push({type:'ring',x:P.x,y:P.y,t:0.35,col:'128,237,153'});tone(1250,0.16,'triangle',0.05,350);rumble(0.3,60);S.stats.perfect=(S.stats.perfect||0)+1;if(D&&D.boss&&D.boss.alive)guardHit(D.boss,11);}
+
+/* ---------- two setups, each with its own weapon. Swap them in the middle of a fight ---------- */
+function gearSets(){const L=loadout();if(!Array.isArray(L.gear))L.gear=[null,null];const g=L.gear[L.on];if(!g||g[0]!==S.weapon||g[1]!==S.off)L.gear[L.on]=[S.weapon,S.off];return L;}
+function swapSet(){if(swapCd>time||P.hp<=0||dead)return false;const L=gearSets(),j=L.on?0:1,g=L.gear[j];L.on=j;
+  if(g&&WEAPONS[g[0]]&&S.weapons.includes(g[0])&&canWear(WEAPONS[g[0]],curCls())){S.weapon=g[0];S.off=g[1]&&S.offs.includes(g[1])?g[1]:g[1]?S.off:null;}
+  slotKey='';swapCd=time+1.5;buildPlayerSprites();gearSets();P.hp=Math.min(P.hp,maxHp());P.en=Math.min(P.en,maxEn());SFX.click();SFX.magic();const e=ELS[weaponEl()],c=e?e.col:'#ffffff';popText(P.x,P.y-42,`${j?'B':'A'} · ${WEAPONS[S.weapon].n}`,c,1);emit(P.x,P.y-12,14,[c,'#ffffff'],150,0.5,3);save();return true;}
+/* the chain counter under the status bar */
+function drawChain(x,y){if(scene!=='dungeon'||CHAIN.n<2||time>CHAIN.t)return;const u=(CHAIN.t-time)/CHAIN_T;olabel(`CHAIN ×${CHAIN.n}`,x,y,15,CHAIN.n>=CHAIN_MAX?'#ffd166':'#ffffff','rgba(0,0,0,0.75)','left');rrg(cx,x,y+5,74,4,2);cx.fillStyle='rgba(0,0,0,0.5)';cx.fill();rrg(cx,x,y+5,Math.max(2,74*u),4,2);cx.fillStyle='#ffd166';cx.fill();}
+/* ---------- in the menus ---------- */
+function comboList(b){const kn=knownSkills(),l=CLASSCOMBOS[curCls()];b.appendChild(el('div','sh','Combos'));const g=el('div','weak combos');
+  for(const [a,c,n] of l){const has=[a,c].every(s=>kn.includes(s)),f=(S.combos||{})[n];g.appendChild(el('div',has?'':'dimmed',`<b>${f?'✓ ':''}${n}</b><span>${SKILLS[a].e} ${SKILLS[a].n}</span><span>then ${SKILLS[c].e} ${SKILLS[c].n}</span>`));}b.appendChild(g);
+  note(b,'Land the second skill within 3 seconds of the first: +45% damage, some energy back, and a boss loses guard. Different skills one after another build a <b>chain</b>, up to +32%.');}
+function reactList(b){b.appendChild(el('div','sh','Reactions'));const g=el('div','weak');for(const r of RK)g.appendChild(el('div','',`<b>${reactTag(r)}</b><span>${reactHow(r)}</span><span>${REACT[r].d}</span>`));b.appendChild(g);}
+const FIGHTTIPS='A boss has a <b>guard</b>, the yellow bar. While it holds, most of your damage bounces off. Break it with the right reaction, combos, chains and dodges at the last moment, then hit as hard as you can.';

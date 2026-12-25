@@ -1,0 +1,72 @@
+/* ================= ONLINE: accounts on Tidebound's own website =================
+   The website sets window.TB_SITE and loads the Supabase library before the game. Everywhere else (inside Claude, or a
+   downloaded file) ON is null and nothing in here runs. It gives players.js the same two things Claude gives it:
+   who is playing, and a private place for that person's islands. */
+const ON=(()=>{const cfg=window.TB_SITE;if(!cfg||!cfg.url||!cfg.key||!window.supabase||(window.claude&&window.claude.use))return null;
+  const quiet=(u,o)=>fetch(u,document.hidden&&o&&typeof o.body==='string'&&o.body.length<60000?{...o,keepalive:true}:o);/* a save sent while the page closes still arrives */
+  const sb=window.supabase.createClient(cfg.url,cfg.key,{global:{fetch:quiet}}),O={sb,user:null,bad:'',seen:{},cb:null,err:null};
+  const h=new URLSearchParams(location.hash.slice(1));if(h.get('error'))O.bad=h.get('error_code')==='otp_expired'?'That link was already used or is too old. Log in, or ask for a new one.':'That link did not work. Log in, or ask for a new one.';
+  if(O.bad)history.replaceState(null,'',location.pathname+location.search);
+  sb.auth.onAuthStateChange((ev,s)=>{const was=O.user&&O.user.id;O.user=s?s.user:null;
+    /* no other calls to the library from inside this callback: it would wait for itself */
+    setTimeout(()=>{if(ev==='PASSWORD_RECOVERY')openNewPass();if(ev==='SIGNED_OUT'&&was)O.off();else if(O.user&&O.user.id!==was&&CL.st==='out'){clState('wait');clInit();}},0);});
+  O.off=()=>{O.cb=null;O.seen={};CL.uid=null;CL.col=null;CL.name='';clState('out');};
+  /* reads the list first and then only the islands that are new, so little is downloaded */
+  O.pull=async()=>{const cb=O.cb;if(!cb||O.pulling)return;O.pulling=true;try{const l=await sb.from('islands').select('id,at');if(l.error)throw l.error;
+      const now={};for(const r of l.data)now[r.id]=r.at;const need=l.data.filter(r=>O.seen[r.id]!==r.at).map(r=>r.id);let rows=[];
+      if(need.length){const q=await sb.from('islands').select('id,at,z').in('id',need);if(q.error)throw q.error;rows=q.data;}
+      if(O.cb!==cb)return;for(const id in O.seen)if(!(id in now))delete O.seen[id];for(const r of rows)O.seen[r.id]=r.at;O.ok=true;
+      cb({metadata:{fromCache:false},docs:rows.map(r=>({id:r.id,data:()=>({at:r.at,z:r.z})}))});}
+    catch(e){if(O.cb===cb&&!O.ok&&O.err)O.err(e);}finally{O.pulling=false;}};
+  const doc=id=>({async set({at,z}){const r=await sb.rpc('save_island',{p_id:id,p_base:O.seen[id]||null,p_at:at,p_z:z});if(r.error){if(r.error.code==='P0001'&&!O.full){O.full=true;toast('Your account is full (20 islands). This one stays on this device.');}throw r.error;}
+      if(r.data!==true){setTimeout(O.pull,0);throw{code:'conflict'};}O.seen[id]=at;},
+    async delete(){const r=await sb.rpc('delete_island',{p_id:id});if(r.error)throw r.error;delete O.seen[id];}});
+  O.use=async k=>k==='user'?{me:async()=>{const{data}=await sb.auth.getSession();O.user=data.session?data.session.user:null;return O.user?{id:O.user.id,name:''}:null;}}
+    :k==='db'?{collection:()=>({doc,onSnapshot(cb,err){O.cb=cb;O.err=err;O.ok=false;O.seen={};O.pull();}})}:null;
+  /* news from another device: on coming back to the game, and when the connection returns */
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)O.pull();});addEventListener('online',()=>O.pull());setInterval(()=>{if(O.cb&&!O.ok&&!document.hidden)O.pull();},20000);
+  O.where=short=>{const e=plNow(),mail=O.user&&!short?` as <b>${esc(O.user.email||'')}</b>`:'';
+    if(e&&e.uid&&(!O.user||e.uid!==O.user.id))return O.user?'📱 This island belongs to another account. It is kept on this device until that account logs in.':'📱 You are logged out. This island is kept on this device until you log in again.';
+    return CL.st==='on'?`☁️ Logged in${mail}. Your island is kept in your account and on this device.`:CL.st==='wait'?'⏳ Looking for your account…':O.user?`📱 Logged in${mail}, but your account cannot be reached right now. Your island is kept on this device and follows later.`:'📱 Your island is kept on this device only. Log in to play it anywhere.';};
+  O.btn=()=>O.user?'👤 Account':'🔑 Log in or sign up';O.open=()=>O.user?openAccount():openLogin();
+  return O;})();
+
+/* what went wrong, in words that say what to do next */
+const ON_ERR={invalid_credentials:'Email or password is not right.',email_not_confirmed:'Open the link in the email we sent you first. Then log in here.',weak_password:'That password is too easy to guess. Pick a longer one.',email_address_invalid:'That email address does not look right.',validation_failed:'That email address does not look right.',
+  over_email_send_rate_limit:'Too many emails were sent just now. Try again in an hour.',over_request_rate_limit:'Too many tries. Wait a few minutes.',email_address_not_authorized:'We cannot send email to this address yet.',same_password:'That is already your password.',signup_disabled:'New accounts are closed right now.',user_already_exists:'There is already an account with this email. Log in instead.'};
+const onErr=e=>ON_ERR[e&&e.code]||(e&&e.name==='AuthRetryableFetchError'||!navigator.onLine?'No connection. Check your internet and try again.':'That did not work. Try again in a moment.');
+/* a real form, so that the phone can fill in and remember the password */
+function onForm(b,fields,label,go){const f=el('form','onform'),I={},msg=el('div','onmsg'),k=el('button','btn big',label);f.noValidate=true;msg.setAttribute('role','alert');
+  for(const[id,t,type,ac]of fields){const l=el('label','',`<span>${t}</span>`),i=el('input','name');i.type=type;i.name=id;i.autocomplete=ac;i.maxLength=type==='email'?254:72;i.autocapitalize='none';i.spellcheck=false;i.onkeydown=e=>e.stopPropagation();l.appendChild(i);f.appendChild(l);I[id]=i;}
+  k.type='submit';f.appendChild(msg);f.appendChild(k);const say=(t,ok)=>{msg.textContent=t||'';msg.classList.toggle('ok',!!ok);};
+  f.onsubmit=async e=>{e.preventDefault();if(k.disabled)return;const v={};for(const q in I)v[q]=q==='email'?I[q].value.trim():I[q].value;
+    if('email'in v&&!/^\S+@\S+\.\S+$/.test(v.email)){say('Fill in your email address.');I.email.focus();return;}if('pass'in v&&v.pass.length<8){say('The password needs at least 8 characters.');I.pass.focus();return;}
+    SFX.click();k.disabled=true;k.textContent='One moment…';say('');try{await go(v,say);}catch(q){say(onErr(q));}k.disabled=false;k.textContent=label;};
+  b.appendChild(f);return{I,say};}
+const onLink=(b,...l)=>{const r=el('div','actions');for(const[t,f]of l){const k=el('button','btn ghost',t);k.onclick=()=>{SFX.click();f();};r.appendChild(k);}b.appendChild(r);};
+const onBack=()=>location.origin+location.pathname;
+let onMail='';
+function onDone(){closePanel();helloDraw();}
+function openLogin(){openPanel('Log in',b=>{note(b,'With an account your island follows you to every phone and computer.');
+  const F=onForm(b,[['email','Email','email','username'],['pass','Password','password','current-password']],'Log in',async v=>{onMail=v.email;const r=await ON.sb.auth.signInWithPassword({email:v.email,password:v.pass});if(r.error)throw r.error;onDone();});
+  F.I.email.value=onMail;if(ON.bad){F.say(ON.bad);ON.bad='';}onLink(b,['Make an account',()=>{onMail=F.I.email.value.trim();openSignUp();}],['Forgot password',()=>{onMail=F.I.email.value.trim();openForgot();}]);},openLogin);}
+function openSignUp(){openPanel('Make an account',b=>{note(b,'Free. We only use your email so you can get back in. <a href="privacy.html" target="_blank" rel="noopener">What we keep</a>');
+  const F=onForm(b,[['email','Email','email','username'],['pass','Password, at least 8 characters','password','new-password']],'Make my account',async v=>{onMail=v.email;const r=await ON.sb.auth.signUp({email:v.email,password:v.pass,options:{emailRedirectTo:onBack()}});if(r.error)throw r.error;if(r.data.session)onDone();else openMailSent('new');});
+  F.I.email.value=onMail;onLink(b,['I have an account',()=>{onMail=F.I.email.value.trim();openLogin();}]);},openSignUp);}
+function openForgot(){openPanel('Forgot password',b=>{note(b,'We send you a link to choose a new one.');
+  const F=onForm(b,[['email','Email','email','username']],'Send the link',async v=>{onMail=v.email;const r=await ON.sb.auth.resetPasswordForEmail(v.email,{redirectTo:onBack()});if(r.error)throw r.error;openMailSent('pass');});F.I.email.value=onMail;onLink(b,['Back',openLogin]);},openForgot);}
+/* never says whether an address has an account: that is nobody else's business */
+function openMailSent(k){openPanel('Look in your email',b=>{row(b,{icon:'✉️',title:esc(onMail),sub:k==='new'?'Open the link in our email and your account is ready. You can start playing already: your island is kept on this device and joins your account when you log in.':'If this address has an account, a link is on its way. Open it on this device to choose a new password.'}).classList.add('hot');
+  note(b,'Nothing after a few minutes? Look in the spam folder.'+(k==='new'?' Did you make an account before? Then just log in.':''));onLink(b,['Log in',openLogin],['Close',closePanel]);},()=>openMailSent(k));}
+function openNewPass(){openPanel('Choose a new password',b=>{onForm(b,[['pass','New password, at least 8 characters','password','new-password']],'Save password',async v=>{const r=await ON.sb.auth.updateUser({password:v.pass});if(r.error)throw r.error;onDone();toast('Your new password is saved.');});},openNewPass);}
+function openAccount(){if(!ON.user){openLogin();return;}openPanel('Your account',b=>{row(b,{icon:'👤',title:esc(ON.user.email||''),sub:ON.where(true)});
+  onLink(b,['New password',openNewPass],['Log out',onOut]);note(b,'<a href="privacy.html" target="_blank" rel="noopener">What we keep about you</a>');
+  b.appendChild(el('div','sh','Danger zone'));const r=el('div','actions'),k=el('button','btn red','Delete my account');k.onclick=async()=>{if(!k.armed){k.armed=true;k.textContent='Tap again: delete my account for good';setTimeout(()=>{k.armed=false;k.textContent='Delete my account';},5000);return;}
+    k.disabled=true;const q=await ON.sb.rpc('delete_account');if(q.error){k.disabled=false;k.textContent=onErr(q.error);return;}
+    /* the islands on this device stay, as islands without an account */
+    const me=ON.user.id;for(const e of PLIST)if(e.uid===me){delete e.uid;e.sync=0;}plStore();await ON.sb.auth.signOut({scope:'local'}).catch(()=>{});ON.off();onDone();toast('Your account is deleted.');};r.appendChild(k);b.appendChild(r);
+  note(b,'This deletes your account and the islands kept in it. What is on this device stays here.');},openAccount);}
+/* logging out takes the islands off this device once they are safe in the account, so the next person here cannot open them */
+async function onOut(){const me=ON.user.id;if(started)save();try{await Promise.race([clPush(),new Promise(r=>setTimeout(r,6000))]);}catch(q){}
+  const safe=PLIST.filter(e=>e.uid===me&&!e.cf&&e.at<=e.sync);noSave=true;ON.cb=null;await ON.sb.auth.signOut({scope:'local'}).catch(()=>{});
+  for(const e of safe){try{localStorage.removeItem(e.k);}catch(q){}}PLIST=PLIST.filter(e=>!safe.includes(e));if(!plNow())CUR=null;plStore();location.reload();}
