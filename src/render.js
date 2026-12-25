@@ -76,11 +76,9 @@ function drawFurn(t,x,y,w,h){
     case'aquarium':shadow(x+w/2,y+h-3,w/2-4,5);cx.fillStyle='#495057';cx.fillRect(x+4,y+30,w-8,8);cx.fillStyle='rgba(76,201,240,0.55)';rrg(cx,x+6,y,w-12,32,3);cx.fill();cx.strokeStyle='#adb5bd';cx.lineWidth=2;cx.stroke();
       for(let k=0;k<3;k++){const fx2=x+14+((time*30+k*25)%(w-28)),fy2=y+10+k*7;cx.fillStyle=['#ffb703','#ff5d73','#ffffff'][k];cx.beginPath();cx.ellipse(fx2,fy2,5,3,0,0,7);cx.fill();}cx.fillStyle='#52b788';cx.fillRect(x+12,y+18,3,12);cx.fillRect(x+w-16,y+14,3,16);break;
     case'drawing':shadow(x+w/2,y+h-4,12,4);cx.fillStyle='#8d6a45';cx.fillRect(x+10,y+12,3,26);cx.fillRect(x+27,y+12,3,26);cx.fillStyle='#fff8ec';cx.fillRect(x+7,y,26,22);circle(x+20,y+8,4,'#f4a261');cx.strokeStyle='#2a9d8f';cx.lineWidth=2;cx.beginPath();cx.moveTo(x+20,y+12);cx.lineTo(x+20,y+18);cx.moveTo(x+14,y+14);cx.lineTo(x+26,y+14);cx.stroke();circle(x+28,y+5,2,'#ffd166');break;
-    case'trophy_warden':case'trophy_mother':case'trophy_serpent':case'statue':{shadow(x+w/2,y+h-4,12,4);cx.fillStyle='#adb5bd';cx.fillRect(x+10,y+26,20,10);cx.fillStyle='#6c757d';cx.fillRect(x+8,y+34,24,4);
+    case'trophy_warden':case'trophy_mother':case'trophy_serpent':case'trophy_bell':case'trophy_titan':case'statue':{shadow(x+w/2,y+h-4,12,4);cx.fillStyle='#adb5bd';cx.fillRect(x+10,y+26,20,10);cx.fillStyle='#6c757d';cx.fillRect(x+8,y+34,24,4);
       if(t==='statue'){cx.fillStyle='#ffd166';circle(x+20,y+8,6,'#ffd166');cx.fillRect(x+15,y+14,10,12);}
-      else if(t==='trophy_mother'){cx.fillStyle='#2c5364';cx.beginPath();cx.ellipse(x+18,y+17,11,8,0,0,7);cx.fill();cx.fillStyle='#ffffff';cx.fillRect(x+21,y+18,2,4);cx.fillRect(x+25,y+17,2,4);circle(x+22,y+13,2,'#ffd60a');cx.strokeStyle='#2c5364';cx.lineWidth=2;cx.beginPath();cx.moveTo(x+18,y+9);cx.quadraticCurveTo(x+25,y-3,x+32,y+4);cx.stroke();circle(x+32,y+5,4,'#ffe066');}
-      else if(t==='trophy_warden'){circle(x+20,y+16,10,'#5a189a');cx.fillStyle='#d4b8e8';cx.beginPath();cx.moveTo(x+12,y+10);cx.lineTo(x+10,y);cx.lineTo(x+16,y+8);cx.fill();cx.beginPath();cx.moveTo(x+28,y+10);cx.lineTo(x+30,y);cx.lineTo(x+24,y+8);cx.fill();circle(x+16,y+15,2,'#ffd60a');circle(x+24,y+15,2,'#ffd60a');}
-      else{cx.strokeStyle='#2a9d8f';cx.lineWidth=7;cx.beginPath();cx.arc(x+20,y+16,8,0.3,Math.PI*1.8);cx.stroke();circle(x+27,y+9,5,'#4cc9f0');}break;}
+      break;}
   }
 }
 let buildSel=null,buildHover=null,buildRot=0;
@@ -107,17 +105,18 @@ function drawHouseInterior(){
 }
 const furnArts={};
 /* furniture is drawn once at full size and outlined like everything outside */
-function furnArt(t,w,h){const fr=t==='aquarium'?Math.floor(time%1.7333*8):0,k=t+w+fr;if(furnArts[k])return furnArts[k];const c=makeCanvas((w+24)*4/PS,(h+42)*4/PS),g=c.getContext('2d',{willReadFrequently:true}),oc=cx,ot=time,od=deferText,on=NOSH;g.scale(4/PS,4/PS);g.translate(12,30);NOSH=true;cx=g;time=fr/8;deferText=false;try{drawFurn(t,0,0,w,h);}finally{cx=oc;time=ot;deferText=od;NOSH=on;}return furnArts[k]=crisp(c,true,4);}
+function furnArt(t,w,h){const fr=t==='aquarium'?Math.floor(time%1.7333*8):0,k=t+w+fr;if(furnArts[k])return furnArts[k];const c=makeCanvas((w+24)*4/PS,(h+42)*4/PS),g=c.getContext('2d',{willReadFrequently:true}),oc=cx,ot=time,od=deferText,on=NOSH;g.scale(4/PS,4/PS);g.translate(12,30);NOSH=true;cx=g;time=fr/8;deferText=false;try{drawFurn(t,0,0,w,h);}finally{cx=oc;time=ot;deferText=od;NOSH=on;}furnArts[k]=crisp(c,true,4);if(TROP[t]){const a=furnArts[k];a.getContext('2d').drawImage(troArt(t),Math.round((a.width-18)/2),8);}return furnArts[k];}
 function drawFurnR(t,x,y,w,h,rot,mf){const note=()=>{if(t==='radio'&&Math.floor(time*2)%2)label('♪',x+6,y+10+Math.sin(time*3)*3,12,'#ffd166');};
   /* seen from above, so it may simply be turned by quarters */
   if(rot&&FURN[t].rug){cx.save();cx.translate(x+w/2,y+h/2);cx.rotate(Math.PI/2*rot);const p=rot&1?h:w,q=rot&1?w:h,i=furnArt(t,p,q);if(!FURN[t].rug)shadow(0,0,p*0.44,q*0.44);cx.drawImage(i,Math.round((-p/2-12)/PS)*PS-PS,Math.round((-q/2-30)/PS)*PS-PS,i.width*PS,i.height*PS);cx.restore();return;}
   if(!FURN[t].rug)shadow(x+w/2+2,y+h-3,w*0.44,6);if(rot&&!(rot===2&&mf)){drawArt(furnFace(t,rot),x+w/2,y+h);note();return;}
   if(rot){const m=x+w/2;cx.save();cx.translate(m,0);cx.scale(-1,1);cx.translate(-m,0);}const i=furnArt(t,w,h);cx.drawImage(i,Math.round((x-12)/PS)*PS-PS,Math.round((y-30)/PS)*PS-PS,i.width*PS,i.height*PS);if(rot)cx.restore();note();}
 function houseEntities(ents){
-  for(const p of S.placed){const f=FURN[p.t],r=furnRect(p);if(f.rug)drawFurnR(p.t,r.x,r.y,r.w,r.h,p.r||0);}
-  for(const p of S.placed){const f=FURN[p.t];if(f.rug)continue;const r=furnRect(p);ents.push({y:r.y+r.h-6,d:()=>drawPlaced(p,r.x,r.y,r.w,r.h)});}
+  for(const p of hPl())if(FURN[p.t].flo){const r=furnRect(p);floorPic(p,r.x,r.y);}
+  for(const p of hPl()){const f=FURN[p.t],r=furnRect(p);if(f.rug)drawFurnR(p.t,r.x,r.y,r.w,r.h,p.r||0);}
+  for(const p of hPl()){const f=FURN[p.t];if(f.rug||f.flo)continue;const r=furnRect(p);ents.push({y:r.y+r.h-6,d:()=>drawPlaced(p,r.x,r.y,r.w,r.h)});}
 }
-function drawBuildGhost(){if(!buildMode)return;{const R=room();gridLines(0,0,Math.floor(R.w/T),Math.floor(R.h/T)-2,[0,0,Math.floor(R.w/T),Math.floor(R.h/T)-2],T*2);}if(!buildHover||!buildSel)return;const d=fdim(buildSel,buildRot),ok=placeOK(buildSel,buildHover.x,buildHover.y,null,buildRot)&&(fStock(buildSel,buildV)>0||(!!FURN[buildSel].price&&!needWhy(fNeed(buildSel,buildV))));
+function drawBuildGhost(){if(!buildMode)return;{const R=room();gridLines(0,0,Math.floor(R.w/T),Math.floor(R.h/T)-2,[0,0,Math.floor(R.w/T),Math.floor(R.h/T)-2],T*2);}if(RUNP){runDraw();return;}if(!buildHover||!buildSel)return;const d=fdim(buildSel,buildRot),ok=placeOK(buildSel,buildHover.x,buildHover.y,null,buildRot)&&(fStock(buildSel,buildV)>0||(!!FURN[buildSel].price&&!needWhy(fNeed(buildSel,buildV))));
   const x=buildHover.x*T,y=(buildHover.y+2)*T;cx.globalAlpha=0.6;drawPlaced({t:buildSel,r:buildRot,v:buildV},x,y,d.w*T,d.h*T);cx.globalAlpha=1;cx.strokeStyle=ok?'#06d6a0':'#ff5d73';cx.lineWidth=3;cx.strokeRect(x+1,y+1,d.w*T-2,d.h*T-2);}
 
 /* ---------- entities ---------- */
@@ -238,7 +237,7 @@ function drawAdditive(dn){
   else if(VIN){if(dn.night>0.05)gardenGlow(dn.night);}
   else if(scene==='island'&&dn.night>0.05){const n=dn.night,h=island.house;if(island.stove)glow(island.stove.x,island.stove.y,60,'255,150,60',0.16*n);if(h)for(const wx of [h.x+h.w*0.15+13,h.x+h.w*0.68+13])glow(wx,h.y+h.h*0.48+12,50,'255,200,120',0.5*n);const fg=island.forge;glow(fg.x+fg.w/2,fg.y+fg.h-12,60,'247,127,0',0.35*n);{const m=ISLES[island.type].mount;if(m)glow(m.x*T,(m.y-5.4)*T,120,'255,110,40',0.55*n);}gardenGlow(n);
     for(const f of flies){const tw=Math.sin(time*3+f.ph*2)*0.5+0.5;glow(f.x,f.y,14,'200,255,120',0.7*n*tw);}}
-  else if(scene==='house'&&dn.night>0.05){for(const p of S.placed){const f=FURN[p.t];if(!f.glow)continue;const r=furnRect(p);glow(r.x+r.w/2,r.y+10,70,f.glow,0.45*dn.night);}}
+  else if(scene==='house'&&dn.night>0.05){for(const p of hPl()){const f=FURN[p.t];if(!f.glow)continue;const r=furnRect(p);glow(r.x+r.w/2,r.y+10,70,f.glow,0.45*dn.night);}}
   cx.restore();
 }
 function drawRain(){if(!S.rain||VIN||scene==='dungeon'||scene==='house')return;cx.strokeStyle='rgba(200,220,255,0.5)';cx.lineWidth=1.5;for(let i=0;i<90;i++){const x=((i*97+time*60)%(W+60))-30,y=((i*53+time*620)%(H+40))-20;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x-5,y+14);cx.stroke();}cx.fillStyle='rgba(30,40,70,0.18)';cx.fillRect(0,0,W,H);}
@@ -276,7 +275,7 @@ function drawWorld(){
     {const dk2=darkOf(D.th.dark)*(1-dk)+dk*Math.max(0.5,LT().max);if(LT().lift){cx.globalCompositeOperation='screen';cx.fillStyle=`rgba(190,205,235,${LT().lift*(1-dk)})`;cx.fillRect(0,0,W,H);cx.globalCompositeOperation='source-over';}lightPass(`rgba(6,2,16,${dk2})`,L);}}
   else{if(dn.dusk>0.02&&scene==='island'&&!VIN){cx.fillStyle=`rgba(255,120,60,${0.16*dn.dusk})`;cx.fillRect(0,0,W,H);}
     if(dn.night>0.02){const L=[{x:P.x,y:P.y-10,r:130}];if(VIN)gardenLights((x,y,g)=>L.push({x,y,r:g[1],a:0.75}));else if(scene==='island'){const h=island.house,f=island.forge;{const m=ISLES[island.type].mount;if(m)L.push({x:m.x*T,y:(m.y-5.4)*T,r:190,a:0.9});}if(island.stove)L.push({x:island.stove.x,y:island.stove.y,r:90,a:0.7});if(h)L.push({x:h.x+h.w/2,y:h.y+h.h*0.6,r:120,a:0.8});L.push({x:island.cave.x,y:island.cave.y,r:120,a:0.6},{x:island.stall.x,y:island.stall.y-20,r:90,a:0.6},{x:f.x+f.w/2,y:f.y+f.h,r:110,a:0.8});gardenLights((x,y,g)=>L.push({x,y,r:g[1],a:0.75}));if(HUNT)for(const o of HUNT.l){const p=huntPos(o);L.push({x:p.x,y:p.y-22,r:o.on?150:46,a:o.on?0.9:0.45});}}
-      else for(const p of S.placed){if(FURN[p.t].glow){const r2=furnRect(p);L.push({x:r2.x+r2.w/2,y:r2.y+10,r:150});}}
+      else for(const p of hPl()){if(FURN[p.t].glow){const r2=furnRect(p);L.push({x:r2.x+r2.w/2,y:r2.y+10,r:150});}}
       lightPass(`rgba(10,18,50,${(scene==='house'||VIN?0.45:0.58)*[1,0.8,0.4][UIP.light]*dn.night})`,L);}
     drawRain();drawAir();}
   cx.save();worldT();drawAdditive(dn);cx.restore();

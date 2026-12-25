@@ -24,7 +24,7 @@ const ON=(()=>{const cfg=window.TB_SITE;if(!cfg||!cfg.url||!cfg.key||!window.sup
   O.use=async k=>k==='user'?{me:async()=>{const{data}=await sb.auth.getSession();O.user=data.session?data.session.user:null;return O.user?{id:O.user.id,name:''}:null;}}
     :k==='db'?{collection:()=>({doc,onSnapshot(cb,err){O.cb=cb;O.err=err;O.ok=false;O.seen={};O.pull();}})}:null;
   /* news from another device: on coming back to the game, and when the connection returns */
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)O.pull();});addEventListener('online',()=>O.pull());setInterval(()=>{if(O.cb&&!O.ok&&!document.hidden)O.pull();},20000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)O.pull();});addEventListener('online',()=>O.pull().then(()=>clPush()));setInterval(()=>{if(O.cb&&!O.ok&&!document.hidden)O.pull();},20000);
   O.where=short=>{const e=plNow(),mail=O.user&&!short?` as <b>${esc(O.user.email||'')}</b>`:'';
     if(navigator.onLine&&e&&e.uid&&(!O.user||e.uid!==O.user.id))return O.user?'📱 This island belongs to another account. It is kept on this device until that account logs in.':'📱 You are logged out. This island is kept on this device until you log in again.';
     if(!navigator.onLine)return O.user||e&&e.uid?'📱 No internet right now. Your island is kept on this device and goes to your account later.':'📱 No internet right now. Your island is kept on this device.';

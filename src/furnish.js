@@ -6,6 +6,7 @@ const RSUB={all:['All'],
   bath:['🛁 Bath','obath hscreen hnight wmirror wshelf hfern f_plant tplant rugs rugr'],
   live:['🛋️ Living','hcouch f_sofa harm hfire ohearth hbooks oshelf f_bookshelf hpiano hclock htv f_radio haqua f_aquarium hdesk ochair otable f_table rugx rugl rugr wpaint wclock tbooks tglobe'],
   glow:['💡 Light','hstand f_lamp tlamp tcandle wlamp wbulbs f_coral_lamp hfire ohearth wsun wsunb'],
+  show:['🏆 On display','plinth vitrine '+Object.keys(TROP).map(t=>'f_'+t).join(' ')+' f_statue'],
   rest:['🪴 Plants, other','']};
 for(const k in RSUB)RSUB[k][1]=(RSUB[k][1]||'').split(' ').filter(id=>DECO[id]);
 {const seen=new Set(Object.values(RSUB).flatMap(q=>q[1]));RSUB.rest[1]=Object.keys(DECO).filter(id=>DECO[id].cat==='room'&&(!seen.has(id)||/fern|plant|kadushi|sunp/.test(id)));}

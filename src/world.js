@@ -59,24 +59,24 @@ P.hp=maxHp();P.en=maxEn();
 function farmRect(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of PLOT_POS){x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y);}return PLOT_POS.length?{x:x0-20,y:y0-20,w:x1-x0+40,h:y1-y0+40}:{x:island.farm.x,y:island.farm.y,w:T,h:T};}
 
 /* ---------- house ---------- */
-function room(){const [cols,rows]=ROOMS[clamp(S.house||0,0,3)];return{cols,rows,w:cols*T,h:(rows+2)*T,door:{x:cols*T/2,y:(rows+2)*T-10}};}
+function room(){const [cols,rows]=ROOMS[clamp((hGuest()?HM.house:S.house)||0,0,3)];return{cols,rows,w:cols*T,h:(rows+2)*T,door:{x:cols*T/2,y:(rows+2)*T-10}};}
 function fdim(t,rot){const f=FURN[t];return rot&1?{w:f.h,h:f.w}:{w:f.w,h:f.h};}
 function furnRect(p,pad){const d=fdim(p.t,p.r);pad=pad||0;return{x:p.x*T+pad,y:(p.y+2)*T+pad,w:d.w*T-pad*2,h:d.h*T-pad*2};}
 function placeOK(t,x,y,ignore,rot){const R=room(),f=FURN[t],d=fdim(t,rot);if(x<0||y<0||x+d.w>R.cols||y+d.h>R.rows)return false;
-  const dc=R.cols/2;if(!f.rug&&y+d.h>=R.rows&&x<dc+1&&x+d.w>dc-1)return false;
-  for(const p of S.placed){if(p===ignore)continue;const g=FURN[p.t],e=fdim(p.t,p.r);if(!!g.rug!==!!f.rug)continue;if(x<p.x+e.w&&x+d.w>p.x&&y<p.y+e.h&&y+d.h>p.y)return false;}return true;}
+  const dc=R.cols/2;if(!f.rug&&!f.flo&&y+d.h>=R.rows&&x<dc+1&&x+d.w>dc-1)return false;
+  for(const p of S.placed){if(p===ignore)continue;const g=FURN[p.t],e=fdim(p.t,p.r);if(fLay(g)!==fLay(f))continue;if(x<p.x+e.w&&x+d.w>p.x&&y<p.y+e.h&&y+d.h>p.y)return false;}return true;}
 
 /* ---------- scene changes ---------- */
 /* walking into a door is enough, in and out. You have to walk towards it, so passing by or stepping out never throws you back in */
 let DOORW=0;
-function walkIn(dt){if(buildMode||paused||dead||!P.moving||P.hp<=0||sleepFade>0||HM!==S||handOn()){DOORW=0;return;}let go=null;
+function walkIn(dt){if(buildMode||paused||dead||!P.moving||P.hp<=0||sleepFade>0||HM!==S&&!hGuest()||handOn()){DOORW=0;return;}let go=null;
   if(scene==='island'){for(const d of homeDoors()){const s=d.r||0,a=s===1?P.x-d.x:s===3?d.x-P.x:P.y-d.y,b=s&1?P.y-d.y:P.x-d.x,v=s===1?-P.fx:s===3?P.fx:-P.fy;if(Math.abs(b)<18&&a>-20&&a<18&&v>0.6)go=()=>goHouse(false,d);}}
   else if(scene==='house'){const R=room();if(P.fy>0.6&&P.y>=R.h-P.r-1.5&&Math.abs(P.x-R.door.x)<24)go=()=>goIsland();}
   DOORW=go?DOORW+dt:0;if(DOORW>0.07){DOORW=0;SFX.door();go();return true;}}
 function goIsland(at){const h=at||spawnPoint();scene='island';zoom=1;buildMode=false;P.x=h.x;P.y=h.y;proj=[];parts=[];D=null;fighting=false;P.down=0;touchOff();if(CO.run)coLeave();updateTopbar();save();}
-function goHouse(nearBed,door){if(door)S.lastDoor=[Math.round(door.x),Math.round(door.y)];scene='house';const R=room();proj=[];parts=[];D=null;
-  const bed=S.placed.find(p=>p.t==='bed');
-  if(nearBed&&bed){const r=furnRect(bed);P.x=r.x+r.w+18;P.y=r.y+r.h/2;if(P.x>R.w-20)P.x=r.x-18;}else{P.x=R.door.x;P.y=R.h-34;}
+function goHouse(nearBed,door){if(door&&HM===S)S.lastDoor=[Math.round(door.x),Math.round(door.y)];scene='house';const R=room();proj=[];parts=[];D=null;
+  const bed=hPl().find(p=>p.t==='bed');
+  if(nearBed&&bed){const r=furnRect(bed);P.x=r.x+r.w+18;P.y=r.y+r.h/2;if(P.x>R.w-20)P.x=r.x-18;}else{P.x=R.door.x;P.y=R.h-34;}cotFree();
   SFX.door();updateTopbar();save();}
 
 /* ---------- time & days ---------- */
@@ -151,7 +151,7 @@ function bossDefeated(b){
   if(again)sub='You had your reward for it today. Thank you for helping!';
   else if(b.kind==='warden'){const ns=2+cyc+(first?1:0);add('scale',ns);add('core',2);earn(pg);sub=`+${ns} 🐉 · +2 🪨 · +${pg}g`;if(first){S.furn.trophy_warden=(S.furn.trophy_warden||0)+1;sub+=' · Warden Trophy';}}
   else if(b.kind==='titan')sub=titanWon(b,first);
-  else if(b.kind==='keeper'){const nb=5+cyc;add('bronze',nb);add('scale',5+cyc);add('heart',1);earn(pg);sub=`+${nb} ${ITEMS.bronze.e} · +${5+cyc} 🐉 · +1 💙 · +${pg}g`;}
+  else if(b.kind==='keeper'){const nb=5+cyc;add('bronze',nb);add('scale',5+cyc);add('heart',1);earn(pg);sub=`+${nb} ${ITEMS.bronze.e} · +${5+cyc} 🐉 · +1 💙 · +${pg}g`;if(first){S.furn.trophy_bell=(S.furn.trophy_bell||0)+1;sub+=' · Drowned Bell Trophy';}}
   else if(b.kind==='mother'){add('lantern',5);add('ink',5);add('scale',4+cyc);earn(pg);sub=`+5 🏮 · +5 🫧 · +${4+cyc} 🐉 · +${pg}g`;if(first){S.furn.trophy_mother=(S.furn.trophy_mother||0)+1;sub+=' · Lantern Trophy';}}
   else{add('heart',1);add('pearl',4);add('scale',3+cyc);earn(pg);sub=`+1 💙 · +4 🔮 · +${3+cyc} 🐉 · +${pg}g`;if(first){S.furn.trophy_serpent=(S.furn.trophy_serpent||0)+1;sub+=' · Serpent Trophy';}}
   if(!again)bossThanks(b.kind);if(!again)gainXP({warden:200,serpent:500,mother:700,keeper:900,titan:1100}[b.kind]);S.stats.kills++;
@@ -371,11 +371,12 @@ function getAct1(){
     let bn=null,bd=46;for(const id in NPCS){const st=npcState[id];if(!st.vis)continue;const d=dist(P,st);if(d<bd){bd=d;bn=id;}}
     if(bn){const st=npcState[bn];return{l:`Talk to ${NPCS[bn].n}`,x:st.x,y:st.y-86,f:()=>talkTo(bn)};}
     {const k=!guest&&kidAct();if(k)return k;}
-    {const dr=homeDoors().find(d=>dist(P,d)<42);if(dr&&!guest)return{l:'Enter home',x:dr.x,y:dr.y-56,f:()=>goHouse(false,dr)};if(dr)return{l:'Knock knock',x:dr.x,y:dr.y-56,f:()=>toast(`${homeName()}'s house. Decorating happens inside your own.`)};}
+    {const dr=homeDoors().find(d=>dist(P,d)<42);if(dr&&(!guest||hGuest()))return{l:guest?'Go inside':'Enter home',x:dr.x,y:dr.y-56,f:()=>goHouse(false,dr)};if(dr)return{l:'Knock knock',x:dr.x,y:dr.y-56,f:()=>toast(`${homeName()}'s house. Decorating happens inside your own.`)};}
     {const bd=HM.deco.find(o=>DECO[o.t].sleep&&dist(P,{x:(o.x+dd(o).w/2)*T,y:(o.y+dd(o).h/2)*T})<58);if(bd&&!guest)return{l:'Sleep',x:(bd.x+0.5)*T,y:bd.y*T-14,f:openSleep};}
     {const k=cookAct();if(k)return k;}if(I.stove&&dist(P,{x:I.stove.x,y:I.stove.y+28})<46)return{l:'Kitchen',x:I.stove.x,y:I.stove.y-44,f:openKitchen};
     {const fc={x:I.forge.x+I.forge.w/2,y:I.forge.y+I.forge.h+10};if(dist(P,fc)<66)return{l:jobReady()?'Collect gear':'Forge',x:fc.x,y:I.forge.y-20,f:openForge};}
     {const h=hiveAct()||brewAct();if(h)return h;const mu=HM.deco.find(o=>o.t==='museum'&&dist(P,{x:(o.x+1.5)*T,y:(o.y+2)*T+8})<52);if(mu)return{l:'Shell House',x:(mu.x+1.5)*T,y:mu.y*T-46,f:()=>guest?toast(`${homeName()}'s Shell House. Yours shows what you found.`):openMuseum()};}
+    {const z=showAct();if(z)return z;}
     {const bo=!guest&&boxAct();if(bo)return{l:boxWord(bo),x:(bo.x+0.5)*T,y:bo.y*T-20,f:()=>openBox(bo)};}
 
     if(dist(P,{x:I.bin.x,y:I.bin.y+24})<44)return{l:'Ship crops',x:I.bin.x,y:I.bin.y-38,f:openShip};
@@ -384,7 +385,7 @@ function getAct1(){
     if(!guest)return deckFishAct()||digAct()||herbAct()||wildAct()||potAct();
   } else if(scene==='house'){
     const R=room();if(dist(P,R.door)<40)return{l:'Go outside',x:R.door.x,y:R.door.y-40,f:()=>{SFX.door();goIsland();}};
-    const bed=S.placed.find(p=>p.t==='bed');if(bed){const r=furnRect(bed);if(P.x>r.x-28&&P.x<r.x+r.w+28&&P.y>r.y-28&&P.y<r.y+r.h+28)return{l:'Sleep',x:r.x+r.w/2,y:r.y-12,f:openSleep};}
+    const bed=HM===S&&S.placed.find(p=>p.t==='bed');if(bed){const r=furnRect(bed);if(P.x>r.x-28&&P.x<r.x+r.w+28&&P.y>r.y-28&&P.y<r.y+r.h+28)return{l:'Sleep',x:r.x+r.w/2,y:r.y-12,f:openSleep};}
     return insideAct();
   } else if(scene==='dungeon'&&D){
     const exitOn=!D.boss||!D.boss.alive;{const z=brazAct()||gongAct()||volcAct();if(z)return z;}
@@ -455,7 +456,7 @@ function update(dt){
     solidsOut(P);if(!dry(P.x,P.y)){if(P.okX!==undefined&&dry(P.okX,P.okY)){P.x=P.okX;P.y=P.okY;}else pushAllOut();}else{P.okX=P.x;P.okY=P.y;}if(walkIn(dt))return;
   } else if(scene==='house'){
     const R=room();P.x=clamp(P.x,P.r+4,R.w-P.r-4);P.y=clamp(P.y,2*T+4,R.h-P.r);
-    for(const p of S.placed)if(FURN[p.t].block)pushOut(P,furnRect(p,6));if(walkIn(dt))return;
+    for(const p of hPl())if(FURN[p.t].block)pushOut(P,furnRect(p,6));if(walkIn(dt))return;
   } else if(scene==='dungeon'&&D){
     P.x=clamp(P.x,P.r+18,D.w-P.r-18);P.y=clamp(P.y,P.r+28,D.h-P.r-28);collideRocks(P);collideWalls(P);apart(D.mobs);updateDungeonMap(dt);
     for(const m of D.mobs)if(m.hp>0)updateMob(m,dt);

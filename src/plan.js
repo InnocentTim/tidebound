@@ -5,7 +5,7 @@ let PEND={l:[],one:null,sn:0,del:false,ask:-9,rv:0},HUSH=0,COMMIT=0,INP=false;
 const twoStep=()=>UIP.two!==0&&!COMMIT;
 const inPend=()=>INP&&scene==='house'&&buildMode&&!!buildSel&&!!buildHover&&!HBACK;
 const pendN=()=>PEND.l.length+(PEND.one?1:0)+(inPend()?1:0);
-function pendDrop(){PEND.l=[];PEND.one=null;PEND.del=false;PEND.rv++;if(INP){INP=false;buildHover=null;}if(HAND)HAND.n=0;}
+function pendDrop(){PEND.l=[];PEND.one=null;PEND.del=false;PEND.rv++;if(INP){INP=false;buildHover=null;RUNP=null;}if(HAND)HAND.n=0;}
 const pdim=e=>e.t[0]==='%'?(e.t==='%bridge'?{w:1,h:1}:planOf(e.t)):dd({t:e.t,r:e.r});
 const pcov=(e,x,y)=>{const d=pdim(e);return x>=e.x&&y>=e.y&&x<e.x+d.w&&y<e.y+d.h;};
 const play=t=>t==='lift'?0:layOf(DECO[t]);
@@ -87,7 +87,8 @@ function planBox(){let q;if(inPend()){const f=fdim(buildSel,buildRot);q=[buildHo
 function planSide(){const L=land(),b=planBox(),low=buildMode?L?64:78:L?100:170;PSIDE=b&&b[1]<low&&b[3]>0&&b[3]<H*0.6?'low':'top';}
 function planTick(){if(pendN()&&!inPend()&&!(started&&scene==='island'&&HM===S&&(buildMode||handOn())))pendDrop();if(INP&&!inPend())INP=false;
   const b=$('#plan'),on=pendN()>0&&!paused;if(!on){if(PBAR){PBAR='';b.style.display='none';}return;}if(!PBAR){planSide();PLOCK=performance.now();PSEEN=PEND.rv;}else if(PSEEN!==PEND.rv&&!gTouch){/* it moves out of the way of what you do next */PSEEN=PEND.rv;const o=PSIDE;planSide();if(o!==PSIDE)PLOCK=performance.now();}
-  let n,q,why,name,part=false,lack=false;if(inPend()){const f=FURN[buildSel];n=1;name=f.n;q=fStock(buildSel,buildV)?{m:{},g:0}:fNeed(buildSel,buildV);why=!placeOK(buildSel,buildHover.x,buildHover.y,null,buildRot)?'It does not fit there.':fStock(buildSel,buildV)?null:needWhy(q);}
+  let n,q,why,name,part=false,lack=false;if(inPend()&&RUNP){const l=runGo(),bad=runTiles().length-l.length;n=l.length;name=(n>1?n+' × ':'')+FURN[buildSel].n;q=runNeed(n);why=needWhy(q);}
+  else if(inPend()){const f=FURN[buildSel];n=1;name=f.n;q=fStock(buildSel,buildV)?{m:{},g:0}:fNeed(buildSel,buildV);why=!placeOK(buildSel,buildHover.x,buildHover.y,null,buildRot)?'It does not fit there.':fStock(buildSel,buildV)?null:needWhy(q);}
   else{const s=planState();q=s.q;why=s.why;part=restOk(s);lack=s.lack;const e=PEND.one;n=s.l.length;name=e&&!PEND.l.length&&e.t[0]==='%'?e.t==='%bridge'?'Bridge':((PLANS.find(p=>e.t===`%${p[0]}x${p[1]}`)||[])[2]||`Room ${planOf(e.t).w} × ${planOf(e.t).h}`):s.l.every(z=>z.t===s.l[0].t)&&n?(n>1?n+' × ':'')+(s.l[0].t==='lift'?'Raise floor':DECO[s.l[0].t].n):n+' pieces';if(!n)name='Bridge';}
   const L=land(),pos=PSIDE==='top'?buildMode?L?'side up dock':'up dock':L?'walkl up':'up':buildMode?L?'side':'above':L?'walkl':'walk',h=PSIDE!=='top'&&buildMode&&!L?($('#drawer').offsetHeight||190)+8:0,bx=planBox(),thin=PSIDE==='top'&&bx&&bx[1]<(L?66:140)&&bx[3]>0?1:0,k=[name,JSON.stringify(q.m),q.g,why,lack,pos,h,thin].join('|');b.classList.toggle('sized',isRoom(PEND.one));if(k===PBAR)return;
   if(!PBAR){b.innerHTML='';const no=el('button','pno','✕'),t=el('div','ptx'),go=el('button','pgo','✓');no.setAttribute('aria-label','Cancel');go.setAttribute('aria-label','Build it');no.onclick=()=>{audio();if(planTapOk())planNo();};go.onclick=()=>{audio();if(planTapOk())planGo();};const md=el('div','pmid');md.append(t,roomSize());b.append(no,md,go);b.style.display='flex';}

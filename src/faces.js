@@ -2,7 +2,7 @@
    Plants lean and grow another way, furniture and machines show their side and their back, round things turn whatever sticks out of them.
    r: 0 the front, 1 facing right, 2 facing away, 3 facing left. Every drawing starts at the bottom centre, like the fronts. */
 /* ---------- plants: the same kind, grown another way ---------- */
-const POSED=new Set(['hfern','hsunp','reeds','glowcap','pumpkin','berrybig','lily','lotus','crystal','pot','sprink','sprink2','buoy','hstand','rodrack','tallgrass','fern','wildmix','shrub','curl','toads','bigleaf']);
+const POSED=new Set(['plinth','vitrine','hfern','hsunp','reeds','glowcap','pumpkin','berrybig','lily','lotus','crystal','pot','sprink','sprink2','buoy','hstand','rodrack','tallgrass','fern','wildmix','shrub','curl','toads','bigleaf']);
 const isGrown=d=>d.cat==='tree'||d.cat==='flower'||!!FRUIT[d.id]||POSED.has(d.id);
 /* pots and feet stay straight, only what grows out of them leans: how high the pot is */
 const POTTED={pot:21,topiary:20,hfern:26,hsunp:26,sprink:14,sprink2:22,hstand:8,rodrack:13};

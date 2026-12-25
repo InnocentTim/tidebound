@@ -40,7 +40,7 @@ const RC={sbox:'wood:8',cauldron:'stone:16 clay:6 cuore:6',cartst:'wood:20 febar
   beehive:'wood:8 resin:3',cart:'wood:14 fiber:8',tent:'wood:8 fiber:14',hut:'wood:40 fiber:20',cabin:'wood:70 stone:10',shed:'plank:14 stone:8',cottage:'plank:24 brickb:16 glass:4',greenhouse:'plank:10 febar:4 glass:14',gazebo:'plank:16 cubar:4',windmill:'plank:24 stone:30 febar:4 cloth:4',lighthouse:'brickb:40 febar:8 glass:8 aubar:4 gem:2',museum:'stone:30 plank:12 glass:2',
   soil:'wood:1 stone:1 $15',oboard:'wood:8',coop:'wood:40 stone:12 $100',barn:'plank:20 stone:24 febar:2 $200',trough:'wood:10',coconut:'acorn:4 $70',banana:'acorn:4 $90',
   jampot:'clay:8 cubar:1',press:'wood:10 cubar:2',vat:'wood:10 cubar:3',loom:'plank:6 cubar:3',mill:'stone:16 wood:10',cbin:'wood:10',sawmill:'wood:12 stone:8 cuore:4',kiln:'clay:8 stone:10',smelter:'stone:16 clay:6',
-  kstove:'stone:20 febar:2',ksink:'plank:2 cubar:1',kcounter:'plank:2',kfridge:'febar:3 glass:1',kpantry:'plank:6',obath:'clay:12 cubar:2',kbar:'plank:4',
+  plinth:'stone:8 clay:2',vitrine:'plank:3 glass:3',kstove:'stone:20 febar:2',ksink:'plank:2 cubar:1',kcounter:'plank:2',kfridge:'febar:3 glass:1',kpantry:'plank:6',obath:'clay:12 cubar:2',kbar:'plank:4',
   f_chair:'wood:4',f_table:'wood:8',f_plant:'clay:2 fiber:2',f_kadushi:'clay:2 fiber:3',f_lamp:'cubar:1 coal:1',f_radio:'plank:2 cubar:2',f_wardrobe:'plank:6',f_bookshelf:'plank:6 fiber:2',f_sofa:'plank:4 cloth:2',f_hammock:'wood:6 fiber:12'};
 const RECS={};
 function recBase(t){if(RECS[t])return RECS[t];const r={n:1,m:{},g:0};let s=RC[t];if(s===undefined){const p=DECO[t].p||20;s=`wood:${Math.max(2,Math.round(p/10))}`;}

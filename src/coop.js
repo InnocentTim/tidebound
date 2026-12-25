@@ -5,7 +5,7 @@
      they have; everyone else runs the same monsters locally and is corrected ten times a second. Dodging is judged on your own
      screen, so it stays fair with a slow connection. If the leader leaves, the next player takes over.
    Everything that arrives from others is checked before use. */
-const BUILD='1.36.1',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
+const BUILD='1.37',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
 const EMOTES=['👋','❤️','😂','👍','❗','🍲'];
 const E36=(v,w)=>clamp(Math.round(v)||0,0,Math.pow(36,w)-1).toString(36).padStart(w,'0'),D36=(s,i,w)=>{const n=parseInt(s.substr(i,w),36);return isFinite(n)?n:0;};
 const num=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d;
@@ -44,7 +44,7 @@ function coParse(o,q){o.old=q.b!==BUILD;const I=q.i&&typeof q.i==='object'?q.i:{
   {const y=Array.isArray(q.y)?q.y:[0,0];if(o.mln!==undefined&&y[0]!==o.mln)coMealFrom(o,y[1]);o.mln=y[0];const g=Array.isArray(q.g)?q.g:[0];if(o.pgn!==undefined&&g[0]!==o.pgn&&scene==='dungeon'&&coSame(o)&&D)addPing(num(g[1],0,D.w,0),num(g[2],0,D.h,0),o.nm);o.pgn=g[0];}
   if(Array.isArray(q.e)&&q.e[0]!==o.emn){if(o.emn!==-1&&EMOTES[q.e[1]]){o.emo=EMOTES[q.e[1]];o.emT=3.5;if(coSame(o))SFX.click();}o.emn=q.e[0];}else if(o.emn===-1)o.emn=0;
   if(Array.isArray(q.s)&&q.s[0]!==o.skn){if(o.skn!==-1&&coSame(o)&&scene==='dungeon'&&SKK[q.s[1]])friendSkill(o,SKK[q.s[1]],num(q.s[2],-7,7,0),num(q.s[3],0,9000,o.tx),num(q.s[4],0,9000,o.ty));o.skn=q.s[0];}else if(o.skn===-1)o.skn=0;}
-const coSame=o=>scene==='dungeon'?!!CO.run&&o.inn===CO.run.id&&o.fs===CO.run.s:scene==='island'&&o.sc==='island'&&o.at===homeId();
+const coSame=o=>scene==='dungeon'?!!CO.run&&o.inn===CO.run.id&&o.fs===CO.run.s:(scene==='island'||scene==='house')&&o.sc===scene&&o.at===homeId();
 function coSend(){const sc={island:0,house:1,dungeon:2}[scene],busy=scene==='dungeon'&&mates().length>0;CO.tick=(CO.tick+1)%1e6;
   const d={b:BUILD,i:{n:myName(),c:S.cls||'warrior',l:S.level,w:S.weapon,a:S.armor,k:packLook(S.look),f:S.maxFloor,o:CO.open?1:0,h:CO.help?1:0},p:[Math.round(P.x),Math.round(P.y),+Math.atan2(P.fy,P.fx).toFixed(2),P.moving||P.dashT>0?1:0,P.shieldT>0?1:0,sc,Math.max(0,Math.ceil(P.hp)),maxHp()],at:homeId(),w:CO.want||null,e:CO.em,s:CO.sk,
     in:CO.run?[CO.run.id,CO.run.s,CO.run.f]:null,r:CO.run&&CO.lead?CO.run:null,q:CO.rq,h:CO.log.length?{s:CO.run?CO.run.s:0,l:CO.log.slice(0,40)}:null,m:busy&&CO.lead&&D?coSnap():null,l:coChunk(),t:CO.visit&&CO.hq.length?CO.hq:null,u:Object.keys(CO.hk).length?CO.hk:null,y:CO.ml||null,g:CO.pg||null,n:CO.run?CO.tick:Math.floor(time/2)};
@@ -52,7 +52,7 @@ function coSend(){const sc={island:0,house:1,dungeon:2}[scene],busy=scene==='dun
 
 /* ---------- visiting an island ---------- */
 function isleCode(){const pl=S.plots.map(p=>p.c?E36(CROPK.indexOf(p.c),1)+E36(plotReady(p)?9:Math.min(8,Math.floor(p.d/CROPS[p.c].secs*4)*2),1)+(p.big!==undefined?(p.big===gk(p.x,p.y)?2:3):p.w?1:0):'---').join('');
-  return JSON.stringify([S.isle,S.st,0,0,S.mk?1:0,ownSea()])+'|'+pl+'|'+S.deco.slice(0,2500).map(o=>E36(DECOK.indexOf(o.t),2)+E36(o.x,2)+E36(o.y,2)+E36((o.v||0)+36*(o.r||0)+144*((o.u||0)+(o.dk?3:0)),2)).join('')+'|'+roofCode();}
+  return JSON.stringify([S.isle,S.st,0,0,S.mk?1:0,ownSea()])+'|'+pl+'|'+S.deco.slice(0,2500).map(o=>E36(DECOK.indexOf(o.t),2)+E36(o.x,2)+E36(o.y,2)+E36((o.v||0)+36*(o.r||0)+144*((o.u||0)+(o.dk?3:0)),2)).join('')+'|'+roofCode()+'|'+cotCode()+'|'+showCode();}
 /* the roofs: one wall of every house that has its own, with colour, shape and covering */
 function roofCode(){const l=[],seen=new Set();if(HM===S){findHouses();for(const h of HOUSES){const o=h.walls.find(w=>w.rc!==undefined);if(o&&!seen.has(o)){seen.add(o);l.push(E36(o.x,2)+E36(o.y,2)+E36(o.rc||0,1)+E36(o.rs||0,1)+E36(o.rm||0,1));}}}return l.slice(0,40).join('');}
 const hashOf=s=>{let h=7;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return(h>>>0).toString(36);};
@@ -62,7 +62,7 @@ function coChunk(){const ask=[...CO.peers.values()].filter(o=>o.want&&o.want[0]=
 function coVisit(id){const o=CO.peers.get(id);if(!o)return;if(o.old){toast(`${o.nm} plays another version. Both reload the game and try again.`);return;}if(!o.open){toast(`${o.nm} is not taking visitors right now.`);return;}
   if(scene==='dungeon'){toast('Leave the Grotto first.');return;}if(buildMode)endBuild();CO.going=id;CO.want=[id,''];CO.parts={v:''};CO.goT=20;toast(`Sailing to ${o.nm}'s island...`);}
 function coReceive(o,dt){const l=o.il;if(CO.going){CO.goT-=dt;if(CO.goT<=0){CO.going=null;CO.want=null;toast('No answer. Is the game open on their screen?');return;}}
-  if(!l||typeof l.v!=='string')return;if(l.v!==CO.parts.v&&l.v!==CO.want[1])CO.parts={v:l.v,n:0,a:[]};if(typeof l.d!=='string'||l.v!==CO.parts.v||CO.parts.done)return;const n=Math.round(num(l.n,1,24,1));CO.parts.n=n;CO.parts.a[Math.round(num(l.i,0,23,0))]=l.d.slice(0,1400);
+  if(!l||typeof l.v!=='string')return;if(l.v!==CO.parts.v&&l.v!==CO.want[1])CO.parts={v:l.v,n:0,a:[]};if(typeof l.d!=='string'||l.v!==CO.parts.v||CO.parts.done)return;const n=Math.round(num(l.n,1,40,1));CO.parts.n=n;CO.parts.a[Math.round(num(l.i,0,39,0))]=l.d.slice(0,1400);
   for(let i=0;i<n;i++)if(CO.parts.a[i]===undefined)return;const h=isleFrom(CO.parts.a.slice(0,n).join(''),o);CO.parts.done=1;if(!h){return;}CO.want=[o.id,l.v];coShow(h,o);}
 function isleFrom(c,o){try{const a=c.split('|'),q=JSON.parse(a[0]);if(!ISLES[q[0]])return null;const h={isle:q[0],st:{},mk:!!q[4],deco:[],name:o.nm,sea:Math.round(num(q[5],0,3,1))};
     for(const k in ST){const p=q[1]&&q[1][k];if(Array.isArray(p)){const r=Math.round(num(p[2],0,3,0)),d=sdim(k,r);h.st[k]=[Math.round(num(p[0],0,IW-d.w,1)),Math.round(num(p[1],0,IH-d.h,1))];if(r)h.st[k].push(r);}else h.st[k]=ST[k].store?null:ISLES[h.isle].st[k].slice();}
@@ -70,12 +70,13 @@ function isleFrom(c,o){try{const a=c.split('|'),q=JSON.parse(a[0]);if(!ISLES[q[0
     for(let i=0;a[3]&&i+7<=a[3].length;i+=7){const x=D36(a[3],i,2),y=D36(a[3],i+2,2),w=h.deco.find(q=>isKit(q)&&q.x===x&&q.y===y);if(w){w.rc=D36(a[3],i+4,1)%ROOFC.length;w.rs=D36(a[3],i+5,1)%ROOFS_.length;w.rm=D36(a[3],i+6,1)%ROOFM.length;}}
     /* what grows in the beds, in the same order */
     h.deco.filter(p=>p.t==='soil').forEach((p,i)=>{const s=a[1].substr(i*3,3),id=s[0]&&s[0]!=='-'?CROPK[parseInt(s[0],36)]:null;if(!id)return;Object.assign(p,{c:id,d:s[1]==='9'?CROPS[id].secs:CROPS[id].secs*(parseInt(s[1],36)||0)/8,w:s[2]==='1',seen:1});if(s[2]==='2')p.big=gk(p.x,p.y);});
+    cotFrom(h,a[4],a[5]);
     for(const p of h.deco.filter(p=>p.big!==undefined))for(const q of h.deco)if(q.t==='soil'&&q.c===p.c&&(q.x===p.x||q.x===p.x+1)&&(q.y===p.y||q.y===p.y+1))q.big=p.big;
     return h;}catch(e){return null;}}
-function coShow(h,o){const first=CO.visit!==o.id;if(first)CO.hq=[];else for(const q of CO.hq)helpLocal(h,q[1],q[2]);CO.visit=o.id;CO.going=null;if(scene==='dungeon'){CO.isl=h;return;}if(first&&scene!=='island')goIsland();setHome(h);if(first){closePanel();goIsland({x:island.pier.x,y:island.pier.y-34});SFX.portal();showBanner(`${o.nm.toUpperCase()}'S ISLAND`,'You are visiting. Shop, cook, forge and dive as usual.','#90e0ef');}else pushAllOut();updateTopbar();}
+function coShow(h,o){const first=CO.visit!==o.id;if(first)CO.hq=[];else for(const q of CO.hq)helpLocal(h,q[1],q[2]);CO.visit=o.id;CO.going=null;if(scene==='dungeon'){CO.isl=h;return;}if(first&&scene!=='island')goIsland();setHome(h);if(first){closePanel();goIsland({x:island.pier.x,y:island.pier.y-34});SFX.portal();showBanner(`${o.nm.toUpperCase()}'S ISLAND`,'You are visiting. Shop, cook, forge and dive as usual.','#90e0ef');}else if(scene==='island')pushAllOut();updateTopbar();}
 /* who travels on to a wild island is no guest any more: news from the island they came from must not pull them back */
 function coAshore(){CO.visit=CO.want=CO.going=CO.isl=null;CO.hq=[];}
-function coLeaveVisit(msg){CO.visit=null;CO.hq=[];CO.want=null;CO.going=null;CO.isl=null;setHome(S);if(scene==='island')goIsland();updateTopbar();if(msg)toast(msg);}
+function coLeaveVisit(msg){CO.visit=null;CO.hq=[];CO.want=null;CO.going=null;CO.isl=null;setHome(S);if(scene!=='dungeon')goIsland();updateTopbar();if(msg)toast(msg);}
 
 /* ---------- the Grotto together ---------- */
 /* every way into a floor goes through here */
@@ -162,7 +163,7 @@ function friendSkill(o,s,a,x,y){const w=o.wp?WEAPONS[o.wp]:WEAPONS[S.weapon],col
   else if(s==='trap')D.zones.push({type:'trap',x,y:y+4,r:62,t:8,arm:0.4,fr:1});else if(s==='arain')D.zones.push({type:'arain',x:x+Math.cos(a)*150,y:y+Math.sin(a)*150,r:88,t:2.1,tick:9,fr:1});}
 function friendZone(s,x,y,a){const e=targets().filter(t=>!t.node&&Math.hypot(t.x-x,t.y-y)<340).sort((p,q)=>Math.hypot(p.x-x,p.y-y)-Math.hypot(q.x-x,q.y-y))[0],q=e||{x:x+Math.cos(a)*130,y:y+Math.sin(a)*130};zone({type:{umbra:'pool',miasma:'mias',vial:'mias'}[s]||s,sk:s,x:q.x,y:q.y,r:{pool:130,umbra:130,geyser:74,boil:84,snare:86,miasma:92,vial:82}[s],t:{pool:1.7,umbra:1.7,geyser:0.55,boil:4,snare:2,miasma:5,vial:5}[s],fr:1});}
 function friendProj(p){if(p.thru?false:targets().some(t=>dist(p,t)<p.r+t.r))p.life=0;if(solidAt(p.x,p.y,3))p.life=0;if(p.life<=0){if(p.boom)boom(p.x,p.y,p.boom,'76,201,240');else emit(p.x,p.y,4,p.col,90,0.3,3);}}
-function coEnts(ents){if(!CO.room||scene==='house')return;for(const o of CO.peers.values())if(o.spr&&coSame(o)&&inSpot(o.x,o.y)&&(scene!=='dungeon'||live(o)))ents.push({y:o.y,d:()=>drawMate(o)});}
+function coEnts(ents){if(!CO.room)return;for(const o of CO.peers.values())if(o.spr&&coSame(o)&&inSpot(o.x,o.y)&&(scene!=='dungeon'||live(o)))ents.push({y:o.y,d:()=>drawMate(o)});}
 function drawMate(o){const l=o.fx<0,fr=o.mv?beat(4,10):beat(2,1.6,1)?5:4,img=sprOf(o.spr,o,fr),down=scene==='dungeon'&&o.hp<=0;shadow(o.x,o.y+5,15,5);
   if(down){drawLying(o.spr.r[4],o.x,o.y,l?-1:1);label('HELP!',o.x,o.y-30,12,'#ff8fab','center',800);}
   else{const w=o.wp&&WEAPONS[o.wp],rest=w&&w.hands===2,arm=()=>{if(w&&w.look)drawClassWeapon(w,o.x+(l?-1:1)*(rest?18:14),o.y-17,l?-1:1,0);};if(rest)arm();putSpr(img,o.x,o.y+9);if(!rest)arm();if(o.sh){cx.strokeStyle='rgba(255,143,171,0.7)';cx.lineWidth=3;cx.beginPath();cx.arc(o.x,o.y-26,40,0,7);cx.stroke();}}

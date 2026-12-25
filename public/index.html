@@ -140,6 +140,9 @@ body.pad #modal{padding-bottom:32px;box-sizing:border-box}body.pad .panel{max-he
 @media (orientation:landscape){.mkw{display:flex;gap:16px;align-items:flex-start}.mkw+.actions{margin-left:188px}.mkw .herotop{flex:0 0 172px;flex-direction:column;top:-4px;margin:0;padding-top:4px;gap:6px;padding-bottom:4px}.mkw .heroside{width:100%;flex:none}.mkw .herotop .sh{margin:2px}.mkw .btn.sm{margin-top:5px;width:100%}.mko{flex:1;min-width:0}}
 @media (orientation:landscape) and (max-height:600px){#hello{flex-direction:row;justify-content:space-evenly;padding:20px}.ttxt p{min-height:2.8em}}
 @media (max-width:430px){.tbox{flex-wrap:wrap}.tbtn.ask{flex-direction:column!important}.tbtn{flex:1 0 100%;flex-direction:row-reverse}.tbtn .btn{flex:1}}
+.trh{grid-column:1/-1;color:#ffe3a8;font:900 11.5px/1.2 system-ui;letter-spacing:.4px;padding:4px 2px 1px;display:flex;align-items:center;gap:5px;text-shadow:0 1px 0 #3a1f0d}.trh .ic{width:16px;height:16px}.trh:first-child{padding-top:0}.slotc.none{opacity:.55}.sh.sub{font-size:11px;margin:6px 2px 2px}.fres .gc p{margin:4px 0}.fres .slotc span canvas{image-rendering:pixelated}.fres .actions{margin:4px 0;justify-content:flex-start}.fres .actions .btn{flex:0 1 auto}
+@media (orientation:landscape) and (max-height:600px){.fres .two .detail,.fres .two>.detail{position:sticky;top:0;align-self:flex-start;max-height:calc(100vh - 80px);overflow-y:auto}input.find{padding:6px 10px;margin-bottom:4px}}
+.showc{display:flex;gap:14px;align-items:center;background:#fff8e6;border:2px solid #c79a5a;border-radius:12px;padding:12px;margin-bottom:8px}.showp{flex:none;min-width:104px;min-height:96px;display:flex;align-items:center;justify-content:center;background:#6b3f22;border-radius:10px;padding:8px}.showt b{font-size:17px}.showt p{margin:4px 0}.slotc span canvas{display:block;margin:auto}
 </style>
 </head>
 <body>
@@ -1428,7 +1431,7 @@ let gPaint=false,gOwn=false,gTool='pan',gSel=null,gVar=0,gCat='path',gCam=null,g
 function gSay(s){if(time-gMsgT>1.2){gMsgT=time;toast(s);tone(170,0.08,'square',0.03);}}
 /* a small plant or a fence standing where another one should go. It returns to your storage */
 const isLily=o=>!!o&&(o.t==='lily'||o.t==='lotus');
-function swapOld(x,y){if(gSel==='bridge'&&isLily(gObj.get(gk(x,y))))return gObj.get(gk(x,y));const d=DECO[gSel];if(!d||d.g||d.w*d.h>1||d.hang||d.top||d.rug||d.box)return null;const o=gObj.get(gk(x,y));if(!o||o.m||o.t===gSel&&(o.v||0)===gVar)return null;const q=DECO[o.t],kit=isKit(o)&&isKit({t:gSel});if(kit)return gHang.has(gk(x,y))&&gSel==='hdoor'?null:o;const soft=k=>k.cat==='flower'||k.cat==='wild'||k.cat==='edge'||k.id==='bush'||k.id==='reeds';return q.w*q.h===1&&soft(q)&&soft(d)&&!(WILD[o.t]&&isCut(o))?o:null;}
+function swapOld(x,y){if(gSel==='bridge'&&isLily(gObj.get(gk(x,y))))return gObj.get(gk(x,y));const d=DECO[gSel];if(!d||d.g||d.w*d.h>1||d.hang||d.top||d.rug||d.box)return null;const o=gObj.get(gk(x,y));if(!o||o.m||o.sh||o.t===gSel&&(o.v||0)===gVar)return null;const q=DECO[o.t],kit=isKit(o)&&isKit({t:gSel});if(kit)return gHang.has(gk(x,y))&&gSel==='hdoor'?null:o;const soft=k=>k.cat==='flower'||k.cat==='wild'||k.cat==='edge'||k.id==='bush'||k.id==='reeds';return q.w*q.h===1&&soft(q)&&soft(d)&&!(WILD[o.t]&&isCut(o))?o:null;}
 function gPlace(x,y,quiet){if(gSel[0]==='@')return stMove(gSel.slice(1),x,y);if(gSel==='%bridge')return brPlace(x,y);if(gSel[0]==='%')return planPlace(x,y);if(gSel==='lift'||gSel==='lower')return liftTile(x,y,gSel==='lower',quiet);const d=DECO[gSel]&&dd({t:gSel,r:gRot});if(!d)return false;const old=d.g?gGround.get(gk(x,y)):null;if(gOwn&&DECO[gSel].furn)gVar=0;if(old&&old.t===gSel&&(old.v||0)===gVar)return false;
   const sw=quiet&&gSel!=='bridge'?null:swapOld(x,y),swBack=sw&&needWhy(needOf([{t:gSel,v:gVar}]))?null:sw;if(swBack){if(gSel==='bridge')swBack.nw=1;gDel(swBack);}
   const why=gWhyNot(gSel,x,y);if(why){if(swBack)gAdd(swBack);if(!quiet)gSay(why);return false;}const rare=gVar>=d.vars,q=needOf([{t:gSel,v:gVar}]),w=(rare||d.made)&&!stockN(gSel,gVar)?d.made?`You have no ${d.n.toLowerCase()} left. ${d.made}`:'You have no more of this flower.':needWhy(q);if(w){gOwn=false;gSay(w);return false;}
@@ -1440,7 +1443,7 @@ function putPiece(t,x,y,v,r){const d=DECO[t],old=d.g?gGround.get(gk(x,y)):null,o
 function gRemoveAt(x,y){if(planTake(x,y))return true;const o=gTop.get(gk(x,y))||gObj.get(gk(x,y))||gRug.get(gk(x,y))||gGround.get(gk(x,y));if(!o){const k=stTile.get(gk(x,y));if(!k)return false;if(ST[k].store)return stStore(k);gSay(`${ST[k].n} can be moved, not put away. See 🏠 Main places.`);return false;}return gTake(o);}
 /* picks one piece up. What grows has to be picked or moved, never lost */
 
-function gTake(o){const x=o.x,y=o.y;if(o.m){gSay('It is still working. Take out what is inside first, or move it: that goes along.');return false;}if(o.t==='soil'&&o.c){gSay('Something is growing there. Harvest it first, or move the bed: the crop goes along.');return false;}if(deckBusy(o)&&o.t==='deck'){gSay('Something stands on this part of the deck. Move that first.');return false;}if(!DECO[o.t].g&&!DECO[o.t].hang&&!DECO[o.t].top&&attached(o).length){const g=mkGroup([o,...attached(o)],[],'set');return grpAway(g);}
+function gTake(o){const x=o.x,y=o.y;if(o.sh){gSay('Take down what is on it first, or move it: that goes along.');return false;}if(o.m){gSay('It is still working. Take out what is inside first, or move it: that goes along.');return false;}if(o.t==='soil'&&o.c){gSay('Something is growing there. Harvest it first, or move the bed: the crop goes along.');return false;}if(deckBusy(o)&&o.t==='deck'){gSay('Something stands on this part of the deck. Move that first.');return false;}if(!DECO[o.t].g&&!DECO[o.t].hang&&!DECO[o.t].top&&attached(o).length){const g=mkGroup([o,...attached(o)],[],'set');return grpAway(g);}
   gDel(o);let deck=null;if(o.dk){deck={t:'deck',x:o.x,y:o.y,nw:1};if(o.dk>1)deck.v=o.dk-1;gAdd(deck);}gUndo.push({add:deck,del:o});SFX.pluck();emit((o.x+0.5)*T,(o.y+0.5)*T,8,['#d9a066','#ffffff'],100,0.4,3);gAfter();return true;}
 function gUndoLast(){AWAY.off++;try{gUndo1();}finally{AWAY.off--;}}
 function gUndo1(){if(!COMMIT&&planBack())return;const u=gUndo.pop();if(!u)return;gPick=null;if(u.fn){u.fn();pushAllOut();SFX.click();gAfter();save();return;}if(u.many){for(const o of u.add)if(S.deco.includes(o)){S.gold+=gPrice(o);gDel(o);}for(const o of u.del){gAdd(o);S.gold-=gPrice(o);}S.gold=Math.max(0,S.gold);pushAllOut();SFX.click();gAfter();save();return;}if(u.mv){if(S.deco.includes(u.mv))moveDeco(u.mv,...u.from);pushAllOut();SFX.click();gAfter();save();return;}if(u.st){S.st[u.st]=u.from;applyLayout(S);pushAllOut();SFX.click();save();return;}if(u.add&&S.deco.includes(u.add)){gDel(u.add);S.gold+=gPrice(u.add);}if(u.del){gAdd(u.del);S.gold-=gPrice(u.del);}S.gold=Math.max(0,S.gold);SFX.click();gAfter();}
@@ -1498,6 +1501,7 @@ function drawDeco(o,a){if(flatOn())return flatPiece(o,a);if(isKit(o))return draw
   if(!d.flat&&!d.join){shadow(x+4,y-3,Math.max(13,d.w*T*0.46),d.w>1?11:6);}
   if(d.blades&&o.r===2&&!o.mf)spinBlades(o,d,x,y);
   drawArt(FRUIT[o.t]&&HM===S&&!o.ghost&&fruitLeft(o)>0&&bareTurned(o)||decoArtR(o,d.join?gMask(o):0),x,y);if(!buildMode)barnSign(o,x,y,d);
+  if(d.show&&!o.ghost)showDraw(o,d,x,y);
   if(d.box&&o.bx&&HM===S&&!EYE)boxLabel(o,x,y-d.ah*0.84);
   if(FIND&&o.bx&&FIND.ids.includes(o.bx)&&HM===S&&!EYE){if(FIND.end<time)FIND=null;else{const k=Math.sin(time*6);cx.strokeStyle=`rgba(255,224,102,${0.7+k*0.3})`;cx.lineWidth=4;cx.beginPath();cx.ellipse(x,y-14,30+k*3,28+k*3,0,0,7);cx.stroke();label('👇',x,y-66+k*6,24,'#fff');}}
   {const f=fireAt(d,o.r||0,o.mf);if(f)FIRE(x+f[0],y+f[1],f[2]||1);}
@@ -2031,7 +2035,7 @@ function gHit(wx,wy){if(VIN&&!inSpot(wx,wy)&&!inSpot(wx,wy+66)){if(!buildMode)re
   return b?{o:b}:null;}
 const samePick=(a,b)=>!!a&&!!b&&(b.grp?a.o?b.set.has(a.o):b.sts.includes(a.st):a.grp?false:a.st?a.st===b.st:a.o===b.o);
 function holdStart(id,x,y){HOLD=null;if(paused||dead||!started||buildMode||EYE||ARR||FISHING||HM!==S||sleepFade)return;const w=screenToWorld(x,y);
-  if(scene==='island'){let h=gHit(w.x,w.y);{findHouses();const q=houseAt(w.x,w.y);if(q&&q.ro<0.5)h={o:q.walls[0]};}if(h)HOLD={id,x,y,t:0,h};}else if(scene==='house'){const t=tileAt(x,y),p=furnAt(t.x,t.y);if(p)HOLD={id,x,y,t:0,p};}}
+  if(scene==='island'){let h=gHit(w.x,w.y);{findHouses();const q=houseAt(w.x,w.y);if(q&&q.ro<0.5)h={o:q.walls[0]};}if(h)HOLD={id,x,y,t:0,h};}else if(scene==='house'){const t=tileAt(x,y),p=furnAt(t.x,t.y);if(p&&!FURN[p.t].flo)HOLD={id,x,y,t:0,p};}}
 function holdMove(id,x,y){if(HOLD&&HOLD.id===id&&Math.hypot(x-HOLD.x,y-HOLD.y)>9)HOLD=null;}
 function holdEnd(id){if(HOLD&&(id===undefined||HOLD.id===id))HOLD=null;}
 function holdTick(dt){if(!HOLD)return;if(buildMode||paused||dead||P.moving||scene==='dungeon'){HOLD=null;return;}HOLD.t+=dt;if(HOLD.t<HOLD_T)return;const h=HOLD;HOLD=null;joy.id=null;joy.dx=joy.dy=0;rumble(0.3,40);tone(520,0.08,'triangle',0.05,200);
@@ -2929,7 +2933,7 @@ function updateTitan(b,dt){const Q=coBossTarget(b),dm=b.dm,d=Math.max(1,dist(Q,b
     else if(a.type==='spout'){for(const s of a.spots){if(s.done)continue;if(!s.on){s.delay-=dt;if(s.delay<=0){s.on=true;s.x=P.x+rnd(-20,20);s.y=P.y+rnd(-20,20);}}else{s.t-=dt;if(s.t<=0){s.done=true;if(Math.hypot(P.x-s.x,P.y-s.y)<s.r+P.r)hurt(22*dm,'spout');fx.push({type:'boom',x:s.x,y:s.y,r:s.r,t:0.35,col:'255,143,171'});emit(s.x,s.y,20,['#ff8fab','#ffc2d1','#ffffff'],240,0.7,4,400);SFX.breakit();addShake(5);}}}if(a.spots.every(s=>s.done))endAtk(b);}}
   b.x=clamp(b.x,3*T+b.r,D.w-b.r-10);b.y=clamp(b.y,b.r+60,D.h-b.r-24);
   if(!(b.atk&&b.atk.type==='walk'&&b.atk.phase==='go')&&dist(P,b)<P.r+b.r&&b.contactCd<=0){hurt(14*dm,'contact');b.contactCd=0.8;}}
-function titanWon(b,first){const p=Math.min(MAXP,(D.party||1)),g=7000+1000*(p-1);add('scale',6);add('heart',2);add('ink',4);add('lantern',3);earn(g);let sub=`+6 🐉 · +2 💙 · +4 🫧 · +3 🏮 · +${g}g`;return sub;}
+function titanWon(b,first){const p=Math.min(MAXP,(D.party||1)),g=7000+1000*(p-1);add('scale',6);add('heart',2);add('ink',4);add('lantern',3);earn(g);let sub=`+6 🐉 · +2 💙 · +4 🫧 · +3 🏮 · +${g}g`;if(first){S.furn.trophy_titan=(S.furn.trophy_titan||0)+1;sub+=' · Reef Titan Trophy';}return sub;}
 /* co-op: what the leader tells about the shield, and how a guest takes it */
 const titanSnap=b=>b.kind==='titan'?[b.shk,+b.shp.toFixed(2),b.heal?1:0,b.bn,b.big?b.big.k:-1,b.big?+b.big.t.toFixed(2):0,b.big?b.big.T:0,b.help?1:0]:undefined;
 function titanTake(b,q){if(b.kind!=='titan'||!Array.isArray(q))return;const k=Math.round(num(q[0],-1,3,-1)),h=!!q[2],p=num(q[1],0,1,1);if(k!==b.shk){if(k<0){b.shl=b.shk;SFX.win();emit(b.x,b.y,50,['#ffd166','#ffffff','#4cc9f0'],320,1,5);comboTxt(b,'SHIELD BROKEN! ALL ON IT!','#ffd166');}else if(b.shk<0)comboTxt(b,`NEW SHIELD: ${REACT[RK[k]].n.toUpperCase()}`,ELS[REACT[RK[k]].b].col);}
@@ -3015,6 +3019,27 @@ const BREWIN=['redcap','bluecap','fennel','moonfl','kelp','driftroot','sunfruit'
 const BREWMAKE=[['bomb',2,{coal:3,stone:4,resin:1},'Breaks rock and ore around it and hurts monsters. Step back in time!'],['bigbomb',1,{febar:1,coal:6,embers:2},'Reaches much farther, hits twice as hard, and breaks ore that is one step too hard for your pick.'],['gbait',2,{bait:2,kelp:1},'Twice as much in a crab pot.']];
 const HERBMS=15*60000,HERBS={home:[['fennel',4,'edge'],['kelp',3,'shore']],lost:[['fennel',4,'edge'],['kelp',4,'shore'],['redcap',2,'in']],wood:[['redcap',6,'in'],['moonfl',4,'in'],['fennel',2,'edge']],quarry:[['driftroot',5,'in']]};
 addDeco({cauldron:{n:'Cauldron',cat:'mach',p:140,b:6,block:1,aw:50,ah:65,vars:3,brew:1,glow:['255,170,90',80,-14]}});
+/* ================= SHOW: stands and glass cases for what you are proud of. Visitors look, nobody but you takes ================= */
+addDeco({
+  plinth:{n:'Display stand',cat:'room',p:40,b:3,block:1,show:1,vars:4,aw:44,ah:36},
+  vitrine:{n:'Glass case',cat:'room',p:90,b:5,block:1,show:1,vars:4,aw:46,ah:70}
+});
+const PLC=['#e9e1d2','#7f8894','#a9713f','#5fb3a1'],VEL=['#b23a48','#3f6c9b','#4f8f5f','#7a5cc9'];
+Object.assign(GART,{
+  plinth:(g,v)=>{const c=PLC[v];box(g,shade(c,-0.3),-18,-7,36,7);box(g,c,-18,-7,36,2.5);box(g,shade(c,-0.12),-14,-25,28,18);box(g,shade(c,0.25),-14,-25,5,18);box(g,shade(c,-0.32),9,-25,5,18);box(g,c,-19,-32,38,8);box(g,shade(c,0.35),-19,-32,38,3);box(g,shade(c,-0.3),-19,-26,38,2);box(g,'#c9962f',-8,-19,16,8);box(g,'#ffd166',-8,-19,16,5);},
+  vitrine:(g,v)=>{const c=VEL[v],w='#8a5a34';box(g,shade(w,-0.35),-19,-5,38,5);box(g,w,-20,-23,40,18);box(g,shade(w,0.25),-20,-23,40,3);box(g,shade(w,-0.25),13,-20,7,15);box(g,'#ffd166',-8,-16,16,6);box(g,'#c9962f',-8,-12,16,2);box(g,'#d3edf4',-18,-64,36,41);box(g,'#b5dce8',8,-61,10,33);box(g,shade(c,-0.2),-18,-30,36,7);box(g,c,-18,-30,36,4);box(g,'#f4fbfd',-20,-67,40,4);box(g,'#8fb3c2',-20,-63,40,2);box(g,'#f4fbfd',-20,-66,3,43);box(g,'#8fb3c2',17,-66,3,43);}
+});
+/* the heads of the bosses, one letter is one pixel */
+const TROP={
+  trophy_warden:[{K:'#2b1420',S:'#7f93a5',s:'#4f6172',L:'#b4c4d0',H:'#ecd49c',h:'#a67c48',M:'#c93a69',m:'#7c1f45',T:'#fff3d6',E:'#ffd166'},['..K............K..','.KHK..........KHK.','.KHHK........KHhK.','.KHhHK.KKKK.KHhhK.','..KHhHKLSSLKHhhK..','...KHhKSSSSKhhK...','....KKLSSSssKK....','...KLSSSSSSsssK...','...KLSSKSSKsssK...','...KSEKKSSKEssK...','...KSKKKSSKKKsK...','...KMMKKSSKKmmK...','..KMMMMKssKmmmmK..','..KMKTKTKTKTKTmK..','..KMTKTKTKTKTKmK..','..KmMMMMMmmmmmmK..','...KKKKKKKKKKKK...']],
+  trophy_serpent:[{K:'#10281f',G:'#2fa06a',g:'#1c6b4c',L:'#7fd99b',H:'#f0dca0',h:'#b08a4e',R:'#f2683c',r:'#b0342c',T:'#fff3d6',E:'#ffe066'},['..........KK..KK..','.........KHK.KHK..','........KHhKKHhK..','....KKKKKGGKHhK...','...KLLGGGGGGGKRK..','..KLLLGGGGGGgKRRK.','..KGLEKGGGGGgKRrRK','.KLGLKKGGGGggKRrRK','.KLGGGGGGGgggKrRRK','KGKGGGGGGggggKRrK.','KGGGGGGGgggggKrK..','KKTKTKTKTgggggK...','.KrrrrrrrKgggggK..','.KTrTrTrrKgggggK..','..KGGGGGGKggggggK.','...KKKKKKKgggggggK','..........KKKKKKKK']],
+  trophy_mother:[{K:'#1d1a33',V:'#7d7bb8',v:'#4f4b86',L:'#b5b4e0',R:'#e2475a',r:'#8d2038',Y:'#ffe066',W:'#fffbe0',T:'#fff3d6',E:'#ffd166'},['.....KKKK.........','....KVVVVK...K..K.','...KVK..KVK.KRKKRK','...KVK...KVKRRRRRK','..KYYK...KVVVRRRK.','..KWYK..KLVVVVvKRK','..KYYKKKLLVVVVvvKR','...KKLLVVKEVVVvvKR','..KLVVVVKEKVVvvvvK','.KTKTKTKTVVVVvvvvK','.KrrrrrrrKVVVvvvvK','KrrrrrrrrKVVVvvvKR','KVTrTrTrTKVvvvvKRR','.KVVVVVVVVVvvvvKRK','..KvvvvvvvvvvvK.K.','...KKKvvvvvKKK....','......KKKKK.......']],
+  trophy_bell:[{K:'#14242b',G:'#4fa883',g:'#2d6f5b',L:'#9fe0bd',H:'#ecd49c',h:'#a67c48',B:'#7685ad',b:'#4a5580',T:'#fff3d6',E:'#6ff0e0'},['..K.....KK.....K..','.KHK...KLGK...KHK.','.KHK...KGKK...KhK.','..KHK.KKGGKK.KhK..','..KHhKGLGGGgKhhK..','...KKGLGGGGggKK...','....KGLGGGGggK....','....KGLGGGGggK....','...KGLLGGGGGggK...','..KGLLGGGGGGgggK..','..KGGGGGGGGggggK..','..KKKKKKKKKKKKKK..','...KBEKKKKKKEbK...','...KBKTKTKTKKbK...','...KBTKTKTKTKbK...','...KBBBBBBbbbbK...','....KKKKKKKKKK....']],
+  trophy_titan:[{K:'#2c1b22',S:'#c49a6c',s:'#8a6248',L:'#e8c796',C:'#e2477c',c:'#9c2a58',T:'#fff3d6',E:'#5ff0ea'},['...K..KK..KK..K...','..KLKKLSKKSSKKsK..','..KLSKLSKKSsKssK..','.CKLSSSSSSSsssK.C.','CCKKKKKKKKKKKKKCCC','.cKLSSSSSSsssssKc.','..KLKKKSSKKKsssK..','..KKEEKSSKEEKssK..','..KSKKSSSsKKsssK..','..KLSSSSSsssssCK..','..KLSKKKKKKKssCCK.','..KSSTKTKTKTssKc..','.CKSKTKTKTKKsssK..','CCKSSSSSSSsssssK..','.cKSSSSKSSKssssK..','..KssssKssKssssK..','...KKKKKKKKKKKK...']]
+};
+const TROC={};function troArt(t){if(TROC[t])return TROC[t];const [pal,rows]=TROP[t],c=makeCanvas(1,1);c.width=18;c.height=rows.length;const g=c.getContext('2d');rows.forEach((r,y)=>[...r].forEach((q,x)=>{if(pal[q]){g.fillStyle=pal[q];g.fillRect(x,y,1,1);}}));return TROC[t]=c;}
+const TROBOSS={trophy_warden:'warden',trophy_serpent:'serpent',trophy_mother:'mother',trophy_bell:'keeper',trophy_titan:'titan'};
+Object.assign(FURN,{trophy_bell:{n:'Drowned Bell Trophy',w:1,h:1,c:40,reward:1,block:1},trophy_titan:{n:'Reef Titan Trophy',w:1,h:1,c:50,reward:1,block:1}});
 /* ================= INSIDE AND OUTSIDE: kitchens, chests, furniture and garden things go wherever you want them =================
    DECO f_* is furniture you can also put in a house you built yourself. FURN d_* is a garden thing you can also put in the cottage. */
 addDeco({
@@ -3038,60 +3063,63 @@ Object.assign(GART,{
 /* furniture for houses you built */
 for(const t in FURN){const f=FURN[t];if(f.rug)continue;const q={};q['f_'+t]={n:f.n,cat:'room',w:f.w,h:f.h,p:f.price||0,b:Math.round(f.c/2)||1,block:f.block,furn:t,aw:f.w*T+24,ah:f.h*T+42};if(!f.price)q['f_'+t].made=f.craft?'Marco crafts these at the forge, under Decor.':t==='bed'?'You have one bed. Pick it up inside the cottage to use it out here, or place the bed above.':'You get this for something special.';if(f.glow)q['f_'+t].glow=[f.glow,120,-20];if(t==='bed')q['f_'+t].sleep=1;addDeco(q);}
 /* garden things for inside the cottage */
-const INCATS=[['mine','📦 Put away'],['furn','🛋️ Furniture'],['room','🍲 Kitchen'],['store','🧰 Chests'],['mach','🫙 Machines'],['flower','🌷 Plants'],['light','🏮 Lights'],['fun','🦩 Fun']];
+const INCATS=[['mine','📦 Put away'],['walls','🧱 Walls and floors'],['furn','🛋️ Furniture'],['show','🏆 On display'],['room','🍲 Kitchen'],['store','🧰 Chests'],['mach','🫙 Machines'],['flower','🌷 Plants'],['light','🏮 Lights'],['fun','🦩 Fun']];
 for(const k in DECO){const d=DECO[k];if(d.g||d.on||d.join||d.furn||d.wr||d.w*d.h>3||!['store','mach','room','flower','light','fun','tree'].includes(d.cat)||['campfire','hammock'].includes(k)||(d.cat==='tree'&&!['bush','berry','bamboo','cactus','topiary'].includes(k)))continue;
-  FURN['d_'+k]={n:d.n,w:d.w,h:d.h,c:Math.min(12,d.b),price:d.p,block:d.block,deco:k,cat:d.cat==='tree'?'flower':d.cat,...(d.glow?{glow:d.glow[0]}:{})};}
+  FURN['d_'+k]={n:d.n,w:d.w,h:d.h,c:Math.min(12,d.b),price:d.p,block:d.block,deco:k,cat:d.show?'show':d.cat==='tree'?'flower':d.cat,...(d.glow?{glow:d.glow[0]}:{})};}
+for(const k of ['hwall','hwin','hdoor','hfloor','htile']){const d=DECO[k];FURN['d_'+k]={n:{hwall:'Inner wall',hdoor:'Doorway'}[k]||d.n,w:1,h:1,c:0,price:d.p,deco:k,cat:'walls',...(d.block?{block:1}:{}),...(d.g?{flo:1}:{})};}
 /* what lies ready: flowers, beds and garden things per colour, furniture by kind */
 const stockN=(t,v)=>DECO[t].furn?S.furn[DECO[t].furn]||0:S.bulbs[t+vk(v)]||0;
 function stockAdd(t,v,n){const f=DECO[t].furn,M=f?S.furn:S.bulbs,k=f||t+vk(v);M[k]=(M[k]||0)+n;if(!(M[k]>0))delete M[k];}
 const fStock=(t,v)=>FURN[t].deco?S.bulbs[FURN[t].deco+vk(v)]||0:S.furn[t]||0;
 function fAdd(t,v,n){const d=FURN[t].deco,M=d?S.bulbs:S.furn,k=d?d+vk(v):t;M[k]=(M[k]||0)+n;if(!(M[k]>0))delete M[k];}
 /* ---------- drawing ---------- */
-function drawPlaced(p,x,y,w,h){const f=FURN[p.t];if(!f.deco){drawFurnR(p.t,x,y,w,h,p.r||0,p.mf);return;}const d=DECO[f.deco],X=x+w/2,Y=y+h-4;shadow(X+3,Y-2,Math.max(12,w*0.42),6);drawArt(decoArtR({t:f.deco,v:p.v||0,r:p.r||0,mf:p.mf},0),X,Y);{const q=fireAt(d,p.r||0,p.mf);if(q)FIRE(X+q[0],Y+q[1],q[2]||1);}
-  if(d.box&&p.bx)boxLabel(p,X,Y-d.ah*0.8);
+function drawPlaced(p,x,y,w,h){const f=FURN[p.t];if(!f.deco){drawFurnR(p.t,x,y,w,h,p.r||0,p.mf);return;}if(f.flo){floorPic(p,x,y);return;}if(fKit(p.t)){cotWall(p,x,y,cotMap(hPl()));return;}const d=DECO[f.deco],X=x+w/2,Y=y+h-4;shadow(X+3,Y-2,Math.max(12,w*0.42),6);drawArt(decoArtR({t:f.deco,v:p.v||0,r:p.r||0,mf:p.mf},0),X,Y);{const q=fireAt(d,p.r||0,p.mf);if(q)FIRE(X+q[0],Y+q[1],q[2]||1);}
+  if(d.show)showDraw(p,d,X,Y);if(d.box&&p.bx)boxLabel(p,X,Y-d.ah*0.8);
   if(FIND&&p.bx&&FIND.ids.includes(p.bx)){if(FIND.end<time)FIND=null;else label('👇',X,Y-d.ah-8+Math.sin(time*6)*6,24,'#fff');}}
 /* ---------- things you use inside ---------- */
 const mid=p=>{const r=furnRect(p);return{x:r.x+r.w/2,y:r.y+r.h/2,t:r.y,w:r.w};};
-function insideAct(){let b=null,bd=64;for(const p of S.placed){const d=DECO[FURN[p.t].deco];if(!d||!(d.box||d.cook||d.sleep||d.mach||d.brew))continue;const m=mid(p),q=Math.hypot(Math.max(0,Math.abs(P.x-m.x)-m.w/2+20),P.y-m.y);if(q<bd){bd=q;b={p,d,m};}}
+function insideAct(){{const z=showAct();if(z)return z;}const gu=hGuest();let b=null,bd=64;for(const p of hPl()){const d=DECO[FURN[p.t].deco];if(!d||gu&&!d.cook||!(d.box||d.cook||d.sleep||d.mach||d.brew))continue;const m=mid(p),q=Math.hypot(Math.max(0,Math.abs(P.x-m.x)-m.w/2+20),P.y-m.y);if(q<bd){bd=q;b={p,d,m};}}
   if(!b)return null;const {p,d,m}=b,y=m.t-d.ah+40;return d.brew?{l:'Cauldron',x:m.x,y,f:openBrew}:d.mach?machAct(p,{x:m.x,y:m.t+20}):d.box?{l:boxWord(p),x:m.x,y,f:()=>openBox(p)}:d.cook?{l:'Kitchen',x:m.x,y,f:openKitchen}:{l:'Sleep',x:m.x,y,f:openSleep};}
 /* a stove you built in anywhere cooks just like the old one */
 function cookAct(){const o=HM.deco.find(o=>DECO[o.t].cook&&dist(P,{x:(o.x+dd(o).w/2)*T,y:(o.y+dd(o).h/2)*T})<58);return o?{l:'Kitchen',x:(o.x+dd(o).w/2)*T,y:o.y*T-34,f:openKitchen}:null;}
 /* ---------- decorating the cottage: you stand still, the room slides ---------- */
 /* the cottage uses the same recipes as the island */
-const fNeed=(id,v)=>needOf([{t:FURN[id].deco||'f_'+id,v:v||0}]);
-let buildV=0,inCat='mine',hCam=null,hZoom=1;
+const fNeed=(id,v)=>!FURN[id].deco&&!DECO['f_'+id]?{m:{},g:FURN[id].price||0,mk:[],miss:null}/* rugs are bought */:needOf([{t:FURN[id].deco||'f_'+id,v:v||0}]);
+const cotV={w:1,d_hfloor:0,d_htile:0};/* the colours last used inside */
+let RUNSAY=0,inRoom='all',buildV=0,inCat='mine',hCam=null,hZoom=1;
 const inView=()=>{const L=land();return{w:L?W-292:W,h:L?H:H-(renderDrawer.h||190)};};
-function buildDown(sx,sy){const t=tileAt(sx,sy);buildTouch={t,x:sx,y:sy,cx:hCam?hCam.x:0,cy:hCam?hCam.y:0};if(buildSel&&buildHover){const f=fdim(buildSel,buildRot);if(t.x>=buildHover.x&&t.x<buildHover.x+f.w&&t.y>=buildHover.y&&t.y<buildHover.y+f.h)buildTouch.grab={x:t.x-buildHover.x,y:t.y-buildHover.y};}}
+function buildDown(sx,sy){const t=tileAt(sx,sy);if(ERA||runSel()){RUNP={x0:t.x,y0:t.y,x1:t.x,y1:t.y};INP=false;buildTouch={t,x:sx,y:sy,run:1};runMove(sx,sy,1);return;}RUNP=null;buildTouch={t,x:sx,y:sy,cx:hCam?hCam.x:0,cy:hCam?hCam.y:0};if(buildSel&&buildHover){const f=fdim(buildSel,buildRot);if(t.x>=buildHover.x&&t.x<buildHover.x+f.w&&t.y>=buildHover.y&&t.y<buildHover.y+f.h)buildTouch.grab={x:t.x-buildHover.x,y:t.y-buildHover.y};}}
 const hoverAt=t=>{const f=fdim(buildSel,buildRot);return{x:t.x-Math.floor((f.w-1)/2),y:t.y-Math.floor((f.h-1)/2)};};
-function buildMove(sx,sy){const u=buildTouch;if(!u)return;if(!u.moved&&Math.hypot(sx-(u.x||sx),sy-(u.y||sy))<8&&!u.held)return;u.moved=true;const t=tileAt(sx,sy);if(buildSel&&(u.held||u.grab)){buildHover=u.grab?{x:t.x-u.grab.x,y:t.y-u.grab.y}:hoverAt(t);return;}
+function buildMove(sx,sy){const u=buildTouch;if(!u)return;if(u.run){if(RUNP)runMove(sx,sy);return;}if(!u.moved&&Math.hypot(sx-(u.x||sx),sy-(u.y||sy))<8&&!u.held)return;u.moved=true;const t=tileAt(sx,sy);if(buildSel&&(u.held||u.grab)){buildHover=u.grab?{x:t.x-u.grab.x,y:t.y-u.grab.y}:hoverAt(t);return;}
   if(hCam){const R=room();hCam.x=clamp(u.cx-(sx-u.x)/zoom,0,R.w);hCam.y=clamp(u.cy-(sy-u.y)/zoom,0,R.h);}}
 let HBACK=null;
 /* lifts a piece off the floor. A chest keeps what is in it while you carry it */
-function liftPiece(p){S.placed.splice(S.placed.indexOf(p),1);fAdd(p.t,p.v,1);if(p.bx&&boxes()[p.bx]){boxes()[p.bx].off=Date.now();PACK=p.bx;}buildSel=p.t;buildV=p.v||0;buildRot=p.r||0;buildHover={x:p.x,y:p.y};HBACK={t:p.t,x:p.x,y:p.y,r:p.r||0,v:p.v||0};}
-function setPiece(t,x,y,r,v){const p={t,x,y,r};if(v)p.v=v;if(FURN[t].deco&&DECO[FURN[t].deco].box){const k=packFor(FURN[t].deco,v);if(k)p.bx=k;}S.placed.push(p);fAdd(t,v,-1);return p;}
-function inPlace(){const f=FURN[buildSel];if(!fStock(buildSel,buildV)){const w=f.price?needWhy(fNeed(buildSel,buildV)):'You have none left.';if(w){toast(w);return;}needPay(fNeed(buildSel,buildV));}
+function liftPiece(p){showLift(p);S.placed.splice(S.placed.indexOf(p),1);fAdd(p.t,p.v,1);if(p.bx&&boxes()[p.bx]){boxes()[p.bx].off=Date.now();PACK=p.bx;}buildSel=p.t;buildV=p.v||0;buildRot=p.r||0;buildHover={x:p.x,y:p.y};HBACK={t:p.t,x:p.x,y:p.y,r:p.r||0,v:p.v||0};}
+function setPiece(t,x,y,r,v){const p={t,x,y,r};if(v)p.v=v;if(FURN[t].deco&&DECO[FURN[t].deco].box){const k=packFor(FURN[t].deco,v);if(k)p.bx=k;}S.placed.push(p);showLand(p);fAdd(t,v,-1);return p;}
+function inPlace(){if(RUNP){runPlace();buildHover=null;return;}const f=FURN[buildSel];if(!fStock(buildSel,buildV)){const w=f.price?needWhy(fNeed(buildSel,buildV)):'You have none left.';if(w){toast(w);return;}needPay(fNeed(buildSel,buildV));}
     setPiece(buildSel,buildHover.x,buildHover.y,buildRot,buildV);HBACK=null;SFX.place();emit((buildHover.x+0.5)*T,(buildHover.y+2.5)*T,10,['#ffd166','#ffffff'],100,0.4,3);
     if(!fStock(buildSel,buildV)&&(!f.price||needWhy(fNeed(buildSel,buildV))||inCat==='mine')){buildSel=null;buildHover=null;}checkQuests();save();renderDrawer();return;}
-function buildUp(sx,sy){const u=buildTouch;if(!u)return;buildTouch=null;if(u.held&&!u.moved){renderDrawer();return;}if(u.moved&&!u.held&&!u.grab)return;const raw=tileAt(sx,sy);
+function buildUp(sx,sy){const u=buildTouch;if(!u)return;buildTouch=null;if(u.run){if(RUNP)runEnd();return;}if(u.held&&!u.moved){renderDrawer();return;}if(u.moved&&!u.held&&!u.grab)return;const raw=tileAt(sx,sy);
   if(buildSel&&!u.moved)buildHover=hoverAt(raw);
   if(buildSel&&!HBACK&&twoStep()&&placeOK(buildSel,buildHover.x,buildHover.y,null,buildRot)){const w=fStock(buildSel,buildV)?null:FURN[buildSel].price?needWhy(fNeed(buildSel,buildV)):'You have none left.';if(w){INP=false;buildHover=null;toast(w);return;}if(!INP)tone(420,0.06,'triangle',0.04);INP=true;PEND.ask=-9;planSaid();return;}
   if(buildSel&&placeOK(buildSel,buildHover.x,buildHover.y,null,buildRot)){inPlace();return;}
-  const p=furnAt(raw.x,raw.y);if(p&&p.m){toast('Take out what is inside first.');return;}if(p){liftPiece(p);SFX.click();toast(`Picked up ${boxName(p)||FURN[p.t].n}. Drag it or tap a spot. ↻ turns it, Done puts it back.`);save();renderDrawer();return;}
+  const p=furnAt(raw.x,raw.y);if(p&&FURN[p.t].flo&&inCat!=='walls')return;if(p&&p.m){toast('Take out what is inside first.');return;}if(p){liftPiece(p);SFX.click();toast(`Picked up ${boxName(p)||FURN[p.t].n}. Drag it or tap a spot. ↻ turns it, Done puts it back.`);save();renderDrawer();return;}
   if(INP){INP=false;buildHover=null;}if(buildSel)toast("Can't place there (blocked, out of room, or in front of the door).");}
-function startBuild(quiet){if(scene!=='house')return;buildMode=true;buildSel=null;buildHover=null;buildV=0;joy.id=null;const R=room();hCam={x:R.w>W?P.x:R.w/2,y:R.h/2};hZoom=0;$('#drawer').style.display='block';renderDrawer();updateTopbar();if(!quiet)toast('Pick something below and tap a spot. Tap what stands there to move it. Drag slides the room.');}
+function startBuild(quiet){if(scene!=='house'||HM!==S)return;ERA=false;RUNP=null;buildMode=true;buildSel=null;buildHover=null;buildV=0;joy.id=null;const R=room();hCam={x:R.w>W?P.x:R.w/2,y:R.h/2};hZoom=0;$('#drawer').style.display='block';renderDrawer();updateTopbar();if(!quiet)toast('Pick something below and tap a spot. Tap what stands there to move it. Drag slides the room.');}
 /* what was still in your hand goes back to where it stood */
-function putBack(){if(HBACK&&buildSel===HBACK.t&&fStock(HBACK.t,HBACK.v)>0&&placeOK(HBACK.t,HBACK.x,HBACK.y,null,HBACK.r))setPiece(HBACK.t,HBACK.x,HBACK.y,HBACK.r,HBACK.v);HBACK=null;PACK=null;syncBoxes();}
+function putBack(){RUNP=null;ERA=false;if(HBACK&&buildSel===HBACK.t&&fStock(HBACK.t,HBACK.v)>0&&placeOK(HBACK.t,HBACK.x,HBACK.y,null,HBACK.r))setPiece(HBACK.t,HBACK.x,HBACK.y,HBACK.r,HBACK.v);HBACK=null;PACK=null;showDrop();syncBoxes();}
 function renderDrawer(){const d=$('#drawer'),old=d.querySelector('.dlist'),sc=old&&old.dataset.cat===inCat?old.scrollLeft:0,sy=old&&old.dataset.cat===inCat?old.scrollTop:0;listClass();d.innerHTML='';const c=comfort(),t=comfortTier(c),nt=COMFORT_TIERS[t+1];
   const top=el('div','dtop',`<span>💰 <b>${S.gold}</b> · 🏠 <b>${c}</b> comfort · ${COMFORT_TIERS[t].n}${nt?` · next at ${nt.at}`:''}</span>`),btns=el('div','dbtns');const B=(l,f,off,c)=>{const k=el('button','btn sm'+(c||''),l);k.disabled=!!off;k.onclick=()=>{audio();f();};btns.appendChild(k);return k;};
-  B('↻ Turn',()=>{buildRot=(buildRot+1)%4;SFX.click();if(buildHover){const f=fdim(buildSel,buildRot),R=room();buildHover.x=Math.min(buildHover.x,R.cols-f.w);buildHover.y=Math.min(buildHover.y,R.rows-f.h);}renderDrawer();},!buildSel);
-  if(buildSel&&FURN[buildSel].deco&&DECO[FURN[buildSel].deco].vars>1&&!HBACK&&!fStock(buildSel,buildV))B('🎨',()=>{buildV=(buildV+1)%DECO[FURN[buildSel].deco].vars;SFX.click();renderDrawer();});if(HBACK)B('🧽 Put away',()=>{HBACK=null;buildSel=null;buildHover=null;SFX.pluck();save();renderDrawer();},false,' ghost');B('Done',endBuild);top.appendChild(btns);d.appendChild(top);
-  const tb=el('div','tabs');for(const [id,l] of INCATS){const k=el('button','tab'+(id===inCat?' on':''),l);k.onclick=()=>{inCat=id;SFX.click();renderDrawer();};tb.appendChild(k);}d.appendChild(tb);
-  const list=el('div','dlist');list.dataset.cat=inCat;const card=(id,v,sub,lock)=>{const f=FURN[id],k=el('div','fcard gcard'+(buildSel===id&&buildV===v?' on':'')+(lock?' lock':'')),im=el('canvas');if(f.rug){const D=window.devicePixelRatio||1,N=Math.round(46*D),g=im.getContext('2d'),a=furnArt(id,f.w*T,f.h*T);im.width=im.height=N;im.style.width=im.style.height=N/D+'px';g.imageSmoothingEnabled=false;const s=[4,2,1,0.5].find(n=>a.width*n<=N&&a.height*n<=N)||0.5;g.drawImage(a,Math.round((N-a.width*s)/2),Math.round((N-a.height*s)/2),a.width*s,a.height*s);}else gThumb(im,f.deco||'f_'+id,v);k.appendChild(im);k.appendChild(el('b','',f.n));k.appendChild(el('small','',sub));k.onclick=()=>{audio();if(lock){toast(lock);return;}putHand();PACK=null;buildSel=id;buildV=v;buildRot=0;buildHover=null;SFX.click();renderDrawer();};list.appendChild(k);};
+  if(inCat==='walls'){B('✋',()=>{putHand();ERA=false;RUNP=null;buildSel=null;buildHover=null;SFX.click();toast('Tap a wall to pick it up. Drag slides the room.');renderDrawer();},!ERA&&!buildSel);B('🧽 Clear',()=>{putHand();ERA=!ERA;RUNP=null;buildSel=null;buildHover=null;SFX.click();if(ERA)toast('Drag over walls to put them away. Where there are no walls it takes the floor.');renderDrawer();},false,ERA?'':' ghost');}else B('↻ Turn',()=>{buildRot=(buildRot+1)%4;SFX.click();if(buildHover){const f=fdim(buildSel,buildRot),R=room();buildHover.x=Math.min(buildHover.x,R.cols-f.w);buildHover.y=Math.min(buildHover.y,R.rows-f.h);}renderDrawer();},!buildSel);
+  if(buildSel&&FURN[buildSel].deco&&DECO[FURN[buildSel].deco].vars>1&&!HBACK&&(runSel()||!fStock(buildSel,buildV))){const k=B('🎨',()=>{const id=buildSel;if(runSel())looks(k,FURN[id].deco,buildV,v=>{if(fKit(id))cotV.w=v;else cotV[id]=v;buildV=v;PEND.rv++;renderDrawer();},true);else{buildV=(buildV+1)%DECO[FURN[buildSel].deco].vars;SFX.click();renderDrawer();}});}if(HBACK)B('🧽 Put away',()=>{showDrop();HBACK=null;buildSel=null;buildHover=null;SFX.pluck();save();renderDrawer();},false,' ghost');B('Done',endBuild);top.appendChild(btns);d.appendChild(top);
+  const tb=el('div','tabs');for(const [id,l] of INCATS){const k=el('button','tab'+(id===inCat?' on':''),l);k.onclick=()=>{inCat=id;ERA=false;if(id!=='walls'&&runSel()){buildSel=null;buildHover=null;RUNP=null;INP=false;}SFX.click();renderDrawer();};tb.appendChild(k);}d.appendChild(tb);const wl=inCat==='walls',rm=id=>!FURN[id].price||FURN[id].deco?'':furnRoom(id),rs=Object.keys(RSUB).filter(k=>k!=='all'&&Object.keys(FURN).some(id=>rm(id)===k));if(!rs.includes(inRoom))inRoom='all';
+  if(inCat==='furn'){const r=el('div','tabs subs');for(const k of ['all',...rs]){const c=el('button','chip'+(k===inRoom?' on':''),RSUB[k][0]);c.onclick=()=>{audio();inRoom=k;SFX.click();renderDrawer();};r.appendChild(c);}d.appendChild(r);}
+  const list=el('div','dlist');list.dataset.cat=inCat;const card=(id,v,sub,lock)=>{const f=FURN[id],k=el('div','fcard gcard'+(buildSel===id&&buildV===v?' on':'')+(lock?' lock':'')),im=el('canvas');if(f.rug){const D=window.devicePixelRatio||1,N=Math.round(46*D),g=im.getContext('2d'),a=furnArt(id,f.w*T,f.h*T);im.width=im.height=N;im.style.width=im.style.height=N/D+'px';g.imageSmoothingEnabled=false;const s=[4,2,1,0.5].find(n=>a.width*n<=N&&a.height*n<=N)||0.5;g.drawImage(a,Math.round((N-a.width*s)/2),Math.round((N-a.height*s)/2),a.width*s,a.height*s);}else gThumb(im,f.deco||'f_'+id,v);k.appendChild(im);k.appendChild(el('b','',f.n));k.appendChild(el('small','',sub));k.onclick=()=>{audio();if(lock){toast(lock);return;}putHand();PACK=null;ERA=false;RUNP=null;INP=false;buildSel=id;buildV=v;buildRot=0;buildHover=null;SFX.click();if(runSel()&&!RUNSAY){RUNSAY=1;toast(FURN[id].flo?'Drag over the floor to fill a patch.':'Drag to draw a line of walls. A window or doorway can go into a standing wall.');}renderDrawer();};list.appendChild(k);};
   if(inCat==='mine'){let n=0;for(const id in S.furn)if(FURN[id]&&S.furn[id]>0){card(id,0,`×${S.furn[id]} · +${FURN[id].c}`);n++;}packCards(list,b=>{const y=!!FURN['d_'+b.t];if(y)n++;return y;},(b,k)=>PACK===k&&buildSel==='d_'+b.t,(b,k)=>{putHand();buildSel='d_'+b.t;buildV=b.v||0;buildRot=0;buildHover=null;PACK=k;renderDrawer();});for(const k in S.bulbs){const t=stockT(k),id='d_'+t,v=stockV(k),q=S.bulbs[k]-packN(t,v);if(FURN[id]&&q>0){card(id,v,`×${q} · +${FURN[id].c}`);n++;}}if(!n)list.appendChild(el('div','note','Nothing in storage. Pick something from the other lists, or tap what stands here to move it.'));}
-  else for(const id in FURN){const f=FURN[id];if(!f.price||(inCat==='furn'?f.deco:f.cat!==inCat))continue;const l=f.deco&&DECO[f.deco].lv>gLevel()?`${f.n} unlocks when your garden reaches ${GLEVELS[DECO[f.deco].lv].at} beauty.`:'';const n=fNeed(id,0);card(id,0,l?'🔒':`${needShort(n.m,n.g)||'✋ ready'} · +${f.c}`,l);}
+  else for(const id of inCat==='furn'&&inRoom==='all'?rs.flatMap(k=>Object.keys(FURN).filter(id=>rm(id)===k)):Object.keys(FURN)){const f=FURN[id];if(inCat==='furn'&&inRoom!=='all'&&rm(id)!==inRoom)continue;if(!f.price||(inCat==='furn'?f.deco:f.cat!==inCat))continue;const l=f.deco&&f.cat!=='walls'&&DECO[f.deco].lv>gLevel()?`${f.n} unlocks when your garden reaches ${GLEVELS[DECO[f.deco].lv].at} beauty.`:'';const vv=wl?(fKit(id)?cotV.w:cotV[id])||0:0,n=fNeed(id,vv);card(id,vv,l?'🔒':`${needShort(n.m,n.g)||'✋ ready'}${f.c?` · +${f.c}`:''}`,l);}
   d.appendChild(list);list.scrollLeft=sc;list.scrollTop=sy;renderDrawer.h=d.offsetHeight;}
 /* choosing something else puts what you carried back first */
-function putHand(){if(HBACK&&buildSel===HBACK.t&&fStock(HBACK.t,HBACK.v)>0&&placeOK(HBACK.t,HBACK.x,HBACK.y,null,HBACK.r))setPiece(HBACK.t,HBACK.x,HBACK.y,HBACK.r,HBACK.v);HBACK=null;}
+function putHand(){if(HBACK&&buildSel===HBACK.t&&fStock(HBACK.t,HBACK.v)>0&&placeOK(HBACK.t,HBACK.x,HBACK.y,null,HBACK.r))setPiece(HBACK.t,HBACK.x,HBACK.y,HBACK.r,HBACK.v);HBACK=null;showDrop();}
 /* ---------- the cottage grows: four sizes ---------- */
 const ROOMS=[[10,7],[14,9],[18,11],[24,13]],ROOMUP=[null,{n:'Bigger cottage',g:2500,c:{coral:10,shell:6}},{n:'Great hall',g:7000,c:{core:8,pearl:6}},{n:'Mansion',g:18000,c:{lantern:6,ink:8,scale:4}}];
 function houseCam(){const R=room(),v=buildMode?inView():{w:W,h:H};if(buildMode&&hCam){zoom=clamp(Math.min((v.w-16)/R.w,(v.h-16)/R.h),0.72,1.1);camX=R.w*zoom<v.w?R.w/2-v.w/2/zoom:hCam.x-v.w/2/zoom;camY=R.h*zoom<v.h?R.h/2-v.h/2/zoom:hCam.y-v.h/2/zoom;return;}
@@ -3117,7 +3145,7 @@ function planPlace(x,y){const {w,h}=planOf(gSel),cl=planClear(x,y,w,h);for(const
 const KINDS={any:['📦','Anything'],seed:['🌱','Seeds'],crop:['🥭','Crops'],fish:['🐟','Fish'],farm:['🌾','Supplies'],raw:['🪵','Building'],mat:['🪸','Materials'],brew:['🧪','Potions'],meal:['🍲','Meals']};
 const itemOf=id=>id.startsWith('seed_')?{n:ITEMS[id.slice(5)].n+' seeds',e:ICO[id],k:'seed'}:ITEMS[id]||(MEALS[id]?{n:MEALS[id].n,e:MEALS[id].e,k:'meal'}:null);
 const kindRank=id=>['seed','farm','meal','crop','fish','brew','raw','mat'].indexOf(itemOf(id).k);
-const sorted=inv=>Object.keys(inv).filter(id=>inv[id]>0&&itemOf(id)).sort((a,b)=>kindRank(a)-kindRank(b)||(itemOf(a).sell||0)-(itemOf(b).sell||0));
+const sorted=inv=>Object.keys(inv).filter(id=>inv[id]>0&&itemOf(id)).sort((a,b)=>grpRank(a)-grpRank(b)||(itemOf(a).sell||0)-(itemOf(b).sell||0));
 const boxes=()=>S.boxes=S.boxes||{};
 const boxSlots=o=>(DECO[o.t]||DECO[(FURN[o.t]||{}).deco]||{}).slots||24;
 function boxOf(o){const B=boxes();if(!o.bx||!B[o.bx]){o.bx=o.bx||'b'+Date.now().toString(36)+Math.floor(Math.random()*999).toString(36);B[o.bx]={n:`Chest ${Object.keys(B).length+1}`,k:'any',inv:{}};}B[o.bx].s=boxSlots(o);B[o.bx].t=boxT(o);if(o.v)B[o.bx].v=o.v;return B[o.bx];}
@@ -3146,7 +3174,7 @@ const boxWord=o=>{const b=boxOf(o);return b.hide||UIP.nobn?'Open chest':b.n;};
 const boxName=o=>{const b=o&&o.bx&&boxes()[o.bx];return b?b.n:'';};
 /* over the chest: the picture always, the name when you are next to it and have not switched it off */
 let NEARBX={t:-1,o:null};
-function nearBox(){if(NEARBX.t===time)return NEARBX.o;let b=null,bd=130;const see=(o,x,y)=>{const d=Math.hypot(P.x-x,P.y-y);if(d<bd){bd=d;b=o;}};if(scene==='house')for(const p of S.placed){if(p.bx){const m=mid(p);see(p,m.x,m.y);}}else for(const o of S.deco)if(o.bx){const q=dd(o);see(o,(o.x+q.w/2)*T,(o.y+q.h)*T-12);}NEARBX={t:time,o:b,d:bd};return b;}
+function nearBox(){if(NEARBX.t===time)return NEARBX.o;if(HM!==S)return null;let b=null,bd=130;const see=(o,x,y)=>{const d=Math.hypot(P.x-x,P.y-y);if(d<bd){bd=d;b=o;}};if(scene==='house')for(const p of S.placed){if(p.bx){const m=mid(p);see(p,m.x,m.y);}}else for(const o of S.deco)if(o.bx){const q=dd(o);see(o,(o.x+q.w/2)*T,(o.y+q.h)*T-12);}NEARBX={t:time,o:b,d:bd};return b;}
 function boxLabel(o,x,y){const b=boxes()[o.bx];if(!b)return;const full=sorted(b.inv).length>0,pk=buildMode&&(gPick&&gPick.o===o);circle(x,y-6,12,full?'rgba(43,26,16,0.72)':'rgba(43,26,16,0.4)');label(boxIcon(b),x,y,full?17:13,'#fff');if(b.hide||UIP.nobn)return;if(pk||!buildMode&&nearBox()===o&&NEARBX.d>54)olabel(b.n,x,y-24,12,'#fff3d6','rgba(43,26,16,0.85)');}
 /* a card for each chest that is put away */
 function packCards(list,ok,on,use){for(const k of packs()){const b=boxes()[k];if(!ok(b))continue;const n=sorted(b.inv).length,c=el('div','fcard gcard packc'+(on(b,k)?' on':'')),im=el('canvas');gThumb(im,b.t,b.v||0);c.appendChild(im);c.appendChild(el('span','pki',boxIcon(b)));c.appendChild(el('b','',esc(b.n)));c.appendChild(el('small','',n?`${n} kind${n>1?'s':''} of things inside`:'Empty'));c.onclick=()=>{audio();SFX.click();use(b,k);};list.appendChild(c);}}
@@ -3168,8 +3196,8 @@ function openBox(o){const b=boxOf(o),again=()=>openBox(o);openPanel(b.n,B=>{
   const pa=el('button','btn','📥 Put away');pa.onclick=()=>{const n=putAway(b);if(!n)toast('Nothing in your bag belongs here. Tap things to move them, or choose a label.');refresh();};top.appendChild(pa);B.appendChild(top);
   const c=el('div','chips tight');c.appendChild(el('span','lab','Label'));for(const k in KINDS){const q=el('button','chip'+(b.k===k?' on':''),`${KINDS[k][0]} ${KINDS[k][1]}`);q.onclick=()=>{b.k=k;if(/^Chest \d+$/.test(b.n)&&k!=='any')b.n=KINDS[k][1];SFX.click();save();refresh();};c.appendChild(q);}B.appendChild(c);
   {const nc=el('div','chips tight');nc.appendChild(el('span','lab','Name over it'));const Q=(l,on,f)=>{const q=el('button','chip'+(on?' on':''),l);q.onclick=()=>{f();SFX.click();save();refresh();};nc.appendChild(q);};Q('Show',!b.hide&&!UIP.nobn,()=>{delete b.hide;if(UIP.nobn){UIP.nobn=0;saveUI();}});Q('Hide',!!b.hide&&!UIP.nobn,()=>{b.hide=1;if(UIP.nobn){UIP.nobn=0;saveUI();}});Q('Hide on all chests',!!UIP.nobn,()=>{UIP.nobn=1;saveUI();});B.appendChild(nc);}
-  const two=el('div','two');const L=el('div'),R=el('div');L.appendChild(el('div','sh',`In this chest <b class="cap${slotsOf(b.inv)>=b.s?' full':''}">${slotsOf(b.inv)} / ${b.s}</b>`));L.appendChild(slotGrid(b.inv,b.s,null,id=>{moveItem(b,id,true);refresh();},true));if(!sorted(b.inv).length)L.appendChild(el('div','note','Tap things in your bag to put them in.'));
-  R.appendChild(el('div','sh',`In your bag <b class="cap${bagFull()?' full':''}">${bagUsed()} / ${bagSlots()}</b>`));R.appendChild(slotGrid(S.inv,bagSlots(),null,id=>{moveItem(b,id,false);refresh();},true));two.appendChild(L);two.appendChild(R);B.appendChild(two);
+  const ids=[...sorted(b.inv),...sorted(S.inv)],gr=grpNow(ids);grpRow(B,ids,gr,k=>{bagGrp=k;refresh();});const two=el('div','two');const L=el('div'),R=el('div');L.appendChild(el('div','sh',`In this chest <b class="cap${slotsOf(b.inv)>=b.s?' full':''}">${slotsOf(b.inv)} / ${b.s}</b>`));L.appendChild(slotGrid(b.inv,b.s,null,id=>{moveItem(b,id,true);refresh();},true,gr));if(!sorted(b.inv).length)L.appendChild(el('div','note','Tap things in your bag to put them in.'));
+  R.appendChild(el('div','sh',`In your bag <b class="cap${bagFull()?' full':''}">${bagUsed()} / ${bagSlots()}</b>`));R.appendChild(slotGrid(S.inv,bagSlots(),null,id=>{moveItem(b,id,false);refresh();},true,gr));two.appendChild(L);two.appendChild(R);B.appendChild(two);
   const a=el('div','chips tight');a.appendChild(el('span','lab','Each tap moves'));for(const [v,l] of [[1,'1'],[STACK,`Stack of ${STACK}`],[0,'All']]){const q=el('button','chip'+(boxAmt===v?' on':''),l);q.onclick=()=>{boxAmt=v;SFX.click();refresh();};a.appendChild(q);}B.appendChild(a);note(B,'Hold an item to read what it is and what it is for.');
 },again);}
 /* the chest tab of the bag: every chest with what is in it */
@@ -3221,12 +3249,14 @@ function bagBar(b,big){const u=bagUsed(),m=bagSlots(),o=u>m;b.appendChild(el('di
   if(o)note(b,`You carry more than your bag holds. Nothing is lost, but new things wash ashore at your pier until you are at ${m} slots again.`);}
 function bagUpRow(b){const n=BAGS[(S.bag||0)+1];if(!n)return;row(b,{icon:'🎒',title:`${n.n}: ${n.slots} slots`,sub:`Now ${bagSlots()}. Each slot holds up to ${STACK} of one thing${costText(n.cost,disc(n.gold))}`,btns:[{l:'Sew it',off:!canPay(n.cost,disc(n.gold)),f:()=>{work('🧵 Sewing the bag',1.2,'hammer',0.35,()=>{pay(n.cost,disc(n.gold));S.bag=(S.bag||0)+1;SFX.win();showBanner(n.n.toUpperCase(),`${n.slots} slots`,'#ffd166');save();refresh();});}}]});}
 /* the bag as a tray of slots, with the free ones showing */
-function slotGrid(inv,max,sel,f,named){const g=el('div','tray'+(named?' named':''));let n=0;for(const id of sorted(inv))for(let q=inv[id];q>0;q-=STACK){n++;const it=itemOf(id),c=el('button','slotc k-'+it.k+(sel===id?' pick':'')+(n>max?' extra':''),`<span>${it.e}</span>${it.k==='seed'?'<em>🌱</em>':''}<b>${Math.min(STACK,q)}</b>${S.lock[id]?'<i>🔒</i>':''}${named?`<small>${it.k==='seed'?it.n.replace('Island ',''):it.n}</small>`:''}`);c.setAttribute('aria-label',`${it.n}, ${Math.min(STACK,q)}`);c.onclick=()=>f(id);g.appendChild(c);}
-  for(;n<max;n++)g.appendChild(el('div','slotc free'));return g;}
+/* gr: the group to show, or 'all' with a heading over each */
+function slotGrid(inv,max,sel,f,named,gr){const g=el('div','tray'+(named?' named':''));let n=0,last='';const ids=sorted(inv),heads=gr==='all'&&ids.length>=GFEW&&new Set(ids.map(grpOf)).size>1;for(const id of ids)for(let q=inv[id];q>0;q-=STACK){n++;const gk=grpOf(id);if(gr&&gr!=='all'&&gk!==gr)continue;if(heads&&gk!==last){last=gk;g.appendChild(el('div','trh',GRPN[gk]));}const it=itemOf(id),c=el('button','slotc k-'+it.k+(sel===id?' pick':'')+(n>max?' extra':''),`<span>${it.e}</span>${it.k==='seed'?'<em>🌱</em>':''}<b>${Math.min(STACK,q)}</b>${S.lock[id]?'<i>🔒</i>':''}${named?`<small>${it.k==='seed'?it.n.replace('Island ',''):it.n}</small>`:''}`);c.setAttribute('aria-label',`${it.n}, ${Math.min(STACK,q)}`);c.onclick=()=>f(id);g.appendChild(c);}
+  if(gr&&gr!=='all')return g;if(heads&&n<max)g.appendChild(el('div','trh','Free'));for(;n<max;n++)g.appendChild(el('div','slotc free'));return g;}
 /* older saves: a bigger bag to start with, and thanks for bosses already beaten under the old rules */
 function fixBag(s,fresh){s.bag=clamp(Math.floor(+s.bag||0),0,BAGS.length-1);const w={};for(const id in s.wash||{})if(itemOf(id)&&s.wash[id]>0)w[id]=Math.floor(s.wash[id]);s.wash=w;
   if(s.bal)return;s.bal=1;if(fresh||!s.cls)return;s.bag=Math.max(1,s.bag);const g=Math.min(10,2*((s.mem.serpent||{}).wins||0)+3*((s.mem.mother||{}).wins||0));if(g)s.inv.scale=(s.inv.scale||0)+g;const t=Object.keys(s.tune||{}).length*25;s.gold+=t;delete s.tune;s.whats={scale:g,gold:t};}
 function openWhats(){const w=S.whats||{},n=S.news13,g=S.newLand;delete S.whats;delete S.news13;delete S.newLand;save();openPanel('What is new',b=>{const L=(i,t,s,f)=>row(b,{icon:i,title:t,sub:s,btns:f?[f]:[]});
+  if(S.new37){delete S.new37;save();b.appendChild(el('div','sh','Everything easy to find'));L('🔎','Find anything','In the ☰ menu and in your bag. Type a word: it shows which chest has it, or where to get it. It finds gear, building pieces and places too.');L('🎒','Everything in groups','Bag, chests, kitchen and shops are sorted by kind, like the building list is by room.');L('🕳️','The Grotto in four parts','Floors, bosses, the Reef Titan, and what there is to do today. A boss you have not beaten is locked until you beat it on its floor.');L('🧱','Rooms in your first house','Decorate, Walls and floors. Drag to draw a wall, put a doorway in it, and lay another floor. The furniture list there works again, room by room.');L('🏆','Show your trophies','Display stands and glass cases hold a trophy, gear or any item. Friends can walk into your house and look, but not take. The Drowned Bell and the Reef Titan now have a trophy too.');}
   if(S.new36){delete S.new36;save();b.appendChild(el('div','sh','A use for deep loot, every day'));L('📦','Order of the day','Look in the Grotto screen. It asks for the two materials you have most of, and pays in charms, geodes or potions. A new one every day.');L('⭐','Stars and scrolls','The best gear and the later skill scrolls now ask for coral, cores, fangs, ink and lanterns.');L('👑','Fight again','Shows every boss you have beaten, the deepest first.');}
   if(S.new35){delete S.new35;save();b.appendChild(el('div','sh','Your loot is worth something now'));L('🛒','A cart in the Grotto','One stands by the way home and one by the way down. It sends your loot straight into your chests. Food, potions and locked things stay with you.');L('🎒','Much more room','Every slot in bags and chests holds 50 now, and Marco can sew two bigger bags.');L('⭐','Stars for your gear','Every weapon, armor, book, shield and quiver can get five stars at the forge, from the materials it is made of.');L('💍','Rings','A new slot, and thirteen rings that every path can wear. Marco makes them under Rings.');L('📜','Skill scrolls','Turn materials into skill points, in ☰ Skills.');}
   if(S.new34){delete S.new34;save();b.appendChild(el('div','sh','Eight elements, and foes worth a detour'));L('🌪️','Wind, Earth, Poison and Shadow','They join Fire, Water, Frost and Storm. No two pieces in one row at the forge share an element any more, so some of yours have a new one. The sign stands in front of the name.');L('📖','Books, shields and quivers','Each has an element now. It makes your hits of that element stronger and guards you against it.');L('💥','Nine new reactions','Firestorm, Hail, Mud, Sandstorm, Toxic Blast, Plague, Magnet, Eclipse and Decay. Every boss has a second one that cracks its guard.');L('⭐','New skills to learn','Cyclone, Stone Spikes, Poison Mist, Viper Edge, Dark Reaping, Boulder Shot and Poison Flask.');L('👾','Monsters use elements too','From B3 down their hits burn, soak, slow or poison you. Monsters come back about a minute after you beat them.');L('💜','Rare and epic foes','Blue and purple names. They are bigger, can do more, and leave more. Epic ones often carry a charm that makes one element stronger for good.');}
@@ -3445,7 +3475,7 @@ const RC={sbox:'wood:8',cauldron:'stone:16 clay:6 cuore:6',cartst:'wood:20 febar
   beehive:'wood:8 resin:3',cart:'wood:14 fiber:8',tent:'wood:8 fiber:14',hut:'wood:40 fiber:20',cabin:'wood:70 stone:10',shed:'plank:14 stone:8',cottage:'plank:24 brickb:16 glass:4',greenhouse:'plank:10 febar:4 glass:14',gazebo:'plank:16 cubar:4',windmill:'plank:24 stone:30 febar:4 cloth:4',lighthouse:'brickb:40 febar:8 glass:8 aubar:4 gem:2',museum:'stone:30 plank:12 glass:2',
   soil:'wood:1 stone:1 $15',oboard:'wood:8',coop:'wood:40 stone:12 $100',barn:'plank:20 stone:24 febar:2 $200',trough:'wood:10',coconut:'acorn:4 $70',banana:'acorn:4 $90',
   jampot:'clay:8 cubar:1',press:'wood:10 cubar:2',vat:'wood:10 cubar:3',loom:'plank:6 cubar:3',mill:'stone:16 wood:10',cbin:'wood:10',sawmill:'wood:12 stone:8 cuore:4',kiln:'clay:8 stone:10',smelter:'stone:16 clay:6',
-  kstove:'stone:20 febar:2',ksink:'plank:2 cubar:1',kcounter:'plank:2',kfridge:'febar:3 glass:1',kpantry:'plank:6',obath:'clay:12 cubar:2',kbar:'plank:4',
+  plinth:'stone:8 clay:2',vitrine:'plank:3 glass:3',kstove:'stone:20 febar:2',ksink:'plank:2 cubar:1',kcounter:'plank:2',kfridge:'febar:3 glass:1',kpantry:'plank:6',obath:'clay:12 cubar:2',kbar:'plank:4',
   f_chair:'wood:4',f_table:'wood:8',f_plant:'clay:2 fiber:2',f_kadushi:'clay:2 fiber:3',f_lamp:'cubar:1 coal:1',f_radio:'plank:2 cubar:2',f_wardrobe:'plank:6',f_bookshelf:'plank:6 fiber:2',f_sofa:'plank:4 cloth:2',f_hammock:'wood:6 fiber:12'};
 const RECS={};
 function recBase(t){if(RECS[t])return RECS[t];const r={n:1,m:{},g:0};let s=RC[t];if(s===undefined){const p=DECO[t].p||20;s=`wood:${Math.max(2,Math.round(p/10))}`;}
@@ -3644,7 +3674,7 @@ function grpWhy(p,x,y){const k=x+','+y+','+navV;if(p.ck===k)return p.cw;p.ck=k;r
 function grpTo(p,x,y,quiet){const dx=x-p.box[0],dy=y-p.box[1];if(!dx&&!dy)return true;const plan=grpPlan(p,dx,dy),c=grpCheck(p,plan);if(c.why){if(!quiet)gSay(c.why);return false;}grpDo(p,plan,c.clear);return true;}
 function grpTurn(p){const near=[];for(let r=0;r<=7;r++)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(Math.max(Math.abs(i),Math.abs(j))===r)near.push([i,j]);const [,,w,h]=p.box,cx0=Math.round((w-h)/2),cy0=Math.round((h-w)/2);let first=null;for(const [i,j] of near){const plan=grpPlan(p,i+cx0,j+cy0,1),c=grpCheck(p,plan);if(!c.why){plan.dx=i+cx0;plan.dy=j+cy0;grpDo(p,plan,c.clear);tone(660,0.07,'triangle',0.04,120);renderGarden();return true;}first=first||c.why;}
   gSay(`No room to turn it around here. ${first}`);return false;}
-function grpAway(p){const busy=p.grp.find(o=>o.m||(o.t==='soil'&&o.c));if(busy){gSay(busy.m?`${DECO[busy.t].n} is still working. Take out what is inside first.`:'Something is growing there. Harvest it first.');return false;}const skip=new Set(),l=[];const st0=JSON.parse(JSON.stringify(S.st));for(const k of p.sts)if(ST[k].store)S.st[k]=null;
+function grpAway(p){const busy=p.grp.find(o=>o.m||o.sh||(o.t==='soil'&&o.c));if(busy){gSay(busy.sh?'Something is on display there. Take it down first.':busy.m?`${DECO[busy.t].n} is still working. Take out what is inside first.`:'Something is growing there. Harvest it first.');return false;}const skip=new Set(),l=[];const st0=JSON.parse(JSON.stringify(S.st));for(const k of p.sts)if(ST[k].store)S.st[k]=null;
   const list=S.deco.slice(),bulbs=Object.assign({},S.bulbs);for(const o of p.grp){awayAdd(o);if(o.nw)stockAdd(o.t,o.v||0,1);if(o.u)stockAdd('lift',0,o.u);if(o.dk){l.push({t:'deck',x:o.x,y:o.y,nw:1,...(o.dk>1?{v:o.dk-1}:{})});}}S.deco=S.deco.filter(o=>!p.set.has(o)).concat(l);applyLayout(S);gIndex();gCv=null;
   gUndo.push({fn:()=>{S.deco=list;S.bulbs=bulbs;S.st=st0;applyLayout(S);gIndex();gCv=null;}});SFX.pluck();pushAllOut();gAfter();save();return true;}
 /* the ghost of a building while you drag it: the real one, drawn a second time where your finger is */
@@ -3826,7 +3856,7 @@ function stairDraw(o,a){const c=stairPic(stairInfo(o),o.v||0);cx.globalAlpha=a||
    Plants lean and grow another way, furniture and machines show their side and their back, round things turn whatever sticks out of them.
    r: 0 the front, 1 facing right, 2 facing away, 3 facing left. Every drawing starts at the bottom centre, like the fronts. */
 /* ---------- plants: the same kind, grown another way ---------- */
-const POSED=new Set(['hfern','hsunp','reeds','glowcap','pumpkin','berrybig','lily','lotus','crystal','pot','sprink','sprink2','buoy','hstand','rodrack','tallgrass','fern','wildmix','shrub','curl','toads','bigleaf']);
+const POSED=new Set(['plinth','vitrine','hfern','hsunp','reeds','glowcap','pumpkin','berrybig','lily','lotus','crystal','pot','sprink','sprink2','buoy','hstand','rodrack','tallgrass','fern','wildmix','shrub','curl','toads','bigleaf']);
 const isGrown=d=>d.cat==='tree'||d.cat==='flower'||!!FRUIT[d.id]||POSED.has(d.id);
 /* pots and feet stay straight, only what grows out of them leans: how high the pot is */
 const POTTED={pot:21,topiary:20,hfern:26,hsunp:26,sprink:14,sprink2:22,hstand:8,rodrack:13};
@@ -4062,7 +4092,7 @@ let PEND={l:[],one:null,sn:0,del:false,ask:-9,rv:0},HUSH=0,COMMIT=0,INP=false;
 const twoStep=()=>UIP.two!==0&&!COMMIT;
 const inPend=()=>INP&&scene==='house'&&buildMode&&!!buildSel&&!!buildHover&&!HBACK;
 const pendN=()=>PEND.l.length+(PEND.one?1:0)+(inPend()?1:0);
-function pendDrop(){PEND.l=[];PEND.one=null;PEND.del=false;PEND.rv++;if(INP){INP=false;buildHover=null;}if(HAND)HAND.n=0;}
+function pendDrop(){PEND.l=[];PEND.one=null;PEND.del=false;PEND.rv++;if(INP){INP=false;buildHover=null;RUNP=null;}if(HAND)HAND.n=0;}
 const pdim=e=>e.t[0]==='%'?(e.t==='%bridge'?{w:1,h:1}:planOf(e.t)):dd({t:e.t,r:e.r});
 const pcov=(e,x,y)=>{const d=pdim(e);return x>=e.x&&y>=e.y&&x<e.x+d.w&&y<e.y+d.h;};
 const play=t=>t==='lift'?0:layOf(DECO[t]);
@@ -4144,7 +4174,8 @@ function planBox(){let q;if(inPend()){const f=fdim(buildSel,buildRot);q=[buildHo
 function planSide(){const L=land(),b=planBox(),low=buildMode?L?64:78:L?100:170;PSIDE=b&&b[1]<low&&b[3]>0&&b[3]<H*0.6?'low':'top';}
 function planTick(){if(pendN()&&!inPend()&&!(started&&scene==='island'&&HM===S&&(buildMode||handOn())))pendDrop();if(INP&&!inPend())INP=false;
   const b=$('#plan'),on=pendN()>0&&!paused;if(!on){if(PBAR){PBAR='';b.style.display='none';}return;}if(!PBAR){planSide();PLOCK=performance.now();PSEEN=PEND.rv;}else if(PSEEN!==PEND.rv&&!gTouch){/* it moves out of the way of what you do next */PSEEN=PEND.rv;const o=PSIDE;planSide();if(o!==PSIDE)PLOCK=performance.now();}
-  let n,q,why,name,part=false,lack=false;if(inPend()){const f=FURN[buildSel];n=1;name=f.n;q=fStock(buildSel,buildV)?{m:{},g:0}:fNeed(buildSel,buildV);why=!placeOK(buildSel,buildHover.x,buildHover.y,null,buildRot)?'It does not fit there.':fStock(buildSel,buildV)?null:needWhy(q);}
+  let n,q,why,name,part=false,lack=false;if(inPend()&&RUNP){const l=runGo(),bad=runTiles().length-l.length;n=l.length;name=(n>1?n+' × ':'')+FURN[buildSel].n;q=runNeed(n);why=needWhy(q);}
+  else if(inPend()){const f=FURN[buildSel];n=1;name=f.n;q=fStock(buildSel,buildV)?{m:{},g:0}:fNeed(buildSel,buildV);why=!placeOK(buildSel,buildHover.x,buildHover.y,null,buildRot)?'It does not fit there.':fStock(buildSel,buildV)?null:needWhy(q);}
   else{const s=planState();q=s.q;why=s.why;part=restOk(s);lack=s.lack;const e=PEND.one;n=s.l.length;name=e&&!PEND.l.length&&e.t[0]==='%'?e.t==='%bridge'?'Bridge':((PLANS.find(p=>e.t===`%${p[0]}x${p[1]}`)||[])[2]||`Room ${planOf(e.t).w} × ${planOf(e.t).h}`):s.l.every(z=>z.t===s.l[0].t)&&n?(n>1?n+' × ':'')+(s.l[0].t==='lift'?'Raise floor':DECO[s.l[0].t].n):n+' pieces';if(!n)name='Bridge';}
   const L=land(),pos=PSIDE==='top'?buildMode?L?'side up dock':'up dock':L?'walkl up':'up':buildMode?L?'side':'above':L?'walkl':'walk',h=PSIDE!=='top'&&buildMode&&!L?($('#drawer').offsetHeight||190)+8:0,bx=planBox(),thin=PSIDE==='top'&&bx&&bx[1]<(L?66:140)&&bx[3]>0?1:0,k=[name,JSON.stringify(q.m),q.g,why,lack,pos,h,thin].join('|');b.classList.toggle('sized',isRoom(PEND.one));if(k===PBAR)return;
   if(!PBAR){b.innerHTML='';const no=el('button','pno','✕'),t=el('div','ptx'),go=el('button','pgo','✓');no.setAttribute('aria-label','Cancel');go.setAttribute('aria-label','Build it');no.onclick=()=>{audio();if(planTapOk())planNo();};go.onclick=()=>{audio();if(planTapOk())planGo();};const md=el('div','pmid');md.append(t,roomSize());b.append(no,md,go);b.style.display='flex';}
@@ -4211,7 +4242,7 @@ function drawStick(){if(!stickOn())return;const s=stickAt();cx.globalAlpha=BST.i
 function buildWalk(dt){boxTick();awayTick(dt);if(!buildMode||paused||sleepFade>0)return;let mx=BST.dx,my=BST.dy;if(keys.has('w')||keys.has('arrowup'))my-=1;if(keys.has('s')||keys.has('arrowdown'))my+=1;if(keys.has('a')||keys.has('arrowleft'))mx-=1;if(keys.has('d')||keys.has('arrowright'))mx+=1;
   const l=Math.hypot(mx,my);P.moving=false;if(l>0.15){P.fx=mx/l;P.fy=my/l;const sp=195*Math.min(1,l)*dt;
     if(scene==='island'){islandMove(P,P.fx*sp,P.fy*sp);solidsOut(P);if(!dry(P.x,P.y)){if(P.okX!==undefined&&dry(P.okX,P.okY)){P.x=P.okX;P.y=P.okY;}else pushAllOut();}else{P.okX=P.x;P.okY=P.y;}}
-    else{const R=room();P.x=clamp(P.x+P.fx*sp,P.r+4,R.w-P.r-4);P.y=clamp(P.y+P.fy*sp,2*T+4,R.h-P.r);for(const p of S.placed)if(FURN[p.t].block)pushOut(P,furnRect(p,6));}
+    else{const R=room();P.x=clamp(P.x+P.fx*sp,P.r+4,R.w-P.r-4);P.y=clamp(P.y+P.fy*sp,2*T+4,R.h-P.r);for(const p of hPl())if(FURN[p.t].block)pushOut(P,furnRect(p,6));}
     P.walk+=sp;P.moving=true;const c=scene==='island'?gCam:hCam;if(c){const k=Math.min(1,dt*7);c.x+=(P.x-c.x)*k;c.y+=(P.y-c.y)*k;if(gTouch&&!gTouch.two){gTouch.cx=c.x;gTouch.cy=c.y;gTouch.x=gTouch.lx||gTouch.x;gTouch.y=gTouch.ly||gTouch.y;}}}
   /* a finger resting at the edge keeps the view going while you drag something or pull a box */
   if(scene==='island'&&gTouch&&!gTouch.two&&gTouch.lx!==undefined&&(gTouch.a&&(gTouch.slid||gTouch.hb&&0)||gTouch.pd||gTouch.drag&&gTouch.drag.moved)){const x=gCam.x,y=gCam.y;gEdge(gTouch.lx,gTouch.ly,dt*60*0.7);if(gCam.x!==x||gCam.y!==y){setCamera();gMove(gTouch.lx,gTouch.ly,true);}}}
@@ -4359,6 +4390,7 @@ const RSUB={all:['All'],
   bath:['🛁 Bath','obath hscreen hnight wmirror wshelf hfern f_plant tplant rugs rugr'],
   live:['🛋️ Living','hcouch f_sofa harm hfire ohearth hbooks oshelf f_bookshelf hpiano hclock htv f_radio haqua f_aquarium hdesk ochair otable f_table rugx rugl rugr wpaint wclock tbooks tglobe'],
   glow:['💡 Light','hstand f_lamp tlamp tcandle wlamp wbulbs f_coral_lamp hfire ohearth wsun wsunb'],
+  show:['🏆 On display','plinth vitrine '+Object.keys(TROP).map(t=>'f_'+t).join(' ')+' f_statue'],
   rest:['🪴 Plants, other','']};
 for(const k in RSUB)RSUB[k][1]=(RSUB[k][1]||'').split(' ').filter(id=>DECO[id]);
 {const seen=new Set(Object.values(RSUB).flatMap(q=>q[1]));RSUB.rest[1]=Object.keys(DECO).filter(id=>DECO[id].cat==='room'&&(!seen.has(id)||/fern|plant|kadushi|sunp/.test(id)));}
@@ -4491,6 +4523,91 @@ function lookCam(){const h=inHouse();if(!h){endEye();return false;}const w=(h.x1
 function insideExit(p){if(!VIN||inSpot(p.x,p.y)||inSpot(p.x,p.y+50))return null;let b=null,bd=1e9;for(const o of VIN.walls){if(o.t!=='hdoor'||doorSide(o)<0)continue;const x=(o.x+0.5)*T,y=(o.y+0.5)*T,d=Math.hypot(x-P.x,y-P.y)+Math.hypot(x-p.x,y-p.y);if(d<bd){bd=d;b={x,y:y-30,l:'door'};}}return b;}
 /* nothing outside can be used through a wall */
 const actInside=a=>!a||!VIN||a.x===undefined||[0,46,92].some(k=>inSpot(a.x,a.y+k));
+/* ================= THE COTTAGE LIKE A HOUSE OF YOUR OWN: inner walls, windows, doorways and floors. And what stands on display =================
+   Pieces in S.placed: walls d_hwall, d_hwin, d_hdoor stand on the floor like furniture. Floors d_hfloor, d_htile lie under everything (flo). */
+/* the cottage on screen belongs to the island on screen: visitors see the one of their host */
+const hPl=()=>HM!==S&&HM.placed?HM.placed:S.placed,hGuest=()=>HM!==S&&!!HM.placed;
+const fKit=t=>!!FURN[t]&&isKit({t:FURN[t].deco}),fLay=f=>f.flo?2:f.rug?1:0,runSel=()=>!HBACK&&!!buildSel&&(fKit(buildSel)||FURN[buildSel].flo);
+/* ---------- drawing ---------- */
+let COTW={v:-1,m:new Map()};
+function cotMap(l){if(COTW.v===time&&COTW.l===l)return COTW.m;const m=new Map();for(const p of l)if(fKit(p.t))m.set(gk(p.x,p.y),p);COTW={v:time,l,m};return m;}
+function cotWall(p,x,y,W,a,up){const R=room(),n=(i,j)=>W.has(gk(p.x+i,p.y+j)),d=n(0,1),u=n(0,-1)||(p.y===0&&(d||!(n(1,0)||n(-1,0)))),l0=n(-1,0),r0=n(1,0),l=l0||(p.x===0&&r0),r=r0||(p.x===R.cols-1&&l0),k=KK[FURN[p.t].deco];
+  /* walls across the room are low, so nothing behind them is hidden. Those along your view stay up */
+  const hts=q=>{const e=(i,j)=>W.has(gk(q.x+i,q.y+j)),c=!up&&(e(-1,0)||e(1,0)||!(e(0,-1)||e(0,1)))&&q.y>0;return[c?WCUT:WH,c&&!e(0,1)?WCUT:WH];},[hh,hv]=hts(p),b=d&&W.get(gk(p.x,p.y+1)),nd=b?((W.has(gk(b.x-1,b.y))||W.has(gk(b.x+1,b.y)))&&!W.has(gk(b.x,b.y+1))?hts(b)[0]:hts(b)[1]):0;
+  const m=(r?1:0)|(l?2:0)|(u?4:0)|(d?8:0),open=k===2&&Math.hypot(P.x-(p.x+0.5)*T,P.y-(p.y+2.5)*T)<44,q={k,v:p.v||0,m,hh,hv,nd,in:true,open},key='c'+[k,q.v,m,hh,hv,nd,+open].join();
+  const A=wallArts[key]||(wallArts[key]=art(72,121,g=>{g.translate(0,-10);wallDraw(g,q);},true));cx.globalAlpha=a||1;drawArt(A,x+T/2,y+T+10);cx.globalAlpha=1;}
+function floorPic(p,x,y,a){const f=FURN[p.t];cx.globalAlpha=a||1;cx.drawImage(pieceArt(f.deco,p.v||0),x,y,T,T);cx.globalAlpha=1;}
+/* ---------- a line of walls, or a patch of floor, in one stroke ---------- */
+let RUNP=null,ERA=false;
+function runTiles(){const q=RUNP,R=room();if(!q)return[];let {x0,y0,x1,y1}=q;const flo=!ERA&&FURN[buildSel].flo;if(!flo&&!ERA){if(FURN[buildSel].deco==='hdoor'){x0=x1;y0=y1;}else if(Math.abs(x1-x0)>=Math.abs(y1-y0))y1=y0;else x1=x0;}
+  const a=[];for(let y=Math.max(0,Math.min(y0,y1));y<=Math.min(R.rows-1,Math.max(y0,y1));y++)for(let x=Math.max(0,Math.min(x0,x1));x<=Math.min(R.cols-1,Math.max(x0,x1));x++)a.push({x,y});return a;}
+const cotAt=(x,y,flo)=>S.placed.find(p=>p.x===x&&p.y===y&&(flo?FURN[p.t].flo:fKit(p.t)));
+/* what happens on a tile: '' free, 'swap' another wall gives way, 'same' nothing to do, 'bad' something is in the way */
+function runWhy(q){const f=FURN[buildSel],o=cotAt(q.x,q.y,f.flo);if(o)return o.t===buildSel&&(o.v||0)===buildV?'same':'swap';return placeOK(buildSel,q.x,q.y,null,0)?'':'bad';}
+const runGo=()=>runTiles().filter(q=>['','swap'].includes(runWhy(q)));
+/* walls that were put away can be used in any colour, like outside */
+const runNeed=n=>needOf(Array.from({length:n},()=>({t:FURN[buildSel].deco,v:buildV})));
+function runPlace(){const l=runGo();RUNP=null;if(!l.length)return;const q=runNeed(l.length),w=needWhy(q);if(w){toast(w);return;}needPay(q);
+  for(const e of l){const o=cotAt(e.x,e.y,FURN[buildSel].flo);if(o){S.placed.splice(S.placed.indexOf(o),1);fAdd(o.t,o.v,1);}stockTake(FURN[buildSel].deco,buildV);const p={t:buildSel,x:e.x,y:e.y,r:0};if(buildV)p.v=buildV;S.placed.push(p);}
+  SFX.place();for(const e of l.slice(0,8))emit((e.x+0.5)*T,(e.y+2.5)*T,5,['#ffd166','#fffdf4'],90,0.4,3);checkQuests();save();renderDrawer();}
+/* the eraser of the walls list: into storage, nothing is lost */
+function runErase(){const l=runTiles();RUNP=null;let n=0,only=l.some(q=>cotAt(q.x,q.y));for(const q of l){const o=cotAt(q.x,q.y)||(!only&&cotAt(q.x,q.y,1));if(!o)continue;S.placed.splice(S.placed.indexOf(o),1);fAdd(o.t,o.v,1);n++;}if(n){SFX.pluck();toast(`${n} ${n>1?'pieces':'piece'} put away. Find ${n>1?'them':'it'} under 📦 Put away.`);save();renderDrawer();}}
+/* near the edge of the view the room slides along with your finger */
+function runMove(sx,sy,still){const v=inView(),R=room(),e=46,s=7/zoom;if(hCam&&!still){if(sx<e)hCam.x-=s;if(sx>v.w-e)hCam.x+=s;if(sy<e)hCam.y-=s;if(sy>v.h-e)hCam.y+=s;hCam.x=clamp(hCam.x,0,R.w);hCam.y=clamp(hCam.y,0,R.h);}const t=tileAt(sx,sy);RUNP.x1=t.x;RUNP.y1=t.y;const l=runTiles(),z=l[l.length-1];buildHover=z?{x:clamp(t.x,Math.min(...l.map(q=>q.x)),Math.max(...l.map(q=>q.x))),y:clamp(t.y,Math.min(...l.map(q=>q.y)),Math.max(...l.map(q=>q.y)))}:null;}
+function runEnd(){if(ERA){runErase();return;}const l=runTiles();if(!l.length){RUNP=null;buildHover=null;return;}if(!runGo().length){toast(l.every(q=>runWhy(q)==='same')?'That stands there already. ✋ picks pieces up.':'Something is in the way there, or it is in front of the door.');RUNP=null;buildHover=null;return;}
+  if(!twoStep()){runPlace();buildHover=null;return;}if(!INP)tone(420,0.06,'triangle',0.04);INP=true;PEND.ask=-9;planSaid();}
+function runDraw(){if(!RUNP||!buildMode)return;const l=runTiles();if(ERA){for(const q of l){cx.fillStyle='rgba(230,57,70,0.4)';cx.fillRect(q.x*T,(q.y+2)*T,T,T);}return;}
+  const f=FURN[buildSel],bad=q=>runWhy(q)==='bad',W=new Map(cotMap(S.placed));if(!f.flo)for(const q of l)if(!bad(q))W.set(gk(q.x,q.y),{t:buildSel,x:q.x,y:q.y,v:buildV});
+  for(const q of l){const X=q.x*T,Y=(q.y+2)*T,b=bad(q);cx.fillStyle=b?'rgba(230,57,70,0.45)':'rgba(98,224,120,0.42)';cx.fillRect(X,Y,T,T);if(b)continue;const p={t:buildSel,x:q.x,y:q.y,v:buildV};if(f.flo)floorPic(p,X,Y,0.75);else cotWall(p,X,Y,W,0.75);}}
+/* nobody gets walled in: without a way out you stand at the front door again */
+function cotReach(){const R=room(),B=new Set();for(const p of hPl())if(FURN[p.t].block){const d=fdim(p.t,p.r);for(let j=0;j<d.h;j++)for(let i=0;i<d.w;i++)B.add(gk(p.x+i,p.y+j));}
+  const s=[[Math.floor(R.cols/2),R.rows-1]],seen=new Set(s.map(([x,y])=>gk(x,y)));while(s.length){const [x,y]=s.pop();for(const [i,j] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=x+i,b=y+j,k=gk(a,b);if(a<0||b<0||a>=R.cols||b>=R.rows||seen.has(k)||B.has(k))continue;seen.add(k);s.push([a,b]);}}return{seen,B,R};}
+function cotFree(say){if(scene!=='house')return;const {seen,B,R}=cotReach(),x=Math.floor(P.x/T),y=clamp(Math.floor(P.y/T)-2,0,R.rows-1),k=gk(x,y);if(!seen.has(k)){let near=false;if(B.has(k))for(const [i,j] of [[1,0],[-1,0],[0,1],[0,-1]])if(seen.has(gk(x+i,y+j))){near=true;P.x=(x+i+0.5)*T;P.y=(y+j+2.5)*T;break;}if(!near){P.x=R.door.x;P.y=R.h-34;}}
+  if(!say||!S.placed.some(p=>fKit(p.t)))return;let n=0;for(let j=0;j<R.rows;j++)for(let i=0;i<R.cols;i++)if(!seen.has(gk(i,j))&&!B.has(gk(i,j)))n++;if(n)toast('🚪 Part of your home has no way in. Put a doorway in one of its walls.');}
+/* ---------- on display ---------- */
+/* what a stand holds: f:trophy, i:item, g:kind:gear. One of an item goes onto the stand. Gear stays yours to use */
+function showOf(k){if(typeof k!=='string')return null;const [a,b,c]=k.split(':');if(a==='f'&&TROP[b])return{a,id:b,n:FURN[b].n,boss:TROBOSS[b]};if(a==='i'&&Object.hasOwn(ITEMS,b))return{a,id:b,n:ITEMS[b].n,ico:b};if(a==='g'&&Object.hasOwn(GEAR,b)&&Object.hasOwn(GEAR[b].t,c||''))return{a,id:c,kind:b,n:GEAR[b].t[c].n,ico:b+':'+c};return null;}
+const showPic=s=>s.a==='f'?troArt(s.id):ICOF[s.ico]?icoArt(s.ico):null,showWins=o=>o.shn!==undefined?o.shn:(z=>z&&z.boss?((S.mem||{})[z.boss]||{}).wins||0:0)(showOf(o.sh));
+function showDraw(o,d,X,Y){const s=showOf(o.sh),gl=d.id==='vitrine';if(s){const c=showPic(s),y=Y-(gl?25:29);if(c)cx.drawImage(c,Math.round((X-c.width*PS/2)/PS)*PS,Math.round((y-c.height*PS)/PS)*PS,c.width*PS,c.height*PS);else label(ITEMS[s.id].e,X,y-6,26,'#fff');}
+  if(gl){const x=Math.round((X-15)/PS)*PS,y=Math.round((Y-60)/PS)*PS;cx.fillStyle='rgba(255,253,244,0.5)';for(let i=0;i<5;i++){cx.fillRect(x+i*PS,y+(5-i)*PS,PS,PS);if(i<4)cx.fillRect(x+i*PS,y+(8-i)*PS,PS,PS);}}
+  if(s&&!buildMode&&!paused&&showNear()===o)olabel(s.n,X,Y-(gl?74:s.a==='f'?78:74),12,'#fff3d6','rgba(43,26,16,0.85)');}
+let SHNR={t:-1,o:null};
+/* the stand next to you */
+function showNear(){if(SHNR.t===time)return SHNR.o;let b=null,bd=52;if(scene==='house'){for(const p of hPl())if((DECO[FURN[p.t].deco]||{}).show){const m=mid(p),d=Math.hypot(P.x-m.x,P.y-m.y);if(d<bd){bd=d;b=p;}}}else if(scene==='island')for(const o of HM.deco)if(DECO[o.t].show){const d=Math.hypot(P.x-(o.x+0.5)*T,P.y-(o.y+0.5)*T);if(d<bd){bd=d;b=o;}}SHNR={t:time,o:b};return b;}
+function showAct(){const o=showNear();if(!o||HM!==S&&!showOf(o.sh))return null;const h=scene==='house',x=(o.x+0.5)*T,y=(o.y+(h?2:0))*T-64;return{l:showOf(o.sh)?'Look':'Put on display',x,y,f:()=>openShow(o)};}
+const showHere=o=>HM===S&&(S.deco.includes(o)||S.placed.includes(o));
+/* back to where it came from */
+function showBack(o){const s=showOf(o.sh);delete o.sh;if(!s)return;if(s.a==='f')S.furn[s.id]=(S.furn[s.id]||0)+1;else if(s.a==='i')add(s.id,1);}
+const showCan=k=>{const s=showOf(k);return!!s&&(s.a==='f'?S.furn[s.id]>0:s.a==='i'?avail(s.id)>0:everOwned(s.id));};
+function showPut(o,k){if(!showHere(o)||!showCan(k))return false;const s=showOf(k);showBack(o);if(s.a==='f'){S.furn[s.id]--;if(!S.furn[s.id])delete S.furn[s.id];}else if(s.a==='i')spend(s.id,1);o.sh=k;SFX.place();save();return true;}
+let shG='all';
+const SHG={all:'All',f:'🏆 Trophies',g:'⚔️ Gear'};
+function showList(){const l=[];for(const t in TROP)if(S.furn[t]>0)l.push('f:'+t);for(const k in GEAR)for(const id in GEAR[k].t)if(everOwned(id))l.push(`g:${k}:${id}`);const it=Object.keys(ITEMS).filter(id=>have(id)>0&&ITEMS[id].k!=='seed');it.sort((a,b)=>grpRank(a)-grpRank(b)||(ITEMS[b].sell||0)-(ITEMS[a].sell||0));return[...l,...it.map(id=>'i:'+id)];}
+const showGrp=k=>k[0]==='i'?grpOf(k.slice(2)):k[0];
+function bigPic(s,z){const c=showPic(s),q=document.createElement('canvas');if(!c)return el('span','',ITEMS[s.id].e);q.width=c.width;q.height=c.height;q.getContext('2d').drawImage(c,0,0);q.style.cssText=`width:${c.width*z}px;height:${c.height*z}px;image-rendering:pixelated`;return q;}
+function openShow(o){const s0=showOf(o.sh);openPanel(s0?'On display':DECO[FURN[o.t]?FURN[o.t].deco:o.t].n,b=>{const s=showOf(o.sh),mine=showHere(o);
+  if(s){const c=el('div','showc'),p=el('div','showp'),t=el('div','showt');p.appendChild(bigPic(s,s.a==='f'?4:6));t.appendChild(el('b','',s.n));const w=showWins(o),who=esc(mine?myName():homeName());
+    t.appendChild(el('p','',s.boss?w?`${who} beat the ${MOBN[s.boss]} ${w===1?'once':w+' times'}.`:`From the ${MOBN[s.boss]}.`:s.a==='g'?`${mine?'You wear':who+' wears'} it whenever ${mine?'you':'they'} like. This one is for looking at.`:(ITEMS[s.id].d||fromOf(s.id)||'')));
+    t.appendChild(el('p','',mine?'<small>Visitors can look at it. Only you can take it down.</small>':`<small>Part of ${who}'s collection. You can look, but not take it.</small>`));if(mine){const k=el('button','btn sm ghost','Take it down');k.onclick=()=>{if(!showHere(o))return;showBack(o);SFX.pluck();save();refresh();};t.appendChild(k);}c.append(p,t);b.appendChild(c);}
+  if(!mine)return;b.appendChild(el('div','sh',s?'Show something else':'Choose what to show'));const l=showList(),gs=[...new Set(l.map(showGrp))],o2={all:['All']};for(const k of gs)o2[k]=[SHG[k]||GRPN[k]];if(!gs.includes(shG))shG='all';if(gs.length>1)chipRow(b,o2,shG,k=>{shG=k;});
+  if(!l.length){note(b,'Nothing to show yet. Trophies come from bosses you beat for the first time.');return;}const t=el('div','tray named');let last='';
+  for(const k of l){const g=showGrp(k);if(shG!=='all'&&g!==shG)continue;if(shG==='all'&&g!==last){last=g;t.appendChild(el('div','trh',SHG[g]||GRPN[g]));}const q=showOf(k),ok=showCan(k),c=el('button','slotc'+(k===o.sh?' pick':'')+(ok?'':' none'),`<span></span><small>${q.n.replace('Island ','').replace(' Trophy','')}</small>`);c.firstChild.appendChild(bigPic(q,2));if(q.a==='i')c.appendChild(el('b','',''+have(q.id)));c.setAttribute('aria-label',q.n);c.onclick=()=>{if(!ok){toast('🔒 It is locked. Unlock it in your bag first.');return;}if(showPut(o,k)){toast(`${q.n} is on display.`);refresh();}};t.appendChild(c);}b.appendChild(t);
+  note(b,'One piece of an item goes onto the stand and comes back when you take it down. Gear you own can be shown while you keep wearing it.');},()=>openShow(o));}
+/* a stand you carry keeps what is on it. It is written down, so closing the game in between loses nothing */
+function showLift(p){if(!p.sh)return;S.shk={t:p.t,k:p.sh};delete p.sh;}
+function showLand(p){if(S.shk&&S.shk.t===p.t){p.sh=S.shk.k;delete S.shk;}}
+function showDrop(){if(!S.shk)return;const o={sh:S.shk.k};delete S.shk;showBack(o);}
+/* old saves, and whatever a save should not hold */
+function fixShow(s){const F=s.furn=s.furn||{};if(s.shk){const q=showOf(s.shk.k);delete s.shk;if(q&&q.a==='f')F[q.id]=(F[q.id]||0)+1;else if(q&&q.a==='i'){s.inv=s.inv||{};s.inv[q.id]=(s.inv[q.id]||0)+1;}}
+  const l=[...(s.placed||[]),...(s.deco||[])];for(const k in s.isles||{})l.push(...((s.isles[k]&&s.isles[k].deco)||[]));for(const o of l)if(o&&o.sh!==undefined&&!showOf(o.sh))delete o.sh;
+  /* two bosses had no trophy before 1.37 */
+  if(!s.tr37){s.tr37=1;for(const [t,b] of [['trophy_bell','keeper'],['trophy_titan','titan']])if(s.mem&&s.mem[b]&&s.mem[b].wins>0)F[t]=1;}}
+/* ---------- the cottage and the stands for visitors ---------- */
+let FURNK=null;const furnK=()=>FURNK||(FURNK=Object.keys(FURN));
+function cotCode(){return E36(S.house||0,1)+S.placed.slice(0,450).map(p=>E36(furnK().indexOf(p.t),2)+E36(p.x,1)+E36(p.y,1)+E36((p.v||0)+36*(p.r||0)+144*(p.mf?1:0),2)).join('');}
+function showCode(){const l=[];for(const [k,a] of [['p',S.placed],['d',S.deco]])for(const o of a)if(o.sh&&l.length<90)l.push([k,o.x,o.y,o.sh,showWins(o)].join(','));return l.join(';');}
+function cotFrom(h,c,sh){h.house=0;h.placed=[];if(typeof c==='string'&&c){h.house=clamp(D36(c,0,1),0,3);const [w,r]=ROOMS[h.house];for(let i=1;i+6<=c.length;i+=6){const t=furnK()[D36(c,i,2)],x=D36(c,i+2,1),y=D36(c,i+3,1),z=D36(c,i+4,2);if(!t||!FURN[t]||x>=w||y>=r)continue;const p={t,x,y,r:Math.floor(z/36)&3},v=z%36;if(v)p.v=v;if(z>=144)p.mf=1;h.placed.push(p);}}
+  for(const q of (sh||'').split(';').slice(0,90)){const [k,x,y,s,n]=q.split(',');if(!showOf(s))continue;const o=(k==='p'?h.placed:h.deco).find(e=>e.x===+x&&e.y===+y&&(DECO[k==='p'?FURN[e.t].deco:e.t]||{}).show);if(o){o.sh=s;o.shn=Math.round(num(+n,0,1e5,0));}}}
 /* ================= ICONS: every item has its own drawing, and you can replace any of them with yours =================
    An icon is 16 by 16 pixels. In texts it is one character from a private range, which is swapped for the drawing on screen. */
 const ICO={},ICOF={},ICOLIST=[],ICOCODE=0xE100,ICOSIZE=16;
@@ -4768,7 +4885,7 @@ const ON=(()=>{const cfg=window.TB_SITE;if(!cfg||!cfg.url||!cfg.key||!window.sup
   O.use=async k=>k==='user'?{me:async()=>{const{data}=await sb.auth.getSession();O.user=data.session?data.session.user:null;return O.user?{id:O.user.id,name:''}:null;}}
     :k==='db'?{collection:()=>({doc,onSnapshot(cb,err){O.cb=cb;O.err=err;O.ok=false;O.seen={};O.pull();}})}:null;
   /* news from another device: on coming back to the game, and when the connection returns */
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)O.pull();});addEventListener('online',()=>O.pull());setInterval(()=>{if(O.cb&&!O.ok&&!document.hidden)O.pull();},20000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)O.pull();});addEventListener('online',()=>O.pull().then(()=>clPush()));setInterval(()=>{if(O.cb&&!O.ok&&!document.hidden)O.pull();},20000);
   O.where=short=>{const e=plNow(),mail=O.user&&!short?` as <b>${esc(O.user.email||'')}</b>`:'';
     if(navigator.onLine&&e&&e.uid&&(!O.user||e.uid!==O.user.id))return O.user?'📱 This island belongs to another account. It is kept on this device until that account logs in.':'📱 You are logged out. This island is kept on this device until you log in again.';
     if(!navigator.onLine)return O.user||e&&e.uid?'📱 No internet right now. Your island is kept on this device and goes to your account later.':'📱 No internet right now. Your island is kept on this device.';
@@ -5183,15 +5300,91 @@ const orderPrize=o=>o.r.ch?`${elTag(o.r.ch)} charm (+${Math.round(CHUP*100)}% to
 /* a new day alone is not enough: ten real minutes between two orders, like the rest of a boss */
 const orderLeft=()=>{const n=Date.now(),t=S.goT||0;return t<=n?Math.max(0,BOSSREST-(n-t)/1000):0;};
 function orderFill(){const o=dayOrder();if(!o||o.done||orderLeft()>0||!canPay(o.w,0))return false;pay(o.w,0);o.done=1;S.goT=Date.now();S.goN=(S.goN||0)+1;SFX.level();if(o.r.ch)charmFound(o.r.ch);else{for(const k in o.r)add(k,o.r[k]);showBanner('ORDER FILLED',orderPrize(o),'#ffd166');}save();updateTopbar();return true;}
-function orderRow(b){const o=dayOrder();if(!o)return;const w=o.done?0:orderLeft();if(w>0){row(b,{icon:'📦',title:'Order of the day',sub:`The next order comes in ${clock(w)}.`,dim:true,btns:[]});return;}row(b,{icon:'📦',title:`Order of the day${o.done?' <small>done</small>':''}`,sub:o.done?`You got ${orderPrize(o)}. Tomorrow there is a new one.`:`Reward: ${orderPrize(o)}${costText(o.w,0)}`,dim:!!o.done,btns:o.done?[]:[{l:'Hand in',off:!canPay(o.w,0),f:()=>{if(orderFill())openElevator();}}]});}
+function orderRow(b){const o=dayOrder();if(!o)return;const w=o.done?0:orderLeft();if(w>0){row(b,{icon:'📦',title:'Order of the day',sub:`The next order comes in ${clock(w)}.`,dim:true,btns:[]});return;}row(b,{icon:'📦',title:`Order of the day${o.done?' <small>done</small>':''}`,sub:o.done?`You got ${orderPrize(o)}. Tomorrow there is a new one.`:`Reward: ${orderPrize(o)}${costText(o.w,0)}`,dim:!!o.done,btns:o.done?[]:[{l:'Hand in',off:!canPay(o.w,0),f:()=>{if(orderFill())refresh();}}]});}
 /* what the loot can still become, for the card of a material */
 function starUses(id){const l=[];for(const k in GEAR){const g=S[GEAR[k].eq];if(!g||!S[GEAR[k].own].includes(g))continue;const c=starCost(k,g);if(c&&c.cost[id])l.push(`${GEAR[k].t[g].n} (${c.cost[id]})`);}const s=scrollCost();if(s&&s.cost[id])l.push(`Skill Scroll (${s.cost[id]})`);const o=S.go;if(o&&o.d===S.day&&!o.done&&o.w[id])l.push(`Order of the day (${o.w[id]})`);return l;}
 /* a save from before, or a broken one */
-function fixHoard(s,fresh){const N=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v)||0));s.rings=[...new Set(Array.isArray(s.rings)?s.rings:[])].filter(id=>RINGS[id]);if(!s.rings.includes(s.ring))s.ring=s.rings[0]||null;const p=s.plus&&typeof s.plus==='object'?s.plus:{};s.plus={};for(const k in GEAR)for(const id in GEAR[k].t)if(N(p[id],STARS))s.plus[id]=N(p[id],STARS);s.scroll=N(s.scroll,SCROLLS);{const o=s.go,ok=q=>q&&typeof q==='object'&&Object.keys(q).length&&Object.keys(q).every(k=>k==='ch'?ELS[q[k]]:ITEMS[k]&&q[k]>0);if(!o||typeof o!=='object'||!ok(o.w)||!ok(o.r))delete s.go;s.goN=N(s.goN,1e6);s.goT=N(s.goT,9e15);}if(!s.n35){s.n35=1;if(!fresh)s.new35=1;}if(!s.n36){s.n36=1;if(!fresh)s.new36=1;}}
+function fixHoard(s,fresh){fixShow(s);const N=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v)||0));s.rings=[...new Set(Array.isArray(s.rings)?s.rings:[])].filter(id=>RINGS[id]);if(!s.rings.includes(s.ring))s.ring=s.rings[0]||null;const p=s.plus&&typeof s.plus==='object'?s.plus:{};s.plus={};for(const k in GEAR)for(const id in GEAR[k].t)if(N(p[id],STARS))s.plus[id]=N(p[id],STARS);s.scroll=N(s.scroll,SCROLLS);{const o=s.go,ok=q=>q&&typeof q==='object'&&Object.keys(q).length&&Object.keys(q).every(k=>k==='ch'?ELS[q[k]]:ITEMS[k]&&q[k]>0);if(!o||typeof o!=='object'||!ok(o.w)||!ok(o.r))delete s.go;s.goN=N(s.goN,1e6);s.goT=N(s.goT,9e15);}if(!s.n35){s.n35=1;if(!fresh)s.new35=1;}if(!s.n37){s.n37=1;if(!fresh)s.new37=1;}if(!s.n36){s.n36=1;if(!fresh)s.new36=1;}}
 /* ---------- what a boss pays in gold: more the deeper it lives. Straight to a boss 20 or more floors above your deepest one is no risk any more: half the gold, all the materials ---------- */
 const BPAY={warden:[1200,2000],serpent:[3000,600],mother:[5000,800],keeper:[6500,800]};
 const bossTop=()=>Math.max(0,...Object.keys(S.bossAt||{}).map(Number).filter(f=>f<200)),bossEasy=f=>bossTop()-f>=20;
 function bossGold(k,f,direct){const q=BPAY[k]||BPAY.serpent;return Math.round((q[0]+q[1]*Math.floor((f-1)/10))*(direct&&bossEasy(f)?0.5:1));}
+/* ================= FIND: everything in groups, and one search that says where a thing is or where to get it ================= */
+/* the groups, in the order they are shown everywhere. A new item needs no work: it falls into the group of its kind */
+const IGRP=[['seed','🌱','Seeds'],['crop','🥭','Crops and fruit'],['animal','🥚','Animals and honey'],['fish','🐟','Fish'],['meal','🍲','Meals'],['herb','🌿','Herbs'],['brew','🧪','Potions and bombs'],['raw','🪵','Wood and stone'],['ore','⛏️','Ores and bars'],['mat','🪸','Monster loot'],['boss','👑','Boss loot'],['gem','💎','Geodes and gems'],['farm','🧺','Supplies'],['gear','⚔️','Gear'],['piece','🔨','To build']];
+const GRPN=Object.fromEntries(IGRP.map(g=>[g[0],`${g[1]} ${g[2]}`])),GRPAT=Object.fromEntries(IGRP.map((g,i)=>[g[0],i]));
+const GRPOF={};for(const [g,l] of [['animal','egg gegg milk wool jam juice cheese cloth honey fhoney ghoney'],['ore','coal cuore feore auore gem cubar febar aubar'],['boss','scale heart bronze'],['gem','geode fgeode quartz agate jade amber ameth garnet aqua opal obsid starsap dragon goldsh embers']])for(const id of l.split(' '))GRPOF[id]=g;
+function grpOf(id){if(id[0]==='#')return'piece';if(id.includes(':'))return'gear';if(GRPOF[id])return GRPOF[id];const it=itemOf(id);if(!it)return'farm';if(it.k==='brew')return HERBS[id]?'herb':'brew';return GRPAT[it.k]===undefined?'farm':it.k;}
+const grpRank=id=>GRPAT[grpOf(id)];
+/* the row of groups: only those there is something of */
+let bagGrp='all';const GFEW=9;/* fewer things than this need no groups */
+function grpRow(b,ids,cur,set){const gs=[...new Set(ids.map(grpOf))].sort((x,y)=>GRPAT[x]-GRPAT[y]);if(gs.length<2||new Set(ids).size<GFEW)return;const r=el('div','tabs subs grps');for(const k of ['all',...gs]){const c=el('button','chip'+(k===cur?' on':''),k==='all'?'All':GRPN[k]);c.dataset.g=k;c.onclick=()=>{SFX.click();set(k);};r.appendChild(c);}
+  r.scrollLeft=grpRow.x||0;r.onscroll=()=>{grpRow.x=r.scrollLeft;};b.appendChild(r);r.scrollLeft=grpRow.x||0;}
+const grpNow=ids=>new Set(ids).size>=GFEW&&ids.some(id=>grpOf(id)===bagGrp)?bagGrp:'all';
+/* ---------- the search ---------- */
+const plain=s=>String(s).replace(/<[^>]*>/g,' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+/* how many letters differ, for a name that is typed a little wrong. Gives up after two */
+function offBy(a,b){if(Math.abs(a.length-b.length)>2)return 3;let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q;}return p[b.length];}
+const nameOf=id=>{if(id[0]==='#')return DECO[id.slice(1).split('|')[0]].n;if(id.includes(':')){const [k,g]=id.split(':');return GEAR[k].t[g].n;}return itemOf(id).n;};
+/* where a thing comes from, in one line */
+function fromOf(id){if(id[0]==='#')return'Build '+(GCATS.find(c=>c[0]===DECO[id.slice(1).split('|')[0]].cat)||['',''])[1];if(id.includes(':'))return"Marco's forge";if(id.startsWith('seed_'))return'Mira market stall';if(MEALS[id])return MEALS[id].buy?'Mira market stall':'Kitchen cook '+Object.keys(MEALS[id].need||{}).map(k=>ITEMS[k].n).join(' ');return WHERE[id]||(FISH[id]?fishWhere(id):'');}
+let FINDL=null;
+function findAll(){if(FINDL)return FINDL;const l=[...Object.keys(CROPS).map(c=>'seed_'+c),...Object.keys(ITEMS),...Object.keys(MEALS).filter(k=>!ITEMS[k])];for(const k in GEAR)for(const g in GEAR[k].t)l.push(k+':'+g);for(const t in DECO)if(RC[t])l.push('#'+t+'|0');
+  const seen=new Set();FINDL=l.filter(id=>!seen.has(id)&&seen.add(id)&&(id[0]==='#'||id.includes(':')||itemOf(id))).map((id,i)=>({id,i,g:grpOf(id),n:plain(nameOf(id)),f:plain(fromOf(id))+' '+plain(GRPN[grpOf(id)])}));
+  FINDL.sort((a,b)=>GRPAT[a.g]-GRPAT[b.g]||a.i-b.i);return FINDL;}
+/* best names first: the start of the name, the start of a word, anywhere, then what comes from there, then nearly the same name */
+function findIds(q,g){const w=plain(q).split(' ').filter(Boolean),l=findAll().filter(e=>!g||g==='all'||e.g===g);if(!w.length)return l.map(e=>e.id);const s=w.join(' '),out=[];
+  for(const e of l){let r=0;if(e.n.startsWith(s))r=1;else if(w.every(x=>(' '+e.n).includes(' '+x)))r=2;else if(w.every(x=>e.n.includes(x)))r=3;else if(s.length>2&&w.every(x=>(' '+e.n+' '+e.f).includes(' '+x)))r=4;if(r)out.push([r,e]);}
+  if(!out.length&&s.length>3)for(const e of l){const d=Math.min(offBy(s,e.n),...e.n.split(' ').filter(x=>x.length>3).map(x=>offBy(s,x)));if(d<=2)out.push([5+d,e]);}
+  return out.sort((a,b)=>a[0]-b[0]).map(q=>q[1].id);}
+/* how many you have of anything, built pieces included */
+function ownN(id){if(id[0]==='#'){const t=id.slice(1).split('|')[0];return S.deco.filter(o=>o.t===t).length+readyN(t,0);}if(id.includes(':')){const [k,g]=id.split(':');return S[GEAR[k].own].includes(g)?1:0;}return have(id)+((S.wash||{})[id]||0);}
+/* places and screens, for who looks for one instead of a thing */
+const SPOTS=()=>[["Marco's forge",'weapons armor rings stars tools bag geodes reforge smith','🔨','forge'],['Market stall','mira shop buy sell seeds animals furniture land trade','🌱','stall'],['Shipping bin','ship sell crops fish gold','💰','bin'],['Kitchen','cook stove meals food recipes','🍲','stove'],['The Grotto','dungeon boss bosses titan floors order goal cave','🕳️','cave'],['Pier','fish fishing washed ashore','🎣','pier'],['Order board','orders islanders','📋','board'],
+  ['Skills','spells scroll points learn','📖',openSpellbook],['Journal','quests diary bosses year islanders','📜',openJournal],['Island life','farming perks levels mining cooking fishing','🌴',openLife],['Collection','museum found shell house','🐚',openMuseum],['Shopping list','missing plan building','📋',openShopList],['Friends','visit together group invite','👥',openFriends],['Settings','sound screen save code light','⚙️',openSettings],...(MKT&&scene!=='dungeon'?[['Player market','sell orders players','🤝',openMarket]]:[])];
+function spotsFor(q){const w=plain(q).split(' ').filter(Boolean);if(!w.length||w.join('').length<3)return[];return SPOTS().filter(s=>{const n=' '+plain(s[0]+' '+s[1]);return w.every(x=>n.includes(' '+x));}).slice(0,3);}
+/* where to walk for it */
+function wayOf(id){const g=grpOf(id);if(g==='gear')return'forge';if(g==='seed')return'stall';if(MEALS[id])return MEALS[id].buy?'stall':'stove';if(g==='fish')return'pier';if(g==='mat'||g==='boss')return'cave';if(['wood','fiber','resin','acorn'].includes(id))return'tree';if(['cubar','febar','aubar','brickb','glass','plank'].includes(id))return null;return null;}
+let fQ='',fG='all',fSel=null;
+function findCard(id){const a=aboutItem(id),c=el('div','gc'),h=el('div','gch',`<span>${a.e||''}</span><b>${a.n}</b>`);if(a.piece){const p=pieceArt(a.piece[0],a.piece[1]),v=document.createElement('canvas');v.width=p.width;v.height=p.height;v.getContext('2d').drawImage(p,0,0);const k=Math.min(2,44/p.width,44/p.height);v.style.width=p.width*k+'px';v.style.imageRendering='pixelated';h.firstChild.appendChild(v);}
+  c.appendChild(h);const r=el('div','actions'),B=(t,f,cl)=>{const k=el('button','btn sm'+(cl||''),t);k.onclick=()=>{SFX.click();f();};r.appendChild(k);},P=t=>c.appendChild(el('p','',t));P(`<small>${a.k}</small>`);
+  if(a.piece){const t=a.piece[0],n=S.deco.filter(o=>o.t===t).length;P(n?`<span class="okc">✓ ${n} on your island</span>`:'None on your island yet');P(`📍 🔨 Build, ${(GCATS.find(q=>q[0]===DECO[t].cat)||['','the list'])[1]}`);}
+  else if(!id.includes(':')){const bag=cnt(id),wash=(S.wash||{})[id]||0,B2=boxes(),here=boxList().map(q=>q[1]),l=Object.keys(B2).map(k=>B2[k]).filter(b=>b.inv[id]>0),w=[];if(bag)w.push(`🎒 Bag: <b>${bag}</b>`);for(const b of l)w.push(`📦 ${esc(b.n)}: <b>${b.inv[id]}</b>${here.includes(b)?'':b.off?' (put away)':' (another island)'}`);{const n=[...S.placed,...S.deco].filter(o=>o.sh==='i:'+id).length;if(n)w.push(`🏆 On display: <b>${n}</b>`);}if(wash)w.push(`🌊 On the beach by your pier: <b>${wash}</b>`);
+    P(w.length?`<span class="okc">You have it</span><br>${w.join('<br>')}`:'<span class="noc">You have none right now</span>');const near=l.filter(b=>here.includes(b));if(near.length&&scene==='island'&&HM===S)B('👇 Show the chest',()=>findBox(near));}
+  for(const t of a.L)if(!/^🎒 /.test(t))P(t);
+  const y=wayOf(id);if(y&&HM===S&&scene!=='dungeon'&&WAY[y]&&WAY[y]())B(`🧭 Way to the ${WAY[y]().l}`,()=>showWay(y),' ghost');if(r.children.length)c.insertBefore(r,c.children[3]||null);return c;}
+const FMAX=72;
+function findBody(b){const f=el('input','name find');f.type='text';f.inputMode='search';f.enterKeyHint='search';f.autocomplete='off';f.spellcheck=false;f.maxLength=30;f.placeholder='🔎 What are you looking for?';f.setAttribute('aria-label','Search for anything');f.value=fQ;b.appendChild(f);const res=el('div','fres');b.appendChild(res);
+  const show=()=>{res.innerHTML='';const all=findIds(fQ),gs=new Set(all.map(grpOf)),g=all.length>=GFEW&&gs.has(fG)?fG:'all',l=g==='all'?all:all.filter(id=>grpOf(id)===g),spots=spotsFor(fQ);grpRow(res,all,g,k=>{fG=k;fSel=null;show();});
+    for(const s of spots)row(res,{icon:s[2],title:s[0],sub:typeof s[3]==='string'?'A place on your island':'A screen',btns:[typeof s[3]==='string'?{l:'🧭 Way',off:HM!==S||scene==='dungeon'||!(WAY[s[3]]&&WAY[s[3]]()),f:()=>showWay(s[3])}:{l:'Open',f:s[3]}]}).classList.add('hot');
+    if(!l.length){if(!spots.length)note(res,'Nothing found. Try one word, such as coral, ring or chest.');icoWalk(res);return;}
+    /* without a word, building pieces only when you ask for them: there are hundreds */
+    const v=(fQ.trim()||g!=='all'?l:l.filter(id=>id[0]!=='#'&&!id.includes(':'))),lim=fQ.trim()?v.slice(0,FMAX):v;if(!lim.includes(fSel))fSel=fQ.trim()?lim[0]:null;
+    const two=el('div','two forge'),A=el('div'),Z=el('div','detail'),t=el('div','tray named');let last='';
+    for(const id of lim){const k=grpOf(id);if(!fQ.trim()&&g==='all'&&k!==last){last=k;t.appendChild(el('div','trh',GRPN[k]));}const n=ownN(id),c=el('button','slotc k-'+k+(id===fSel?' pick':'')+(n?'':' none'),`<span>${id[0]==='#'?'':id.includes(':')?ICO[id]||'':itemOf(id).e}</span>${k==='seed'?'<em>🌱</em>':''}${n?`<b>${n}</b>`:''}<small>${nameOf(id).replace('Island ','')}</small>`);
+      if(id[0]==='#'){const p=pieceArt(id.slice(1).split('|')[0],0),q=document.createElement('canvas');q.width=p.width;q.height=p.height;q.getContext('2d').drawImage(p,0,0);const z=Math.min(1,34/p.width,34/p.height);q.style.width=p.width*z+'px';c.firstChild.appendChild(q);}
+      c.setAttribute('aria-label',`${nameOf(id)}, you have ${n}`);c.onclick=()=>{fSel=id;SFX.click();const y=A.scrollTop;t.querySelectorAll('.pick').forEach(x=>x.classList.remove('pick'));c.classList.add('pick');Z.innerHTML='';Z.appendChild(findCard(id));icoWalk(Z);A.scrollTop=y;if(Z.getBoundingClientRect().bottom<60||Z.getBoundingClientRect().top>innerHeight-60)Z.scrollIntoView({block:'nearest'});};t.appendChild(c);}
+    A.appendChild(t);if(v.length>lim.length)A.appendChild(el('div','note',`${v.length-lim.length} more. Type a little more to see them.`));if(fSel)Z.appendChild(findCard(fSel));else Z.appendChild(el('div','gc','<p>Tap a thing to see where you have it, where to get it and what it is for. Pale ones you do not have.</p>'));two.appendChild(A);two.appendChild(Z);res.appendChild(two);icoWalk(res);};
+  f.oninput=()=>{fQ=f.value;show();};f.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')f.blur();};show();}
+function openFind(q){if(typeof q==='string'){fQ=q;fG='all';fSel=null;}openPanel('Find anything',findBody,openFind);}
+/* ---------- the Grotto screen, one thing at a time ---------- */
+let eTab='floor';
+function bossLadder(b){const done=bossAgain().filter(f=>f!==RAIDF),nb=Math.ceil((S.maxFloor+0.1)/5)*5,top=Math.max(nb,...done),open=elevatorFloors();note(b,done.length?'Beat a boss once on your way down, and you can come back to it here, once a day. The deeper it lives, the more gold it pays.':'Every fifth floor has a boss. Beat it on your way down, and you can come back to it here once a day.');
+  for(let f=top;f>=5;f-=5){const bk=bossKind(f),m=S.mem[bk]||{},r=bossRest(f);if(done.includes(f)){row(b,{icon:'👑',title:`Fight again: ${MOBN[bk]} (B${f})`,sub:r?(S.bossAt[f]!==S.day?`Still resting, back in ${clock(bossLeft(f))}. Or you meet it on your way down.`:'Beaten today. It is back tomorrow, or on your way down.'):`Pays ${bossGold(bk,f,true)}g${bossEasy(f)?', half the gold because it is no match for you any more':''}, and its materials.`,dim:r,btns:[{l:'Fight',off:r,f:()=>{closePanel();coEnter(f);}}]});continue;}
+    const s=Math.max(...open.filter(q=>q<=f));row(b,{icon:'🔒',title:`${m.wins||m.attempts?MOBN[bk]:'A boss you have not met'} (B${f})`,sub:`Not beaten yet. Get down to B${f} and beat it there first.${knowsR(bk)?` ${reactTag(WEAKR[bk])} breaks its guard.`:''}`,dim:true,btns:[{l:`Start at B${s}`,cls:'ghost',f:()=>{closePanel();coEnter(s);}}]}).classList.add('lockd');}}
+function floorList(b){note(b,`${S.maxFloor?`Deepest floor reached: <b>B${S.maxFloor}</b>. `:'Nobody has gone down since the tide turned. '}You are level <b>${S.level}</b> with tier <b>${myTier()}</b> gear.`);if(P.hp<maxHp()*0.7)note(b,'⚠️ You are hurt. Eat something first!','warn');
+  elevatorFloors().reverse().forEach((f,i)=>{row(b,{icon:'🕳️',title:`Start at B${f}${i||!S.maxFloor?'':' <small>your deepest</small>'}`,sub:`${themeFor(f).name}<br><span class="${S.level>=wantLv(f)&&myTier()>=wantTier(f)?'okc':'noc'}">Good from level ${wantLv(f)} with tier ${wantTier(f)} gear</span>`,btns:[{l:'Go',f:()=>{closePanel();coEnter(f);}}]});});
+  const nb=Math.ceil((S.maxFloor+0.1)/5)*5,bk=bossKind(nb);if(knowsR(bk))note(b,`Next boss, B${nb}: <b>${MOBN[bk]}</b>. ${reactTag(WEAKR[bk])} (${reactHow(WEAKR[bk])}) breaks its guard.`);note(b,'Clear a floor to open the way down. Blue portals take you home.');}
+/* something to do today: an order you can fill, or a goal still open */
+const todayN=()=>{const o=dayOrder(),g=dayGoal();return(o&&!o.done&&!orderLeft()&&canPay(o.w,0)?1:0)+(g&&!g.done?1:0);};
+function openElevator(t){if(typeof t==='string')eTab=t;openPanel('The Grotto',b=>{const n=todayN();tabs(b,[['floor','🕳️ Floors'],['boss','👑 Bosses'],['raid','🗿 Reef Titan'],['day',`📅 Today${n?` (${n})`:''}`]],eTab,openElevator);
+  if(eTab==='boss')bossLadder(b);else if(eTab==='raid')raidRow(b);else if(eTab==='day'){orderRow(b);dgRow(b);if(!dayOrder()&&!dayGoal())note(b,'Reach B3 for a goal every day, and B4 for an order.');}else floorList(b);},openElevator);}
+/* ---------- groups for the shops ---------- */
+let mealF='all',furnR='all';
+const MEALG={all:['All',()=>true],can:['✅ Can cook now',(m)=>canPay(m.need)],dmg:['🗡️ Damage',m=>m.buff&&m.buff.dmg],hp:['❤️ Health',m=>m.heal||m.buff&&m.buff.hp],en:['⚡ Energy',m=>m.en]};
+function chipRow(b,o,cur,set){const r=el('div','tabs subs');for(const k in o){const c=el('button','chip'+(k===cur?' on':''),o[k][0]);c.onclick=()=>{SFX.click();set(k);refresh();};r.appendChild(c);}b.appendChild(r);}
+/* the room a piece of Mira's furniture belongs in */
+const furnRoom=id=>Object.keys(RSUB).find(k=>k!=='all'&&k!=='rest'&&RSUB[k][1].includes('f_'+id))||(FURN[id].rug?'live':'rest');
 /* ================= WORLD: save state, scenes, farming, combat, bosses ================= */
 const freshMem=()=>({attempts:0,wins:0,use:{},lastDeath:null,feared:null});
 function newSave(){return{v:6,day:1,name:'',isle:'meadow',isles:{},st:null,min:360,gold:150,inv:{seed_sunfruit:6},furn:{},placed:[{t:'bed',x:1,y:1}],house:0,
@@ -5253,24 +5446,24 @@ P.hp=maxHp();P.en=maxEn();
 function farmRect(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of PLOT_POS){x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y);}return PLOT_POS.length?{x:x0-20,y:y0-20,w:x1-x0+40,h:y1-y0+40}:{x:island.farm.x,y:island.farm.y,w:T,h:T};}
 
 /* ---------- house ---------- */
-function room(){const [cols,rows]=ROOMS[clamp(S.house||0,0,3)];return{cols,rows,w:cols*T,h:(rows+2)*T,door:{x:cols*T/2,y:(rows+2)*T-10}};}
+function room(){const [cols,rows]=ROOMS[clamp((hGuest()?HM.house:S.house)||0,0,3)];return{cols,rows,w:cols*T,h:(rows+2)*T,door:{x:cols*T/2,y:(rows+2)*T-10}};}
 function fdim(t,rot){const f=FURN[t];return rot&1?{w:f.h,h:f.w}:{w:f.w,h:f.h};}
 function furnRect(p,pad){const d=fdim(p.t,p.r);pad=pad||0;return{x:p.x*T+pad,y:(p.y+2)*T+pad,w:d.w*T-pad*2,h:d.h*T-pad*2};}
 function placeOK(t,x,y,ignore,rot){const R=room(),f=FURN[t],d=fdim(t,rot);if(x<0||y<0||x+d.w>R.cols||y+d.h>R.rows)return false;
-  const dc=R.cols/2;if(!f.rug&&y+d.h>=R.rows&&x<dc+1&&x+d.w>dc-1)return false;
-  for(const p of S.placed){if(p===ignore)continue;const g=FURN[p.t],e=fdim(p.t,p.r);if(!!g.rug!==!!f.rug)continue;if(x<p.x+e.w&&x+d.w>p.x&&y<p.y+e.h&&y+d.h>p.y)return false;}return true;}
+  const dc=R.cols/2;if(!f.rug&&!f.flo&&y+d.h>=R.rows&&x<dc+1&&x+d.w>dc-1)return false;
+  for(const p of S.placed){if(p===ignore)continue;const g=FURN[p.t],e=fdim(p.t,p.r);if(fLay(g)!==fLay(f))continue;if(x<p.x+e.w&&x+d.w>p.x&&y<p.y+e.h&&y+d.h>p.y)return false;}return true;}
 
 /* ---------- scene changes ---------- */
 /* walking into a door is enough, in and out. You have to walk towards it, so passing by or stepping out never throws you back in */
 let DOORW=0;
-function walkIn(dt){if(buildMode||paused||dead||!P.moving||P.hp<=0||sleepFade>0||HM!==S||handOn()){DOORW=0;return;}let go=null;
+function walkIn(dt){if(buildMode||paused||dead||!P.moving||P.hp<=0||sleepFade>0||HM!==S&&!hGuest()||handOn()){DOORW=0;return;}let go=null;
   if(scene==='island'){for(const d of homeDoors()){const s=d.r||0,a=s===1?P.x-d.x:s===3?d.x-P.x:P.y-d.y,b=s&1?P.y-d.y:P.x-d.x,v=s===1?-P.fx:s===3?P.fx:-P.fy;if(Math.abs(b)<18&&a>-20&&a<18&&v>0.6)go=()=>goHouse(false,d);}}
   else if(scene==='house'){const R=room();if(P.fy>0.6&&P.y>=R.h-P.r-1.5&&Math.abs(P.x-R.door.x)<24)go=()=>goIsland();}
   DOORW=go?DOORW+dt:0;if(DOORW>0.07){DOORW=0;SFX.door();go();return true;}}
 function goIsland(at){const h=at||spawnPoint();scene='island';zoom=1;buildMode=false;P.x=h.x;P.y=h.y;proj=[];parts=[];D=null;fighting=false;P.down=0;touchOff();if(CO.run)coLeave();updateTopbar();save();}
-function goHouse(nearBed,door){if(door)S.lastDoor=[Math.round(door.x),Math.round(door.y)];scene='house';const R=room();proj=[];parts=[];D=null;
-  const bed=S.placed.find(p=>p.t==='bed');
-  if(nearBed&&bed){const r=furnRect(bed);P.x=r.x+r.w+18;P.y=r.y+r.h/2;if(P.x>R.w-20)P.x=r.x-18;}else{P.x=R.door.x;P.y=R.h-34;}
+function goHouse(nearBed,door){if(door&&HM===S)S.lastDoor=[Math.round(door.x),Math.round(door.y)];scene='house';const R=room();proj=[];parts=[];D=null;
+  const bed=hPl().find(p=>p.t==='bed');
+  if(nearBed&&bed){const r=furnRect(bed);P.x=r.x+r.w+18;P.y=r.y+r.h/2;if(P.x>R.w-20)P.x=r.x-18;}else{P.x=R.door.x;P.y=R.h-34;}cotFree();
   SFX.door();updateTopbar();save();}
 
 /* ---------- time & days ---------- */
@@ -5345,7 +5538,7 @@ function bossDefeated(b){
   if(again)sub='You had your reward for it today. Thank you for helping!';
   else if(b.kind==='warden'){const ns=2+cyc+(first?1:0);add('scale',ns);add('core',2);earn(pg);sub=`+${ns} 🐉 · +2 🪨 · +${pg}g`;if(first){S.furn.trophy_warden=(S.furn.trophy_warden||0)+1;sub+=' · Warden Trophy';}}
   else if(b.kind==='titan')sub=titanWon(b,first);
-  else if(b.kind==='keeper'){const nb=5+cyc;add('bronze',nb);add('scale',5+cyc);add('heart',1);earn(pg);sub=`+${nb} ${ITEMS.bronze.e} · +${5+cyc} 🐉 · +1 💙 · +${pg}g`;}
+  else if(b.kind==='keeper'){const nb=5+cyc;add('bronze',nb);add('scale',5+cyc);add('heart',1);earn(pg);sub=`+${nb} ${ITEMS.bronze.e} · +${5+cyc} 🐉 · +1 💙 · +${pg}g`;if(first){S.furn.trophy_bell=(S.furn.trophy_bell||0)+1;sub+=' · Drowned Bell Trophy';}}
   else if(b.kind==='mother'){add('lantern',5);add('ink',5);add('scale',4+cyc);earn(pg);sub=`+5 🏮 · +5 🫧 · +${4+cyc} 🐉 · +${pg}g`;if(first){S.furn.trophy_mother=(S.furn.trophy_mother||0)+1;sub+=' · Lantern Trophy';}}
   else{add('heart',1);add('pearl',4);add('scale',3+cyc);earn(pg);sub=`+1 💙 · +4 🔮 · +${3+cyc} 🐉 · +${pg}g`;if(first){S.furn.trophy_serpent=(S.furn.trophy_serpent||0)+1;sub+=' · Serpent Trophy';}}
   if(!again)bossThanks(b.kind);if(!again)gainXP({warden:200,serpent:500,mother:700,keeper:900,titan:1100}[b.kind]);S.stats.kills++;
@@ -5565,11 +5758,12 @@ function getAct1(){
     let bn=null,bd=46;for(const id in NPCS){const st=npcState[id];if(!st.vis)continue;const d=dist(P,st);if(d<bd){bd=d;bn=id;}}
     if(bn){const st=npcState[bn];return{l:`Talk to ${NPCS[bn].n}`,x:st.x,y:st.y-86,f:()=>talkTo(bn)};}
     {const k=!guest&&kidAct();if(k)return k;}
-    {const dr=homeDoors().find(d=>dist(P,d)<42);if(dr&&!guest)return{l:'Enter home',x:dr.x,y:dr.y-56,f:()=>goHouse(false,dr)};if(dr)return{l:'Knock knock',x:dr.x,y:dr.y-56,f:()=>toast(`${homeName()}'s house. Decorating happens inside your own.`)};}
+    {const dr=homeDoors().find(d=>dist(P,d)<42);if(dr&&(!guest||hGuest()))return{l:guest?'Go inside':'Enter home',x:dr.x,y:dr.y-56,f:()=>goHouse(false,dr)};if(dr)return{l:'Knock knock',x:dr.x,y:dr.y-56,f:()=>toast(`${homeName()}'s house. Decorating happens inside your own.`)};}
     {const bd=HM.deco.find(o=>DECO[o.t].sleep&&dist(P,{x:(o.x+dd(o).w/2)*T,y:(o.y+dd(o).h/2)*T})<58);if(bd&&!guest)return{l:'Sleep',x:(bd.x+0.5)*T,y:bd.y*T-14,f:openSleep};}
     {const k=cookAct();if(k)return k;}if(I.stove&&dist(P,{x:I.stove.x,y:I.stove.y+28})<46)return{l:'Kitchen',x:I.stove.x,y:I.stove.y-44,f:openKitchen};
     {const fc={x:I.forge.x+I.forge.w/2,y:I.forge.y+I.forge.h+10};if(dist(P,fc)<66)return{l:jobReady()?'Collect gear':'Forge',x:fc.x,y:I.forge.y-20,f:openForge};}
     {const h=hiveAct()||brewAct();if(h)return h;const mu=HM.deco.find(o=>o.t==='museum'&&dist(P,{x:(o.x+1.5)*T,y:(o.y+2)*T+8})<52);if(mu)return{l:'Shell House',x:(mu.x+1.5)*T,y:mu.y*T-46,f:()=>guest?toast(`${homeName()}'s Shell House. Yours shows what you found.`):openMuseum()};}
+    {const z=showAct();if(z)return z;}
     {const bo=!guest&&boxAct();if(bo)return{l:boxWord(bo),x:(bo.x+0.5)*T,y:bo.y*T-20,f:()=>openBox(bo)};}
 
     if(dist(P,{x:I.bin.x,y:I.bin.y+24})<44)return{l:'Ship crops',x:I.bin.x,y:I.bin.y-38,f:openShip};
@@ -5578,7 +5772,7 @@ function getAct1(){
     if(!guest)return deckFishAct()||digAct()||herbAct()||wildAct()||potAct();
   } else if(scene==='house'){
     const R=room();if(dist(P,R.door)<40)return{l:'Go outside',x:R.door.x,y:R.door.y-40,f:()=>{SFX.door();goIsland();}};
-    const bed=S.placed.find(p=>p.t==='bed');if(bed){const r=furnRect(bed);if(P.x>r.x-28&&P.x<r.x+r.w+28&&P.y>r.y-28&&P.y<r.y+r.h+28)return{l:'Sleep',x:r.x+r.w/2,y:r.y-12,f:openSleep};}
+    const bed=HM===S&&S.placed.find(p=>p.t==='bed');if(bed){const r=furnRect(bed);if(P.x>r.x-28&&P.x<r.x+r.w+28&&P.y>r.y-28&&P.y<r.y+r.h+28)return{l:'Sleep',x:r.x+r.w/2,y:r.y-12,f:openSleep};}
     return insideAct();
   } else if(scene==='dungeon'&&D){
     const exitOn=!D.boss||!D.boss.alive;{const z=brazAct()||gongAct()||volcAct();if(z)return z;}
@@ -5649,7 +5843,7 @@ function update(dt){
     solidsOut(P);if(!dry(P.x,P.y)){if(P.okX!==undefined&&dry(P.okX,P.okY)){P.x=P.okX;P.y=P.okY;}else pushAllOut();}else{P.okX=P.x;P.okY=P.y;}if(walkIn(dt))return;
   } else if(scene==='house'){
     const R=room();P.x=clamp(P.x,P.r+4,R.w-P.r-4);P.y=clamp(P.y,2*T+4,R.h-P.r);
-    for(const p of S.placed)if(FURN[p.t].block)pushOut(P,furnRect(p,6));if(walkIn(dt))return;
+    for(const p of hPl())if(FURN[p.t].block)pushOut(P,furnRect(p,6));if(walkIn(dt))return;
   } else if(scene==='dungeon'&&D){
     P.x=clamp(P.x,P.r+18,D.w-P.r-18);P.y=clamp(P.y,P.r+28,D.h-P.r-28);collideRocks(P);collideWalls(P);apart(D.mobs);updateDungeonMap(dt);
     for(const m of D.mobs)if(m.hp>0)updateMob(m,dt);
@@ -6331,11 +6525,9 @@ function drawFurn(t,x,y,w,h){
     case'aquarium':shadow(x+w/2,y+h-3,w/2-4,5);cx.fillStyle='#495057';cx.fillRect(x+4,y+30,w-8,8);cx.fillStyle='rgba(76,201,240,0.55)';rrg(cx,x+6,y,w-12,32,3);cx.fill();cx.strokeStyle='#adb5bd';cx.lineWidth=2;cx.stroke();
       for(let k=0;k<3;k++){const fx2=x+14+((time*30+k*25)%(w-28)),fy2=y+10+k*7;cx.fillStyle=['#ffb703','#ff5d73','#ffffff'][k];cx.beginPath();cx.ellipse(fx2,fy2,5,3,0,0,7);cx.fill();}cx.fillStyle='#52b788';cx.fillRect(x+12,y+18,3,12);cx.fillRect(x+w-16,y+14,3,16);break;
     case'drawing':shadow(x+w/2,y+h-4,12,4);cx.fillStyle='#8d6a45';cx.fillRect(x+10,y+12,3,26);cx.fillRect(x+27,y+12,3,26);cx.fillStyle='#fff8ec';cx.fillRect(x+7,y,26,22);circle(x+20,y+8,4,'#f4a261');cx.strokeStyle='#2a9d8f';cx.lineWidth=2;cx.beginPath();cx.moveTo(x+20,y+12);cx.lineTo(x+20,y+18);cx.moveTo(x+14,y+14);cx.lineTo(x+26,y+14);cx.stroke();circle(x+28,y+5,2,'#ffd166');break;
-    case'trophy_warden':case'trophy_mother':case'trophy_serpent':case'statue':{shadow(x+w/2,y+h-4,12,4);cx.fillStyle='#adb5bd';cx.fillRect(x+10,y+26,20,10);cx.fillStyle='#6c757d';cx.fillRect(x+8,y+34,24,4);
+    case'trophy_warden':case'trophy_mother':case'trophy_serpent':case'trophy_bell':case'trophy_titan':case'statue':{shadow(x+w/2,y+h-4,12,4);cx.fillStyle='#adb5bd';cx.fillRect(x+10,y+26,20,10);cx.fillStyle='#6c757d';cx.fillRect(x+8,y+34,24,4);
       if(t==='statue'){cx.fillStyle='#ffd166';circle(x+20,y+8,6,'#ffd166');cx.fillRect(x+15,y+14,10,12);}
-      else if(t==='trophy_mother'){cx.fillStyle='#2c5364';cx.beginPath();cx.ellipse(x+18,y+17,11,8,0,0,7);cx.fill();cx.fillStyle='#ffffff';cx.fillRect(x+21,y+18,2,4);cx.fillRect(x+25,y+17,2,4);circle(x+22,y+13,2,'#ffd60a');cx.strokeStyle='#2c5364';cx.lineWidth=2;cx.beginPath();cx.moveTo(x+18,y+9);cx.quadraticCurveTo(x+25,y-3,x+32,y+4);cx.stroke();circle(x+32,y+5,4,'#ffe066');}
-      else if(t==='trophy_warden'){circle(x+20,y+16,10,'#5a189a');cx.fillStyle='#d4b8e8';cx.beginPath();cx.moveTo(x+12,y+10);cx.lineTo(x+10,y);cx.lineTo(x+16,y+8);cx.fill();cx.beginPath();cx.moveTo(x+28,y+10);cx.lineTo(x+30,y);cx.lineTo(x+24,y+8);cx.fill();circle(x+16,y+15,2,'#ffd60a');circle(x+24,y+15,2,'#ffd60a');}
-      else{cx.strokeStyle='#2a9d8f';cx.lineWidth=7;cx.beginPath();cx.arc(x+20,y+16,8,0.3,Math.PI*1.8);cx.stroke();circle(x+27,y+9,5,'#4cc9f0');}break;}
+      break;}
   }
 }
 let buildSel=null,buildHover=null,buildRot=0;
@@ -6362,17 +6554,18 @@ function drawHouseInterior(){
 }
 const furnArts={};
 /* furniture is drawn once at full size and outlined like everything outside */
-function furnArt(t,w,h){const fr=t==='aquarium'?Math.floor(time%1.7333*8):0,k=t+w+fr;if(furnArts[k])return furnArts[k];const c=makeCanvas((w+24)*4/PS,(h+42)*4/PS),g=c.getContext('2d',{willReadFrequently:true}),oc=cx,ot=time,od=deferText,on=NOSH;g.scale(4/PS,4/PS);g.translate(12,30);NOSH=true;cx=g;time=fr/8;deferText=false;try{drawFurn(t,0,0,w,h);}finally{cx=oc;time=ot;deferText=od;NOSH=on;}return furnArts[k]=crisp(c,true,4);}
+function furnArt(t,w,h){const fr=t==='aquarium'?Math.floor(time%1.7333*8):0,k=t+w+fr;if(furnArts[k])return furnArts[k];const c=makeCanvas((w+24)*4/PS,(h+42)*4/PS),g=c.getContext('2d',{willReadFrequently:true}),oc=cx,ot=time,od=deferText,on=NOSH;g.scale(4/PS,4/PS);g.translate(12,30);NOSH=true;cx=g;time=fr/8;deferText=false;try{drawFurn(t,0,0,w,h);}finally{cx=oc;time=ot;deferText=od;NOSH=on;}furnArts[k]=crisp(c,true,4);if(TROP[t]){const a=furnArts[k];a.getContext('2d').drawImage(troArt(t),Math.round((a.width-18)/2),8);}return furnArts[k];}
 function drawFurnR(t,x,y,w,h,rot,mf){const note=()=>{if(t==='radio'&&Math.floor(time*2)%2)label('♪',x+6,y+10+Math.sin(time*3)*3,12,'#ffd166');};
   /* seen from above, so it may simply be turned by quarters */
   if(rot&&FURN[t].rug){cx.save();cx.translate(x+w/2,y+h/2);cx.rotate(Math.PI/2*rot);const p=rot&1?h:w,q=rot&1?w:h,i=furnArt(t,p,q);if(!FURN[t].rug)shadow(0,0,p*0.44,q*0.44);cx.drawImage(i,Math.round((-p/2-12)/PS)*PS-PS,Math.round((-q/2-30)/PS)*PS-PS,i.width*PS,i.height*PS);cx.restore();return;}
   if(!FURN[t].rug)shadow(x+w/2+2,y+h-3,w*0.44,6);if(rot&&!(rot===2&&mf)){drawArt(furnFace(t,rot),x+w/2,y+h);note();return;}
   if(rot){const m=x+w/2;cx.save();cx.translate(m,0);cx.scale(-1,1);cx.translate(-m,0);}const i=furnArt(t,w,h);cx.drawImage(i,Math.round((x-12)/PS)*PS-PS,Math.round((y-30)/PS)*PS-PS,i.width*PS,i.height*PS);if(rot)cx.restore();note();}
 function houseEntities(ents){
-  for(const p of S.placed){const f=FURN[p.t],r=furnRect(p);if(f.rug)drawFurnR(p.t,r.x,r.y,r.w,r.h,p.r||0);}
-  for(const p of S.placed){const f=FURN[p.t];if(f.rug)continue;const r=furnRect(p);ents.push({y:r.y+r.h-6,d:()=>drawPlaced(p,r.x,r.y,r.w,r.h)});}
+  for(const p of hPl())if(FURN[p.t].flo){const r=furnRect(p);floorPic(p,r.x,r.y);}
+  for(const p of hPl()){const f=FURN[p.t],r=furnRect(p);if(f.rug)drawFurnR(p.t,r.x,r.y,r.w,r.h,p.r||0);}
+  for(const p of hPl()){const f=FURN[p.t];if(f.rug||f.flo)continue;const r=furnRect(p);ents.push({y:r.y+r.h-6,d:()=>drawPlaced(p,r.x,r.y,r.w,r.h)});}
 }
-function drawBuildGhost(){if(!buildMode)return;{const R=room();gridLines(0,0,Math.floor(R.w/T),Math.floor(R.h/T)-2,[0,0,Math.floor(R.w/T),Math.floor(R.h/T)-2],T*2);}if(!buildHover||!buildSel)return;const d=fdim(buildSel,buildRot),ok=placeOK(buildSel,buildHover.x,buildHover.y,null,buildRot)&&(fStock(buildSel,buildV)>0||(!!FURN[buildSel].price&&!needWhy(fNeed(buildSel,buildV))));
+function drawBuildGhost(){if(!buildMode)return;{const R=room();gridLines(0,0,Math.floor(R.w/T),Math.floor(R.h/T)-2,[0,0,Math.floor(R.w/T),Math.floor(R.h/T)-2],T*2);}if(RUNP){runDraw();return;}if(!buildHover||!buildSel)return;const d=fdim(buildSel,buildRot),ok=placeOK(buildSel,buildHover.x,buildHover.y,null,buildRot)&&(fStock(buildSel,buildV)>0||(!!FURN[buildSel].price&&!needWhy(fNeed(buildSel,buildV))));
   const x=buildHover.x*T,y=(buildHover.y+2)*T;cx.globalAlpha=0.6;drawPlaced({t:buildSel,r:buildRot,v:buildV},x,y,d.w*T,d.h*T);cx.globalAlpha=1;cx.strokeStyle=ok?'#06d6a0':'#ff5d73';cx.lineWidth=3;cx.strokeRect(x+1,y+1,d.w*T-2,d.h*T-2);}
 
 /* ---------- entities ---------- */
@@ -6493,7 +6686,7 @@ function drawAdditive(dn){
   else if(VIN){if(dn.night>0.05)gardenGlow(dn.night);}
   else if(scene==='island'&&dn.night>0.05){const n=dn.night,h=island.house;if(island.stove)glow(island.stove.x,island.stove.y,60,'255,150,60',0.16*n);if(h)for(const wx of [h.x+h.w*0.15+13,h.x+h.w*0.68+13])glow(wx,h.y+h.h*0.48+12,50,'255,200,120',0.5*n);const fg=island.forge;glow(fg.x+fg.w/2,fg.y+fg.h-12,60,'247,127,0',0.35*n);{const m=ISLES[island.type].mount;if(m)glow(m.x*T,(m.y-5.4)*T,120,'255,110,40',0.55*n);}gardenGlow(n);
     for(const f of flies){const tw=Math.sin(time*3+f.ph*2)*0.5+0.5;glow(f.x,f.y,14,'200,255,120',0.7*n*tw);}}
-  else if(scene==='house'&&dn.night>0.05){for(const p of S.placed){const f=FURN[p.t];if(!f.glow)continue;const r=furnRect(p);glow(r.x+r.w/2,r.y+10,70,f.glow,0.45*dn.night);}}
+  else if(scene==='house'&&dn.night>0.05){for(const p of hPl()){const f=FURN[p.t];if(!f.glow)continue;const r=furnRect(p);glow(r.x+r.w/2,r.y+10,70,f.glow,0.45*dn.night);}}
   cx.restore();
 }
 function drawRain(){if(!S.rain||VIN||scene==='dungeon'||scene==='house')return;cx.strokeStyle='rgba(200,220,255,0.5)';cx.lineWidth=1.5;for(let i=0;i<90;i++){const x=((i*97+time*60)%(W+60))-30,y=((i*53+time*620)%(H+40))-20;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x-5,y+14);cx.stroke();}cx.fillStyle='rgba(30,40,70,0.18)';cx.fillRect(0,0,W,H);}
@@ -6531,7 +6724,7 @@ function drawWorld(){
     {const dk2=darkOf(D.th.dark)*(1-dk)+dk*Math.max(0.5,LT().max);if(LT().lift){cx.globalCompositeOperation='screen';cx.fillStyle=`rgba(190,205,235,${LT().lift*(1-dk)})`;cx.fillRect(0,0,W,H);cx.globalCompositeOperation='source-over';}lightPass(`rgba(6,2,16,${dk2})`,L);}}
   else{if(dn.dusk>0.02&&scene==='island'&&!VIN){cx.fillStyle=`rgba(255,120,60,${0.16*dn.dusk})`;cx.fillRect(0,0,W,H);}
     if(dn.night>0.02){const L=[{x:P.x,y:P.y-10,r:130}];if(VIN)gardenLights((x,y,g)=>L.push({x,y,r:g[1],a:0.75}));else if(scene==='island'){const h=island.house,f=island.forge;{const m=ISLES[island.type].mount;if(m)L.push({x:m.x*T,y:(m.y-5.4)*T,r:190,a:0.9});}if(island.stove)L.push({x:island.stove.x,y:island.stove.y,r:90,a:0.7});if(h)L.push({x:h.x+h.w/2,y:h.y+h.h*0.6,r:120,a:0.8});L.push({x:island.cave.x,y:island.cave.y,r:120,a:0.6},{x:island.stall.x,y:island.stall.y-20,r:90,a:0.6},{x:f.x+f.w/2,y:f.y+f.h,r:110,a:0.8});gardenLights((x,y,g)=>L.push({x,y,r:g[1],a:0.75}));if(HUNT)for(const o of HUNT.l){const p=huntPos(o);L.push({x:p.x,y:p.y-22,r:o.on?150:46,a:o.on?0.9:0.45});}}
-      else for(const p of S.placed){if(FURN[p.t].glow){const r2=furnRect(p);L.push({x:r2.x+r2.w/2,y:r2.y+10,r:150});}}
+      else for(const p of hPl()){if(FURN[p.t].glow){const r2=furnRect(p);L.push({x:r2.x+r2.w/2,y:r2.y+10,r:150});}}
       lightPass(`rgba(10,18,50,${(scene==='house'||VIN?0.45:0.58)*[1,0.8,0.4][UIP.light]*dn.night})`,L);}
     drawRain();drawAir();}
   cx.save();worldT();drawAdditive(dn);cx.restore();
@@ -7155,7 +7348,7 @@ function drawNanaBench(){const b=island.nbench;shadow(b.x,b.y+9,42,7);drawArt(de
      they have; everyone else runs the same monsters locally and is corrected ten times a second. Dodging is judged on your own
      screen, so it stays fair with a slow connection. If the leader leaves, the next player takes over.
    Everything that arrives from others is checked before use. */
-const BUILD='1.36.1',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
+const BUILD='1.37',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
 const EMOTES=['👋','❤️','😂','👍','❗','🍲'];
 const E36=(v,w)=>clamp(Math.round(v)||0,0,Math.pow(36,w)-1).toString(36).padStart(w,'0'),D36=(s,i,w)=>{const n=parseInt(s.substr(i,w),36);return isFinite(n)?n:0;};
 const num=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d;
@@ -7194,7 +7387,7 @@ function coParse(o,q){o.old=q.b!==BUILD;const I=q.i&&typeof q.i==='object'?q.i:{
   {const y=Array.isArray(q.y)?q.y:[0,0];if(o.mln!==undefined&&y[0]!==o.mln)coMealFrom(o,y[1]);o.mln=y[0];const g=Array.isArray(q.g)?q.g:[0];if(o.pgn!==undefined&&g[0]!==o.pgn&&scene==='dungeon'&&coSame(o)&&D)addPing(num(g[1],0,D.w,0),num(g[2],0,D.h,0),o.nm);o.pgn=g[0];}
   if(Array.isArray(q.e)&&q.e[0]!==o.emn){if(o.emn!==-1&&EMOTES[q.e[1]]){o.emo=EMOTES[q.e[1]];o.emT=3.5;if(coSame(o))SFX.click();}o.emn=q.e[0];}else if(o.emn===-1)o.emn=0;
   if(Array.isArray(q.s)&&q.s[0]!==o.skn){if(o.skn!==-1&&coSame(o)&&scene==='dungeon'&&SKK[q.s[1]])friendSkill(o,SKK[q.s[1]],num(q.s[2],-7,7,0),num(q.s[3],0,9000,o.tx),num(q.s[4],0,9000,o.ty));o.skn=q.s[0];}else if(o.skn===-1)o.skn=0;}
-const coSame=o=>scene==='dungeon'?!!CO.run&&o.inn===CO.run.id&&o.fs===CO.run.s:scene==='island'&&o.sc==='island'&&o.at===homeId();
+const coSame=o=>scene==='dungeon'?!!CO.run&&o.inn===CO.run.id&&o.fs===CO.run.s:(scene==='island'||scene==='house')&&o.sc===scene&&o.at===homeId();
 function coSend(){const sc={island:0,house:1,dungeon:2}[scene],busy=scene==='dungeon'&&mates().length>0;CO.tick=(CO.tick+1)%1e6;
   const d={b:BUILD,i:{n:myName(),c:S.cls||'warrior',l:S.level,w:S.weapon,a:S.armor,k:packLook(S.look),f:S.maxFloor,o:CO.open?1:0,h:CO.help?1:0},p:[Math.round(P.x),Math.round(P.y),+Math.atan2(P.fy,P.fx).toFixed(2),P.moving||P.dashT>0?1:0,P.shieldT>0?1:0,sc,Math.max(0,Math.ceil(P.hp)),maxHp()],at:homeId(),w:CO.want||null,e:CO.em,s:CO.sk,
     in:CO.run?[CO.run.id,CO.run.s,CO.run.f]:null,r:CO.run&&CO.lead?CO.run:null,q:CO.rq,h:CO.log.length?{s:CO.run?CO.run.s:0,l:CO.log.slice(0,40)}:null,m:busy&&CO.lead&&D?coSnap():null,l:coChunk(),t:CO.visit&&CO.hq.length?CO.hq:null,u:Object.keys(CO.hk).length?CO.hk:null,y:CO.ml||null,g:CO.pg||null,n:CO.run?CO.tick:Math.floor(time/2)};
@@ -7202,7 +7395,7 @@ function coSend(){const sc={island:0,house:1,dungeon:2}[scene],busy=scene==='dun
 
 /* ---------- visiting an island ---------- */
 function isleCode(){const pl=S.plots.map(p=>p.c?E36(CROPK.indexOf(p.c),1)+E36(plotReady(p)?9:Math.min(8,Math.floor(p.d/CROPS[p.c].secs*4)*2),1)+(p.big!==undefined?(p.big===gk(p.x,p.y)?2:3):p.w?1:0):'---').join('');
-  return JSON.stringify([S.isle,S.st,0,0,S.mk?1:0,ownSea()])+'|'+pl+'|'+S.deco.slice(0,2500).map(o=>E36(DECOK.indexOf(o.t),2)+E36(o.x,2)+E36(o.y,2)+E36((o.v||0)+36*(o.r||0)+144*((o.u||0)+(o.dk?3:0)),2)).join('')+'|'+roofCode();}
+  return JSON.stringify([S.isle,S.st,0,0,S.mk?1:0,ownSea()])+'|'+pl+'|'+S.deco.slice(0,2500).map(o=>E36(DECOK.indexOf(o.t),2)+E36(o.x,2)+E36(o.y,2)+E36((o.v||0)+36*(o.r||0)+144*((o.u||0)+(o.dk?3:0)),2)).join('')+'|'+roofCode()+'|'+cotCode()+'|'+showCode();}
 /* the roofs: one wall of every house that has its own, with colour, shape and covering */
 function roofCode(){const l=[],seen=new Set();if(HM===S){findHouses();for(const h of HOUSES){const o=h.walls.find(w=>w.rc!==undefined);if(o&&!seen.has(o)){seen.add(o);l.push(E36(o.x,2)+E36(o.y,2)+E36(o.rc||0,1)+E36(o.rs||0,1)+E36(o.rm||0,1));}}}return l.slice(0,40).join('');}
 const hashOf=s=>{let h=7;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return(h>>>0).toString(36);};
@@ -7212,7 +7405,7 @@ function coChunk(){const ask=[...CO.peers.values()].filter(o=>o.want&&o.want[0]=
 function coVisit(id){const o=CO.peers.get(id);if(!o)return;if(o.old){toast(`${o.nm} plays another version. Both reload the game and try again.`);return;}if(!o.open){toast(`${o.nm} is not taking visitors right now.`);return;}
   if(scene==='dungeon'){toast('Leave the Grotto first.');return;}if(buildMode)endBuild();CO.going=id;CO.want=[id,''];CO.parts={v:''};CO.goT=20;toast(`Sailing to ${o.nm}'s island...`);}
 function coReceive(o,dt){const l=o.il;if(CO.going){CO.goT-=dt;if(CO.goT<=0){CO.going=null;CO.want=null;toast('No answer. Is the game open on their screen?');return;}}
-  if(!l||typeof l.v!=='string')return;if(l.v!==CO.parts.v&&l.v!==CO.want[1])CO.parts={v:l.v,n:0,a:[]};if(typeof l.d!=='string'||l.v!==CO.parts.v||CO.parts.done)return;const n=Math.round(num(l.n,1,24,1));CO.parts.n=n;CO.parts.a[Math.round(num(l.i,0,23,0))]=l.d.slice(0,1400);
+  if(!l||typeof l.v!=='string')return;if(l.v!==CO.parts.v&&l.v!==CO.want[1])CO.parts={v:l.v,n:0,a:[]};if(typeof l.d!=='string'||l.v!==CO.parts.v||CO.parts.done)return;const n=Math.round(num(l.n,1,40,1));CO.parts.n=n;CO.parts.a[Math.round(num(l.i,0,39,0))]=l.d.slice(0,1400);
   for(let i=0;i<n;i++)if(CO.parts.a[i]===undefined)return;const h=isleFrom(CO.parts.a.slice(0,n).join(''),o);CO.parts.done=1;if(!h){return;}CO.want=[o.id,l.v];coShow(h,o);}
 function isleFrom(c,o){try{const a=c.split('|'),q=JSON.parse(a[0]);if(!ISLES[q[0]])return null;const h={isle:q[0],st:{},mk:!!q[4],deco:[],name:o.nm,sea:Math.round(num(q[5],0,3,1))};
     for(const k in ST){const p=q[1]&&q[1][k];if(Array.isArray(p)){const r=Math.round(num(p[2],0,3,0)),d=sdim(k,r);h.st[k]=[Math.round(num(p[0],0,IW-d.w,1)),Math.round(num(p[1],0,IH-d.h,1))];if(r)h.st[k].push(r);}else h.st[k]=ST[k].store?null:ISLES[h.isle].st[k].slice();}
@@ -7220,12 +7413,13 @@ function isleFrom(c,o){try{const a=c.split('|'),q=JSON.parse(a[0]);if(!ISLES[q[0
     for(let i=0;a[3]&&i+7<=a[3].length;i+=7){const x=D36(a[3],i,2),y=D36(a[3],i+2,2),w=h.deco.find(q=>isKit(q)&&q.x===x&&q.y===y);if(w){w.rc=D36(a[3],i+4,1)%ROOFC.length;w.rs=D36(a[3],i+5,1)%ROOFS_.length;w.rm=D36(a[3],i+6,1)%ROOFM.length;}}
     /* what grows in the beds, in the same order */
     h.deco.filter(p=>p.t==='soil').forEach((p,i)=>{const s=a[1].substr(i*3,3),id=s[0]&&s[0]!=='-'?CROPK[parseInt(s[0],36)]:null;if(!id)return;Object.assign(p,{c:id,d:s[1]==='9'?CROPS[id].secs:CROPS[id].secs*(parseInt(s[1],36)||0)/8,w:s[2]==='1',seen:1});if(s[2]==='2')p.big=gk(p.x,p.y);});
+    cotFrom(h,a[4],a[5]);
     for(const p of h.deco.filter(p=>p.big!==undefined))for(const q of h.deco)if(q.t==='soil'&&q.c===p.c&&(q.x===p.x||q.x===p.x+1)&&(q.y===p.y||q.y===p.y+1))q.big=p.big;
     return h;}catch(e){return null;}}
-function coShow(h,o){const first=CO.visit!==o.id;if(first)CO.hq=[];else for(const q of CO.hq)helpLocal(h,q[1],q[2]);CO.visit=o.id;CO.going=null;if(scene==='dungeon'){CO.isl=h;return;}if(first&&scene!=='island')goIsland();setHome(h);if(first){closePanel();goIsland({x:island.pier.x,y:island.pier.y-34});SFX.portal();showBanner(`${o.nm.toUpperCase()}'S ISLAND`,'You are visiting. Shop, cook, forge and dive as usual.','#90e0ef');}else pushAllOut();updateTopbar();}
+function coShow(h,o){const first=CO.visit!==o.id;if(first)CO.hq=[];else for(const q of CO.hq)helpLocal(h,q[1],q[2]);CO.visit=o.id;CO.going=null;if(scene==='dungeon'){CO.isl=h;return;}if(first&&scene!=='island')goIsland();setHome(h);if(first){closePanel();goIsland({x:island.pier.x,y:island.pier.y-34});SFX.portal();showBanner(`${o.nm.toUpperCase()}'S ISLAND`,'You are visiting. Shop, cook, forge and dive as usual.','#90e0ef');}else if(scene==='island')pushAllOut();updateTopbar();}
 /* who travels on to a wild island is no guest any more: news from the island they came from must not pull them back */
 function coAshore(){CO.visit=CO.want=CO.going=CO.isl=null;CO.hq=[];}
-function coLeaveVisit(msg){CO.visit=null;CO.hq=[];CO.want=null;CO.going=null;CO.isl=null;setHome(S);if(scene==='island')goIsland();updateTopbar();if(msg)toast(msg);}
+function coLeaveVisit(msg){CO.visit=null;CO.hq=[];CO.want=null;CO.going=null;CO.isl=null;setHome(S);if(scene!=='dungeon')goIsland();updateTopbar();if(msg)toast(msg);}
 
 /* ---------- the Grotto together ---------- */
 /* every way into a floor goes through here */
@@ -7312,7 +7506,7 @@ function friendSkill(o,s,a,x,y){const w=o.wp?WEAPONS[o.wp]:WEAPONS[S.weapon],col
   else if(s==='trap')D.zones.push({type:'trap',x,y:y+4,r:62,t:8,arm:0.4,fr:1});else if(s==='arain')D.zones.push({type:'arain',x:x+Math.cos(a)*150,y:y+Math.sin(a)*150,r:88,t:2.1,tick:9,fr:1});}
 function friendZone(s,x,y,a){const e=targets().filter(t=>!t.node&&Math.hypot(t.x-x,t.y-y)<340).sort((p,q)=>Math.hypot(p.x-x,p.y-y)-Math.hypot(q.x-x,q.y-y))[0],q=e||{x:x+Math.cos(a)*130,y:y+Math.sin(a)*130};zone({type:{umbra:'pool',miasma:'mias',vial:'mias'}[s]||s,sk:s,x:q.x,y:q.y,r:{pool:130,umbra:130,geyser:74,boil:84,snare:86,miasma:92,vial:82}[s],t:{pool:1.7,umbra:1.7,geyser:0.55,boil:4,snare:2,miasma:5,vial:5}[s],fr:1});}
 function friendProj(p){if(p.thru?false:targets().some(t=>dist(p,t)<p.r+t.r))p.life=0;if(solidAt(p.x,p.y,3))p.life=0;if(p.life<=0){if(p.boom)boom(p.x,p.y,p.boom,'76,201,240');else emit(p.x,p.y,4,p.col,90,0.3,3);}}
-function coEnts(ents){if(!CO.room||scene==='house')return;for(const o of CO.peers.values())if(o.spr&&coSame(o)&&inSpot(o.x,o.y)&&(scene!=='dungeon'||live(o)))ents.push({y:o.y,d:()=>drawMate(o)});}
+function coEnts(ents){if(!CO.room)return;for(const o of CO.peers.values())if(o.spr&&coSame(o)&&inSpot(o.x,o.y)&&(scene!=='dungeon'||live(o)))ents.push({y:o.y,d:()=>drawMate(o)});}
 function drawMate(o){const l=o.fx<0,fr=o.mv?beat(4,10):beat(2,1.6,1)?5:4,img=sprOf(o.spr,o,fr),down=scene==='dungeon'&&o.hp<=0;shadow(o.x,o.y+5,15,5);
   if(down){drawLying(o.spr.r[4],o.x,o.y,l?-1:1);label('HELP!',o.x,o.y-30,12,'#ff8fab','center',800);}
   else{const w=o.wp&&WEAPONS[o.wp],rest=w&&w.hands===2,arm=()=>{if(w&&w.look)drawClassWeapon(w,o.x+(l?-1:1)*(rest?18:14),o.y-17,l?-1:1,0);};if(rest)arm();putSpr(img,o.x,o.y+9);if(!rest)arm();if(o.sh){cx.strokeStyle='rgba(255,143,171,0.7)';cx.lineWidth=3;cx.beginPath();cx.arc(o.x,o.y-26,40,0,7);cx.stroke();}}
@@ -8669,7 +8863,7 @@ function helloDraw(){const h=$('#hello');if(!HELLO.on||!h||started)return;h.inne
   if(now){const q=plInfo(now),b=el('button','hgo');b.appendChild(facePic(q));b.appendChild(el('span','',`<b>${now.cf?'Choose a version':'Continue'}</b><small>${esc(q.n||'Farmer')} · ${q.c?CLASSES[q.c].n+' · ':''}level ${q.l} · day ${q.d}</small>`));b.onclick=()=>{audio();helloGo();};card.appendChild(b);
     const r=el('div','actions');r.appendChild(B(PLIST.length>1?`👥 Characters (${PLIST.length})`:'👥 Characters','ghost',openPlayers));r.appendChild(B('🌱 New character','ghost',openSignIn));card.appendChild(r);}
   else{const tr=trashOf();if(tr)card.appendChild(B(`↩ Bring back ${esc(tr.sum.n||'Farmer')}`,'ghost',()=>{trashBack();helloDraw();}));card.appendChild(el('p','','An island of your own, a sea full of secrets, and something old waking up below.'));card.appendChild(B('🌱 Start your island','big',openSignIn));card.appendChild(B('I already have an island','ghost',openBring));}
-  card.appendChild(el('div','where',plWhere()));if(ON&&CL.st!=='wait'){const r=el('div','actions');r.appendChild(B(ON.btn(),'ghost',ON.open));if(ON.ask&&ON.canInst())r.appendChild(B('📲 Install app','ghost',ON.inst));card.appendChild(r);}h.appendChild(card);h.appendChild(el('div','ver','v1.36.1 alpha'));if(typeof PAD!=='undefined'&&PAD.on&&!vis('#modal'))padKeep(h);}
+  card.appendChild(el('div','where',plWhere()));if(ON&&CL.st!=='wait'){const r=el('div','actions');r.appendChild(B(ON.btn(),'ghost',ON.open));if(ON.ask&&ON.canInst())r.appendChild(B('📲 Install app','ghost',ON.inst));card.appendChild(r);}h.appendChild(card);h.appendChild(el('div','ver','v1.37 alpha'));if(typeof PAD!=='undefined'&&PAD.on&&!vis('#modal'))padKeep(h);}
 /* go on with the player on screen. An island that also lives in the account waits a moment for news from there */
 function helloGo(n){const e=plNow();if(!e){openSignIn();return;}if(CL.st==='wait'&&e.sync&&!(n>12)){const t=$('.hgo b');if(t)t.textContent='Looking for your newest day…';clearTimeout(HELLO.t);HELLO.t=setTimeout(()=>{if(!started)helloGo((n||0)+1);},400);return;}if(e.cf){clAsk(startGame);return;}startGame();}
 /* step one of a new island: where it is kept. The account is the one of Claude itself, so there is no password to make up or lose */
@@ -8834,20 +9028,20 @@ function drawStart(){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'
 const keys=new Set(),joy={id:null,ox:0,oy:0,dx:0,dy:0};
 function startGame(){if(started)return;started=true;hbPush();helloHide();onFirstTap();audio();SFX.click();goIsland(homePoint());giveBoard();festTable();
   if(S.migrated){delete S.migrated;setTimeout(()=>toast('The Grotto Warden still remembers your old fights...'),1500);}
-  buildPlayerSprites();if(!S.cls||S.made===0)setTimeout(()=>openCharacter(true),400);else if(S.newIsles)setTimeout(openNewIsles,500);else if(S.whats||S.news13||S.new14||S.new15||S.new16||S.new17||S.new18||S.new19||S.new20||S.new21||S.new36||S.new35||S.new34||S.new33||S.new32||S.new31||S.new30||S.new29||S.new28||S.new27||S.new26||S.new25||S.new24||S.new23||S.new22)setTimeout(openWhats,500);else if(!S.stats.planted&&!S.trk)setTimeout(()=>scene==='island'&&toast('Your farm is the fenced field. Tap Act there to plant. The board by the market has orders.'),600);updateTopbar();}
+  buildPlayerSprites();if(!S.cls||S.made===0)setTimeout(()=>openCharacter(true),400);else if(S.newIsles)setTimeout(openNewIsles,500);else if(S.whats||S.news13||S.new14||S.new15||S.new16||S.new17||S.new18||S.new19||S.new20||S.new21||S.new37||S.new36||S.new35||S.new34||S.new33||S.new32||S.new31||S.new30||S.new29||S.new28||S.new27||S.new26||S.new25||S.new24||S.new23||S.new22)setTimeout(openWhats,500);else if(!S.stats.planted&&!S.trk)setTimeout(()=>scene==='island'&&toast('Your farm is the fenced field. Tap Act there to plant. The board by the market has orders.'),600);updateTopbar();}
 function endEye(){EYE=0;updateTopbar();}
 function press(id){audio();if(EYE){endEye();return;}if(!started){helloGo();return;}if(paused||dead)return;
   if(id==='act'){const a=getAct();if(a){a.f();if(a.hand)return;if(a.farm)farmHoldStart(a.farm);else if(TOOLHOLD)toolTick.on=true;}else if(UIP.merge)openEat();}else if(id==='eat')openEat();else if(id==='bomb')bombGo();else if(id==='seed')openSeedPicker();else if(id==='swap')swapSet();else if(id==='ilook')lookOut();else if(id==='build')startGarden();else if(id.startsWith('h:'))handBtn(id.slice(2));else if(id[0]==='i')useIsk(id);else useSkill(id);}
 addEventListener('keydown',e=>{if(e.target&&(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'))return;if(padKey(e,true))return;audio();const k=e.key.toLowerCase();if(menuKey(e,k))return;keys.add(k);if(e.repeat)return;
   if(!started){if(k==='enter'||k===' '||k==='e')helloGo();return;}if(FISHING&&k==='escape'){fishStop();return;}if(FISHING&&(k===' '||k==='e')){fishPress(true);return;}if(!paused&&pendN()){if(k==='enter'){e.preventDefault();planGo();return;}if(k==='escape'){planNo();return;}}if(!paused&&handOn()&&handKey(k))return;if(!paused&&buildMode){if(ARW[k])e.preventDefault();if(buildKey(k,e))return;}if(k==='escape'){closePanel();if(buildMode){if(scene==='island'&&(gPick||gTool==='area')&&!HOLDIN){gPick=null;selClear();gTool='pan';renderGarden();}else endBuild();}return;}if(paused)return;if(k==='+'||k==='='||k==='-'){zoomStep(k==='-'?-1:1);return;}
-  const map={e:'act',' ':'act',enter:'act',j:'prim',k:'mob',l:'sec',q:'eat',f:'spell',x:'swap',g:'bomb'};if(map[k])press(map[k]);else if(k==='b')openBag();else if(k==='v')VIN?lookOut():0;else if(k>='1'&&k<='8')barPick(BAR.l[+k-1]);else if(k==='m'){muted=!muted;store.set('tb_mute',muted);}});
+  const map={e:'act',' ':'act',enter:'act',j:'prim',k:'mob',l:'sec',q:'eat',f:'spell',x:'swap',g:'bomb'};if(map[k])press(map[k]);else if(k==='b')openBag();else if(k==='/'){e.preventDefault();openFind('');}else if(k==='v')VIN?lookOut():0;else if(k>='1'&&k<='8')barPick(BAR.l[+k-1]);else if(k==='m'){muted=!muted;store.set('tb_mute',muted);}});
 addEventListener('keyup',e=>{if(padKey(e,false))return;const k=e.key.toLowerCase();keys.delete(k);if(FISHING&&(k===' '||k==='e'))fishPress(false);});
 /* arrows and Enter work in every menu, for keyboards and for controllers that act like one */
 const ARW={arrowup:'up',arrowdown:'down',arrowleft:'left',arrowright:'right'};
 function menuKey(e,k){const box=padBoxAll();if(!box||PAD.cap)return false;if(PAD.gp&&time-PAD.inT<0.25&&(ARW[k]||k==='enter'))return true;if(ARW[k]){e.preventDefault();padKeep(box);padNav(ARW[k],box);return true;}if(k==='enter'&&PAD.f&&PAD.f.isConnected&&!e.repeat){e.preventDefault();padClick();return true;}return false;}
 function screenToWorld(sx,sy){return{x:(sx-shX)/zoom+camX,y:(sy-shY)/zoom+camY};}
 function tileAt(sx,sy){const w=screenToWorld(sx,sy);return{x:Math.floor(w.x/T),y:Math.floor(w.y/T)-2};}
-function furnAt(tx,ty){let rugHit=null;for(let i=S.placed.length-1;i>=0;i--){const p=S.placed[i],f=FURN[p.t],e=fdim(p.t,p.r);if(tx>=p.x&&tx<p.x+e.w&&ty>=p.y&&ty<p.y+e.h){if(!f.rug)return p;rugHit=rugHit||p;}}return rugHit;}
+function furnAt(tx,ty){let rugHit=null;for(let i=S.placed.length-1;i>=0;i--){const p=S.placed[i],f=FURN[p.t],e=fdim(p.t,p.r);if(tx>=p.x&&tx<p.x+e.w&&ty>=p.y&&ty<p.y+e.h){if(!fLay(f))return p;if(!rugHit||FURN[rugHit.t].flo&&f.rug)rugHit=p;}}return rugHit;}
 let buildTouch=null;
 cv.addEventListener('touchstart',e=>{e.preventDefault();audio();if(!started){if(plNow())helloGo();return;}
   if(EYE){endEye();return;}
@@ -8919,7 +9113,7 @@ function openShop(tab){
     if(tab==='seeds')seedShop(b);
     if(tab==='seeds'){const m=MEALS.coffee;row(b,{icon:m.e,title:`${m.n}${cnt('coffee')?` (have ${cnt('coffee')})`:''}`,sub:`${m.buy}g · ${m.desc}`,btns:[{l:'Buy',off:short({},m.buy,'coffee'),f:()=>{S.gold-=m.buy;add('coffee',1);SFX.buy();save();refresh();}}]});}
     if(tab==='trade')tradeTab(b);
-    if(tab==='furn'){for(const id in FURN){const f=FURN[id];if(!f.price||f.deco)continue;row(b,{furn:id,title:f.n,sub:`${f.price}g · +${f.c} comfort · ${f.w}x${f.h}${f.rug?' rug':''} · own ${(S.furn[id]||0)+S.placed.filter(p=>p.t===id).length}`,btns:[{l:'Buy',off:short({},f.price),f:()=>{S.gold-=f.price;S.furn[id]=(S.furn[id]||0)+1;SFX.buy();save();refresh();}}]});}
+    if(tab==='furn'){const fl=Object.keys(FURN).filter(id=>FURN[id].price&&!FURN[id].deco),o={all:['All']};for(const k in RSUB)if(k!=='all'&&fl.some(id=>furnRoom(id)===k))o[k]=[RSUB[k][0]];chipRow(b,o,furnR,k=>{furnR=k;});for(const rk in o)for(const [i,id] of fl.filter(id=>furnRoom(id)===rk&&(furnR==='all'||furnR===rk)).entries()){const f=FURN[id];if(!i&&furnR==='all')b.appendChild(el('div','sh',RSUB[rk][0]));row(b,{furn:id,title:f.n,sub:`${f.price}g · +${f.c} comfort · ${f.w}x${f.h}${f.rug?' rug':''} · own ${(S.furn[id]||0)+S.placed.filter(p=>p.t===id).length}`,btns:[{l:'Buy',off:short({},f.price),f:()=>{S.gold-=f.price;S.furn[id]=(S.furn[id]||0)+1;SFX.buy();save();refresh();}}]});}
       note(b,'Place it in the cottage with 🛋️ Decorate, or in a house you built with 🔨 Build, 🛋️ Inside. Marco crafts glowing decor at his forge.');}
     if(tab==='land'){
       row(b,{icon:'🌱',title:`Garden beds: ${S.plots.length} of ${bedMax()}`,sub:'Beds stand loose: put them anywhere, move them with the crop in them, or leave them out. Every farming level allows 6 more.',btns:scene==='island'&&HM===S?[{l:'🔨 Place',f:()=>{closePanel();startGarden(true);gCat='farm';renderGarden();}}]:[]});
@@ -8929,14 +9123,14 @@ function openShop(tab){
       if(!old.length)note(b,'Nothing to sell here. What you wear, and your free starter gear, stay with you.');
       for(const [k,id] of old){const it=GEAR[k].t[id],o=it.cls&&it.cls!==S.cls;row(b,{icon:gearIcon(k,it),title:it.n,sub:gearLine(k,it)+(o?`<br>For the ${CLASSES[it.cls].n} path`:''),btns:[{l:`Sell ${gearValue(k,id)}g`,f:()=>{if(sellGear(k,id)){SFX.coin();save();refresh();}}}]});}
       const back=(S.sold||[]).filter(([k,id])=>!S[GEAR[k].own].includes(id));if(back.length){b.appendChild(el('div','sh','Changed your mind?'));for(const [k,id] of back)row(b,{icon:gearIcon(k,GEAR[k].t[id]),title:GEAR[k].t[id].n,sub:'Mira still has it, for the same price.',btns:[{l:`Buy ${gearValue(k,id)}g`,off:short({},gearValue(k,id)),f:()=>{if(buyBack(k,id)){SFX.buy();save();refresh();}}}]});}
-      b.appendChild(el('div','sh','Materials, herbs and potions'));let any=false;for(const id in ITEMS){const it=ITEMS[id];if(it.k!=='mat'&&it.k!=='brew'||!it.sell||!inBag(id))continue;any=true;row(b,{icon:it.e,title:`${it.n} ×${inBag(id)}`,sub:`${sellOf(id)}g for the next · ${sellSum(id,inBag(id))}g for all${mktFull(id)?' <span class="noc">↘ plenty here</span>':''}`,btns:[{l:'Sell 1',f:()=>{earn(sellSum(id,1));mktSold(id,1);spend(id,1);SFX.coin();save();refresh();}},{l:'All',f:()=>{const n=inBag(id);earn(sellSum(id,n));mktSold(id,n);spend(id,n);SFX.coin();save();refresh();}}]});}
+      b.appendChild(el('div','sh','Materials, herbs and potions'));let any=false;let lg='';for(const id of sorted(S.inv)){const it=ITEMS[id];if(!it||it.k!=='mat'&&it.k!=='brew'||!it.sell||!inBag(id))continue;any=true;if(grpOf(id)!==lg){lg=grpOf(id);b.appendChild(el('div','sh sub',GRPN[lg]));}row(b,{icon:it.e,title:`${it.n} ×${inBag(id)}`,sub:`${sellOf(id)}g for the next · ${sellSum(id,inBag(id))}g for all${mktFull(id)?' <span class="noc">↘ plenty here</span>':''}`,btns:[{l:'Sell 1',f:()=>{earn(sellSum(id,1));mktSold(id,1);spend(id,1);SFX.coin();save();refresh();}},{l:'All',f:()=>{const n=inBag(id);earn(sellSum(id,n));mktSold(id,n);spend(id,n);SFX.coin();save();refresh();}}]});}
       if(!any)note(b,'No materials to sell. Crops go in the shipping bin. Keep materials for crafting!');}
   };openPanel('Market Stall',build,()=>openShop(tab));
 }
 /* what stays with you: remembered per crop, so cooks and gift givers set it once */
 const keepOf=id=>S.lock[id]?cnt(id):clamp((S.keep||{})[id]||0,0,cnt(id));
 function setKeep(id,n){S.keep=S.keep||{};n=clamp(n,0,cnt(id));if(n)S.keep[id]=n;else delete S.keep[id];SFX.click();save();refresh();}
-function openShip(){openPanel('Shipping Bin',b=>{mktHint(b);let total=0,n=0,any=0;for(const id in S.inv){const it=ITEMS[id];if(!it||(it.k!=='crop'&&it.k!=='fish'))continue;any++;const g=sellOf(id),h=S.inv[id];if(S.lock[id]){row(b,{icon:it.e,title:`${it.n} ×${h}`,sub:'🔒 Locked, stays with you',dim:true});continue;}const k=keepOf(id),q=h-k,gs=sellSum(id,q);total+=gs;n+=q;
+function openShip(){openPanel('Shipping Bin',b=>{mktHint(b);let total=0,n=0,any=0,lg='';for(const id of sorted(S.inv)){const it=ITEMS[id];if(!it||(it.k!=='crop'&&it.k!=='fish'))continue;any++;if(grpOf(id)!==lg){lg=grpOf(id);b.appendChild(el('div','sh',GRPN[lg]));}const g=sellOf(id),h=S.inv[id];if(S.lock[id]){row(b,{icon:it.e,title:`${it.n} ×${h}`,sub:'🔒 Locked, stays with you',dim:true});continue;}const k=keepOf(id),q=h-k,gs=sellSum(id,q);total+=gs;n+=q;
     const r=row(b,{icon:it.e,title:`${it.n} ×${h}`,sub:`${g}g for the next${mktFull(id)?' <span class="noc">↘ plenty here</span>':''} · ${q?`ship ${q} for <b>${gs}g</b>`:'all stay with you'}`,dim:!q}),c=el('div','keep'),B=(l,a,f,off)=>{const t=el('button','btn sm ghost',l);t.setAttribute('aria-label',a);t.disabled=off;t.onclick=f;c.appendChild(t);};B('−',`Keep less ${it.n}`,()=>setKeep(id,k-1),!k);c.appendChild(el('b','',`Keep ${k}`));B('+',`Keep more ${it.n}`,()=>setKeep(id,k+1),k>=h);const t=el('button','btn sm ghost',k>=h?'None':'All');t.setAttribute('aria-label',`Keep ${k>=h?'none':'all'} ${it.n}`);t.onclick=()=>setKeep(id,k>=h?0:h);c.appendChild(t);r.appendChild(c);}
   if(any)note(b,'The island market pays the least, and less with every piece of the same kind. It recovers with time. Orders on the board pay much more.');if(!any)note(b,'Nothing to ship yet. Harvest crops from your farm first.');else{const r=el('div','actions sticky'),bt=el('button','btn big',n?`Ship ${n} for ${total}g`:'Everything stays with you');bt.disabled=!n;bt.onclick=()=>{shipAll();closePanel();};r.appendChild(bt);b.appendChild(r);}},openShip);}
 /* one pot, or a few of the same in a row */
@@ -8945,7 +9139,8 @@ function cookN(id,n){const m=MEALS[id];work(`${m.e} Cooking ${n>1?n+' ':''}${m.n
 function openKitchen(){const build=b=>{
   note(b,S.mk?'🔥 <b>Master Kitchen</b> — all recipes unlocked.':'Cook meals for buffs. Eat them with the 🍲 Eat button, best right before a fight.');
   if(!S.mk){const c={scale:1,gel:3};row(b,{icon:'⭐',title:'Upgrade to Master Kitchen',sub:`Unlocks Reef Feast & Starfruit Pie${costText(c,100)}`,btns:[{l:'Upgrade',off:short(c,100),f:()=>{work('🔥 Upgrading the kitchen',1.5,'hammer',0.35,()=>{pay(c,100);S.mk=true;SFX.win();showBanner('MASTER KITCHEN','New recipes unlocked','#ffd166');emit(P.x,P.y-20,40,['#ffd166','#f77f00','#ffffff'],220,0.9,4);checkQuests();save();refresh();});}}]});}
-  for(const id in MEALS){const m=MEALS[id];if(m.buy)continue;const lock=m.master&&!S.mk;row(b,{icon:m.e,title:`${m.n}${have(id)?` (have ${have(id)})`:''}`,sub:(lock?'🔒 Master Kitchen · ':'')+m.desc+costText(m.need),dim:lock,
+  chipRow(b,MEALG,mealF,k=>{mealF=k;});if(!Object.keys(MEALS).some(id=>!MEALS[id].buy&&MEALG[mealF][1](MEALS[id])))note(b,'Nothing here right now. Tap All to see every recipe and what it needs.');
+  for(const id in MEALS){const m=MEALS[id];if(m.buy||!MEALG[mealF][1](m))continue;const lock=m.master&&!S.mk;row(b,{icon:m.e,title:`${m.n}${have(id)?` (have ${have(id)})`:''}`,sub:(lock?'🔒 Master Kitchen · ':'')+m.desc+costText(m.need),dim:lock,
     btns:lock?[]:[1,Math.min(5,...Object.keys(m.need).map(k=>Math.floor(avail(k)/m.need[k])))].filter((n,i)=>!i||n>1).map(n=>({l:n>1?`x${n}`:'Cook',off:short(m.need,0,id),f:()=>cookN(id,n)}))});}
 };openPanel('Kitchen',build,openKitchen);}
 const disc=g=>Math.round((g||0)*(S.discount?0.75:1));
@@ -8986,11 +9181,6 @@ function openForge(tab){tab=tab&&tab!=='tune'?tab:'gear';
     note(b,`Damage bonus: <b>+${gearDmg()}</b> · Max HP: <b>${maxHp()}</b>${S.discount?' · Friend price (-25%)':''}`);
   };openPanel("Marco's Forge",build,()=>openForge(tab));}
 const openBench=openForge;
-function openElevator(){openPanel('The Grotto',b=>{note(b,`${S.maxFloor?`Deepest floor reached: <b>B${S.maxFloor}</b>.`:'Nobody has gone down since the tide turned.'} Bosses wait on B5, B10, B15 and B20, then the endless Abyss. Clear a floor to open the way down. Blue portals take you home.`);
-  orderRow(b);dgRow(b);raidRow(b);for(const f of bossAgain().filter(f=>f!==RAIDF).reverse()){const bk=bossKind(f),r=bossRest(f);row(b,{icon:'👑',title:`Fight again: ${MOBN[bk]} (B${f})`,sub:r?(S.bossAt[f]!==S.day?`Still resting, back in ${clock(bossLeft(f))}. Or you meet it on your way down.`:'Beaten today. It is back tomorrow, or on your way down.'):`Straight to the boss, once a day. Pays ${bossGold(bk,f,true)}g${bossEasy(f)?', half the gold because it is no match for you any more':''}, and its materials.`,dim:r,btns:[{l:'Fight',off:r,f:()=>{closePanel();coEnter(f);}}]});}
-  for(const f of elevatorFloors())row(b,{icon:'🕳️',title:`Start at B${f}`,sub:`${themeFor(f).name}<br><span class="${S.level>=wantLv(f)&&myTier()>=wantTier(f)?'okc':'noc'}">Good from level ${wantLv(f)} with tier ${wantTier(f)} gear</span>`,btns:[{l:'Go',f:()=>{closePanel();coEnter(f);}}]});
-  note(b,`You are level <b>${S.level}</b> with tier <b>${myTier()}</b> weapon and armor.`);const nb=Math.ceil((S.maxFloor+0.1)/5)*5,bk=bossKind(nb);if(knowsR(bk))note(b,`Next boss, B${nb}: <b>${MOBN[bk]}</b>. ${reactTag(WEAKR[bk])} (${reactHow(WEAKR[bk])}) breaks its guard.`);
-  if(P.hp<maxHp()*0.7)note(b,'⚠️ You are hurt. Eat something first!','warn');});}
 function openSleep(){const c=comfort(),t=comfortTier(c);openPanel('Bed',b=>{note(b,`Sleep until 6am? You wake up with full health and energy, and forge work is done. ${S.min>=EVENING?'Crops grow 10 minutes further in the night.':'<b>Crops only grow in your sleep if you go to bed after 6pm.</b>'} If you are still up at 2am you fall asleep where you stand: that costs 10% of your gold (never more than 1000g), and you start with half your energy. Your home has <b>${c} comfort</b> → <b>${COMFORT_TIERS[t].n}</b> rest${t?` (+${COMFORT_TIERS[t].hp} max HP${COMFORT_TIERS[t].dmg?`, +${Math.round(COMFORT_TIERS[t].dmg*100)}% damage`:''} tomorrow)`:''}.`);
   const nt=COMFORT_TIERS[t+1];if(nt)note(b,`Next tier: ${nt.n} at ${nt.at} comfort.`);
   const r=el('div','actions');const y=el('button','btn big','Sleep 😴');y.onclick=()=>{closePanel();doSleep();};const n=el('button','btn ghost','Not yet');n.onclick=closePanel;r.appendChild(y);r.appendChild(n);b.appendChild(r);if(HM===S){const o=nearBed(),on=scene==='island'?o&&wakeObj()&&wakeOn({o,h:houseAt((o.x+0.5)*T,(o.y+0.5)*T)}):!wakeObj()||DECO[wakeObj().t].home;row(b,{icon:'🏠',title:'Where you wake up',sub:`After a knockout, after 2am and when you start the game: ${wakeName()}.`,btns:[...(o&&!on?[{l:'Here',f:()=>{wakeSet(o);toast('You wake up here from now on.');refresh();}}]:[]),{l:'Choose',f:openWake}]});}},openSleep);}
@@ -9029,7 +9219,7 @@ function openSpellbook(){openPanel('Skills',b=>{const cl=curCls(),L=gearSets(),n
 let bagTab='gear',bagKind='weapon',bagItem=null;
 function openBag(){openPanel('Bag',b=>{
   note(b,`<b>${esc(myName())}</b> · ${CLASSES[curCls()].e} Level <b>${S.level}</b> · 💰 <b>${S.gold}g</b> · ❤ ${maxHp()} · ⚡ ${maxEn()} · 🗡️ +${gearDmg()}`);
-  tabs(b,[['gear','🛡️ Gear'],['items','🎒 Items'],['boxes','📦 Chests'],['furn','🛋️ Furniture']],bagTab,t=>{bagTab=t;openBag();});
+  tabs(b,[['gear','🛡️ Gear'],['items','🎒 Items'],['boxes','📦 Chests'],['furn','🛋️ Furniture'],['find',innerWidth<520?'🔎':'🔎 Find']],bagTab,t=>{bagTab=t;openBag();});
   if(bagTab==='gear'){const two=hands=>WEAPONS[S.weapon].hands===2,top=el('div','slots'),K=[['weapon','Weapon'],['off','Other hand'],['armor','Armor'],['ring','Ring']];
     for(const [k,l] of K){const G=GEAR[k],id=S[G.eq],it=k==='off'&&!offOn()?null:G.t[id],c=el('button','slot'+(bagKind===k?' on':''),`<small>${l}</small><span>${it?gearIcon(k,it):k==='off'&&two()?'✋':'➕'}</span><b>${it?it.n:k==='off'&&two()?'Both hands full':'Empty'}</b>`);c.onclick=()=>{bagKind=k;SFX.click();refresh();};top.appendChild(c);}b.appendChild(top);
     if(setOn())note(b,`✨ Matching set: <b>+${Math.round(SET_BONUS*100)}% damage</b>`);
@@ -9037,8 +9227,9 @@ function openBag(){openPanel('Bag',b=>{
     for(const id of own){const it=G.t[id],eq=S[G.eq]===id&&(bagKind!=='off'||!!offOn());const x=gearExtra(bagKind,id).replace(/<br>/g,' · ');row(b,{icon:gearIcon(bagKind,it),title:it.n,sub:gearLine(bagKind,it)+(x?`<br>${x}`:'')+(eq?'':`<br>${gearDiff(bagKind,id)}`),btns:[{l:eq?'✓ On':'Put on',off:eq,f:()=>{equipGear(bagKind,id);SFX.click();save();refresh();}}]}).classList.toggle('worn',eq);}
     if(!own.length)note(b,'Nothing for this slot yet. Marco makes it at his forge.');
     const other=Object.keys(GEAR).flatMap(k=>S[GEAR[k].own].filter(id=>GEAR[k].t[id].cost&&!canWear(GEAR[k].t[id],curCls()))).length;if(other)note(b,`${other} piece${other>1?'s':''} for other paths. Mira buys what you do not need, under 💱 Sell.`);}
-  if(bagTab==='items'){const l=sorted(S.inv);bagBar(b);if(l.length&&!l.includes(bagItem))bagItem=l[0];
-    const two=el('div','two forge'),A=el('div'),Z=el('div','detail');A.appendChild(slotGrid(S.inv,bagSlots(),bagItem,id=>{bagItem=id;SFX.click();refresh();}));if(!l.length)b.appendChild(A);
+  if(bagTab==='find')findBody(b);
+  if(bagTab==='items'){const all=sorted(S.inv),gr=grpNow(all),l=gr==='all'?all:all.filter(id=>grpOf(id)===gr);bagBar(b);grpRow(b,all,gr,k=>{bagGrp=k;refresh();});if(l.length&&!l.includes(bagItem))bagItem=l[0];
+    const two=el('div','two forge'),A=el('div'),Z=el('div','detail');A.appendChild(slotGrid(S.inv,bagSlots(),bagItem,id=>{bagItem=id;SFX.click();refresh();},false,gr));if(!l.length)b.appendChild(A);
     if(l.length){const id=bagItem,it=itemOf(id),c=el('div','gc',`<div class="gch"><span>${it.e}</span><b>${it.n}</b></div><p>In your bag: <b>${S.inv[id]}</b>${stored(id)?` · in chests: <b>${stored(id)}</b>`:''}</p>${MEALS[id]?`<p>${MEALS[id].desc}</p>`:''}${POTIONS[id]?`<p>${POTIONS[id].d}</p>`:''}${WHERE[id]?`<p>📍 ${WHERE[id]}</p>`:''}${it.sell?`<p>Sells for ${sellOf(id)}g</p>`:''}`);const r=el('div','actions');
       const B=(t,f,cl)=>{const k=el('button','btn'+(cl||''),t);k.onclick=()=>{f();};r.appendChild(k);};if(it.k==='seed'){const s=id.slice(5);B(S.seedSel===s?'✓ You plant this':'🌱 Plant this one',()=>{S.seedSel=s;SFX.click();save();refresh();});}if(MEALS[id])B('Eat',()=>{eatMeal(id);refresh();});if(POTIONS[id])B('Drink',()=>{drink(id);refresh();});if(BOMBR[id])B(S.brew.bs===id?'✓ On the 💣 button':'Put on the 💣 button',()=>{S.brew.bs=id;SFX.click();save();refresh();});
       B(S.lock[id]?'🔓 Unlock':'🔒 Lock',()=>{if(S.lock[id])delete S.lock[id];else S.lock[id]=1;SFX.click();toast(S.lock[id]?`${it.n} is locked: never used, sold or put away.`:`${it.n} can be used again.`);save();refresh();},' ghost');c.appendChild(r);Z.appendChild(c);two.appendChild(A);two.appendChild(Z);b.appendChild(two);}
@@ -9049,7 +9240,7 @@ function openBag(){openPanel('Bag',b=>{
 },openBag);}
 let jTab=store.get('tb_jtab','quests'),sTab=store.get('tb_stab','screen');
 function openJournal(){openPanel('Journal',b=>{
-  tabs(b,[['quests','📜 Quests'],['people','❤️ Islanders'],['mats','🪸 Materials'],['boss','👹 Bosses'],['year','📅 Year'],['diary','📖 Diary']],jTab,t=>{jTab=t;store.set('tb_jtab',t);openJournal();});
+  tabs(b,[['quests','📜 Quests'],['people','❤️ Islanders'],['mats','🔎 Find'],['boss','👹 Bosses'],['year','📅 Year'],['diary','📖 Diary']],jTab,t=>{jTab=t;store.set('tb_jtab',t);openJournal();});
   if(jTab==='quests'){
   b.appendChild(el('div','sh','Right now'));{const r=readyPlots(),t=thirstyPlots(),g=S.plots.map((p,i)=>[p,i]).filter(([p])=>p.c&&p.w&&!plotReady(p)).sort((x,y)=>(cropLeft(x[0]))-(cropLeft(y[0])));
     if(r.length)row(b,{icon:'🌱',title:'Ready to harvest',sub:cropNames(r)}).classList.add('hot');
@@ -9065,7 +9256,7 @@ function openJournal(){openPanel('Journal',b=>{
   for(const id of FOLKS){const n=FOLK[id];row(b,{face:id,title:`${n.n} · ${n.role}`,sub:`<span class="hearts">${heartRow(id)}</span>${taleReady(id)?' · 📖 has something to tell':S.talked[id]===S.day?' · talked today':' · 💬 not talked today'}<br>🎂 ${SEAS[BDAY[id][0]].n}, day ${BDAY[id][1]}`});}
   }
   if(jTab==='mats'){
-  for(const id in ITEMS)if(ITEMS[id].k==='mat'&&(!ITEMS[id].mn||have(id)))row(b,{icon:ITEMS[id].e,title:`${ITEMS[id].n} ×${have(id)}`,sub:WHERE[id]});
+  findBody(b);
   }
   if(jTab==='boss'){
   b.appendChild(el('div','sh','The bosses remember'));
@@ -9149,13 +9340,13 @@ function openEnding(){openPanel('The tide is bound',b=>{note(b,`<div class="endi
   const r=el('div','actions');const k=el('button','btn big','Keep playing');k.onclick=closePanel;r.appendChild(k);b.appendChild(r);});}
 
 /* ---------- build mode ---------- */
-function endBuild(force){if(force!==true&&planAsk())return;INP=false;if(scene==='island'){gTool='pan';gSel=null;gPick=null;gTouch=null;gGhost=null;gCam=null;gUndo=[];}else{putBack();hCam=null;}buildMode=false;stickUp();selClear();renderGarden.mini=undefined;$('#drawer').classList.remove('mini');buildSel=null;buildHover=null;$('#drawer').style.display='none';updateTopbar();save();}
+function endBuild(force){if(force!==true&&planAsk())return;INP=false;if(scene==='island'){gTool='pan';gSel=null;gPick=null;gTouch=null;gGhost=null;gCam=null;gUndo=[];}else{putBack();hCam=null;cotFree(true);}buildMode=false;stickUp();selClear();renderGarden.mini=undefined;$('#drawer').classList.remove('mini');buildSel=null;buildHover=null;$('#drawer').style.display='none';updateTopbar();save();}
 const topW=()=>{const t=$('#topbar');return t?t.offsetWidth+12:200;};
 function updateTopbar(){const t=$('#topbar');if(!t)return;t.innerHTML='';if(!started||buildMode||ARR||EYE||INTRO)return;const add2=(ic,f,n,l)=>{const b=el('button','tb',ic);b.setAttribute('aria-label',l);b.onclick=e=>{e.stopPropagation();audio();SFX.click();f();};if(n)b.appendChild(el('span','badge',String(n)));t.appendChild(b);};
-  if(scene==='house')add2('🛋️',startBuild,0,'Decorate');if(showFull())add2('⛶',tryFull,0,'Full screen');add2('🎒',openBag,bagFull()?'!':0,'Bag');add2('☰',openMenu,Math.max(0,badgeN),'Menu');}
-function openMenu(){openPanel('Menu',b=>{const g=el('div','tiles'),T=(e,l,f,n)=>{const q=el('button','tile',`<span>${e}</span>${l}`);if(n>0||n==='!')q.appendChild(el('i','badge',String(n)));q.onclick=()=>{SFX.click();f();};g.appendChild(q);return q;};
-    T('📖','Skills',openSpellbook);T('📜','Journal',openJournal,badgeN);T('🌴','Island life',openLife,openPerks());T('🐚','Collection',openMuseum);T('👥','Friends',openFriends,CO.peers.size);if(MKT&&scene!=='dungeon')T('🤝','Player market',openMarket,MKT.news);T('🧒🏽','Kids',openKids,kidRoom()>kids().length&&!kids().length&&HM===S?1:0);T('👤','You',()=>openCharacter(false));T('🏝️','Characters',toChars);T('📋','Shopping list',openShopList,shopOK()?'!':0);
-    T('⛶',inFull()?'Leave full screen':'Full screen',()=>{const on=inFull();if(!on)closePanel();tryFull();if(on)refresh();});T(['🌙','🔆','☀️'][UIP.light],`Light: ${LT().n}`,()=>{UIP.light=(UIP.light+1)%3;saveUI();refresh();});T('🎛️','Move buttons',startArrange);T('🎮','Controller',openPad);if(ON&&ON.canInst())T('📲','Install app',ON.inst);T('⚙️','Settings',openSettings);b.appendChild(g);
+  if(scene==='house'&&HM===S)add2('🛋️',startBuild,0,'Decorate');if(showFull())add2('⛶',tryFull,0,'Full screen');add2('🎒',openBag,bagFull()?'!':0,'Bag');add2('☰',openMenu,Math.max(0,badgeN),'Menu');}
+function openMenu(){openPanel('Menu',b=>{let g;const G=t=>{b.appendChild(el('div','sh',t));g=el('div','tiles');b.appendChild(g);},T=(e,l,f,n)=>{const q=el('button','tile',`<span>${e}</span>${l}`);if(n>0||n==='!')q.appendChild(el('i','badge',String(n)));q.onclick=()=>{SFX.click();f();};g.appendChild(q);return q;};
+    G('Your island');T('🔎','Find',()=>openFind(''));T('📜','Journal',openJournal,badgeN);T('🌴','Island life',openLife,openPerks());T('🐚','Collection',openMuseum);T('📋','Shopping list',openShopList,shopOK()?'!':0);T('🧒🏽','Kids',openKids,kidRoom()>kids().length&&!kids().length&&HM===S?1:0);G('You and others');T('📖','Skills',openSpellbook);T('👤','You',()=>openCharacter(false));T('🏝️','Characters',toChars);T('👥','Friends',openFriends,CO.peers.size);if(MKT&&scene!=='dungeon')T('🤝','Player market',openMarket,MKT.news);
+    G('Screen and buttons');T('⛶',inFull()?'Leave full screen':'Full screen',()=>{const on=inFull();if(!on)closePanel();tryFull();if(on)refresh();});T(['🌙','🔆','☀️'][UIP.light],`Light: ${LT().n}`,()=>{UIP.light=(UIP.light+1)%3;saveUI();refresh();});T('🎛️','Move buttons',startArrange);T('🎮','Controller',openPad);if(ON&&ON.canInst())T('📲','Install app',ON.inst);T('⚙️','Settings',openSettings);
     if(scene==='dungeon')note(b,'Playing in the sun? Set the light to <b>Sunlight</b>.');},openMenu);}
 const GAME_LINK=ON?location.origin+location.pathname:'https://claude.ai/artifact/XJTrMLMG6Mf5s9vuAoHdaZ';
 async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg);return;}catch(q){}const x=el('textarea');x.value=t;x.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(x);x.select();let ok=false;try{ok=document.execCommand('copy');}catch(q){}x.remove();toast(ok?msg:'Copying did not work here.');}

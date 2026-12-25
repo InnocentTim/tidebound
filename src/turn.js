@@ -43,7 +43,7 @@ function gHit(wx,wy){if(VIN&&!inSpot(wx,wy)&&!inSpot(wx,wy+66)){if(!buildMode)re
   return b?{o:b}:null;}
 const samePick=(a,b)=>!!a&&!!b&&(b.grp?a.o?b.set.has(a.o):b.sts.includes(a.st):a.grp?false:a.st?a.st===b.st:a.o===b.o);
 function holdStart(id,x,y){HOLD=null;if(paused||dead||!started||buildMode||EYE||ARR||FISHING||HM!==S||sleepFade)return;const w=screenToWorld(x,y);
-  if(scene==='island'){let h=gHit(w.x,w.y);{findHouses();const q=houseAt(w.x,w.y);if(q&&q.ro<0.5)h={o:q.walls[0]};}if(h)HOLD={id,x,y,t:0,h};}else if(scene==='house'){const t=tileAt(x,y),p=furnAt(t.x,t.y);if(p)HOLD={id,x,y,t:0,p};}}
+  if(scene==='island'){let h=gHit(w.x,w.y);{findHouses();const q=houseAt(w.x,w.y);if(q&&q.ro<0.5)h={o:q.walls[0]};}if(h)HOLD={id,x,y,t:0,h};}else if(scene==='house'){const t=tileAt(x,y),p=furnAt(t.x,t.y);if(p&&!FURN[p.t].flo)HOLD={id,x,y,t:0,p};}}
 function holdMove(id,x,y){if(HOLD&&HOLD.id===id&&Math.hypot(x-HOLD.x,y-HOLD.y)>9)HOLD=null;}
 function holdEnd(id){if(HOLD&&(id===undefined||HOLD.id===id))HOLD=null;}
 function holdTick(dt){if(!HOLD)return;if(buildMode||paused||dead||P.moving||scene==='dungeon'){HOLD=null;return;}HOLD.t+=dt;if(HOLD.t<HOLD_T)return;const h=HOLD;HOLD=null;joy.id=null;joy.dx=joy.dy=0;rumble(0.3,40);tone(520,0.08,'triangle',0.05,200);

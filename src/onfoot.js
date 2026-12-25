@@ -30,7 +30,7 @@ function drawStick(){if(!stickOn())return;const s=stickAt();cx.globalAlpha=BST.i
 function buildWalk(dt){boxTick();awayTick(dt);if(!buildMode||paused||sleepFade>0)return;let mx=BST.dx,my=BST.dy;if(keys.has('w')||keys.has('arrowup'))my-=1;if(keys.has('s')||keys.has('arrowdown'))my+=1;if(keys.has('a')||keys.has('arrowleft'))mx-=1;if(keys.has('d')||keys.has('arrowright'))mx+=1;
   const l=Math.hypot(mx,my);P.moving=false;if(l>0.15){P.fx=mx/l;P.fy=my/l;const sp=195*Math.min(1,l)*dt;
     if(scene==='island'){islandMove(P,P.fx*sp,P.fy*sp);solidsOut(P);if(!dry(P.x,P.y)){if(P.okX!==undefined&&dry(P.okX,P.okY)){P.x=P.okX;P.y=P.okY;}else pushAllOut();}else{P.okX=P.x;P.okY=P.y;}}
-    else{const R=room();P.x=clamp(P.x+P.fx*sp,P.r+4,R.w-P.r-4);P.y=clamp(P.y+P.fy*sp,2*T+4,R.h-P.r);for(const p of S.placed)if(FURN[p.t].block)pushOut(P,furnRect(p,6));}
+    else{const R=room();P.x=clamp(P.x+P.fx*sp,P.r+4,R.w-P.r-4);P.y=clamp(P.y+P.fy*sp,2*T+4,R.h-P.r);for(const p of hPl())if(FURN[p.t].block)pushOut(P,furnRect(p,6));}
     P.walk+=sp;P.moving=true;const c=scene==='island'?gCam:hCam;if(c){const k=Math.min(1,dt*7);c.x+=(P.x-c.x)*k;c.y+=(P.y-c.y)*k;if(gTouch&&!gTouch.two){gTouch.cx=c.x;gTouch.cy=c.y;gTouch.x=gTouch.lx||gTouch.x;gTouch.y=gTouch.ly||gTouch.y;}}}
   /* a finger resting at the edge keeps the view going while you drag something or pull a box */
   if(scene==='island'&&gTouch&&!gTouch.two&&gTouch.lx!==undefined&&(gTouch.a&&(gTouch.slid||gTouch.hb&&0)||gTouch.pd||gTouch.drag&&gTouch.drag.moved)){const x=gCam.x,y=gCam.y;gEdge(gTouch.lx,gTouch.ly,dt*60*0.7);if(gCam.x!==x||gCam.y!==y){setCamera();gMove(gTouch.lx,gTouch.ly,true);}}}

@@ -1,0 +1,21 @@
+/* ================= SHOW: stands and glass cases for what you are proud of. Visitors look, nobody but you takes ================= */
+addDeco({
+  plinth:{n:'Display stand',cat:'room',p:40,b:3,block:1,show:1,vars:4,aw:44,ah:36},
+  vitrine:{n:'Glass case',cat:'room',p:90,b:5,block:1,show:1,vars:4,aw:46,ah:70}
+});
+const PLC=['#e9e1d2','#7f8894','#a9713f','#5fb3a1'],VEL=['#b23a48','#3f6c9b','#4f8f5f','#7a5cc9'];
+Object.assign(GART,{
+  plinth:(g,v)=>{const c=PLC[v];box(g,shade(c,-0.3),-18,-7,36,7);box(g,c,-18,-7,36,2.5);box(g,shade(c,-0.12),-14,-25,28,18);box(g,shade(c,0.25),-14,-25,5,18);box(g,shade(c,-0.32),9,-25,5,18);box(g,c,-19,-32,38,8);box(g,shade(c,0.35),-19,-32,38,3);box(g,shade(c,-0.3),-19,-26,38,2);box(g,'#c9962f',-8,-19,16,8);box(g,'#ffd166',-8,-19,16,5);},
+  vitrine:(g,v)=>{const c=VEL[v],w='#8a5a34';box(g,shade(w,-0.35),-19,-5,38,5);box(g,w,-20,-23,40,18);box(g,shade(w,0.25),-20,-23,40,3);box(g,shade(w,-0.25),13,-20,7,15);box(g,'#ffd166',-8,-16,16,6);box(g,'#c9962f',-8,-12,16,2);box(g,'#d3edf4',-18,-64,36,41);box(g,'#b5dce8',8,-61,10,33);box(g,shade(c,-0.2),-18,-30,36,7);box(g,c,-18,-30,36,4);box(g,'#f4fbfd',-20,-67,40,4);box(g,'#8fb3c2',-20,-63,40,2);box(g,'#f4fbfd',-20,-66,3,43);box(g,'#8fb3c2',17,-66,3,43);}
+});
+/* the heads of the bosses, one letter is one pixel */
+const TROP={
+  trophy_warden:[{K:'#2b1420',S:'#7f93a5',s:'#4f6172',L:'#b4c4d0',H:'#ecd49c',h:'#a67c48',M:'#c93a69',m:'#7c1f45',T:'#fff3d6',E:'#ffd166'},['..K............K..','.KHK..........KHK.','.KHHK........KHhK.','.KHhHK.KKKK.KHhhK.','..KHhHKLSSLKHhhK..','...KHhKSSSSKhhK...','....KKLSSSssKK....','...KLSSSSSSsssK...','...KLSSKSSKsssK...','...KSEKKSSKEssK...','...KSKKKSSKKKsK...','...KMMKKSSKKmmK...','..KMMMMKssKmmmmK..','..KMKTKTKTKTKTmK..','..KMTKTKTKTKTKmK..','..KmMMMMMmmmmmmK..','...KKKKKKKKKKKK...']],
+  trophy_serpent:[{K:'#10281f',G:'#2fa06a',g:'#1c6b4c',L:'#7fd99b',H:'#f0dca0',h:'#b08a4e',R:'#f2683c',r:'#b0342c',T:'#fff3d6',E:'#ffe066'},['..........KK..KK..','.........KHK.KHK..','........KHhKKHhK..','....KKKKKGGKHhK...','...KLLGGGGGGGKRK..','..KLLLGGGGGGgKRRK.','..KGLEKGGGGGgKRrRK','.KLGLKKGGGGggKRrRK','.KLGGGGGGGgggKrRRK','KGKGGGGGGggggKRrK.','KGGGGGGGgggggKrK..','KKTKTKTKTgggggK...','.KrrrrrrrKgggggK..','.KTrTrTrrKgggggK..','..KGGGGGGKggggggK.','...KKKKKKKgggggggK','..........KKKKKKKK']],
+  trophy_mother:[{K:'#1d1a33',V:'#7d7bb8',v:'#4f4b86',L:'#b5b4e0',R:'#e2475a',r:'#8d2038',Y:'#ffe066',W:'#fffbe0',T:'#fff3d6',E:'#ffd166'},['.....KKKK.........','....KVVVVK...K..K.','...KVK..KVK.KRKKRK','...KVK...KVKRRRRRK','..KYYK...KVVVRRRK.','..KWYK..KLVVVVvKRK','..KYYKKKLLVVVVvvKR','...KKLLVVKEVVVvvKR','..KLVVVVKEKVVvvvvK','.KTKTKTKTVVVVvvvvK','.KrrrrrrrKVVVvvvvK','KrrrrrrrrKVVVvvvKR','KVTrTrTrTKVvvvvKRR','.KVVVVVVVVVvvvvKRK','..KvvvvvvvvvvvK.K.','...KKKvvvvvKKK....','......KKKKK.......']],
+  trophy_bell:[{K:'#14242b',G:'#4fa883',g:'#2d6f5b',L:'#9fe0bd',H:'#ecd49c',h:'#a67c48',B:'#7685ad',b:'#4a5580',T:'#fff3d6',E:'#6ff0e0'},['..K.....KK.....K..','.KHK...KLGK...KHK.','.KHK...KGKK...KhK.','..KHK.KKGGKK.KhK..','..KHhKGLGGGgKhhK..','...KKGLGGGGggKK...','....KGLGGGGggK....','....KGLGGGGggK....','...KGLLGGGGGggK...','..KGLLGGGGGGgggK..','..KGGGGGGGGggggK..','..KKKKKKKKKKKKKK..','...KBEKKKKKKEbK...','...KBKTKTKTKKbK...','...KBTKTKTKTKbK...','...KBBBBBBbbbbK...','....KKKKKKKKKK....']],
+  trophy_titan:[{K:'#2c1b22',S:'#c49a6c',s:'#8a6248',L:'#e8c796',C:'#e2477c',c:'#9c2a58',T:'#fff3d6',E:'#5ff0ea'},['...K..KK..KK..K...','..KLKKLSKKSSKKsK..','..KLSKLSKKSsKssK..','.CKLSSSSSSSsssK.C.','CCKKKKKKKKKKKKKCCC','.cKLSSSSSSsssssKc.','..KLKKKSSKKKsssK..','..KKEEKSSKEEKssK..','..KSKKSSSsKKsssK..','..KLSSSSSsssssCK..','..KLSKKKKKKKssCCK.','..KSSTKTKTKTssKc..','.CKSKTKTKTKKsssK..','CCKSSSSSSSsssssK..','.cKSSSSKSSKssssK..','..KssssKssKssssK..','...KKKKKKKKKKKK...']]
+};
+const TROC={};function troArt(t){if(TROC[t])return TROC[t];const [pal,rows]=TROP[t],c=makeCanvas(1,1);c.width=18;c.height=rows.length;const g=c.getContext('2d');rows.forEach((r,y)=>[...r].forEach((q,x)=>{if(pal[q]){g.fillStyle=pal[q];g.fillRect(x,y,1,1);}}));return TROC[t]=c;}
+const TROBOSS={trophy_warden:'warden',trophy_serpent:'serpent',trophy_mother:'mother',trophy_bell:'keeper',trophy_titan:'titan'};
+Object.assign(FURN,{trophy_bell:{n:'Drowned Bell Trophy',w:1,h:1,c:40,reward:1,block:1},trophy_titan:{n:'Reef Titan Trophy',w:1,h:1,c:50,reward:1,block:1}});
