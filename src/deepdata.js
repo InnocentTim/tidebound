@@ -6,7 +6,7 @@ Object.assign(MOBS,{
   chimer:{hp:70,spd:80,dmg:14,xp:34,r:13,drop:'lantern',gold:11,fly:1},
   listener:{hp:145,spd:138,dmg:23,xp:40,r:17,drop:'ink',gold:14}
 });
-const BOSSK=['warden','serpent','mother','keeper'];
+const BOSSK=['warden','serpent','mother','keeper','titan'];
 BOSSLINES.keeper={name:'Drowned Bell',
   first:"Dommm... Who walks there? I hear feet. I have not heard feet in so long.",
   won:"Your feet! I know your feet. Ring with me again. Louder this time!",

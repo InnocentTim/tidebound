@@ -6,7 +6,7 @@ const sorted=inv=>Object.keys(inv).filter(id=>inv[id]>0&&itemOf(id)).sort((a,b)=
 const boxes=()=>S.boxes=S.boxes||{};
 const boxSlots=o=>(DECO[o.t]||DECO[(FURN[o.t]||{}).deco]||{}).slots||24;
 function boxOf(o){const B=boxes();if(!o.bx||!B[o.bx]){o.bx=o.bx||'b'+Date.now().toString(36)+Math.floor(Math.random()*999).toString(36);B[o.bx]={n:`Chest ${Object.keys(B).length+1}`,k:'any',inv:{}};}B[o.bx].s=boxSlots(o);B[o.bx].t=boxT(o);if(o.v)B[o.bx].v=o.v;return B[o.bx];}
-const stored=id=>{let n=0;const B=boxes();for(const k in B)n+=B[k].inv[id]||0;return n;};
+const stored=id=>{let n=0;const B=boxes();for(const k in B)if(!B[k].off)n+=B[k].inv[id]||0;return n;};
 const have=id=>cnt(id)+stored(id);
 /* which kind of chest a piece is, on the island and in the cottage alike */
 const boxT=o=>FURN[o.t]&&FURN[o.t].deco||o.t;

@@ -1,11 +1,11 @@
-// Four games in four browsers play together. PART=1 is groups and visiting, PART=2 the Grotto; both can run at the same time. Needs a local Supabase, `wrangler dev` on port 8080, SB_SECRET, SB_KEY (both local) and TB_SAVE=<a save as json>.
+// Four games in four browsers play together. PART=1 is groups and visiting, PART=2 the Grotto, PART=3 the Reef Titan; all can run at the same time. Needs a local Supabase, `wrangler dev` on port 8080, SB_SECRET, SB_KEY (both local) and TB_SAVE=<a save as json>.
 import {chromium} from 'playwright';import fs from 'fs';
 const U='http://127.0.0.1:8080/',A='http://127.0.0.1:54321/auth/v1',{SB_SECRET:SK,TB_SAVE}=process.env,PW='sea-breeze-77';let bad=0;const t00=Date.now(),ok=(c,t,x)=>{console.log((c?'ok   ':'FAIL ')+t+(c?'':' -> '+JSON.stringify(x)));if(!c)bad++;};const zz=t=>new Promise(r=>setTimeout(r,t));
 const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'}),errs=[],save=JSON.parse(fs.readFileSync(TB_SAVE));fs.mkdirSync('shots',{recursive:true});
 const mk=async n=>{const email=`${n.toLowerCase()}${Date.now()}@example.com`;await fetch(A+'/admin/users',{method:'POST',headers:{apikey:SK,Authorization:'Bearer '+SK,'Content-Type':'application/json'},body:JSON.stringify({email,password:PW,email_confirm:true})});return email;};
 const dev=async(n,url=U)=>{const c=await b.newContext({viewport:{width:640,height:360},serviceWorkers:'block'}),p=await c.newPage();p.nm=n;p.setDefaultTimeout(6000);p.on('pageerror',e=>errs.push(n+': '+e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load|ERR_INTERNET|WebSocket connection/.test(m.text()))errs.push(n+' console: '+m.text().slice(0,200));});await p.goto(url);await zz(600);return p;};
 const login=(p,email)=>p.evaluate(([e,w])=>ON.sb.auth.signInWithPassword({email:e,password:w}).then(r=>!r.error),[email,PW]);
-const P1=process.env.PART!=='2',P2=process.env.PART!=='1';
+const PT=process.env.PART,P1=!PT||PT==='1',P2=!PT||PT==='2',P3=!PT||PT==='3';
 const play=async(p,o)=>{await p.evaluate(s=>{const e=plImport(s);plLoad(e.id);for(const k in S)if(/^(new\d+|newLand|news13|whats)$/.test(k))delete S[k];startGame();},{...save,name:p.nm,...o});await zz(900);await p.evaluate('/invited/.test(document.querySelector("#modal").textContent)||closePanel()');};
 const until=async(p,ex,t,ms=10000)=>{const t0=Date.now();while(Date.now()-t0<ms){if(await p.evaluate(ex).catch(()=>false)){ok(true,t+' ('+(Date.now()-t0)+' ms)');return true;}await zz(60);}ok(false,t,await p.evaluate("({grp:[GRP.code,GRP.st,GRP.why],co:CO.state,peers:[...CO.peers.values()].map(o=>[o.nm,o.at===CO.id,o.sc,o.inn]),scene,visit:CO.visit,run:CO.run,lead:CO.lead,panel:document.querySelector('#modal').innerText.slice(0,200)})").catch(e=>e.message));return false;};
 const tap=(p,t)=>p.locator('button',{hasText:t}).filter({visible:true}).last().click();
@@ -38,7 +38,34 @@ await p.context().setOffline(true);await zz(2500);await p.context().setOffline(f
 ok((await Promise.all(all.map(q=>q.evaluate('CO.lead')))).filter(Boolean).length===1,'one leader');
 /* the leader closes the game */
 await a.close();await until(p,'mates().length===2','Anna is gone: three left',9000);await zz(3500);const L=await Promise.all(G.map(q=>q.evaluate('CO.lead')));ok(L.filter(Boolean).length===1,'one of the three leads now',L);ok((await Promise.all(G.map(q=>q.evaluate('CO.run.f+":"+D.seed')))).every((v,i,l)=>v===l[0]),'still on one floor');
-for(const q of G)await q.evaluate("goIsland()");}else await a.close();await until(p,"HM===S&&!CO.visit",'the host is gone: guests are back on their own island',9000);
+for(const q of G)await q.evaluate("goIsland()");}
+if(P3&&!P2){/* the Reef Titan: a shield that takes one reaction, made by two guests, counted by the leader */
+const RD='S.bossAt=S.bossAt||{};S.bossT=S.bossT||{};delete S.bossAt[RAIDF];delete S.bossT[RAIDF];S.mem.serpent.wins=Math.max(1,S.mem.serpent.wins||0);window.W0=(S.mem.titan||{}).wins||0;window.MF=S.maxFloor;';for(const q of all)await q.evaluate(RD);
+const same=async(l,e,t)=>{let v;for(let i=0;i<40;i++){v=await Promise.all(l.map(q=>q.evaluate(e)));if(v.every(x=>JSON.stringify(x)===JSON.stringify(v[0]))){ok(true,t+': '+JSON.stringify(v[0]));return v[0];}await zz(50);}ok(false,t,v);return v[0];};
+await a.evaluate('coEnter(RAIDF)');for(const q of G){await until(q,"/Dive together[^]*Sunken Temple/.test(document.querySelector('#modal').textContent)",q.nm+' is asked to the Sunken Temple');await tap(q,'Join');}
+await until(a,"mates().length===3&&D.party===4&&D.boss.kind==='titan'",'four stand before the Titan');for(const q of all)await q.evaluate("P.inv=9e9;setInterval(()=>{P.inv=9e9;P.hp=maxHp();},200)");for(const q of all)await until(q,'fighting&&!D.bossIntro','the fight starts for '+q.nm);
+const need=await same(all,'D.boss.shk','everybody sees the same shield');await same(all,'Math.round(D.boss.max)','and the same strength');await a.screenshot({path:'shots/ti1-shield.png'});
+const strike=async(q,e)=>{await q.evaluate(`(()=>{const w=D.wells.find(w=>w.el==='${e}');P.x=w.x+30;P.y=w.y;})()`);await until2(q,`P.edgeEl==='${e}'&&P.edgeT>0`);await q.evaluate('hit(D.boss,1,primSkill())');await zz(230);};
+const until2=async(q,e,ms=3000)=>{const t0=Date.now();while(Date.now()-t0<ms){if(await q.evaluate(e))return true;await zz(40);}return false;};
+const pair=k=>p.evaluate(k=>{const x=REACT[RK[k]];return[x.a,x.b];},k);
+/* a reaction needs a moment before the next one counts */
+const breakIt=async(x,y,l)=>{let n=0;for(;n<12;n++){const k=await l.evaluate('D.boss.shk');if(k<0)break;const[e,f]=await pair(k);await until2(l,'!(D.boss.cmbT>time)');await strike(x,e);await strike(y,f);await zz(150);if(process.env.LOUD)console.log('     ',e,f,await l.evaluate('[D.boss.shk,D.boss.shp,D.boss.soak,D.boss.burn,D.boss.zap,D.boss.chill,CO.ev]'));}return n;};
+/* the wrong one does nothing */
+const wrong=(need+1)%4,[w1,w2]=await pair(wrong);if(wrong!==need){await strike(p,w1);await strike(c,w2);await zz(300);ok(await a.evaluate('D.boss.shp===1||D.boss.shk!=='+need),'another reaction does not hurt the shield',await a.evaluate('[D.boss.shk,D.boss.shp]'));}
+const n1=await breakIt(p,c,a);console.log('     pairs of hits needed: '+n1);for(const q of all)await until(q,'D.boss.shk===-1&&D.boss.stag>0','the shield is broken for '+q.nm,2500);await p.screenshot({path:'shots/ti2-open.png'});
+const h1=await a.evaluate('D.boss.hp');await d.evaluate('hit(D.boss,300,primSkill())');await until(a,`D.boss.hp<${h1}`,"Dian's hit counts while it is open");
+await until(a,'D.boss.shk>=0','a new shield',12000);await zz(250);ok(await same(all,'D.boss.shk','the new shield is the same for all')!==need,'and another one than before');
+const h2=await a.evaluate('D.boss.hp/D.boss.max');await until(p,'D.boss.heal===true','left alone it heals, and guests see it',18000);await zz(3000);ok(await a.evaluate('D.boss.hp/D.boss.max')>h2,'its health goes up',[h2,await a.evaluate('D.boss.hp/D.boss.max')]);await p.screenshot({path:'shots/ti3-heal.png'});
+/* the leader goes in the last third: whoever leads now carries on from there */
+await a.evaluate("(()=>{const b=D.boss;b.hp=b.max*0.5;headHit(b,1);b.hp=b.max*0.25;headHit(b,1);b.hp=b.max*0.25;})()");await until(p,'D.boss.hp/D.boss.max<0.3','the last third');await zz(500);const k3=await a.evaluate('D.boss.shk');await a.close();await until(p,'mates().length===2','Anna is gone: three left',9000);await zz(3500);
+const L=await Promise.all(G.map(q=>q.evaluate('CO.lead')));ok(L.filter(Boolean).length===1,'one of the three leads now',L);const lead=G[L.indexOf(true)]||p,oth=G.filter(q=>q!==lead);
+await until(lead,'D.party===3','the Titan is scaled for three');const h3=await lead.evaluate('[D.boss.hp/D.boss.max,D.boss.ph||0]');await oth[0].evaluate('hit(D.boss,1,primSkill())');await zz(500);const h4=await lead.evaluate('[D.boss.hp/D.boss.max,D.boss.ph||0]');ok(h3[0]<0.4&&h4[0]<=h3[0]+0.05,'the Titan keeps its wounds when the leader changes: '+h3+' then '+h4,[k3,h3,h4]);
+await breakIt(oth[0],oth[1],lead);for(const q of G)await q.evaluate('window.G0=S.gold');await lead.evaluate('(()=>{const b=D.boss;b.ph=2;b.hp=5;})()');await zz(200);await oth[1].evaluate('hit(D.boss,300,primSkill())');for(const q of G)await until(q,'!D.boss.alive&&D.cleared','the Titan falls for '+q.nm);
+await same(G,'[S.gold-G0,S.mem.titan.wins-W0,S.maxFloor-MF,S.bossAt[RAIDF]===S.day]','everybody has the same prize, once');await p.screenshot({path:'shots/ti4-won.png'});ok(await p.evaluate('bossRest(RAIDF)'),'and it rests until tomorrow');
+/* what somebody gets who has won today and comes along with a friend */
+for(const q of G)await q.evaluate('goIsland()');await zz(600);await p.evaluate('goIsland()');await d.evaluate(RD);await d.evaluate('coEnter(RAIDF)');await zz(1200);const did=await d.evaluate('CO.id');await p.evaluate(`window.G0=S.gold;closePanel();coJoin(${JSON.stringify(did)})`);await zz(1200);
+if(await p.evaluate("scene==='dungeon'&&!!CO.run")){await until(d,'fighting','a second fight on the same day');await zz(300);await d.evaluate('(()=>{const b=D.boss;b.shk=-1;b.stag=5;b.ph=2;b.hp=5;hit(b,300,primSkill());})()');await until(p,'!D.boss.alive','the second Titan falls');await zz(200);console.log('     note: a second win on the same day pays '+await p.evaluate('S.gold-G0')+'g');}else ok(true,'nobody comes along twice on one day');
+for(const q of G)await q.evaluate("goIsland()");}else if(!P2)await a.close();await until(p,"HM===S&&!CO.visit",'the host is gone: guests are back on their own island',9000);
 if(P1){/* leaving the group, logging out */
 await c.evaluate('openFriends()');await zz(300);await c.screenshot({path:'shots/co9-list.png'});await tap(c,'Leave this group');await tap(c,'Tap again');await until(c,'!GRP.code&&!CO.room','Cleo leaves the group');await until(p,'CO.peers.size===1','the others notice');
 await c.reload();await zz(1500);ok(await c.evaluate('GRP.code')===null,'and stays out after a restart');

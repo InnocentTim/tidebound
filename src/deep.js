@@ -1,5 +1,5 @@
 /* ================= DEEP: monsters and rings of sound below B15, the Drowned Bell, the goal of the day, and the big projects ================= */
-const deepK=()=>BOSSK.filter(k=>!(k==='mother'&&S.maxFloor<=10)&&!(k==='keeper'&&S.maxFloor<=15));
+const deepK=()=>BOSSK.filter(k=>!(k==='mother'&&S.maxFloor<=10)&&!(k==='keeper'&&S.maxFloor<=15)&&!(k==='titan'&&!raidOk()));
 /* does this one make a noise right now? The deep hears, it does not see */
 const loud=q=>q===P?!!(P.moving||P.dashT>0||P.swing>0||(HIST.length&&time-HIST[HIST.length-1].t<0.6)):q.mv!==undefined?!!q.mv:true;
 

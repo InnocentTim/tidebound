@@ -2,7 +2,7 @@
 /* ---------- how near the camera is. Whole steps only: one pixel of the game is always 2, 4 or 8 dots of the screen ---------- */
 const ZOOMS=[1,2,4,8];
 const zoomOk=n=>n/DPR/PS>=0.5||n===homeSize();
-const playSize=()=>{const h=homeSize(),l=ZOOMS.filter(n=>n>1&&zoomOk(n)),i=clamp(l.indexOf(h)+(UIP.zm||0),0,l.length-1);return l[i];};
+const playSize=()=>{const h=homeSize(),l=ZOOMS.filter(n=>n>1&&zoomOk(n)),i=clamp(l.indexOf(h)+(UIP.zm||0),0,l.length-1);/* the temple needs room: the wells must stay in sight */if(scene==='dungeon'&&D&&D.floor===RAIDF&&i>0&&l[i-1]/DPR>=1.2)return l[i-1];return l[i];};
 const zoomName=()=>{const h=homeSize(),n=playSize();return n>h?'Near':n<h?'Far':'Normal';};
 /* one step nearer (1) or farther (-1). sx, sy: the spot on the screen that stays where it is */
 function zoomStep(d,sx,sy){if(!started||EYE||ARR)return false;

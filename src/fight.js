@@ -13,7 +13,7 @@ const TOUGH=[[1,1.15,1.1,1.1],[2,1.4,1.25,1.25],[5,2.4,1.8,1.25],[12,3,2.2,1.25]
 /* what each path is best at. Warrior: tough up close, no reach. Mage: groups. Ranger: one target */
 const ONEHIT=new Set(['bolt','ember','jet','shells','shard','spark']),AIMED=new Set(['arrow','gale','longs']);
 const clsMul=k=>S.cls==='mage'?(ONEHIT.has(k)?0.8:1.25):S.cls==='ranger'?(AIMED.has(k)?1.2:k==='volley'||k==='arain'?0.75:1):1;
-const steady=()=>S.cls==='warrior'&&!!D&&!D.boss?0.7:1;
+const steady=()=>S.cls==='warrior'&&!!D&&(!D.boss||D.boss.kind==='titan')?0.7:1;
 function breakOff(t,k){if(S.cls!=='warrior'||(k!=='slash'&&k!=='whirl')||t.hp<=0||D.boss||!(t.st==='tele'||t.st==='wind'||t.st==='aim'))return;t.st='move';t.stT=1.2;coHit(t,0,4);if(!(t.brT>time)){t.brT=time+0.8;popText(t.x,t.y-t.r-22,'INTERRUPTED','#ffd166');}}
 /* what a floor expects, shown where you pick one */
 const wantLv=n=>n<6?Math.max(1,n):n+2,wantTier=n=>n<3?0:n<6?1:n<11?2:3;
@@ -28,15 +28,15 @@ const RK=Object.keys(REACT);
 /* which reaction breaks each boss's guard fastest */
 const WEAKR={warden:'steam',serpent:'shock',mother:'shatter',keeper:'freeze'};
 const reactTag=r=>`${REACT[r].e} ${REACT[r].n}`,reactHow=r=>`${elTag(REACT[r].a)} + ${elTag(REACT[r].b)}`;
-const knowsR=k=>!!((S.dex||{})[k]&4)||(!!S.mem[k]&&!!(S.secrets||S.mem[k].lastDeath||S.mem[k].wins));
-function reaction(t,r,d){const boss=t===D.boss,good=boss&&WEAKR[t.kind]===r;t.cmbT=time+1.4;coCombo(t,RK.indexOf(r));
+const knowsR=k=>k!=='titan'&&(!!((S.dex||{})[k]&4)||(!!S.mem[k]&&!!(S.secrets||S.mem[k].lastDeath||S.mem[k].wins)));
+function reaction(t,r,d){const boss=t===D.boss,good=boss&&t.kind!=='titan'&&WEAKR[t.kind]===r;if(boss&&t.kind==='titan')shieldHit(t,r);t.cmbT=time+1.4;coCombo(t,RK.indexOf(r));
   if(r==='steam'){t.soak=t.burn=0;emit(t.x,t.y,18,['#ffffff','#dfe7ee'],170,0.7,5,-60);SFX.sizzle();for(const q of near(t.x,t.y,80))rawHit(q,d*0.5,'#ffffff');}
   else if(r==='freeze'){t.soak=0;SFX.counter();emit(t.x,t.y,16,['#bfe9ff','#ffffff'],150,0.6,4);if(boss)t.chill=5;else t.stun=Math.max(t.stun||0,1.6);}
   else if(r==='shock'){t.soak=t.zap=0;tone(900,0.12,'sawtooth',0.04,-500);const l=near(t.x,t.y,180,t).slice(0,3);for(const q of l){fx.push({type:'arcline',x:t.x,y:t.y-8,x2:q.x,y2:q.y-8,t:0.22});rawHit(q,d*0.6,'#ffe066');}if(!l.length)rawHit(t,d*0.35,'#ffe066');}
   else{t.chill=t.burn=0;SFX.breakit();emit(t.x,t.y,18,['#ffb38a','#bfe9ff','#ffffff'],220,0.6,5,200);rawHit(t,d*0.7,'#ffb38a');}
   if(boss&&t.alive){if(good){learnDex(t.kind,4);comboTxt({x:t.x,y:t.y-20,r:t.r},'GUARD CRACKS!','#ffd166');}guardHit(t,good?42:10);}}
 /* guard damage in percent. Bigger groups face a sturdier guard */
-function guardHit(b,pts){if(!b||!b.alive||b.stag>0||!fighting)return;if(coGuest()){coHit(b,pts,6);return;}b.gT=time+4;b.brk=(b.brk||0)+b.max*0.15*pts/100/(1+0.4*((CO.run?mates().length+1:1)-1));if(b.brk>=b.max*0.15)stagger(b);}
+function guardHit(b,pts){if(!b||b.kind==='titan'||!b.alive||b.stag>0||!fighting)return;if(coGuest()){coHit(b,pts,6);return;}b.gT=time+4;b.brk=(b.brk||0)+b.max*0.15*pts/100/(1+0.4*((CO.run?mates().length+1:1)-1));if(b.brk>=b.max*0.15)stagger(b);}
 function guardTick(b,dt){if(!(b.stag>0)&&b.brk>0&&!(b.gT>time))b.brk=Math.max(0,b.brk-b.max*0.15*0.04*dt);
   /* a boss cannot be burst past these points: it changes how it fights */
   const ph=b.hp<=b.max/3+1?2:b.hp<=b.max*2/3+1?1:0;if(ph>(b.ph||0)){b.ph=(b.ph||0)+1;if(b.hp>0)phaseUp(b);}}
