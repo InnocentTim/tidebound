@@ -18,7 +18,7 @@ function loadSave(){
 let S=loadSave(),HM=S;/* HM is the home on screen: yours, or a friend's while you visit */
 applyLayout(S);
 let noSave=false;/* set while a reset or a loaded code replaces the save */
-function save(){if(noSave||!started||!ownSave())return;plCreate();store.set(SKEY,S);plTouch();}
+function save(){if(noSave||!started||!ownSave())return;plCreate();S.bw=BUILD;store.set(SKEY,S);plTouch();}
 for(const [t,ev] of [[document,'visibilitychange'],[window,'pagehide']])t.addEventListener(ev,()=>{if(started&&(ev==='pagehide'||document.hidden))save();});
 const cnt=id=>S.inv[id]||0;
 var KIDGET=null;/* set while a child works: what they pick goes into their basket, and you get half the experience */

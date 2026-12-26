@@ -27,12 +27,15 @@ const goneL=()=>{const l=store.get('tb_gone',[]);return Array.isArray(l)?l:[];};
 function plGone(id){store.set('tb_gone',[...goneL().filter(q=>q!==id),id].slice(-60));}
 async function plRemove(id){const e=PLIST.find(q=>q.id===id);if(!e)return;try{localStorage.removeItem(e.k);}catch(q){}PLIST=PLIST.filter(q=>q!==e);if(CUR===id)CUR=null;plStore();if(e.sync)plGone(id);
   if(CL.st==='on'&&e.sync){try{await Promise.race([CL.col.doc(id).delete(),new Promise(r=>setTimeout(r,3000))]);}catch(q){}}}
+/* S.bw is the version that wrote the save. An older game does not know the newest things and would throw them away, so it never takes such a save: it asks to be opened again.
+   Because of this BUILD may only go up, also when a version is taken back */
+const bwNew=s=>{if(!s||typeof s.bw!=='string'||!/^\d{1,4}(\.\d{1,4}){1,3}$/.test(s.bw))return false;const a=s.bw.split('.'),b=BUILD.split('.');for(let i=0;i<4;i++){const d=(+a[i]||0)-(+b[i]||0);if(d)return d>0;}return false;};
 /* a save that came as a code */
 function plImport(s){const e={id:newId(),k:localStorage.getItem(plKey0)?'tb2_save_'+Date.now().toString(36):plKey0,at:Date.now(),sync:0,sum:plSum(s)};store.set(e.k,s);PLIST.push(e);plStore();return e;}
-const readCode=t=>{const s=JSON.parse(decodeURIComponent(escape(atob(String(t).trim()))));if(!s||typeof s!=='object'||!s.v)throw 0;return s;};
+const readCode=t=>{const s=JSON.parse(decodeURIComponent(escape(atob(String(t).trim()))));if(!s||typeof s!=='object'||!s.v)throw 0;if(bwNew(s))throw'new';return s;};
 
 /* ---------- the copy in the player's Claude account ---------- */
-const CL={st:'wait',uid:null,name:'',col:null,busy:false,ro:false,was:0},CLMAX=240000;
+const CL={st:'wait',uid:null,name:'',col:null,busy:false,ro:false,was:0,nw:new Set()},CLMAX=240000;
 async function zip(t){const c=new Blob([t]).stream().pipeThrough(new CompressionStream('gzip')),a=new Uint8Array(await new Response(c).arrayBuffer());let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(s);}
 async function unzip(b){const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}
 function clState(st){if(CL.st===st)return;CL.st=st;helloDraw();}
@@ -45,6 +48,7 @@ async function clInit(){const c=ON||window.claude;if(!c||!c.use||typeof Compress
 /* what the account holds, laid beside what this device holds. The newer one wins, unless both changed: then the player chooses */
 async function clMerge(docs){let ch=false;for(const d of docs){const r=d.data();if(!r||typeof r.z!=='string'||!/^p[a-z0-9]{5,30}$/.test(d.id)||!(r.at>0))continue;if(goneL().includes(d.id)){if(!CL.ro)CL.col.doc(d.id).delete().catch(()=>{});continue;}let e=PLIST.find(q=>q.id===d.id);
     if(e&&e.push===r.at&&e.sync<r.at){e.sync=r.at;ch=true;}if(e&&e.sync>=r.at)continue;let s;try{s=JSON.parse(await unzip(r.z));}catch(q){continue;}if(!s||!s.v)continue;e=PLIST.find(q=>q.id===d.id);if(e&&e.sync>=r.at)continue;
+    if(bwNew(s)){if(!CL.nw.has(d.id)){CL.nw.add(d.id);ch=true;if(started&&e&&e.id===CUR)setTimeout(clOld,0);}continue;}
     if(!e){e={id:d.id,k:'tb2_save_'+d.id,at:r.at,sync:r.at,uid:CL.uid,sum:plSum(s)};store.set(e.k,s);PLIST.push(e);ch=true;continue;}
     /* a last minute that did not get through is no second version */
     if(e.at-e.sync>90000||(started&&e.id===CUR)){e.cf={at:r.at,sum:plSum(s),s};ch=true;if(started&&e.id===CUR&&!CL.asked){CL.asked=1;setTimeout(clAsk,0);}continue;}
@@ -58,8 +62,11 @@ const ago=t=>{const m=Math.max(0,(Date.now()-t)/60000);return m<2?'just now':m<9
 function clAsk(after){const e=plNow();if(!e||!e.cf){CL.asked=0;return;}const c=e.cf,q=plInfo(e);openPanel('Two versions of your island',b=>{note(b,'This island was also played somewhere else. Which one do you want to go on with? The other one is replaced.');
   row(b,{icon:'📱',title:'The one on this device',sub:`Level ${q.l} · day ${q.d} · ${ago(e.at)}`,btns:[{l:'Keep this',f:()=>{CL.asked=0;clKeep(e);closePanel();if(typeof after==='function')after();}}]});
   row(b,{icon:'☁️',title:'The one in your account',sub:`Level ${c.sum.l} · day ${c.sum.d} · ${ago(c.at)}`,btns:[{l:'Take that',f:()=>{CL.asked=0;clTake(e);if(started){noSave=true;location.reload();}else{plLoad(e.id);closePanel();if(typeof after==='function')after();}}}]});},()=>clAsk(after));}
+/* this copy of the game is older than the one that saved last. What is played here stays on this device until then, and never replaces the newer save */
+function clOld(after){openPanel('A newer version is out',b=>{note(b,'Your island was last played in a newer version of the game, on another device. Open the game again to go on with it here too.');const r=el('div','actions'),k=el('button','btn big','🔄 Open again'),n=el('button','btn ghost','Not now');k.style.flex='1';
+  k.onclick=()=>{k.disabled=true;if(started)save();location.reload();};n.onclick=()=>{SFX.click();closePanel();if(typeof after==='function')after();};r.appendChild(n);r.appendChild(k);b.appendChild(r);},()=>clOld(after));}
 /* one write at a time, and only for what changed */
-async function clPush(){if(CL.st!=='on')return;if(CL.busy){CL.again=1;return;}CL.busy=true;CL.again=0;try{for(const e of PLIST.slice()){if(e.cf||e.at<=e.sync||(e.uid&&e.uid!==CL.uid))continue;const at=e.at,s=started&&e.id===CUR?S:plSave(e);if(!s||!CLASSES[s.cls])continue;
+async function clPush(){if(CL.st!=='on')return;if(CL.busy){CL.again=1;return;}CL.busy=true;CL.again=0;try{for(const e of PLIST.slice()){if(e.cf||CL.nw.has(e.id)||e.at<=e.sync||(e.uid&&e.uid!==CL.uid))continue;const at=e.at,s=started&&e.id===CUR?S:plSave(e);if(!s||!CLASSES[s.cls])continue;
     const z=await zip(JSON.stringify(s));if(z.length>CLMAX){if(!e.big){e.big=1;plStore();if(started)toast('Your island is too big for your account now. It stays saved on this device.');}continue;}
     e.push=at;plStore();await CL.col.doc(e.id).set({at,z});e.sync=at;e.uid=CL.uid;delete e.big;plStore();}}
   catch(q){if(q&&q.code==='invalid_argument'){CL.ro=true;clState('ro');}else if(q&&(q.code==='revoked'||q.code==='not_granted'))clState('none');}CL.busy=false;if(CL.again)return clPush();}

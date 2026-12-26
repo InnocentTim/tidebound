@@ -5586,12 +5586,15 @@ const goneL=()=>{const l=store.get('tb_gone',[]);return Array.isArray(l)?l:[];};
 function plGone(id){store.set('tb_gone',[...goneL().filter(q=>q!==id),id].slice(-60));}
 async function plRemove(id){const e=PLIST.find(q=>q.id===id);if(!e)return;try{localStorage.removeItem(e.k);}catch(q){}PLIST=PLIST.filter(q=>q!==e);if(CUR===id)CUR=null;plStore();if(e.sync)plGone(id);
   if(CL.st==='on'&&e.sync){try{await Promise.race([CL.col.doc(id).delete(),new Promise(r=>setTimeout(r,3000))]);}catch(q){}}}
+/* S.bw is the version that wrote the save. An older game does not know the newest things and would throw them away, so it never takes such a save: it asks to be opened again.
+   Because of this BUILD may only go up, also when a version is taken back */
+const bwNew=s=>{if(!s||typeof s.bw!=='string'||!/^\d{1,4}(\.\d{1,4}){1,3}$/.test(s.bw))return false;const a=s.bw.split('.'),b=BUILD.split('.');for(let i=0;i<4;i++){const d=(+a[i]||0)-(+b[i]||0);if(d)return d>0;}return false;};
 /* a save that came as a code */
 function plImport(s){const e={id:newId(),k:localStorage.getItem(plKey0)?'tb2_save_'+Date.now().toString(36):plKey0,at:Date.now(),sync:0,sum:plSum(s)};store.set(e.k,s);PLIST.push(e);plStore();return e;}
-const readCode=t=>{const s=JSON.parse(decodeURIComponent(escape(atob(String(t).trim()))));if(!s||typeof s!=='object'||!s.v)throw 0;return s;};
+const readCode=t=>{const s=JSON.parse(decodeURIComponent(escape(atob(String(t).trim()))));if(!s||typeof s!=='object'||!s.v)throw 0;if(bwNew(s))throw'new';return s;};
 
 /* ---------- the copy in the player's Claude account ---------- */
-const CL={st:'wait',uid:null,name:'',col:null,busy:false,ro:false,was:0},CLMAX=240000;
+const CL={st:'wait',uid:null,name:'',col:null,busy:false,ro:false,was:0,nw:new Set()},CLMAX=240000;
 async function zip(t){const c=new Blob([t]).stream().pipeThrough(new CompressionStream('gzip')),a=new Uint8Array(await new Response(c).arrayBuffer());let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(s);}
 async function unzip(b){const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}
 function clState(st){if(CL.st===st)return;CL.st=st;helloDraw();}
@@ -5604,6 +5607,7 @@ async function clInit(){const c=ON||window.claude;if(!c||!c.use||typeof Compress
 /* what the account holds, laid beside what this device holds. The newer one wins, unless both changed: then the player chooses */
 async function clMerge(docs){let ch=false;for(const d of docs){const r=d.data();if(!r||typeof r.z!=='string'||!/^p[a-z0-9]{5,30}$/.test(d.id)||!(r.at>0))continue;if(goneL().includes(d.id)){if(!CL.ro)CL.col.doc(d.id).delete().catch(()=>{});continue;}let e=PLIST.find(q=>q.id===d.id);
     if(e&&e.push===r.at&&e.sync<r.at){e.sync=r.at;ch=true;}if(e&&e.sync>=r.at)continue;let s;try{s=JSON.parse(await unzip(r.z));}catch(q){continue;}if(!s||!s.v)continue;e=PLIST.find(q=>q.id===d.id);if(e&&e.sync>=r.at)continue;
+    if(bwNew(s)){if(!CL.nw.has(d.id)){CL.nw.add(d.id);ch=true;if(started&&e&&e.id===CUR)setTimeout(clOld,0);}continue;}
     if(!e){e={id:d.id,k:'tb2_save_'+d.id,at:r.at,sync:r.at,uid:CL.uid,sum:plSum(s)};store.set(e.k,s);PLIST.push(e);ch=true;continue;}
     /* a last minute that did not get through is no second version */
     if(e.at-e.sync>90000||(started&&e.id===CUR)){e.cf={at:r.at,sum:plSum(s),s};ch=true;if(started&&e.id===CUR&&!CL.asked){CL.asked=1;setTimeout(clAsk,0);}continue;}
@@ -5617,8 +5621,11 @@ const ago=t=>{const m=Math.max(0,(Date.now()-t)/60000);return m<2?'just now':m<9
 function clAsk(after){const e=plNow();if(!e||!e.cf){CL.asked=0;return;}const c=e.cf,q=plInfo(e);openPanel('Two versions of your island',b=>{note(b,'This island was also played somewhere else. Which one do you want to go on with? The other one is replaced.');
   row(b,{icon:'📱',title:'The one on this device',sub:`Level ${q.l} · day ${q.d} · ${ago(e.at)}`,btns:[{l:'Keep this',f:()=>{CL.asked=0;clKeep(e);closePanel();if(typeof after==='function')after();}}]});
   row(b,{icon:'☁️',title:'The one in your account',sub:`Level ${c.sum.l} · day ${c.sum.d} · ${ago(c.at)}`,btns:[{l:'Take that',f:()=>{CL.asked=0;clTake(e);if(started){noSave=true;location.reload();}else{plLoad(e.id);closePanel();if(typeof after==='function')after();}}}]});},()=>clAsk(after));}
+/* this copy of the game is older than the one that saved last. What is played here stays on this device until then, and never replaces the newer save */
+function clOld(after){openPanel('A newer version is out',b=>{note(b,'Your island was last played in a newer version of the game, on another device. Open the game again to go on with it here too.');const r=el('div','actions'),k=el('button','btn big','🔄 Open again'),n=el('button','btn ghost','Not now');k.style.flex='1';
+  k.onclick=()=>{k.disabled=true;if(started)save();location.reload();};n.onclick=()=>{SFX.click();closePanel();if(typeof after==='function')after();};r.appendChild(n);r.appendChild(k);b.appendChild(r);},()=>clOld(after));}
 /* one write at a time, and only for what changed */
-async function clPush(){if(CL.st!=='on')return;if(CL.busy){CL.again=1;return;}CL.busy=true;CL.again=0;try{for(const e of PLIST.slice()){if(e.cf||e.at<=e.sync||(e.uid&&e.uid!==CL.uid))continue;const at=e.at,s=started&&e.id===CUR?S:plSave(e);if(!s||!CLASSES[s.cls])continue;
+async function clPush(){if(CL.st!=='on')return;if(CL.busy){CL.again=1;return;}CL.busy=true;CL.again=0;try{for(const e of PLIST.slice()){if(e.cf||CL.nw.has(e.id)||e.at<=e.sync||(e.uid&&e.uid!==CL.uid))continue;const at=e.at,s=started&&e.id===CUR?S:plSave(e);if(!s||!CLASSES[s.cls])continue;
     const z=await zip(JSON.stringify(s));if(z.length>CLMAX){if(!e.big){e.big=1;plStore();if(started)toast('Your island is too big for your account now. It stays saved on this device.');}continue;}
     e.push=at;plStore();await CL.col.doc(e.id).set({at,z});e.sync=at;e.uid=CL.uid;delete e.big;plStore();}}
   catch(q){if(q&&q.code==='invalid_argument'){CL.ro=true;clState('ro');}else if(q&&(q.code==='revoked'||q.code==='not_granted'))clState('none');}CL.busy=false;if(CL.again)return clPush();}
@@ -6235,7 +6242,7 @@ function loadSave(){
 let S=loadSave(),HM=S;/* HM is the home on screen: yours, or a friend's while you visit */
 applyLayout(S);
 let noSave=false;/* set while a reset or a loaded code replaces the save */
-function save(){if(noSave||!started||!ownSave())return;plCreate();store.set(SKEY,S);plTouch();}
+function save(){if(noSave||!started||!ownSave())return;plCreate();S.bw=BUILD;store.set(SKEY,S);plTouch();}
 for(const [t,ev] of [[document,'visibilitychange'],[window,'pagehide']])t.addEventListener(ev,()=>{if(started&&(ev==='pagehide'||document.hidden))save();});
 const cnt=id=>S.inv[id]||0;
 var KIDGET=null;/* set while a child works: what they pick goes into their basket, and you get half the experience */
@@ -9156,7 +9163,7 @@ function drawNanaBench(){const b=island.nbench;shadow(b.x,b.y+9,42,7);drawArt(de
      they have; everyone else runs the same monsters locally and is corrected ten times a second. Dodging is judged on your own
      screen, so it stays fair with a slow connection. If the leader leaves, the next player takes over.
    Everything that arrives from others is checked before use. */
-const BUILD='1.51',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
+const BUILD='1.51.1',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
 const EMOTES=['👋','❤️','😂','👍','❗','🍲'];
 const E36=(v,w)=>clamp(Math.round(v)||0,0,Math.pow(36,w)-1).toString(36).padStart(w,'0'),D36=(s,i,w)=>{const n=parseInt(s.substr(i,w),36);return isFinite(n)?n:0;};
 const num=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d;
@@ -10674,9 +10681,10 @@ function helloDraw(){const h=$('#hello');if(!HELLO.on||!h||started)return;h.inne
   if(now){const q=plInfo(now),b=el('button','hgo');b.appendChild(facePic(q));b.appendChild(el('span','',`<b>${now.cf?'Choose a version':'Continue'}</b><small>${esc(q.n||'Farmer')} · ${q.c?CLASSES[q.c].n+' · ':''}level ${q.l} · day ${q.d}</small>`));b.onclick=()=>{audio();helloGo();};card.appendChild(b);
     const r=el('div','actions');r.appendChild(B(PLIST.length>1?`👥 Characters (${PLIST.length})`:'👥 Characters','ghost',openPlayers));r.appendChild(B('🌱 New character','ghost',openSignIn));card.appendChild(r);}
   else{const tr=trashOf();if(tr)card.appendChild(B(`↩ Bring back ${esc(tr.sum.n||'Farmer')}`,'ghost',()=>{trashBack();helloDraw();}));card.appendChild(el('p','','An island of your own, a sea full of secrets, and something old waking up below.'));card.appendChild(B('🌱 Start your island','big',openSignIn));card.appendChild(B('I already have an island','ghost',openBring));}
-  card.appendChild(el('div','where',plWhere()));if(ON&&CL.st!=='wait'){const r=el('div','actions');r.appendChild(B(ON.btn(),'ghost',ON.open));if(ON.ask&&ON.canInst())r.appendChild(B('📲 Install app','ghost',ON.inst));card.appendChild(r);}h.appendChild(card);h.appendChild(el('div','ver','v1.51 alpha'));if(typeof PAD!=='undefined'&&PAD.on&&!vis('#modal'))padKeep(h);}
+  if(CL.nw.size)card.appendChild(B('🔄 A newer version is out. Open again','',()=>location.reload()));
+  card.appendChild(el('div','where',plWhere()));if(ON&&CL.st!=='wait'){const r=el('div','actions');r.appendChild(B(ON.btn(),'ghost',ON.open));if(ON.ask&&ON.canInst())r.appendChild(B('📲 Install app','ghost',ON.inst));card.appendChild(r);}h.appendChild(card);h.appendChild(el('div','ver','v1.51.1 alpha'));if(typeof PAD!=='undefined'&&PAD.on&&!vis('#modal'))padKeep(h);}
 /* go on with the player on screen. An island that also lives in the account waits a moment for news from there */
-function helloGo(n){const e=plNow();if(!e){openSignIn();return;}if(CL.st==='wait'&&e.sync&&!(n>12)){const t=$('.hgo b');if(t)t.textContent='Looking for your newest day…';clearTimeout(HELLO.t);HELLO.t=setTimeout(()=>{if(!started)helloGo((n||0)+1);},400);return;}if(e.cf){clAsk(startGame);return;}startGame();}
+function helloGo(n){const e=plNow();if(!e){openSignIn();return;}if(CL.st==='wait'&&e.sync&&!(n>12)){const t=$('.hgo b');if(t)t.textContent='Looking for your newest day…';clearTimeout(HELLO.t);HELLO.t=setTimeout(()=>{if(!started)helloGo((n||0)+1);},400);return;}if(e.cf){clAsk(startGame);return;}if(CL.nw.has(e.id)){clOld(startGame);return;}startGame();}
 /* step one of a new island: where it is kept. The account is the one of Claude itself, so there is no password to make up or lose */
 function openSignIn(){openPanel('Welcome to the islands',b=>{
   if(ON&&CL.st==='out')row(b,{icon:'🔑',title:'Log in first?',sub:'With a free account your island follows you to every device. You can also start now and make an account later.',btns:[{l:'Log in or sign up',f:ON.open}]}).classList.add('hot');
@@ -10685,7 +10693,7 @@ function openSignIn(){openPanel('Welcome to the islands',b=>{
   else if(CL.st==='wait')row(b,{icon:'⏳',title:'Looking for your account',sub:'You can start already.'});
   else row(b,{icon:'📱',title:'Kept on this device',sub:`${CL.st==='ro'?'You are signed in, but the owner of this game shares it with you to play, not to save in your account. ':''}Your island is saved in this browser by itself. For another phone, copy your save code under Settings.`}).classList.add('hot');
   const r=el('div','actions sticky'),k=el('button','btn ghost','I have an island'),n=el('button','btn big','Next: who are you?');k.onclick=()=>{SFX.click();openBring();};n.style.flex='1';n.onclick=()=>{SFX.click();newPlayer();};r.appendChild(k);r.appendChild(n);b.appendChild(r);},openSignIn);}
-function openBring(){openPanel('Bring your island',b=>{note(b,CL.st==='on'?'Islands in your account show up by themselves. For an island from another browser, copy its save code there (☰, Settings, Island and saves) and paste it here.':'Copy the save code on your other device (☰, Settings, Island and saves) and paste it here.');const t=el('textarea','code');t.placeholder='Paste your save code here';b.appendChild(t);const r=el('div','actions'),k=el('button','btn big','Bring it here');k.onclick=()=>{try{const e=plImport(readCode(t.value));plLoad(e.id);closePanel();helloDraw();toast('Your island is here.');}catch(q){k.textContent='That code did not work';setTimeout(()=>{k.textContent='Bring it here';},2500);}};r.appendChild(k);b.appendChild(r);},openBring);}
+function openBring(){openPanel('Bring your island',b=>{note(b,CL.st==='on'?'Islands in your account show up by themselves. For an island from another browser, copy its save code there (☰, Settings, Island and saves) and paste it here.':'Copy the save code on your other device (☰, Settings, Island and saves) and paste it here.');const t=el('textarea','code');t.placeholder='Paste your save code here';b.appendChild(t);const r=el('div','actions'),k=el('button','btn big','Bring it here');k.onclick=()=>{try{const e=plImport(readCode(t.value));plLoad(e.id);closePanel();helloDraw();toast('Your island is here.');}catch(q){k.textContent=q==='new'?'From a newer version. Open the game again first':'That code did not work';setTimeout(()=>{k.textContent='Bring it here';},2500);}};r.appendChild(k);b.appendChild(r);},openBring);}
 /* nothing is written down until the last step, so leaving halfway leaves the others as they were */
 let backTo=null;
 function newPlayer(){if(PLIST.length>=PLMAX){toast(`${PLMAX} characters is the most. Delete one first.`);return;}backTo=CUR;HELLO.making=true;plLoad(null);openCharacter(true,'look');}
@@ -11157,7 +11165,7 @@ function openSettings(t){if(typeof t==='string')sTab=t;openPanel('Settings',b=>{
   const ta=el('textarea','code');ta.value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));ta.readOnly=true;b.appendChild(ta);
   const r=el('div','actions');const cp=el('button','btn','Copy code');cp.onclick=()=>{ta.select();try{navigator.clipboard.writeText(ta.value);toast('Save code copied.');}catch(e){document.execCommand('copy');}};r.appendChild(cp);b.appendChild(r);
   const ti=el('textarea','code');ti.placeholder='Paste a save code here to load it';b.appendChild(ti);const r2=el('div','actions');const ld=el('button','btn','Load code');
-  ld.onclick=()=>{try{const s=readCode(ti.value);noSave=true;store.set(SKEY,s);{const e=plNow();if(e){e.at=Date.now();e.sum=plSum(s);plStore();}}location.reload();}catch(e){ld.textContent='That code did not work';setTimeout(()=>{ld.textContent='Load code';},2500);}};r2.appendChild(ld);b.appendChild(r2);
+  ld.onclick=()=>{try{const s=readCode(ti.value);noSave=true;store.set(SKEY,s);{const e=plNow();if(e){e.at=Date.now();e.sum=plSum(s);plStore();}}location.reload();}catch(e){ld.textContent=e==='new'?'From a newer version. Open the game again first':'That code did not work';setTimeout(()=>{ld.textContent='Load code';},2500);}};r2.appendChild(ld);b.appendChild(r2);
   b.appendChild(el('div','sh','Danger zone'));const r3=el('div','actions');const rs=el('button','btn red','Delete this character');rs.onclick=()=>{SFX.click();save();openDelete(CUR);};r3.appendChild(rs);b.appendChild(r3);
   }
 },()=>openSettings());}

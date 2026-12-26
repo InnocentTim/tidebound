@@ -385,7 +385,7 @@ function openSettings(t){if(typeof t==='string')sTab=t;openPanel('Settings',b=>{
   const ta=el('textarea','code');ta.value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));ta.readOnly=true;b.appendChild(ta);
   const r=el('div','actions');const cp=el('button','btn','Copy code');cp.onclick=()=>{ta.select();try{navigator.clipboard.writeText(ta.value);toast('Save code copied.');}catch(e){document.execCommand('copy');}};r.appendChild(cp);b.appendChild(r);
   const ti=el('textarea','code');ti.placeholder='Paste a save code here to load it';b.appendChild(ti);const r2=el('div','actions');const ld=el('button','btn','Load code');
-  ld.onclick=()=>{try{const s=readCode(ti.value);noSave=true;store.set(SKEY,s);{const e=plNow();if(e){e.at=Date.now();e.sum=plSum(s);plStore();}}location.reload();}catch(e){ld.textContent='That code did not work';setTimeout(()=>{ld.textContent='Load code';},2500);}};r2.appendChild(ld);b.appendChild(r2);
+  ld.onclick=()=>{try{const s=readCode(ti.value);noSave=true;store.set(SKEY,s);{const e=plNow();if(e){e.at=Date.now();e.sum=plSum(s);plStore();}}location.reload();}catch(e){ld.textContent=e==='new'?'From a newer version. Open the game again first':'That code did not work';setTimeout(()=>{ld.textContent='Load code';},2500);}};r2.appendChild(ld);b.appendChild(r2);
   b.appendChild(el('div','sh','Danger zone'));const r3=el('div','actions');const rs=el('button','btn red','Delete this character');rs.onclick=()=>{SFX.click();save();openDelete(CUR);};r3.appendChild(rs);b.appendChild(r3);
   }
 },()=>openSettings());}
