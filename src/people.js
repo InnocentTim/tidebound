@@ -65,6 +65,8 @@ const PHAT={
  /* '_' takes away the hair beside a narrow hat */
  witch:{d:[0,'.......AAAa.../......AAAaa.../.....AZAAa..../....AZZAAa..../___GGGGGGGg___/.AZZAAAAAAAAa./AAAAAAAAAAAAaa/.aa........aa.'],s:[0,'..AAAa......../..aAAAa......./....AZAAa...../....AZZAAAa..../___GGGGGGGg___/.AZZAAAAAAAAa./AAAAAAAAAAAAaa/.aa........aa.'],u:[0,'...aAAA......./...aAAAA....../....AZAAa...../....AZZAAa..../___GGGGGGGg___/.AZZAAAAAAAAa./AAAAAAAAAAAAaa/.aa........aa.']},
  pirate:{d:[0,'.....AAAA...../...AZZAAAAa.../.AAZAACCCAAAa./AZZAACICICAAAa/AZAAACCCCCAAaa/_GGGGGCICGGGGg/..aaaaaaaaaa..'],s:[0,'....AAAA....../...AZZAAAA..../..AZZAAAAAAA../.AZZAAAAAAAAAa./AZAAAAAAAAAAAa/GGGGGGGGGGGGgg/..aaaaaaaaaa..'],u:[0,'.....AAAA...../...AZZAAAAa.../.AAZAAAAAAAAa./AZZAAAAAAAAAAa/AZAAAAAAAAAAaa/_GGGGGGGGGGGGg/..aaaaaaaaaa..']},
+ santa:{d:[0,'....AAAAA...../...AZZAAAAa.../..AZZAAAAAAaCC/.AZZAAAAAAAaCn/.AZAAAAAAAAaa./.CCCCCCCCCCCn./.nnnnnnnnnnnn.'],s:0,u:0},
+ party:{keep:1,d:[0,'......CC....../......AA....../.....AZAa...../.....GGGg...../....AZAAAa..../...GGGGGGGg...'],s:0,u:0},
  crown:{keep:1,d:[0,'..G...GG...G../..GG.GGGG.GG../..GGGGAAGGGG../..GAGGAAGGAG../..gggggggggg..'],s:0,u:0},
  headband:{keep:1,d:[4,'.AZZAAAAAAAAa./.aaaaaaaaaaaa.'],s:[4,'.AZZAAAAAAAAa./AAaaaaaaaaaaa./Aa............/.A............/.a............'],u:[4,'.AZZAAAAAAAAa./.aaaaAAAaaaaa./....AAaAA...../...Aa...Aa..../...a.....a....']},
  ears:{keep:1,d:[0,'.A..........A./.AA........AA./.AFA......AFa./.AFFA....AFFa.'],s:[0,'..A......A..../..AA.....AA.../..AFA....AFA../..AAAA..AAAA..'],u:[0,'.A..........A./.AA........AA./.AAA......AAa./.AAAA....AAAa.']},
@@ -77,6 +79,7 @@ const PBEARD={
  stubble:{d:[10,'..u........u../..u........u../..uuuu..uuuu../...uuuuuuuu...'],s:[10,'....u........./....uu.uuuu.../....uuuu..uu../.....uuuuuu...']},
  stache:{lip:1,d:[11,'....HHhhHh..../....H....h....'],s:[11,'.......HHhHh../.......H......']},
  handle:{lip:1,d:[10,'..H........h../..HHHHhhHHHh../....h....h....'],s:[10,'......H......./......HHHHhh../.......h......']},
+ thin:{lip:1,d:[11,'....HHHHHH..../............../......Hh......'],s:[11,'........HHHH../............../.........Hh...']},
  goatee:{lip:1,d:[11,'....HHHHHh..../....H....h..../....HHHHHh..../.....hhhh.....'],s:[11,'.......HHHHh../.......H..Hh../.......HHHHh../........hhh...']},
  chops:{d:[8,'..H........h../..HH......hh../..HH......hh../..HHH....hhh../..HHH....hhh../...Hh....hh...'],s:[8,'....HH......../....HHH......./....HHH......./....HHHH....../....HHHHH...../.....hhhh.....']},
  beard:{lip:1,d:[10,'..H........h../..HHHHHHHHHh../..HHHH..HHhh../..HHHHHHHHhh../...hhhhhhhh...'],s:[10,'....H........./....HHH.HHHH../....HHHHHH..../....hHHHHHHh.../.....hhhhh....']},
@@ -161,6 +164,7 @@ function personGrid(L,pose,trim,kid,v){const w=14,hh=30,a=Array(w*hh).fill('');l
   if(L.tip&&hr.length){const z=new Map();let y0=99,y1=0;for(const q of hr)q[1].split('/').forEach((t,j)=>{for(let i=0;i<t.length;i++)if('LHh'.includes(t[i])){const y=q[0]+j;z.set(y*w+i,1);y0=Math.min(y0,y);y1=Math.max(y1,y);}});const lim=y0+(y1-y0)*(y1-y0>11?0.55:0.74);for(const k of z.keys()){const y=k/w|0,x=k%w,q=a[(y+U)*w+x];if(y>lim&&'LHh'.includes(q)&&q)put(x,y,q==='h'?'x':'X');}}
   if(hat){/* nothing of the hair stands out above a hat */const q=PHAT[L.hat];if(!q.keep)for(let y=0;y<4;y++)B(0,y,w,1,'');M(q[v]||q.d);}
   if(L.extra==='earring'){if(side)B(6,11,1,2,'G');else{B(1,11,1,2,'G');B(12,11,1,2,'G');}}
+  if(L.extra==='stitch')M(back?[15,'....F....F..../...FGF......../....F...FGF.../.........F....']:side?[16,'......F......./.....FGF....../......F.......']:[15,'...F.......... /..FGF.....F.../...F.....FGF../..........F...'.replace(' ','')]);
   if(L.extra==='bloom')M(back?[4,'..........F.../.........FGF../..........F...']:[4,'..F.........../.FGF........../..F...........']);
   if(L.extra==='scarf'){if(side){B(4,13,6,2,'A');B(4,14,6,1,'a');B(4,13,2,1,'Z');B(3,15,2,3+sway,'A');B(3,17+sway,2,1,'a');}else{B(3,13,8,2,'A');B(3,14,8,1,'a');B(3,13,3,1,'Z');B(back?5:8,15,2,4,'A');B(back?6:9,15,1,4,'a');}}
   if(L.extra==='chain'&&!back){if(side){B(x0+n-3,14,1,1,'G');B(x0+n-2,15,1,2,'G');}else{put(5,14,'G');put(8,14,'G');B(6,15,2,1,'G');put(6,16,'G');}}

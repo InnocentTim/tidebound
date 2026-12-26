@@ -363,6 +363,6 @@ const putBoss0=(a,x,y)=>cx.drawImage(a.c,(Math.round(x/PS)-a.ox)*PS,(Math.round(
 const BCAM={x:0,y:0,t:0};
 function bossCam(vw,vh,h){const b=scene==='dungeon'&&D&&D.boss&&(D.boss.alive||D.boss.sit)?D.boss:null,k=Math.min(1,Math.max(0,time-BCAM.t)*2.5),bar=(land()?54:138)/zoom;BCAM.t=time;let x=0,y=0;
   if(b&&dist(P,b)<vw*0.5+vh*0.5+160){x=clamp((b.x-P.x)*0.45,-vw*0.2,vw*0.2);if(h>=vh)y=b.y>P.y+40?clamp((b.y-P.y)*0.35,0,vh*0.12):clamp(b.y-b.r*5.4-bar-(P.y-20-vh/2),-vh*0.24,0);}
-  BCAM.x+=(x-BCAM.x)*k;BCAM.y+=(y-BCAM.y)*k;
+  if(scene==='island')y=xLean(vh);BCAM.x+=(x-BCAM.x)*k;BCAM.y+=(y-BCAM.y)*k;
   if(Math.abs(BCAM.x)>1){const x0=camX,q=camX+BCAM.x;camX=BCAM.x>0?Math.max(x0,Math.min(q,P.x-70/zoom)):Math.min(x0,Math.max(q,P.x-(land()?vw*0.64:vw-64/zoom)));}
   if(Math.abs(BCAM.y)>1){const y0=camY,hi=P.y-62-bar,lo=P.y+14-vh+(land()&&barItems(1).length?66:20)/zoom;y=Math.max(y0+BCAM.y,-170);camY=BCAM.y<0?Math.min(y0,Math.max(y,lo)):Math.max(y0,Math.min(y,hi));}}

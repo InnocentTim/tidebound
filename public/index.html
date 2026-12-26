@@ -574,29 +574,41 @@ const CLASSES={
 const CANS=[{n:'Old Watering Can',desc:'Waters 1 bed'},{n:'Shell Can',desc:'Waters 3 beds in a row',cost:{shell:5,gel:4},gold:300},{n:'Reef Can',desc:'Waters 15 beds around you',cost:{pearl:3,coral:8},gold:900},{n:'Tide Can',desc:'Waters 25 beds around you',cost:{lantern:4,pearl:6},gold:2400}];
 const SPRINKLERS=[{id:'sprink',n:'Sprinkler',desc:'Waters the 8 beds around it',cost:{coral:4,gel:4},gold:220},{id:'sprink2',n:'Reef sprinkler',desc:'Waters 24 beds, two steps in every direction',cost:{pearl:3,core:3},gold:850}];
 const reforgeCost=n=>({cost:Object.assign({coral:3*n,shell:2*n},n>=3?{core:n-2}:{} ,n>=5?{scale:1}:{}),gold:150*n});
-/* ================= NEWCOMERS: four grown-ups who move to the island one after the other. Each can become your husband or wife =================
+/* ================= NEWCOMERS: six grown-ups who move to the island one after the other. Each can become your husband or wife =================
    They are in NPCS like everybody else, but not in FOLKS: the twenty old stories, the festivals and the bell belong to the five who were here first. */
 const LOVEP={
+  mila:{n:'Mila',role:'Seamstress, 32',e:'🧵',loves:['cloth','jam','smoothie','moonfl'],likes:['pearl','coffee','strawberry','markusa','honey'],hates:['ink','coal'],sched:[[7,'market'],[12,'pier'],[17,'bench'],[22,'home']],off:[3,2]},
   elio:{n:'Elio',role:'Baker, 31',e:'🥖',loves:['jam','egg','honey','feast'],likes:['milk','cheese','coffee','strawberry','corn','orange'],hates:['ink','fang','gel'],sched:[[7,'market'],[12,'farmside'],[16,'market'],[21,'home']],off:[-4,0.6]},
   yara:{n:'Yara',role:'Boat builder, 37',e:'🪚',loves:['hard','resin','pepperpot','plank'],likes:['wood','grill','coffee','fishstew','acorn'],hates:['aloe','ink'],sched:[[7,'pier'],[13,'forge'],[17,'beach'],[21,'home']],off:[-3,-1]},
   soraya:{n:'Soraya',role:'Diver, 34',e:'🤿',loves:['pearl','coral','moon','markusa'],likes:['shell','smoothie','lemon','kelp','opal'],hates:['grill','coal'],sched:[[7,'beach'],[12,'pier'],[18,'market'],[22,'home']],off:[2.4,-0.6]},
-  dante:{n:'Dante',role:'Musician, 29',e:'🎸',loves:['ghoney','amber','starpie','coffee'],likes:['honey','banana','tonic','cloth','fhoney'],hates:['shell','pepper'],sched:[[9,'farmside'],[14,'bench'],[18,'market'],[23,'home']],off:[2.6,1]}
+  dante:{n:'Dante',role:'Musician, 29',e:'🎸',loves:['ghoney','amber','starpie','coffee'],likes:['honey','banana','tonic','cloth','fhoney'],hates:['shell','pepper'],sched:[[9,'farmside'],[14,'bench'],[18,'market'],[23,'home']],off:[2.6,1]},
+  ines:{n:'Inés',role:'Stargazer, 33',e:'🔭',loves:['gem','opal','coffee','starfruit'],likes:['moon','tonic','lantern','starpie','lemon'],hates:['gel','sardine'],sched:[[10,'bench'],[15,'beach'],[20,'pier'],[25,'home']],off:[-3.2,2]}
 };
 const LOVES=Object.keys(LOVEP);
 const LOVELOOK={
+  mila:{body:'f',skin:'#8d5524',hair:'wavy',hairC:'#1d1820',eye:'#2b1d0e',outfit:'jacket',shirt:'#4f86c6',pants:'#5a5568',hat:'none',hatC:'#ff7fc0',extra:'stitch',eyes:'lashes',brow:'line',mouth:'grin',mark:'none',feet:'boots'},
   elio:{body:'m',skin:'#e0a570',hair:'curls',hairC:'#6b4a35',eye:'#4a6a3a',outfit:'shirt',shirt:'#f4ead6',pants:'#8a5a34',hat:'none',hatC:'#d64533',extra:'scarf',beard:'stubble',brow:'gentle',mouth:'smile'},
   yara:{body:'f',skin:'#6b3e1c',hair:'locs',hairC:'#3a2430',eye:'#2b1d0e',outfit:'overalls',shirt:'#e2874a',pants:'#3f5f8f',hat:'headband',hatC:'#ffd166',extra:'none',feet:'boots',mouth:'smirk'},
   soraya:{body:'f',skin:'#c68642',hair:'pony',hairC:'#c9a05a',eye:'#2f6f8f',outfit:'tank',shirt:'#1f6f8f',pants:'#264653',hat:'none',hatC:'#1f6f8f',extra:'earring',legs:'shorts',feet:'bare',mark:'freckles',mouth:'smile'},
-  dante:{body:'m',skin:'#8d5524',hair:'swept',hairC:'#4a2430',eye:'#6b4a2a',outfit:'jacket',shirt:'#8f3f5f',pants:'#3a3f5f',hat:'none',hatC:'#8f3f5f',extra:'chain',brow:'thick',beard:'goatee',mouth:'smirk'}
+  dante:{body:'m',skin:'#8d5524',hair:'swept',hairC:'#4a2430',eye:'#6b4a2a',outfit:'jacket',shirt:'#8f3f5f',pants:'#3a3f5f',hat:'none',hatC:'#8f3f5f',extra:'chain',brow:'thick',beard:'goatee',mouth:'smirk'},
+  ines:{body:'f',skin:'#f1c27d',hair:'bob',hairC:'#b5512c',eye:'#2a9d6f',outfit:'sweater',shirt:'#7b52c4',pants:'#1f2f66',hat:'none',hatC:'#ffd166',extra:'none',wear:'round',mark:'freckles',mouth:'calm',feet:'boots'}
 };
 /* when they come. Never two in the same two days */
-const LOVECOME={elio:()=>S.day>=4&&S.level>=5,yara:()=>S.level>=8,soraya:()=>S.mem.warden.wins>0,dante:()=>S.level>=12||(S.stats.fests||0)>0};
+const LOVECOME={mila:()=>S.day>=3&&S.level>=3,elio:()=>S.day>=4&&S.level>=5,yara:()=>S.level>=8,soraya:()=>S.mem.warden.wins>0,dante:()=>S.level>=12||(S.stats.fests||0)>0,ines:()=>S.level>=15||S.mem.mother.wins>0};
 const LOVEIN={
+  mila:'A woman in a denim jacket full of flowers waved from the mail boat before anybody else could see who it was.',
   elio:'A man with flour on his sleeves stepped off the mail boat. He asks where he can build an oven.',
   yara:'Somebody carried a whole front door off the mail boat. Only the door.',
   soraya:'A diver jumped off the mail boat before it reached the pier, and swam the rest.',
-  dante:'A man with a guitar came with the mail boat. He stood still for a long time and listened.'};
+  dante:'A man with a guitar came with the mail boat. He stood still for a long time and listened.',
+  ines:'The mail boat came in at night this time. Somebody on board asked the captain to put out the lamp, to see better.'};
 const LOVL={
+mila:{
+  any:['Every flower on this jacket is a day I did not want to forget.','Marco asked me to mend his apron. There was more hole than apron. I made him a new hole with an apron around it.','Hold still. You have a loose button. I cannot listen to anybody who has a loose button.','You can tell a lot from how somebody treats a sleeve.'],
+  warm:['I heard you laugh from the pier. I sewed a whole seam crooked, and I am leaving it like that.','Come here, sit. I need somebody to hold the thread. No, I do not. Sit anyway.'],
+  close:['There is one empty place left on my jacket. Here, over the heart. I am waiting for the right day.'],
+  wed:['You wore the shirt I made you to the Grotto? To a SQUID?','I put my cold feet on you last night. You did not even wake up. That is love, or you are very tired.','Come here. Closer. We need a picture. No, closer. There.','I sewed your name into everything you own. And one thing I own.'],
+  rain:'Rain is thread that never got a needle.',fest:'Dance with me. Just until my feet hurt. Then carry me.',bday:'You remembered! Wait, do not move. I want to look at this for a moment before it is yesterday.'},
 elio:{
   any:['Smell that? No? Then it is not ready yet.','Bread is easy. You only have to get up while everybody else is still happy.','Kiki has asked for a loaf in the shape of a crab. It has eight legs. I counted the dough twice.','Marco sold me an oven door. He tested it with his head.'],
   warm:['I kept the end piece for you. Everybody says they do not care about it. Everybody lies.','I count the loaves in the morning, and I always end up with one too many. Then I remember who it is for.'],
@@ -620,21 +632,41 @@ dante:{
   warm:['I wrote something today. It is short. It goes up where you usually laugh.','I know your steps from all the others now. You put the left foot down as if it had a plan.'],
   close:['The new song has no title. I mean, it has one. I am only not saying it out loud.'],
   wed:['You hum when you water the plants. It is my song, and you have it wrong, and I am keeping your version.','Good morning. The kettle is a B flat. You are something I have no letter for.','I used to be afraid of quiet. Here it has you walking around in it.'],
-  rain:'Listen to the roof! Everybody pays for a drummer, and this one comes for free.',fest:'They asked me to play. I said only one song. That was two hours ago.',bday:'For me? Wait, do that again, the paper. That sound. That is the best part of any birthday.'}
+  rain:'Listen to the roof! Everybody pays for a drummer, and this one comes for free.',fest:'They asked me to play. I said only one song. That was two hours ago.',bday:'For me? Wait, do that again, the paper. That sound. That is the best part of any birthday.'},
+ines:{
+  any:['The third star from the left is not a star. It is Teo, on the roof. Do not ask.','People say good night to me when I get up. I have stopped correcting them.','Kiki asked me if the moon is heavy. We talked for two hours. She has better questions than the university.','Every light you see up there is old. It is very polite of it to still come.'],
+  warm:['It was cloudy last night. I looked at your window instead. Only the light. I mean only the light.','I found a small star nobody had written down. I have not told anybody yet. You are the first anybody.'],
+  close:['I missed a whole eclipse because you were telling me about your turnips. I would do it again.'],
+  wed:['Come outside for one minute. No reason. It is just very good tonight.','I used to know exactly how many hours it was until morning. Now I forget to count.','You sleep on the east side. I noted it down. I note down everything that comes back every night.'],
+  rain:'No stars tonight. Good. My neck needed a day off.',fest:'So many lanterns. From up there we must look like a very small galaxy with a buffet.',bday:'One more time around the sun. Nine hundred and forty million kilometres, and you still came over with a present.'}
 };
 /* the ring */
 const LOVEYES={
+  mila:['*Mila looks at the ring, and then at you, and then at the ring.','*She laughs out loud, with her whole face, and holds on to your collar with both hands.','Yes! Yes. And tomorrow! I have had the dress ready for three weeks. Do not say anything.'],
   elio:['*Elio wipes his hands on his apron. Then he wipes them again.','I had a speech ready. For when I would ask you. It was in the second drawer, under the spoons.','Yes. Yes! Tomorrow? I need a day. Somebody has to bake that cake, and I do not trust anybody else.'],
   yara:['*Yara holds the ring against the light, and turns it, and looks for a flaw.','Hm. Clean work. No gaps.','*And then she is crying, and laughing about it.','Yes. Tomorrow, at the market. I will wear a dress. If anybody says one word about the dress, there is a saw.'],
   soraya:['*Soraya takes a very deep breath. She holds it. You count along: ten, twenty, thirty.','*She lets it all out at once.','I wanted to know if I would still want to say it after that. I do. Yes.','Tomorrow, then. Before I get scared and swim away.'],
-  dante:['*He turns his good ear to you.','Say it again. Please. I heard it the first time. I only want to have it twice.','Yes. Yes in every key. Tomorrow at the market, and I will not play one note, because my hands will be shaking.']};
+  dante:['*He turns his good ear to you.','Say it again. Please. I heard it the first time. I only want to have it twice.','Yes. Yes in every key. Tomorrow at the market, and I will not play one note, because my hands will be shaking.'],
+  ines:['*Inés takes off her glasses, cleans them, and puts them on again. The ring is still there.','I have watched the sky for twenty years, so that I would not miss it when something happens.','And then it happens down here. Yes. Of course, yes. Tomorrow. In daylight, even. For you I will get up in daylight.']};
 const LOVEVOW={
+  mila:['mila:I sew so that things stay together. It turns out that you only need two people who do not let go.'],
   elio:['elio:I came here to collect a debt. I would like to stay and owe you something every day.'],
   yara:['yara:I brought a door over the sea because it had no house. I was talking about the door. I think I was talking about the door.'],
   soraya:['soraya:All my life I was best at going down. You are the first good reason to come up.'],
-  dante:['dante:They asked me what I would like to hear for the rest of my life. It is not a song. It is your boots, on the step.']};
+  dante:['dante:They asked me what I would like to hear for the rest of my life. It is not a song. It is your boots, on the step.'],
+  ines:['ines:The light of a star is on its way for a thousand years, and it does not know who it is for. I am luckier. I know.']};
 /* ---------- their stories, told like the others at 2, 4, 6 and 8 hearts ---------- */
 const LOVETALES={
+mila:{
+ 2:{t:'The jacket',l:['You keep looking at my jacket. Everybody does. Go on, touch it, it does not bite.','This one is a poppy, from the day I moved out. This one is from my grandmother\'s garden. And this ugly one is from a very bad Tuesday.','I sew one when something happens that I want to keep. I started when I was nine.','*There are flowers on both shoulders and down one arm. Between them there is very little blue left.'],
+  q:'What do you ask Mila?',a:[['Why the bad Tuesday?','Because it was mine too. If you only sew the good days, it is not a jacket. It is an advertisement.','You asked about the ugly flower. Everybody else asks about the poppy.'],['Which one is the newest?','This one. The yellow one. That is the morning the boat turned around the rock, and I saw this place.','You wanted to know the newest one. There is a newer one now. Look under the collar. It is small. It is that day.']]},
+ 4:{t:'Nine pieces of cloth',l:['I have a box. I was not going to show it to anybody before it is finished, but I am bad at secrets.','*In the box lie nine pieces of cloth. A curtain. A school shirt. A corner of a tablecloth with a wine stain.','Nine families left this island. I wrote to all of them and asked for something they had worn here. All of them sent something. All of them.','I am going to sew them together. One blanket. So that it is all in one place again, even if the people are not.'],
+  q:'What do you say?',a:[['Leave the wine stain in.','*She holds it against her chest.  I was afraid you would tell me to wash it.','Leave the stain in, you said. I called the family and told them. They cried, and then they argued about who had spilled it.'],['Is there a piece of yours?','... No. I was three weeks old. I never wore anything here. I was carried.','You asked if there was a piece of mine in it. I had not noticed that there was none. I noticed all night.']]},
+ 6:{t:'The missing corner',l:['It does not close. Look. Nine pieces, and there is a hole in the corner, just big enough to annoy me.','I tried everything. I pulled it. I cut it smaller. I shouted at it.','Nana Wil walked by and looked at it, and said: child, that is not a mistake. That is where the new people go.','*Mila smooths the empty corner with her hand, again and again.','And I thought: I do not know if I am one of the old people or one of the new ones.'],
+  q:'What do you do?',a:[['Tear a piece off your own sleeve.','*It makes a terrible sound. She looks at your sleeve. She looks at you.  That was a GOOD shirt, she says, and her voice is not steady.','You tore your sleeve. I have sewn for twenty years, and nobody ever ruined a shirt for me. I fixed the shirt. I left it a bit crooked, so that you remember.'],['Then be both.','Both. ... Half my old jacket and half of your curtain, then. Do not look like that. It is an ugly curtain.','Be both, you said, as if it was easy. I sewed it in that night. It was easy.']]},
+ 8:{t:'Over the heart',l:['Close your eyes. No, really close them. I can see you looking.','*Something heavy and warm lands on your shoulders. It is the blanket. All ten pieces.','It is finished. It hung at the market this morning, and everybody found their own piece, and nobody said a word for a whole minute. Even Kiki.','And then I went home and I did not know what to do with my hands. So I sewed.','*She turns to the light. Over her heart, where the empty place was, there is a small new flower. The thread is still hanging from it.'],
+  q:'What do you say?',a:[['What day is that one?','Today. I do not know yet how it ends. I took the risk.','You asked what day that flower is. I had sewn it before you came. I have never done that before.'],['Say nothing, and bite off the thread.','*Your forehead is against her collarbone for exactly one second. When you look up, she has stopped breathing.','You bit off the thread. That is what my grandmother did for my grandfather. I never told you that. You just did it.']]}
+},
 elio:{
  2:{t:'The receipt',l:['I will tell you why I am here, before somebody else does. I have a paper.','*It is brown and soft, folded so often that it is nearly four papers.','One bell, bronze. Paid in full: three hundred sacks of flour and seed. And under it, in pencil: not delivered.','My grandfather was the trader. He paid for a bell, and no bell ever came.'],
   q:'What do you say?',a:[['So you want the flour back.','Three hundred sacks. With interest I could bury this market in it. ... It is a joke. Mostly.','You asked if I wanted the flour back. I said it was a joke. You were kind enough to look as if you believed me.'],['The man who sailed it never came home.','*He folds the paper, very slowly.  Nobody wrote that part down.','You told me about the man on the boat. My grandfather only wrote: not delivered. Two words. I look at them differently now.']]},
@@ -674,13 +706,23 @@ dante:{
   q:'What do you say?',a:[['Play for me. I will notice.','*He plays badly. He stops, and looks up, and you shake your head. He begins to grin. He starts again.','You shook your head at me. Nobody had shaken their head at me in ten years. I could have kissed you. I mean. It was helpful.'],['You do not have to play for anybody.','No. That is what makes me want to. It is very annoying of you.','You do not have to play, you told me. So I play every evening now. Out of spite.']]},
  8:{t:'It has a title',l:['Sit down. No, there. On the right side. You know which side.','*He tunes for much too long. His hands are not quite steady.','It is the one without a title. It has a title. I have been a coward.','*It is a small song. There are boots in it, and a gate in F, and rain on a roof. It goes up in the place where you usually laugh.','*And near the end there are two beats where he does not play. He only looks at you, and waits.'],
   q:'What do you put into the silence?',a:[['Laugh.','*It fits exactly. He closes his eyes, and he plays the last line to the end.','You laughed, right in the gap. I had left it exactly that long. I measured.'],['Say his name.','*He misses the next chord completely.  That was not in the score, he says. After a while.','You said my name in the middle of my song. I cannot play it any more without waiting for that.']]}
+},
+ines:{
+ 2:{t:'Please put out the lamp',l:['Could you put out your lamp? Thank you. Give it ten minutes. Eyes are slow.','*You stand in the dark next to somebody you hardly know. After a while the sky becomes deep.','There. That is what everybody here had, every night, for nothing. And then they moved to the city, and they got streetlights.','I came for the dark. This is one of the darkest places on the whole map. I mean that as a compliment.'],
+  q:'What do you say?',a:[['Show me one.','That one. It has no name, only a number. I have liked it since I was twelve. It never does anything. It is just always there.','Show me one, you said. You did not say which one is the biggest. I liked you from there on.'],['Are you never lonely?','*A pause.  I am usually asleep when people are lonely.','You asked if I am never lonely. I gave you a joke. I have thought of the real answer since. It got shorter lately.']]},
+ 4:{t:'The keeper of the lamp',l:['My grandmother had the lighthouse here. You did not know there was one? Nobody mentions it. That is how I knew something was wrong.','There are twelve steps left of it. I counted. The rest went into walls.','She kept a book. Every night one line: lamp lit, lamp out. Thirty-one years. Never a gap.','And then one night, in the dry year, it says: no oil. Sold it for flour. Lamp not lit.','*She closes the book very gently.','It is the last line. There is no other line after that.'],
+  q:'What do you tell Inés?',a:[['Somebody sailed that night.','I know. I looked up the date. I looked it up so many times that the page is thin.','You said it out loud: somebody sailed that night. I had been waiting a year for somebody to say it, so that I would not have to.'],['She had to eat.','They all had to. Everybody here had a good reason. That is the terrible thing about it.','She had to eat, you said. I have said that sentence to her picture. It helps a bit more when it is your voice.']]},
+ 6:{t:'Teo and the book',l:['I gave Teo the book. I put my finger under the line. I could not say it.','He had looked for a light, his father. The right one was not there. So he followed another one.','Teo read it for a long time. He moves his lips when he reads. And then he asked if he could borrow a pencil.','*She opens the book. Under the last line there is a new one, in big, careful letters.','Lamp lit. And yesterday\'s date. And under that: Lamp lit. And today\'s.'],
+  q:'What do you say?',a:[['He has lit one every night.','Every night since he was a boy. On his boat. He never knew that somebody was supposed to write it down.','He has lit one every night, you said. So there is no gap. I went through the numbers. There was never a gap at all.'],['Write the next line yourself.','*She takes the pencil. She writes it very small. Then she blows on the page, though it is not ink.','You told me to write the next line. I write one every evening now. Yesterday I wrote your name in it, by accident. In pencil.']]},
+ 8:{t:'A number and a name',l:['You are up late. Good. I mean, not good, you should sleep. But good.','They wrote to me. The people who keep the list of stars. The small one is mine. I may give it a name.','I had a hundred names for it. My grandmother\'s. The island\'s. I had a very funny one with cheese.','*She has her glasses in her hand. Without them she has to come quite close to see you.','And then the form asked: reason for the name. One line. And I sat there until it got light. I have never missed a sunrise so completely.'],
+  q:'What do you say?',a:[['What did you write?','Because it is always there when I look. ... That was the reason. The name was yours. It is a very small star. Please say something.','You asked what I wrote. It is in the list now. In a thousand years somebody will look it up and wonder who you were. I hope they wonder a lot.'],['Come closer, then.','*She does. It turns out that at that distance she does not need glasses at all.','Come closer, you said. I have measured the distance to forty thousand stars. That was the only one that ever got smaller.']]}
 }};
 /* the wedding */
 const LOVEWED=id=>({t:'The wedding',l:['*The market, in the afternoon. Somebody hung lanterns, and somebody else hung them again, straight.','nana:Sit down, all of you. My feet hurt, and I want to cry in peace.','kiki:I am carrying the ring! I have not dropped it! ... I dropped it one time!','marco:I made that ring. I would like everybody to know that I made that ring.','teo:The lamp is on, down at the pier. For a good reason, today.',...LOVEVOW[id]],
   q:'What do you promise?',a:[['To come home every evening.','*Nana cries. Marco has iron in his eye again. Kiki throws the whole basket of flowers at once, basket included.'],['To never oil that gate again.','*Everybody laughs, and nobody laughs longer than the one in front of you.'],['Say nothing, and take both hands.','*It is quiet for two beats. Then, from very far below, something goes dommm, exactly in time.']],
   z:['mira:There is cake. There is so much cake. Take some home. Please.']});
 /* what they bring or do for you once you live together */
-const LOVEDAY={elio:[['pastechi',1],['jam',1],['egg',2]],yara:[['wood',8],['plank',2],['hard',2]],soraya:[['pearl',1],['coral',3],['snapper',2]],dante:[['honey',1],['coffee',1],['cloth',1]]};
+const LOVEDAY={mila:[['cloth',1],['smoothie',1],['coffee',1]],ines:[['tonic',1],['geode',1],['coffee',1]],elio:[['pastechi',1],['jam',1],['egg',2]],yara:[['wood',8],['plank',2],['hard',2]],soraya:[['pearl',1],['coral',3],['snapper',2]],dante:[['honey',1],['coffee',1],['cloth',1]]};
 /* ================= CLASS GEAR: weapons and armor only one path can wear =================
    Perk keys (weapon + armor are added together by gearPerk):
    slash flat slash damage · reach slash range · leech HP per slash hit · guard damage taken reduction
@@ -1195,7 +1237,7 @@ function tickTimers(dt){
 function work(label,secs,snd,every,fn){if($('.work'))return;const w=el('div','work',`<div class="wbox"><b>${label}</b><div class="wbar"><i></i></div></div>`);$('#modal .panel').appendChild(w);const bar=w.querySelector('i');bar.style.transitionDuration=secs+'s';requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.width='100%';}));
   SFX[snd]();const iv=setInterval(()=>SFX[snd](),every*1000);setTimeout(()=>{clearInterval(iv);w.remove();fn();},secs*1000);}
 /* small tracker under the status box; tap it to open the journal */
-function trackerLines(){const a=[];festLines(a);const r=readyPlots().length,t=thirstyPlots().length,g=S.plots.filter(p=>p.c&&p.w&&!plotReady(p));
+function trackerLines(){const a=[];festLines(a);xHud(a);const r=readyPlots().length,t=thirstyPlots().length,g=S.plots.filter(p=>p.c&&p.w&&!plotReady(p));
   if(r)a.push([`🌱 ${r} ready to harvest`,'#ffe066']);else if(t)a.push([`💧 ${t} need${t>1?'':'s'} water`,'#90e0ef']);else if(g.length)a.push([`🌱 next in ${clock(Math.min(...g.map(cropLeft)))}`,'#d8f3dc']);
   if(S.forgeJob)a.push(jobReady()?[`🔨 forge ready`,'#ffe066']:[`🔨 ${clock(jobLeft())}`,'#ffddb0']);barnLines(a);const q=goalNow();if(q)return[[`📜 ${q.t.length>(land()?44:34)?q.t.slice(0,land()?42:32)+'…':q.t}`,'#fff3b0'],...a.slice(0,2)];return a.slice(0,3);}
 let trackRect=null,trackPulse=0;
@@ -1878,6 +1920,8 @@ const PHAT={
  /* '_' takes away the hair beside a narrow hat */
  witch:{d:[0,'.......AAAa.../......AAAaa.../.....AZAAa..../....AZZAAa..../___GGGGGGGg___/.AZZAAAAAAAAa./AAAAAAAAAAAAaa/.aa........aa.'],s:[0,'..AAAa......../..aAAAa......./....AZAAa...../....AZZAAAa..../___GGGGGGGg___/.AZZAAAAAAAAa./AAAAAAAAAAAAaa/.aa........aa.'],u:[0,'...aAAA......./...aAAAA....../....AZAAa...../....AZZAAa..../___GGGGGGGg___/.AZZAAAAAAAAa./AAAAAAAAAAAAaa/.aa........aa.']},
  pirate:{d:[0,'.....AAAA...../...AZZAAAAa.../.AAZAACCCAAAa./AZZAACICICAAAa/AZAAACCCCCAAaa/_GGGGGCICGGGGg/..aaaaaaaaaa..'],s:[0,'....AAAA....../...AZZAAAA..../..AZZAAAAAAA../.AZZAAAAAAAAAa./AZAAAAAAAAAAAa/GGGGGGGGGGGGgg/..aaaaaaaaaa..'],u:[0,'.....AAAA...../...AZZAAAAa.../.AAZAAAAAAAAa./AZZAAAAAAAAAAa/AZAAAAAAAAAAaa/_GGGGGGGGGGGGg/..aaaaaaaaaa..']},
+ santa:{d:[0,'....AAAAA...../...AZZAAAAa.../..AZZAAAAAAaCC/.AZZAAAAAAAaCn/.AZAAAAAAAAaa./.CCCCCCCCCCCn./.nnnnnnnnnnnn.'],s:0,u:0},
+ party:{keep:1,d:[0,'......CC....../......AA....../.....AZAa...../.....GGGg...../....AZAAAa..../...GGGGGGGg...'],s:0,u:0},
  crown:{keep:1,d:[0,'..G...GG...G../..GG.GGGG.GG../..GGGGAAGGGG../..GAGGAAGGAG../..gggggggggg..'],s:0,u:0},
  headband:{keep:1,d:[4,'.AZZAAAAAAAAa./.aaaaaaaaaaaa.'],s:[4,'.AZZAAAAAAAAa./AAaaaaaaaaaaa./Aa............/.A............/.a............'],u:[4,'.AZZAAAAAAAAa./.aaaaAAAaaaaa./....AAaAA...../...Aa...Aa..../...a.....a....']},
  ears:{keep:1,d:[0,'.A..........A./.AA........AA./.AFA......AFa./.AFFA....AFFa.'],s:[0,'..A......A..../..AA.....AA.../..AFA....AFA../..AAAA..AAAA..'],u:[0,'.A..........A./.AA........AA./.AAA......AAa./.AAAA....AAAa.']},
@@ -1890,6 +1934,7 @@ const PBEARD={
  stubble:{d:[10,'..u........u../..u........u../..uuuu..uuuu../...uuuuuuuu...'],s:[10,'....u........./....uu.uuuu.../....uuuu..uu../.....uuuuuu...']},
  stache:{lip:1,d:[11,'....HHhhHh..../....H....h....'],s:[11,'.......HHhHh../.......H......']},
  handle:{lip:1,d:[10,'..H........h../..HHHHhhHHHh../....h....h....'],s:[10,'......H......./......HHHHhh../.......h......']},
+ thin:{lip:1,d:[11,'....HHHHHH..../............../......Hh......'],s:[11,'........HHHH../............../.........Hh...']},
  goatee:{lip:1,d:[11,'....HHHHHh..../....H....h..../....HHHHHh..../.....hhhh.....'],s:[11,'.......HHHHh../.......H..Hh../.......HHHHh../........hhh...']},
  chops:{d:[8,'..H........h../..HH......hh../..HH......hh../..HHH....hhh../..HHH....hhh../...Hh....hh...'],s:[8,'....HH......../....HHH......./....HHH......./....HHHH....../....HHHHH...../.....hhhh.....']},
  beard:{lip:1,d:[10,'..H........h../..HHHHHHHHHh../..HHHH..HHhh../..HHHHHHHHhh../...hhhhhhhh...'],s:[10,'....H........./....HHH.HHHH../....HHHHHH..../....hHHHHHHh.../.....hhhhh....']},
@@ -1974,6 +2019,7 @@ function personGrid(L,pose,trim,kid,v){const w=14,hh=30,a=Array(w*hh).fill('');l
   if(L.tip&&hr.length){const z=new Map();let y0=99,y1=0;for(const q of hr)q[1].split('/').forEach((t,j)=>{for(let i=0;i<t.length;i++)if('LHh'.includes(t[i])){const y=q[0]+j;z.set(y*w+i,1);y0=Math.min(y0,y);y1=Math.max(y1,y);}});const lim=y0+(y1-y0)*(y1-y0>11?0.55:0.74);for(const k of z.keys()){const y=k/w|0,x=k%w,q=a[(y+U)*w+x];if(y>lim&&'LHh'.includes(q)&&q)put(x,y,q==='h'?'x':'X');}}
   if(hat){/* nothing of the hair stands out above a hat */const q=PHAT[L.hat];if(!q.keep)for(let y=0;y<4;y++)B(0,y,w,1,'');M(q[v]||q.d);}
   if(L.extra==='earring'){if(side)B(6,11,1,2,'G');else{B(1,11,1,2,'G');B(12,11,1,2,'G');}}
+  if(L.extra==='stitch')M(back?[15,'....F....F..../...FGF......../....F...FGF.../.........F....']:side?[16,'......F......./.....FGF....../......F.......']:[15,'...F.......... /..FGF.....F.../...F.....FGF../..........F...'.replace(' ','')]);
   if(L.extra==='bloom')M(back?[4,'..........F.../.........FGF../..........F...']:[4,'..F.........../.FGF........../..F...........']);
   if(L.extra==='scarf'){if(side){B(4,13,6,2,'A');B(4,14,6,1,'a');B(4,13,2,1,'Z');B(3,15,2,3+sway,'A');B(3,17+sway,2,1,'a');}else{B(3,13,8,2,'A');B(3,14,8,1,'a');B(3,13,3,1,'Z');B(back?5:8,15,2,4,'A');B(back?6:9,15,1,4,'a');}}
   if(L.extra==='chain'&&!back){if(side){B(x0+n-3,14,1,1,'G');B(x0+n-2,15,1,2,'G');}else{put(5,14,'G');put(8,14,'G');B(6,15,2,1,'G');put(6,16,'G');}}
@@ -2023,14 +2069,14 @@ const HOPT={
   eyes:[['plain','Round'],['lashes','Lashes'],['bright','Bright'],['big','Big'],['sharp','Sharp'],['sleepy','Sleepy'],['happy','Happy']],
   brow:[['none','None'],['line','Straight'],['thick','Thick'],['stern','Stern'],['gentle','Gentle'],['one','One brow']],
   mouth:[['calm','Calm'],['smile','Smile'],['grin','Big grin'],['smirk','Smirk'],['full','Full lips'],['wide','Serious']],
-  beard:[['none','None'],['stubble','Stubble'],['stache','Moustache'],['handle','Big moustache'],['goatee','Goatee'],['chops','Sideburns'],['beard','Beard'],['long','Long beard']],
+  beard:[['none','None'],['stubble','Stubble'],['stache','Moustache'],['handle','Big moustache'],['goatee','Goatee'],['chops','Sideburns'],['beard','Beard'],['long','Long beard'],['thin','Thin moustache and chin']],
   mark:[['none','None'],['blush','Blush'],['rosy','Rosy cheeks'],['freckles','Freckles'],['mole','Beauty spot'],['scar','Scar'],['bars','Cheek paint'],['stripe','Nose paint'],['fangs','Tide paint']],
   wear:[['none','None'],['glasses','Glasses'],['round','Gold glasses'],['shades','Sunglasses'],['mono','Monocle'],['patch','Eye patch']],
   outfit:[['shirt','Shirt'],['stripes','Sailor stripes'],['vest','Open vest'],['overalls','Overalls'],['dress','Dress'],['robe','Long robe'],['tank','Tank top'],['hoodie','Hoodie'],['jacket','Jacket'],['flannel','Checked shirt'],['sweater','Knitted sweater'],['suit','Suit and tie'],['wrap','Wrap top'],['coat','Long coat']],
   legs:[['long','Long trousers'],['shorts','Shorts'],['skirt','Skirt'],['bare','Bare legs']],
   feet:[['shoes','Shoes'],['boots','High boots'],['bare','Bare feet']],
-  hat:[['none','No hat'],['straw','Straw hat'],['bandana','Bandana'],['cap','Cap'],['beanie','Beanie'],['flowers','Flower crown'],['tiara','Tide tiara'],['captain','Captain hat'],['headband','Headband'],['bucket','Bucket hat'],['hood','Hood'],['witch','Wizard hat'],['pirate','Pirate hat'],['horns','Horned helmet'],['crown','Crown'],['ears','Cat ears']],
-  extra:[['none','Nothing'],['bloom','Flower'],['earring','Earring'],['chain','Gold chain'],['scarf','Scarf'],['cape','Cape']]
+  hat:[['none','No hat'],['straw','Straw hat'],['bandana','Bandana'],['cap','Cap'],['beanie','Beanie'],['flowers','Flower crown'],['tiara','Tide tiara'],['captain','Captain hat'],['headband','Headband'],['bucket','Bucket hat'],['hood','Hood'],['witch','Wizard hat'],['pirate','Pirate hat'],['horns','Horned helmet'],['crown','Crown'],['ears','Cat ears'],['santa','Christmas hat'],['party','Party hat']],
+  extra:[['none','Nothing'],['bloom','Flower'],['earring','Earring'],['chain','Gold chain'],['scarf','Scarf'],['cape','Cape'],['stitch','Sewn flowers']]
 };
 const LOOK0={body:'n',skin:'#f1c27d',hair:'short',hairC:'#5b3a1e',eye:'#2b1d0e',outfit:'shirt',shirt:'#2a9d8f',pants:'#264653',hat:'straw',hatC:'#d62828',extra:'none',
   eyes:'plain',brow:'none',mouth:'calm',lip:'',beard:'none',mark:'none',markC:'#457b9d',wear:'none',tip:'',legs:'long',feet:'shoes',shoe:'#7a4e30'};
@@ -2067,6 +2113,14 @@ function mkPic(k,v){const [y0,y1]=MKPIC[k],l={...S.look,[k]:v},c=el('canvas'),n=
 /* chance decides, but most people stay plain in the places where everything at once would be too much */
 function randomLook(){const l={},some=(k,p)=>Math.random()<p?pick(HOPT[k])[0]:LOOK0[k];for(const k in HOPT)l[k]=pick(HOPT[k])[0];l.brow=pick(HOPT.brow.slice(0,5))[0];l.beard=l.body==='f'?'none':some('beard',0.5);l.mark=some('mark',0.45);l.wear=some('wear',0.25);l.extra=some('extra',0.5);l.legs=some('legs',0.5);l.feet=some('feet',0.4);
   l.skin=pick(SKINS.slice(0,SKINN));l.hairC=pick(HAIRC);l.eye=pick(EYEC);l.shirt=pick(CLOTHC);l.pants=pick(CLOTHC);l.hatC=pick(CLOTHC);l.markC=pick(CLOTHC);l.shoe=pick(SHOEC);l.lip=l.body==='f'&&Math.random()<0.5?pick(LIPC):'';l.tip=Math.random()<0.2?pick(HAIRC):'';return cleanLook(l);}
+/* whole looks, one tap each */
+const LOOKSET=[['Denim',{body:'m',skin:'#a0683a',hair:'buzz',hairC:'#1d1820',eye:'#2b1d0e',brow:'line',mouth:'smirk',beard:'thin',outfit:'jacket',shirt:'#457b9d',pants:'#1f2f66',hat:'none',legs:'long',feet:'shoes',shoe:'#3d3a45'}],
+  ['Denim and flowers',{body:'f',skin:'#8d5524',hair:'wavy',hairC:'#1d1820',eye:'#2b1d0e',eyes:'lashes',brow:'line',mark:'none',mouth:'grin',outfit:'jacket',shirt:'#457b9d',pants:'#3d3a45',hat:'none',legs:'long',feet:'boots',extra:'stitch'}],
+  ['Christmas',{body:'n',skin:'#cf8f5a',hair:'curls',hairC:'#5b3a1e',eye:'#2b1d0e',mouth:'smile',outfit:'sweater',shirt:'#d62828',pants:'#2a9d6f',hat:'santa',hatC:'#d62828',feet:'boots'}],
+  ['Captain',{body:'n',skin:'#e0a570',hair:'bob',hairC:'#8a5a34',eye:'#2f7fd0',mouth:'smirk',outfit:'coat',shirt:'#1f2f66',pants:'#e9c46a',hat:'captain',hatC:'#1f2f66'}],
+  ['Farmer',{body:'n',skin:'#f1c27d',hair:'braids',hairC:'#b5512c',eye:'#2a9d6f',mark:'freckles',mouth:'smile',outfit:'overalls',shirt:'#e9c46a',pants:'#457b9d',hat:'straw',hatC:'#d62828',feet:'boots'}],
+  ['Night',{body:'n',skin:'#6b3e1c',hair:'locs',hairC:'#c9a7f0',eye:'#7b52c4',mouth:'calm',outfit:'robe',shirt:'#7b52c4',pants:'#e9c46a',hat:'witch',hatC:'#7b52c4'}]].map(([n,l])=>[n,cleanLook(l)]);
+function lookSets(opts,again){opts.appendChild(el('div','sh','Ready looks'));const g=el('div','chips mkp');for(const [n,l] of LOOKSET){const q=el('button','chip'),c=el('canvas'),k=Math.max(2,sizeFor(2));c.width=16;c.height=32;c.style.width=16*k/DPR+'px';c.style.height=32*k/DPR+'px';MKQ.push(()=>{if(c.isConnected)c.getContext('2d').drawImage(personFrame(l,4,null,false,'d'),0,0);});q.appendChild(c);q.appendChild(el('small','',n));q.onclick=()=>{lookWas={...S.look};S.look={...l};buildPlayerSprites();SFX.click();save();again();};g.appendChild(q);}opts.appendChild(g);}
 function openCharacter(first,tab){if(tab)creatorTab=tab;else if(first)creatorTab='look';const again=()=>openCharacter(first,creatorTab),set=(k,v)=>{const l=S.look;if(k==='body')for(const q in BODYF.f)if(l[q]===(BODYF[l.body]||{})[q])l[q]=BODYF[v][q];l[k]=v;buildPlayerSprites();SFX.click();save();again();};
   openPanel(first?{look:'Who are you?',isle:'Choose your island',path:'Choose your path'}[creatorTab]:'You',b=>{
     if(!first&&!CHED)tabs(b,[['look','👤 Look'],['path','⚔️ Path'],['isle','🏝️ Island']],creatorTab,t=>openCharacter(false,t));
@@ -2078,7 +2132,7 @@ function openCharacter(first,tab){if(tab)creatorTab=tab;else if(first)creatorTab
       const sub=el('div','chips mkt');for(const [id,n] of [['body','Body'],['face','Face'],['hair','Hair'],['wear','Clothes'],['hat','Hat & more']]){const q=el('button','chip'+(mkTab===id?' on':''),n);q.onclick=()=>{SFX.click();mkTab=id;again();const y=$('#modal .pb');if(y)y.scrollTop=0;};sub.appendChild(q);}opts.appendChild(sub);
       const L=S.look,chips=(t,k)=>{opts.appendChild(el('div','sh',t));const g=el('div','chips mkp');for(const [v,n] of HOPT[k]){const q=el('button','chip'+(L[k]===v?' on':''));q.appendChild(mkPic(k,v));q.appendChild(el('small','',n));q.onclick=()=>set(k,v);g.appendChild(q);}opts.appendChild(g);},
         cols=(t,k,a,no)=>{opts.appendChild(el('div','sh',t));const g=el('div','swatches');if(no){const q=el('button','chip'+(L[k]?'':' on'),no);q.onclick=()=>set(k,'');g.appendChild(q);}for(const v of a){const q=el('button','sw'+(L[k]===v?' on':''));q.style.background=v;q.setAttribute('aria-label',t+' '+v);q.onclick=()=>set(k,v);g.appendChild(q);}opts.appendChild(g);};
-      if(mkTab==='body'){chips('Body','body');cols('Skin','skin',SKINS);}
+      if(mkTab==='body'){lookSets(opts,again);chips('Body','body');cols('Skin','skin',SKINS);}
       if(mkTab==='face'){chips('Eyes','eyes');if(L.eyes!=='happy')cols('Eye colour','eye',EYEC);chips('Eyebrows','brow');chips('Mouth','mouth');cols('Lip colour','lip',LIPC,'Natural');chips('Beard','beard');chips('Cheeks and marks','mark');if(['bars','stripe','fangs'].includes(L.mark))cols('Paint colour','markC',CLOTHC);}
       if(mkTab==='hair'){chips('Hair','hair');if(L.hat!=='none'&&!PHAT[L.hat].keep)opts.appendChild(el('div','note','You wear a hat, so in the game it covers the top of your hair.'));cols(L.beard==='none'?'Hair colour':'Hair and beard colour','hairC',HAIRC);if(L.hair!=='bald')cols('Coloured tips','tip',HAIRC,'None');}
       if(mkTab==='wear'){chips('Clothes','outfit');cols('Main colour','shirt',CLOTHC);if(!['dress','robe','coat'].includes(L.outfit))chips('Legs','legs');cols('Trousers and trim','pants',CLOTHC);if(L.outfit!=='robe')chips('Feet','feet');if(L.feet!=='bare')cols('Shoe colour','shoe',SHOEC);}
@@ -3363,7 +3417,8 @@ function slotGrid(inv,max,sel,f,named,gr){const g=el('div','tray'+(named?' named
 function fixBag(s,fresh){s.bag=clamp(Math.floor(+s.bag||0),0,BAGS.length-1);const w={};for(const id in s.wash||{})if(itemOf(id)&&s.wash[id]>0)w[id]=Math.floor(s.wash[id]);s.wash=w;
   if(s.bal)return;s.bal=1;if(fresh||!s.cls)return;s.bag=Math.max(1,s.bag);const g=Math.min(10,2*((s.mem.serpent||{}).wins||0)+3*((s.mem.mother||{}).wins||0));if(g)s.inv.scale=(s.inv.scale||0)+g;const t=Object.keys(s.tune||{}).length*25;s.gold+=t;delete s.tune;s.whats={scale:g,gold:t};}
 function openWhats(){const w=S.whats||{},n=S.news13,g=S.newLand;delete S.whats;delete S.news13;delete S.newLand;save();openPanel('What is new',b=>{const L=(i,t,s,f)=>row(b,{icon:i,title:t,sub:s,btns:f?[f]:[]});
-  if(S.new40){delete S.new40;save();b.appendChild(el('div','sh','Somebody comes with the mail boat'));L('⛵','Four new islanders','Elio bakes, Yara builds boats, Soraya dives and Dante plays guitar. They come one after the other while your farm and your name grow. Each of them has four stories, things they love, a birthday and presents for you.');L('💍','Somebody to marry','At 8 hearts, and when you have heard all four stories, you can offer one of them a Promise Ring from Marco. The whole island comes to the wedding, and after that you share a home. You can still have a friend as your partner too.');}
+  if(S.new41){delete S.new41;save();b.appendChild(el('div','sh','Christmas on the island'));L('🎄','Merry Christmas!','Lights, hats for everybody and a big tree beside the market, with a new present every day until the 31st. Something silly happens every day too. Nana has made ponche crema.');L('🎆',"New Year's Eve",'For one day: rockets, a pagara, and a countdown to real midnight.');L('🧵','Two more newcomers','Mila the seamstress and Inés the stargazer. Now four women and two men can come to the island.');L('👕','Ready looks','☰ Menu, You, Look, Body: a whole look with one tap. Two of them wear denim.');}
+  if(S.new40){delete S.new40;save();b.appendChild(el('div','sh','Somebody comes with the mail boat'));L('⛵','New islanders','Mila sews, Elio bakes, Yara builds boats, Soraya dives, Dante plays guitar and Inés watches the stars. They come one after the other while your farm and your name grow. Each of them has four stories, things they love, a birthday and presents for you.');L('💍','Somebody to marry','At 8 hearts, and when you have heard all four stories, you can offer one of them a Promise Ring from Marco. The whole island comes to the wedding, and after that you share a home. You can still have a friend as your partner too.');}
   if(S.new39){delete S.new39;save();b.appendChild(el('div','sh','Partners, pretty beds and odd neighbours'));L('💍','A friend as your partner','Marco makes a Promise Ring. Give it to a friend you play with, and if they say yes you both have a heart by your name and a table for two, where you can eat together once a day.');L('🌼','Pretty beds pay','A bed beside a path grows a little faster. Beside flowers, a lamp or a bench it sometimes gives one more. 🔨 Build, Farm shows how many of yours do.');L('👀','Keep your eyes open','The islanders do odd things when they think nobody looks. Some mornings are odd too. And the island has a few things this list will not tell you about.');}
   if(S.new38){delete S.new38;save();b.appendChild(el('div','sh','Plans, a pet and pictures'));L('🎯','A plan for anything','Tap 📌 on a weapon, a meal, a potion, an order, a tool or anything you find with 🔎. ☰ My plan shows what you have, what is missing and where to get it, all goals together.');L('🐾','A pet that walks with you','Somebody small waits at the pier. A cat, a dog, an iguana or a trupial, in hats if you like. Some evenings it lies right in front of your bed.');L('📷','Take a picture','☰ Picture shows your view or the whole island without buttons, to save or send. The game also remembers how your island looks today, so later you can show before and now.');}
   if(S.new37){delete S.new37;save();b.appendChild(el('div','sh','Everything easy to find'));L('🔎','Find anything','In the ☰ menu and in your bag. Type a word: it shows which chest has it, or where to get it. It finds gear, building pieces and places too.');L('🎒','Everything in groups','Bag, chests, kitchen and shops are sorted by kind, like the building list is by room.');L('🕳️','The Grotto in four parts','Floors, bosses, the Reef Titan, and what there is to do today. A boss you have not beaten is locked until you beat it on its floor.');L('🧱','Rooms in your first house','Decorate, Walls and floors. Drag to draw a wall, put a doorway in it, and lay another floor. The furniture list there works again, room by room.');L('🏆','Show your trophies','Display stands and glass cases hold a trophy, gear or any item. Friends can walk into your house and look, but not take. The Drowned Bell and the Reef Titan now have a trophy too.');}
@@ -4220,6 +4275,21 @@ Object.assign(GART,{
   ydoor:g=>{box(g,'#6b4a2a',-24,-88,48,88);box(g,'#a9794a',-24,-88,44,4);box(g,'#3f7a8f',-19,-83,38,83);box(g,'#5fa3b5',-19,-83,34,3);for(const [x,y,h] of [[-14,-76,30],[2,-76,30],[-14,-40,32],[2,-40,32]]){box(g,'#2c5a6c',x,y,12,h);box(g,'#4d8fa3',x+2,y+2,10,h-2);}box(g,'#f0c348',11,-42,5,5);box(g,'#a97a22',12,-36,3,5);box(g,'#8d8794',-27,-4,54,4);},
   dhelm:g=>{box(g,'#6b4a2a',-16,-10,32,10);box(g,'#a9794a',-16,-10,32,3);ell(g,0,-16,20,7,'#8a5a1a');ell(g,-1,-18,19,6,'#d9a24a');ell(g,0,-34,18,18,'#8a5a1a');ell(g,-1,-35,17,17,'#d9a24a');ell(g,-6,-42,7,6,'#ffe08a');ell(g,0,-32,11,11,'#8a5a1a');ell(g,0,-32,8.5,8.5,'#2f5f7f');ell(g,-3,-35,3.5,3.5,'#9fd8e8');ell(g,16,-34,4,6,'#8a5a1a');box(g,'#8a5a1a',-4,-55,8,5);},
   gramo:g=>{box(g,'#6b3a2a',-20,-22,40,22);box(g,'#a9634a',-20,-22,36,18);box(g,'#d98a5f',-20,-22,36,3);box(g,'#f0c348',-6,-14,12,3);ell(g,0,-24,17,5,'#3a3040');ell(g,0,-25,5,2,'#e2574a');box(g,'#a97a22',12,-44,4,20);poly(g,'#a97a22',14,-42,-8,-80,26,-72);poly(g,'#f0c348',12,-44,-6,-78,18,-73);ell(g,8,-74,20,9,'#a97a22');ell(g,7,-75,17,7,'#ffe08a');ell(g,8,-74,9,4,'#8a5a1a');}
+});
+/* 1.41: two presents from newcomers, the cactus with lights, and a box of fireworks. Behind all others in the list, see late.js */
+addDeco({
+  quilt:{n:'Blanket of ten families',cat:'fun',w:2,h:1,p:0,b:60,block:1,aw:100,ah:92,made:'A gift from Mila, at 6 hearts'},
+  scope:{n:'Telescope',cat:'fun',w:1,h:1,p:0,b:50,block:1,aw:64,ah:84,made:'A gift from Inés, at 6 hearts'},
+  xtree:{n:'Cactus Christmas tree',cat:'fest',w:2,h:1,p:0,b:60,block:1,aw:96,ah:136,made:'Lay under the big tree at Christmas',glow:['255,210,120',95,-60]},
+  fwbox:{n:'Box of fireworks',cat:'fest',w:1,h:1,p:0,b:40,block:1,aw:56,ah:60,made:'Everybody gets one on New Year\'s Eve'}
+});
+const XCOL=['#e2475a','#ffd94a','#4fb4e6','#ff8fc0','#8fd860'];
+Object.assign(GART,{
+  quilt:g=>{for(const x of [-46,42]){box(g,'#6b4a2a',x,-84,5,84);box(g,'#a9794a',x,-84,2,84);}box(g,'#a9794a',-48,-84,97,4);box(g,'#4a2d3a',-40,-80,80,62);const c=['#c9604a','#5f9fc4','#f3dba6','#7fae5a','#d98fb0','#e2b04a','#6b7fc0','#f4ead6','#9a6ab0','#4f86c6'];for(let i=0;i<10;i++){const x=-38+(i%5)*15.4,y=-78+(i/5|0)*29;box(g,c[i],x,y,14,27);box(g,shade(c[i],0.25),x,y,14,3);box(g,i%2?'#fff3d8':'#4a2d3a',x+5,y+11,4,4);}},
+  scope:g=>{strk(g,'#6b4a2a',4,0,-34,-16,0);strk(g,'#6b4a2a',4,0,-34,16,0);strk(g,'#8a5f3b',4,0,-34,0,0);ell(g,0,-36,5,5,'#8a5a1a');strk(g,'#8a5a1a',15,-16,-28,18,-66);strk(g,'#d9a24a',11,-16,-29,18,-67);strk(g,'#ffe08a',3,-19,-32,13,-68);strk(g,'#4a3a5a',17,15,-62,21,-70);ell(g,-18,-26,5,5,'#4a3a5a');},
+  xtree:g=>{const L=(c,x,y,w,h)=>{ell(g,x+w/2,y+w/2,w/2,w/2,c);box(g,c,x,y+w/2,w,h-w/2);};L('#2f6b4a',-11,-106,22,106);L('#4a9a62',-11,-106,15,106);L('#2f6b4a',-36,-80,14,42);L('#4a9a62',-36,-80,9,42);box(g,'#2f6b4a',-34,-48,26,12);box(g,'#4a9a62',-34,-48,26,6);L('#2f6b4a',22,-92,14,42);L('#4a9a62',22,-92,9,42);box(g,'#2f6b4a',9,-62,24,12);box(g,'#4a9a62',9,-62,24,6);for(let y=-96;y<-8;y+=12)box(g,'#8fd08a',-7,y,2,6);
+    [[-6,-90],[5,-78],[-7,-62],[5,-48],[-5,-34],[5,-20],[-30,-72],[-27,-52],[28,-84],[30,-66],[-18,-43],[18,-57]].forEach(([x,y],i)=>{ell(g,x,y,4,4,shade(XCOL[i%5],-0.3));ell(g,x-0.6,y-0.6,3,3,XCOL[i%5]);});poly(g,'#d09a2c',0,-128,5,-116,14,-115,7,-108,9,-98,0,-104,-9,-98,-7,-108,-14,-115,-5,-116);poly(g,'#ffe066',0,-125,4,-114,10,-113,4,-108,0,-107,-6,-102,-5,-109,-10,-113,-4,-114);box(g,'#8a4a34',-18,-14,36,14);box(g,'#c9704a',-18,-14,30,14);box(g,'#e39a6b',-20,-16,40,4);},
+  fwbox:g=>{box(g,'#7a2838',-20,-24,40,24);box(g,'#c43f4f',-20,-24,34,24);box(g,'#ffd94a',-20,-15,40,5);box(g,'#e8687a',-20,-24,40,3);for(const [x,h,c] of [[-14,24,'#4fb4e6'],[-4,30,'#ffd94a'],[6,22,'#8fd860'],[14,27,'#ff8fc0']]){box(g,shade(c,-0.3),x-3,-24-h,7,h);box(g,c,x-3,-24-h,4,h);poly(g,'#e2475a',x-5,-24-h,x+5,-24-h,x,-33-h);}}
 });
 /* ================= PLAN: building in two steps =================
    A tap or a line first only shows the pieces. Nothing is spent and nothing stands there until the green button.
@@ -5444,8 +5514,8 @@ function orderRow(b){const o=dayOrder();if(!o)return;const w=o.done?0:orderLeft(
 function starUses(id){const l=[];for(const k in GEAR){const g=S[GEAR[k].eq];if(!g||!S[GEAR[k].own].includes(g))continue;const c=starCost(k,g);if(c&&c.cost[id])l.push(`${GEAR[k].t[g].n} (${c.cost[id]})`);}const s=scrollCost();if(s&&s.cost[id])l.push(`Skill Scroll (${s.cost[id]})`);const o=S.go;if(o&&o.d===S.day&&!o.done&&o.w[id])l.push(`Order of the day (${o.w[id]})`);return l;}
 /* a save from before, or a broken one */
 /* the first save is read while the page is still being put together. What needs lists from later files is checked at the very end (ui.js), and right away from then on */
-let ALLIN=false;function fixLate(s){fixGoals(s);fixPal(s);fixMate(s);fixSec(s);fixSnap(s);fixLove(s);}
-function fixHoard(s,fresh){if(ALLIN)fixLate(s);fixShow(s);const N=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v)||0));s.rings=[...new Set(Array.isArray(s.rings)?s.rings:[])].filter(id=>RINGS[id]);if(!s.rings.includes(s.ring))s.ring=s.rings[0]||null;const p=s.plus&&typeof s.plus==='object'?s.plus:{};s.plus={};for(const k in GEAR)for(const id in GEAR[k].t)if(N(p[id],STARS))s.plus[id]=N(p[id],STARS);s.scroll=N(s.scroll,SCROLLS);{const o=s.go,ok=q=>q&&typeof q==='object'&&Object.keys(q).length&&Object.keys(q).every(k=>k==='ch'?ELS[q[k]]:ITEMS[k]&&q[k]>0);if(!o||typeof o!=='object'||!ok(o.w)||!ok(o.r))delete s.go;s.goN=N(s.goN,1e6);s.goT=N(s.goT,9e15);}if(!s.n35){s.n35=1;if(!fresh)s.new35=1;}if(!s.n40){s.n40=1;if(!fresh)s.new40=1;}if(!s.n39){s.n39=1;if(!fresh)s.new39=1;}if(!s.n38){s.n38=1;if(!fresh)s.new38=1;}if(!s.n37){s.n37=1;if(!fresh)s.new37=1;}if(!s.n36){s.n36=1;if(!fresh)s.new36=1;}}
+let ALLIN=false;function fixLate(s){fixGoals(s);fixPal(s);fixMate(s);fixSec(s);fixSnap(s);fixLove(s);fixX(s);}
+function fixHoard(s,fresh){if(ALLIN)fixLate(s);fixShow(s);const N=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v)||0));s.rings=[...new Set(Array.isArray(s.rings)?s.rings:[])].filter(id=>RINGS[id]);if(!s.rings.includes(s.ring))s.ring=s.rings[0]||null;const p=s.plus&&typeof s.plus==='object'?s.plus:{};s.plus={};for(const k in GEAR)for(const id in GEAR[k].t)if(N(p[id],STARS))s.plus[id]=N(p[id],STARS);s.scroll=N(s.scroll,SCROLLS);{const o=s.go,ok=q=>q&&typeof q==='object'&&Object.keys(q).length&&Object.keys(q).every(k=>k==='ch'?ELS[q[k]]:ITEMS[k]&&q[k]>0);if(!o||typeof o!=='object'||!ok(o.w)||!ok(o.r))delete s.go;s.goN=N(s.goN,1e6);s.goT=N(s.goT,9e15);}if(!s.n35){s.n35=1;if(!fresh)s.new35=1;}if(!s.n41){s.n41=1;if(!fresh)s.new41=1;}if(!s.n40){s.n40=1;if(!fresh)s.new40=1;}if(!s.n39){s.n39=1;if(!fresh)s.new39=1;}if(!s.n38){s.n38=1;if(!fresh)s.new38=1;}if(!s.n37){s.n37=1;if(!fresh)s.new37=1;}if(!s.n36){s.n36=1;if(!fresh)s.new36=1;}}
 /* ---------- what a boss pays in gold: more the deeper it lives. Straight to a boss 20 or more floors above your deepest one is no risk any more: half the gold, all the materials ---------- */
 const BPAY={warden:[1200,2000],serpent:[3000,600],mother:[5000,800],keeper:[6500,800]};
 const bossTop=()=>Math.max(0,...Object.keys(S.bossAt||{}).map(Number).filter(f=>f<200)),bossEasy=f=>bossTop()-f>=20;
@@ -5638,7 +5708,7 @@ function earn(g){S.gold+=g;S.stats.earned+=g;}
 /* the price as a small checklist: green when you have it, red with where to find it when you do not */
 function costText(cost,gold){let s='';const li=(ok,t,w)=>{s+=`<span class="nd ${ok?'ok':'no'}">${ok?'✓':'✗'} ${t}${ok||!w?'':`<i>${w}</i>`}</span>`;};
   if(gold)li(S.gold>=gold,`💰 Gold ${Math.min(S.gold,gold)}/${gold}`,'Ship crops and fish, or sell old gear');for(const k in (cost||{}))li(avail(k)>=cost[k],`${ITEMS[k].e} ${ITEMS[k].n} ${Math.min(avail(k),cost[k])}/${cost[k]}${avail(k)>=cost[k]&&cnt(k)<cost[k]?' 📦':''}`,S.lock[k]&&have(k)>=cost[k]?'🔒 You have it, but it is locked. Unlock it in your bag':WHERE[k]);return`<span class="nds">${s}</span>`;}
-function comfort(){let c=0;for(const p of S.placed)c+=FURN[p.t].c;if(HM===S)for(const o of S.deco){const d=DECO[o.t];if(d.cat==='room'&&ROOMAT.has(gk(o.x,o.y)))c+=d.furn?FURN[d.furn].c:d.b;}return c;}
+function comfort(){let c=S.rew.mila4?15:0;for(const p of S.placed)c+=FURN[p.t].c;if(HM===S)for(const o of S.deco){const d=DECO[o.t];if(d.cat==='room'&&ROOMAT.has(gk(o.x,o.y)))c+=d.furn?FURN[d.furn].c:d.b;}return c;}
 function comfortTier(c){let t=0;for(let i=0;i<COMFORT_TIERS.length;i++)if(c>=COMFORT_TIERS[i].at)t=i;return t;}
 
 /* ---------- runtime globals ---------- */
@@ -5661,7 +5731,7 @@ const dmgMul=()=>(P.cryT>0?1.3:1)*(1+ringPerk('pow'))*(1+0.02*S.lost.bl[0])*(set
 const gearDmg=()=>weaponDmg()+(S.level-1)+(S.sharp||0)+3*(S.reforge||0);
 const maxEn=()=>100+(CLASSES[S.cls]?CLASSES[S.cls].en:0)+Math.round(gearPerk('en'))+(S.level-1)*3+restB().hp;
 const xpNeed=l=>Math.round(60*Math.pow(l,1.45));
-function gainXP(n){if(KIDGET&&n>4)n=Math.ceil(n/2);S.xp+=n;while(S.xp>=xpNeed(S.level)){S.xp-=xpNeed(S.level);S.level++;showBanner('LEVEL UP!',`Level ${S.level} · +5 HP · +1 damage${S.level%2?'':' · ⭐ skill point'}`,'#ffd166');SFX.level();P.hp=maxHp();}}
+function gainXP(n){if(KIDGET&&n>4)n=Math.ceil(n/2);if(S.rew.ines4&&(S.min>=1170||S.min<330))n=Math.ceil(n*1.15);S.xp+=n;while(S.xp>=xpNeed(S.level)){S.xp-=xpNeed(S.level);S.level++;showBanner('LEVEL UP!',`Level ${S.level} · +5 HP · +1 damage${S.level%2?'':' · ⭐ skill point'}`,'#ffd166');SFX.level();P.hp=maxHp();}}
 P.hp=maxHp();P.en=maxEn();
 
 /* ---------- farm ---------- */
@@ -5690,7 +5760,7 @@ function goHouse(nearBed,door){if(door&&HM===S)S.lastDoor=[Math.round(door.x),Ma
 
 /* ---------- time & days ---------- */
 const EVENING=1080;/* a night only counts for crops and visitors from 6pm on, so sleeping all day is no farm */
-function dayInfo(){const h=S.min/60;const night=scene==='dungeon'||flatOn()?0:clamp((h-19.2)/1.6,0,1)*clamp((30-h)/1.5,0,1);const dusk=clamp(1-Math.abs(h-18.6)/1.4,0,1);return{h,night:EVE&&scene==='island'?0.85:HUNT&&scene==='island'&&HM===S&&!flatOn()?Math.max(night,Math.min(0.95,HUNT.t*0.7)):night,dusk,isNight:h>=19.5&&h<29.5};}
+function dayInfo(){const h=S.min/60;const night=scene==='dungeon'||flatOn()?0:Math.max(xNight(h),clamp((h-19.2)/1.6,0,1)*clamp((30-h)/1.5,0,1));const dusk=clamp(1-Math.abs(h-18.6)/1.4,0,1);return{h,night:EVE&&scene==='island'?0.85:HUNT&&scene==='island'&&HM===S&&!flatOn()?Math.max(night,Math.min(0.95,HUNT.t*0.7)):night,dusk,isNight:h>=19.5&&h<29.5};}
 /* a day can start in bed (slept) or simply at sunrise while you keep playing */
 function newDay(slept){
   const eve=S.min>=EVENING;S.day++;S.stats.days++;S.min=360;
@@ -5967,7 +6037,7 @@ function mobStep(m,dt){
 /* ---------- interactions ---------- */
 /* the main places you can use from here, the nearest one. When a loose piece stands beside one, the nearest wins, and the quest you follow wins a tie */
 function mainAct(){const I=island;let b=null;const see=(k,x,y,r)=>{const d=dist(P,{x,y});if(d<r&&(!b||d<b.d))b={k,d};};see('forge',I.forge.x+I.forge.w/2,I.forge.y+I.forge.h+10,66);see('bin',I.bin.x,I.bin.y+24,44);see('stall',I.stall.x,I.stall.y+18,58);see('cave',I.cave.x,I.cave.y+58,54);return b;}
-function getAct(){const no=buildMode||dead||P.hp<=0||scene==='dungeon'||handOn(),a=!no&&secretAct()||getAct1()||(no?null:wedAct()||duoAct()||funAct()||palAct());return actInside(a)?a:null;}
+function getAct(){const no=buildMode||dead||P.hp<=0||scene==='dungeon'||handOn(),a=!no&&(secretAct()||xAct()||fwAct())||getAct1()||(no?null:wedAct()||duoAct()||funAct()||palAct());return actInside(a)?a:null;}
 function getAct1(){
   if(P.hp<=0||dead||buildMode)return null;if(handOn())return{hand:1,l:HAND.er?'Pick up':'Place',f:handAct};
   if(scene==='island'){if(away())return landAct();
@@ -6042,7 +6112,7 @@ function update(dt){
   clockTick(dt);if(sleepFade>0)return;
   const cc=CLASSES[S.cls]||{};if(P.down>0){P.healT=0;P.dashT=0;P.shieldT=0;}P.en=Math.min(maxEn(),P.en+8*((cc.regen||1)+gearPerk('regen'))*(P.wetT>0?0.6:1)*dt);
   P.cryT=Math.max(0,P.cryT-dt);P.windT=Math.max(0,P.windT-dt);P.swing=Math.max(0,P.swing-dt);if(P.shieldT>0)P.shieldT-=dt;if(P.healT>0){P.healT-=dt;P.hp=Math.min(maxHp(),P.hp+15*dt);if(Math.random()<0.4)emit(P.x+rnd(-14,14),P.y-30,1,['#95d5b2','#ffffff'],10,0.6,3,120);}
-  landTick(dt);if(scene==='island')updateNPCs(dt);kidTick(dt);palTick(dt);habitTick();funTick(dt);secretTick(dt);
+  landTick(dt);if(scene==='island')updateNPCs(dt);kidTick(dt);palTick(dt);habitTick();funTick(dt);xTick(dt);secretTick(dt);
   if(FISHING){updateFishing(dt);P.moving=false;return;}
   saveT+=dt;if(saveT>20){saveT=0;save();}
   questT+=dt;if(questT>1){questT=0;checkQuests();millTick();if(scene!=='dungeon'&&deepDue())taleStart('kiki','deep');}
@@ -6179,9 +6249,9 @@ const FOLK={...NPCS,mira:{n:'Mira',role:'Shopkeeper',e:'🧺',loves:['papaya','j
 const MARKET_OFF={teo:-30,marco:30,kiki:0,nana:58};
 /* everybody on the island is drawn the same way as you */
 const NPCLOOK={teo:{body:'m',skin:'#c68642',hair:'short',hairC:'#6b4a35',eye:'#2b1d0e',outfit:'overalls',shirt:'#f0c348',pants:'#3f7fae',hat:'beanie',hatC:'#2f5f8f',extra:'beard'},marco:{body:'m',skin:'#8d5524',hair:'short',hairC:'#3a2430',eye:'#2b1d0e',outfit:'vest',shirt:'#6b4326',pants:'#4a4f7a',hat:'bandana',hatC:'#d64533',extra:'stache'},kiki:{body:'n',skin:'#d9a066',hair:'braids',hairC:'#6b3a20',eye:'#2b1d0e',outfit:'shirt',shirt:'#ffdf3d',pants:'#2f9fe0',hat:'cap',hatC:'#f15bb5',extra:'freckles'},nana:{body:'f',lip:'#c4485c',skin:'#7a4a24',hair:'bun',hairC:'#e4e0ee',eye:'#2b1d0e',outfit:'dress',shirt:'#9b5de5',pants:'#ffd166',hat:'none',hatC:'#9b5de5',extra:'glasses'},mira:{body:'f',lip:'#c4485c',skin:'#8d5524',hair:'long',hairC:'#4a2430',eye:'#2b1d0e',outfit:'dress',shirt:'#1fa39a',pants:'#ffe08a',hat:'flowers',hatC:'#ff6fa5',extra:'earring'},...LOVELOOK};
-const NPC_SPR={};function npcSprites(id){return NPC_SPR[id]||(NPC_SPR[id]=heroSprites(NPCLOOK[id],null,id==='kiki'));}
+const NPC_SPR={};function npcSprites(id){return NPC_SPR[id]||(NPC_SPR[id]=heroSprites(NPCLOOK[id],null,id.startsWith('kiki')));}
 const npcState={};for(const id in NPCS)npcState[id]={x:NPC_SPOTS[NPCS[id].sched[0][1]].x,y:NPC_SPOTS[NPCS[id].sched[0][1]].y,vis:true,walk:0,face:1,moving:false};
-function npcTarget(id){const h=S.min/60,sc=NPCS[id].sched;{const q=loveTarget(id,h);if(q!==undefined)return q;}{const f=festStand(id,h);if(f)return f;}if(habitOn(id)&&HABITS[id].to)return{...HABITS[id].to()};let spot=sc[0][1];for(const [t,s] of sc)if(h>=t)spot=s;if(h<sc[0][0])spot='home';if(spot==='home')return null;const p=NPC_SPOTS[spot];return{x:p.x+(spot==='market'?MARKET_OFF[id]:0),y:p.y};}
+function npcTarget(id){if(id==='marco'&&XE&&XE.k==='marco'&&HM===S)return null;const h=S.min/60,sc=NPCS[id].sched;{const q=loveTarget(id,h);if(q!==undefined)return q;}{const f=festStand(id,h);if(f)return f;}if(habitOn(id)&&HABITS[id].to)return{...HABITS[id].to()};let spot=sc[0][1];for(const [t,s] of sc)if(h>=t)spot=s;if(h<sc[0][0])spot='home';if(spot==='home')return null;const p=NPC_SPOTS[spot];return{x:p.x+(spot==='market'?MARKET_OFF[id]:0),y:p.y};}
 function updateNPCs(dt){huntTick(dt);if(away()){for(const id in NPCS)npcState[id].vis=false;return;}for(const id in NPCS){const st=npcState[id],tg=npcTarget(id);if(!tg){st.vis=false;continue;}if(!st.vis){st.vis=true;st.x=tg.x;st.y=tg.y;}
   const d=Math.hypot(tg.x-st.x,tg.y-st.y);st.moving=d>4;if(st.moving){const sp=Math.min(d,60*dt);const ox=st.x,oy=st.y;walkNPC(st,tg,sp);st.walk+=sp;if(Math.hypot(st.x-ox,st.y-oy)>0.05){st.fx=st.x-ox;st.fy=st.y-oy;}}
   else{st.face=P.x<st.x?-1:1;const near=dist(P,st)<120;st.fx=near?P.x-st.x:0;st.fy=near?P.y-st.y:1;}}}
@@ -6198,7 +6268,7 @@ function learnSpell(id){if(!S.spells.includes(id))S.spells.push(id);if(!S.spell)
 function checkRewards(){for(const id in REWARDS)for(const r of REWARDS[id]){const k=id+r.h;if(S.rew[k])continue;if(hearts(id)>=r.h&&(r.h>0||S.talked[id])){S.rew[k]=1;r.f();setTimeout(()=>toast(`🎁 ${FOLK[id].n}: ${r.t}`),700);SFX.chest();save();}}}
 
 /* ---------- dialogue (characters remember you) ---------- */
-function npcLine(id){{const q=habitLine(id);if(q)return q;}if(LOVEP[id])return loveLine(id);const w=S.mem.warden,sp=S.mem.serpent,h=hearts(id),st=S.stats,L=[];if(S.talked[id]||S.rew.teo0||id!=='teo'){const q=seaLine(id)||taleLine(id);if(q)return q;}
+function npcLine(id){{const q=habitLine(id);if(q)return q;}{const q=(LOVEP[id]?S.rew['hi'+id]:S.talked[id]||S.rew.teo0||id!=='teo')&&xLine(id);if(q)return q;}if(LOVEP[id])return loveLine(id);const w=S.mem.warden,sp=S.mem.serpent,h=hearts(id),st=S.stats,L=[];if(S.talked[id]||S.rew.teo0||id!=='teo'){const q=seaLine(id)||taleLine(id);if(q)return q;}
   const lastBoss=sp.attempts&&sp.lastDeath?'serpent':w.attempts&&w.lastDeath?'warden':null;
   if(id==='teo'){
     if(!S.talked[id]&&!S.rew.teo0)return "New farmer, eh? Name's Teo. Here, take my old rod. The pier is down by the water. Hold to reel, let go to let the fish run!";
@@ -6381,11 +6451,11 @@ const taleNext=id=>{const h=TALEH.find(q=>!S.tale[id+q]);return h&&hearts(id)>=h
 const endReady=()=>talesDone()&&!S.tale.end;
 const taleReady=id=>HM===S&&(FOLKS.includes(id)&&endReady()||wedReady(id)||!!taleNext(id));
 /* ---------- telling it: the same box as on the pier, with a face for whoever speaks ---------- */
-function taleParse(id,s){const me=s.replace(/\{me\}/g,myName());if(me[0]==='*')return{w:null,s:me.slice(1).trim()};if(me[0]==='>')return{w:'me',s:me.slice(1).trim()};const m=/^(teo|mira|marco|kiki|nana|elio|yara|soraya|dante):/.exec(me);return m?{w:m[1],s:me.slice(m[0].length)}:{w:id,s:me};}
+function taleParse(id,s){const me=s.replace(/\{me\}/g,myName());if(me[0]==='*')return{w:null,s:me.slice(1).trim()};if(me[0]==='>')return{w:'me',s:me.slice(1).trim()};const m=/^(teo|mira|marco|kiki|nana|mila|elio|yara|soraya|dante|ines):/.exec(me);return m?{w:m[1],s:me.slice(m[0].length)}:{w:id,s:me};}
 function taleStart(id,h,again){const e=h==='end'?TALEEND:h==='deep'?TALEDEEP:h==='wed'?LOVEWED(id):TALES[id][h];closePanel();if(INTRO)return;INTRO={i:0,l:e.l.map(s=>taleParse(id,s)),tale:{id,h,e,again,q:0}};paused=true;joy.id=null;joy.dx=joy.dy=0;if(h==='end')eveStart();if(h==='wed'&&!again)eveStart(id);updateTopbar();introDraw();}
 /* the last evening: everybody around one table at the market */
 let EVE=null;
-function eveStart(who){if(scene!=='island'||HM!==S||VIN)return;const p=festRoom(1)||festRoom(0);if(!p)return;const x=(p[0]+1.5)*T,y=(p[1]+1)*T;EVE={x,y};P.x=x;P.y=y+44;P.fx=0;P.fy=-1;P.moving=false;for(const [id,a,b] of [['nana',-104,2],['teo',104,2],['marco',-62,40],['kiki',60,42]]){const s=npcState[id];s.vis=true;s.moving=false;s.x=x+a;s.y=y+b;s.fx=-a;s.fy=b>20?-20:0;}if(who){EVE.who=who;const s=npcState[who];P.x=x-17;P.fx=1;P.fy=0;s.vis=true;s.moving=false;s.x=x+17;s.y=y+44;s.fx=-20;s.fy=0;let k=0;for(const id of LOVES)if(id!==who&&loveHere(id)){const s=npcState[id],a=[-150,150,-196][k],b=[26,26,20][k++];s.vis=true;s.moving=false;s.x=x+a;s.y=y+b;s.fx=-a;s.fy=0;}}}
+function eveStart(who){if(scene!=='island'||HM!==S||VIN)return;const p=festRoom(1)||festRoom(0);if(!p)return;const x=(p[0]+1.5)*T,y=(p[1]+1)*T;EVE={x,y};P.x=x;P.y=y+44;P.fx=0;P.fy=-1;P.moving=false;for(const [id,a,b] of [['nana',-104,2],['teo',104,2],['marco',-62,40],['kiki',60,42]]){const s=npcState[id];s.vis=true;s.moving=false;s.x=x+a;s.y=y+b;s.fx=-a;s.fy=b>20?-20:0;}if(who){EVE.who=who;const s=npcState[who];P.x=x-17;P.fx=1;P.fy=0;s.vis=true;s.moving=false;s.x=x+17;s.y=y+44;s.fx=-20;s.fy=0;let k=0;for(const id of LOVES)if(id!==who&&loveHere(id)){const s=npcState[id],a=[-150,150,-196,196,-242][k],b=[26,26,20,20,30][k++];s.vis=true;s.moving=false;s.x=x+a;s.y=y+b;s.fx=-a;s.fy=0;}}}
 function eveEnts(ents){if(!EVE)return;const e=EVE;ents.push({y:e.y,d:()=>{shadow(e.x,e.y-3,64,9);drawArt(decoArt('festt',2),e.x,e.y);}},{y:e.y-8,d:()=>{shadow(e.x+34,e.y-20,15,5);putSpr(npcSprites('mira').d[4],e.x+34,e.y-20);}});}
 function taleDraw(d){const I=INTRO,q=I.tale,ln=I.l[I.i],ask=q.q===1;const b=el('div','tbox'+(ln.w?'':' say')),t=el('div','ttxt');
   if(ln.w){const im=el('canvas','face'),c=im.getContext('2d');im.width=16;im.height=18;im.style.width='64px';im.style.height='72px';c.drawImage(ln.w==='me'?PSET.d[4]:wedSpr(ln.w).d[4],0,0);b.appendChild(im);t.appendChild(el('b','',ln.w==='me'?esc(myName()):FOLK[ln.w].n));}
@@ -6547,7 +6617,8 @@ const PALHATS={none:{n:'No hat',g:0},
   chef:{n:'Chef hat',g:450,p:{W:'#fffaf0',w:'#d3cbd0',K:'#6a5f72'},m:['.KKKKK.','KWWWWwK','KWWWWwK','.KWWwK.','.KwwwK.']},
   pirate:{n:'Pirate hat',g:700,p:{D:'#3a3350',d:'#272138',W:'#fff3d8',Y:'#e0b040'},m:['..DDDD..','.DDWWDd.','DDDWWDdd','YYYYYYYY']},
   witch:{n:'Witch hat',g:900,p:{V:'#6b4bb0',v:'#472f80',K:'#261a48',Y:'#ffd94a'},m:['...KK..','..KVK..','..KVvK.','.KVVvK.','.KYYYK.','KVVVVvK']},
-  crown:{n:'Crown',g:1500,p:{Y:'#ffd94a',y:'#d09a2c',R:'#e2475a',K:'#6a4412'},m:['K.K.K','YKYKY','YYRYY','yyyyy'],ok:()=>(S.mem.warden||{}).wins>0,ul:'Beat the Grotto Warden first'}};
+  crown:{n:'Crown',g:1500,p:{Y:'#ffd94a',y:'#d09a2c',R:'#e2475a',K:'#6a4412'},m:['K.K.K','YKYKY','YYRYY','yyyyy'],ok:()=>(S.mem.warden||{}).wins>0,ul:'Beat the Grotto Warden first'},
+  santa:{n:'Christmas hat',g:400,p:{R:'#d62839',r:'#971c30',W:'#fff3d8',K:'#4a1428'},m:['..KKK...','.KRRRKWW','KRRRRrWW','KRRRRrK.','WWWWWWW.']}};
 const PALLIST=Object.keys(PALS),HATLIST=Object.keys(PALHATS);
 const hatOk=(p,h)=>h==='none'||PALHATS[h].g===0||(p.hats||[]).includes(h);
 function fixPal(s){const p=s.pal;if(!p||typeof p!=='object'||!PALS[p.k]){delete s.pal;return;}const N=(v,m)=>clamp(Math.floor(+v)||0,0,m);s.pal={k:p.k,v:N(p.v,PALS[p.k].cols.length-1),n:cleanName(p.n)||PALS[p.k].n,h:PALHATS[p.h]?p.h:'none',hats:(Array.isArray(p.hats)?p.hats:[]).filter(h=>PALHATS[h]),f:N(p.f,100),d:N(p.d,1e6),fd:N(p.fd,1e6),...(p.stay?{stay:1}:{})};if(!hatOk(s.pal,s.pal.h))s.pal.h='none';}
@@ -6675,10 +6746,12 @@ const wedOn=id=>!!S.wed&&!!S.wed.on&&(!id||S.wed.k===id);
 const wedReady=id=>HM===S&&!!S.wed&&!S.wed.on&&S.wed.k===id&&S.day>=S.wed.d;
 function fixLove(s){const c={};for(const id of LOVES){const d=Math.floor(+(s.came||{})[id]);if(d>0)c[id]=d;}s.came=c;const q=s.wed;if(!q||typeof q!=='object'||!LOVES.includes(q.k)||!c[q.k])delete s.wed;else{const n=v=>Math.max(0,Math.floor(+v)||0);s.wed={k:q.k,d:Math.max(1,n(q.d)),...(q.on?{on:1}:{}),...(n(q.g)?{g:n(q.g)}:{}),...(n(q.h)?{h:n(q.h)}:{})};}}
 Object.assign(TALES,LOVETALES);
-Object.assign(BDAY,{elio:[1,6],yara:[2,6],soraya:[3,4],dante:[0,4]});
+Object.assign(BDAY,{mila:[3,6],ines:[2,1],elio:[1,6],yara:[2,6],soraya:[3,4],dante:[0,4]});
 for(const id of LOVES)BTHANKS[id]=LOVL[id].bday;
-Object.assign(ASK,{elio:['I am out of everything, and it is only seven','For the oven. And a little for me'],yara:['I forgot to eat again. Since Tuesday','For a long day at the saw'],soraya:['Something that does not taste of salt','For when I come up'],dante:['A song costs a dinner. Fair is fair','I was playing, and then it was night']});
+Object.assign(ASK,{mila:['I sewed all night. Feed me','Something nice, and no stains please'],ines:['Breakfast. Yes, I know it is evening','For a long clear night'],elio:['I am out of everything, and it is only seven','For the oven. And a little for me'],yara:['I forgot to eat again. Since Tuesday','For a long day at the saw'],soraya:['Something that does not taste of salt','For when I come up'],dante:['A song costs a dinner. Fair is fair','I was playing, and then it was night']});
 Object.assign(REWARDS,{
+  mila:[{h:2,t:'Three pieces of good cloth',f:()=>add('cloth',3)},{h:4,t:'Mila mends your curtains: your home is 15 comfort cosier',f:()=>{}},{h:6,t:'The blanket of ten families',f:()=>loveGift('quilt')}],
+  ines:[{h:2,t:'Two geodes that fell from somewhere',f:()=>add('geode',2)},{h:4,t:'Inés teaches you to use the night: 15% more experience after sunset',f:()=>{}},{h:6,t:'Her old telescope',f:()=>loveGift('scope')}],
   elio:[{h:2,t:'Three pastechi, still warm',f:()=>add('pastechi',3)},{h:4,t:'Elio\'s recipes: what a meal does for you lasts 30% longer',f:()=>{}},{h:6,t:'Bread oven for your island',f:()=>loveGift('boven')}],
   yara:[{h:2,t:'Twelve planks, planed by hand',f:()=>add('plank',12)},{h:4,t:'Yara\'s way to cut: one more wood each time you get wood',f:()=>{}},{h:6,t:'The door without a house',f:()=>loveGift('ydoor')}],
   soraya:[{h:2,t:'Two pearls from below the third buoy',f:()=>add('pearl',2)},{h:4,t:'Soraya\'s map: rare fish bite more often',f:()=>{}},{h:6,t:'Her first diving helmet',f:()=>loveGift('dhelm')}],
@@ -6688,10 +6761,10 @@ function loveGift(t){S.bulbs[t+'0']=(S.bulbs[t+'0']||0)+1;setTimeout(()=>toast(`
 /* everybody with a birthday: the five, and whoever has come since */
 const bdayFolk=()=>[...FOLKS,...LOVES.filter(loveHere)];
 /* ---------- the mail boat ---------- */
-function loveDawn(){wedDawn();const l=Object.values(S.came);if(l.length&&S.day-Math.max(...l)<2||festNow()>=0)return;const id=LOVES.find(k=>!loveHere(k)&&LOVECOME[k]());if(!id)return;S.came[id]=S.day;logIt('⛵',LOVEIN[id]);const tell=()=>{if(!started||S.day!==S.came[id])return;if(paused||scene==='dungeon'){setTimeout(tell,4000);return;}showBanner('SOMEBODY NEW',`${FOLK[id].n} came with the mail boat and waits at the pier`,'#ffd1ea');};setTimeout(tell,5200);}
+function loveDawn(){wedDawn();const l=Object.values(S.came);if(l.length&&S.day-Math.max(...l)<1||festNow()>=0)return;const id=LOVES.find(k=>!loveHere(k)&&LOVECOME[k]());if(!id)return;S.came[id]=S.day;logIt('⛵',LOVEIN[id]);const tell=()=>{if(!started||S.day!==S.came[id])return;if(paused||scene==='dungeon'){setTimeout(tell,4000);return;}showBanner('SOMEBODY NEW',`${FOLK[id].n} came with the mail boat and waits at the pier`,'#ffd1ea');};setTimeout(tell,5200);}
 /* ---------- where they stand ---------- */
 const LSPOT={};
-const LFEST={elio:[-4.3,0.8],yara:[4.3,0.8],soraya:[-5.2,-0.2],dante:[5.2,-0.2]};
+const LFEST={mila:[-3.4,1.7],ines:[3.4,1.7],elio:[-4.3,0.8],yara:[4.3,0.8],soraya:[-5.2,-0.2],dante:[5.2,-0.2]};
 const loveSpot=(id,spot)=>loveNear(id,spot,NPC_SPOTS[spot],LOVEP[id].off);
 /* the stall can be put away: then everybody meets at the pier */
 const onMap=p=>p.x>0&&p.y>0&&p.x<island.w&&p.y<island.h&&coast(p.x,p.y)>0;
@@ -6716,7 +6789,7 @@ function wedInside(){if(scene!=='house'||HM!==S||!wedOn()||buildMode)return null
 function wedEnts(ents){const q=wedInside();if(!q)return;const id=S.wed.k;ents.push({y:q.y,d:()=>{const near=dist(P,q)<130,img=sprOf(npcSprites(id),{fx:near?P.x-q.x:0.01,fy:near?P.y-q.y:1},beat(2,1.6,id.length)?5:4);shadow(q.x,q.y+5,12,4);putSpr(img,q.x,q.y+9);if(dist(P,q)>46)nameTag(FOLK[id].n,q.x,q.y-78,'#fff3d6',1);}});}
 function wedAct(){const q=wedInside();if(!q||dist(P,q)>52)return null;const id=S.wed.k;return{l:`Talk to ${FOLK[id].n}`,x:q.x,y:q.y-86,f:()=>talkTo(id)};}
 /* ---------- what they say ---------- */
-const LOVEHI={elio:'Hello. Elio. I bake. I also have a paper with me that I will not show you today. Do you like bread? Good. Then we start with bread.',yara:'Do not say it. Yes, it is a door. No, there is no house. I am Yara, I build boats. Hold this for a moment, please.',soraya:'You are the one who goes down there on purpose. I like you already. Soraya. I dive. We should compare.',dante:'Wait. ... Did you hear that? The gate. Whose gate is that? Yours? I am Dante, and I think I will stay here for a while.'};
+const LOVEHI={mila:'Hi! No, stay like that, the light is good. I am Mila. I sew. That sleeve of yours has a story, and I want to hear it.',ines:'Oh. Good evening. It is morning? That explains the birds. Inés. I look at the sky. If I bump into you, it is nothing personal.',elio:'Hello. Elio. I bake. I also have a paper with me that I will not show you today. Do you like bread? Good. Then we start with bread.',yara:'Do not say it. Yes, it is a door. No, there is no house. I am Yara, I build boats. Hold this for a moment, please.',soraya:'You are the one who goes down there on purpose. I like you already. Soraya. I dive. We should compare.',dante:'Wait. ... Did you hear that? The gate. Whose gate is that? Yours? I am Dante, and I think I will stay here for a while.'};
 function loveLine(id){const q=LOVL[id],h=hearts(id);if(S.rew['hi'+id]===undefined){S.rew['hi'+id]=1;return LOVEHI[id];}if(bdayOf(id))return'Today? Yes, today. I did not want to make a thing of it. ... You may make a thing of it.';if(festNow()>=0)return q.fest;const t=taleLine(id);if(t&&!wedOn(id))return t;if(S.rain&&Math.random()<0.4)return q.rain;const l=wedOn(id)?[...q.wed,...q.wed,...q.warm]:h>=8?[...q.close,...q.close,...q.warm,...q.any]:h>=4?[...q.warm,...q.warm,...q.any]:q.any;return pick(l);}
 /* ---------- the ring ---------- */
 const loveCan=id=>LOVES.includes(id)&&!S.wed&&hearts(id)>=8&&taleHeard(id)===4;
@@ -6745,8 +6818,8 @@ function lovePeople(b){const l=LOVES.filter(loveHere);b.appendChild(el('div','sh
 function loveTales(b){for(const id of LOVES.filter(loveHere)){b.appendChild(el('div','sh',FOLK[id].n));for(const h of TALEH){const k=S.tale[id+h],e=TALES[id][h];row(b,k?{face:id,title:e.t,sub:`You: ${esc((e.a[k-1]||e.a[0])[0].replace(/^\*/,''))}`,btns:[{l:'Read',cls:'ghost',f:()=>taleStart(id,h,true)}]}:{icon:'🔒',title:'Not heard yet',sub:hearts(id)>=h?S.taleD[id]===S.day?'Tomorrow. One story a day.':`Speak to ${FOLK[id].n}`:`At ❤ ${h}`,dim:true});}
   if(S.tale[id+'wed'])row(b,{face:id,title:'The wedding',sub:'At the market, with everybody',btns:[{l:'Read',cls:'ghost',f:()=>taleStart(id,'wed',true)}]});}}
 /* dressed for the day */
-Object.assign(NPCLOOK,{elio_w:{...LOVELOOK.elio,outfit:'suit',shirt:'#f4ead6',pants:'#8a5a34',extra:'none'},yara_w:{...LOVELOOK.yara,outfit:'dress',shirt:'#fff3d8',pants:'#ffd166',feet:'shoes'},soraya_w:{...LOVELOOK.soraya,outfit:'dress',shirt:'#bfe8ec',pants:'#fff3d8',legs:'long'},dante_w:{...LOVELOOK.dante,outfit:'suit',shirt:'#8f3f5f',pants:'#3a3f5f'}});
-const wedSpr=id=>npcSprites(EVE&&EVE.who===id?id+'_w':id);
+Object.assign(NPCLOOK,{mila_w:{...LOVELOOK.mila,extra:'none',outfit:'dress',shirt:'#fff3d8',pants:'#ff9ac0',feet:'shoes',hat:'flowers'},ines_w:{...LOVELOOK.ines,outfit:'dress',shirt:'#c9a7f0',pants:'#fff3d8',feet:'shoes'},elio_w:{...LOVELOOK.elio,outfit:'suit',shirt:'#f4ead6',pants:'#8a5a34',extra:'none'},yara_w:{...LOVELOOK.yara,outfit:'dress',shirt:'#fff3d8',pants:'#ffd166',feet:'shoes'},soraya_w:{...LOVELOOK.soraya,outfit:'dress',shirt:'#bfe8ec',pants:'#fff3d8',legs:'long'},dante_w:{...LOVELOOK.dante,outfit:'suit',shirt:'#8f3f5f',pants:'#3a3f5f'}});
+const wedSpr=id=>npcSprites(EVE&&EVE.who===id?id+'_w':xHat(id));
 /* ================= ODD HABITS AND FUNNY MORNINGS =================
    Every islander does one strange thing now and then, when they think nobody looks. S.habit[id]=1 once you caught them. Shops stay open all the time. */
 /* one number for a day. The first ones of rand follow the seed too closely */
@@ -6847,6 +6920,145 @@ function secretEnts(ents){if(HM!==S&&!away()||VIN)return;const b=botNow();if(b)e
   if(turtleOn()){const t=turtlePos();ents.push({y:t.y,d:()=>{shadow(t.x,t.y+2,28,6);putSpr(TURP(beat(2,0.8)),t.x,t.y+4);}});}
   if(shipOn()){const s=shipAt();ents.push({y:-9e4,d:()=>{cx.globalAlpha=0.55;const c=SHIPP(),k=2*PS;cx.drawImage(c,Math.round((s.x-c.width*k/2)/PS)*PS,Math.round((s.y-c.height*k+Math.round(Math.sin(time*0.9))*PS)/PS)*PS,c.width*k,c.height*k);cx.globalAlpha=1;}});}}
 function secretLights(L){if(starOn()){const s=starPos();if(time-s.t0>1.1)L.push({x:s.x,y:s.y-8,r:74,a:0.9});}if(turtleOn()){const t=turtlePos();L.push({x:t.x,y:t.y-10,r:80,a:0.6});}if(shipOn()){const s=shipAt();L.push({x:s.x,y:s.y-30,r:170,a:0.75});}const b=BOT;if(b&&HM===S)L.push({x:b.x,y:b.y,r:30,a:0.5});}
+/* ================= CHRISTMAS AND NEW YEAR'S EVE =================
+   Follows the clock of the device. Christmas from 15 December until the 31st, six in the morning. New Year's Eve from then until six in the morning of 1 January.
+   Nothing here is built on the island: it is drawn on top and is gone afterwards. What you get stays yours. S.x = {g: day of the last present, c: how many, e: day of the last event, n: which, h: day of the last drink, p: day of the last pagara, y: year of the box, m: year of the midnight} */
+let XT={t:0,k:null};/* tests set XT.now */
+const xNow=()=>new Date(XT.now||Date.now());
+function xDay(){const n=XT.now||Date.now();if(n-XT.t<1000&&n>=XT.t)return XT.k;const d=new Date(n-6*3600e3),m=d.getMonth(),q=d.getDate();XT.t=n;return XT.k=m===11&&q===31?'nye':m===11&&q>=15?'xmas':null;}
+const xYear=()=>{const d=xNow();return d.getMonth()===0?d.getFullYear():d.getFullYear()+1;},xDate=()=>{const d=xNow();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();};
+const xLeft=()=>new Date(xYear(),0,1).getTime()-xNow().getTime()+(xNow().getMonth()===0?-1:0);/* below zero: it is January */
+function fixX(s){const q=s.x&&typeof s.x==='object'?s.x:{};s.x={};for(const k of ['g','c','e','n','h','p','y','m']){const v=Math.floor(+q[k]);if(v>0&&v<1e9)s.x[k]=v;}}
+const xOn=()=>ALLIN&&!away()&&!!xDay();
+/* the hats: everybody wears one */
+function xHat(id){const k=ALLIN&&xDay();if(!k)return id;const i=id+(k==='nye'?'_n':'_x');if(!NPCLOOK[i]&&NPCLOOK[id])NPCLOOK[i]={...NPCLOOK[id],hat:k==='nye'?'party':'santa',hatC:k==='nye'?XCOL[id.length%5]:'#d62839'};return NPCLOOK[i]?i:id;}
+/* ---------- where the big tree stands: a free place beside the market ---------- */
+let XP={k:'',p:null};
+function xTree(){const k=[HM.isle||HM.id||'',island.type,navV,Math.round(island.stall.x),FESTAT?1:0].join();if(XP.k!==k){const r=festRoom(1)||festRoom(0);XP={k,p:r?{x:(r[0]+1.5)*T,y:(r[1]+1.2)*T}:null};}return XP.p;}
+/* ---------- darker on New Year's Eve, so that you see something ---------- */
+function xNight(h){if(!ALLIN||!started||scene!=='island'||xDay()!=='nye'||away())return 0;const l=xLeft();if(XSHOW>0||l>0&&l<240e3)return 0.85;return clamp(h-15,0,0.8);}
+/* ---------- fireworks ---------- */
+let FWR=[],FWP=[],XSHOW=0,xFwT=2,xSec=-1,XHIC=0,XPAG=null,xKiki=40,xKn=0;
+const FWK=['ball','ring','heart','palm','star','crab'];
+const CRABS=[[-5,-4],[-6,-3],[-6,-2],[-5,-1],[5,-4],[6,-3],[6,-2],[5,-1],[-3,-1],[-2,-2],[-1,-2],[0,-2],[1,-2],[2,-2],[3,-1],[3,0],[2,1],[1,1],[0,1],[-1,1],[-2,1],[-3,0],[-4,2],[-5,3],[4,2],[5,3],[-2,3],[2,3],[-1,-4],[1,-4]];
+function fwLaunch(x,y,k,far){if(FWR.length>8)return;/* it bursts in the upper part of what you see, not above it */const up=camY+H/zoom*rnd(0.2,far?0.45:0.36),t=rnd(0.6,0.85),v=Math.max(120,(y-up)/t+75*t);FWR.push({x,y,vy:-v,t,k:k||pick(FWK),c:pick(XCOL),c2:pick(XCOL),far});if(!far){tone(300,0.5,'sine',0.04,900);emit(x,y-6,8,['#ffd166','#fff3d8'],70,0.4,3,60);}}
+function fwBurst(r){const put=(a,s,c,l)=>{if(FWP.length<520)FWP.push({x:r.x,y:r.y,vx:Math.cos(a)*s*1.25,vy:Math.sin(a)*s*1.25,t:0,l:l||rnd(1,1.5),c,g:46});},xy=(u,v,s,c)=>{if(FWP.length<520)FWP.push({x:r.x,y:r.y,vx:u*s*1.25,vy:v*s*1.25,t:0,l:1.5,c,g:26});};
+  if(r.k==='ball'){for(let i=0;i<44;i++)put(i*0.1428,rnd(50,150),i%3?r.c:r.c2);}
+  else if(r.k==='ring'){for(let i=0;i<32;i++)put(i*0.19635,125,r.c,1.3);for(let i=0;i<14;i++)put(i*0.4488,60,r.c2,1.2);}
+  else if(r.k==='heart'){for(let i=0;i<36;i++){const a=i*0.1745;xy(16*Math.sin(a)**3,-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a)),7.2,i%4?'#ff5f8a':'#ffd1e0');}}
+  else if(r.k==='palm'){for(let b=0;b<8;b++)for(let i=1;i<6;i++)put(b*0.785,i*30,i>3?'#ffe08a':'#8fd860',1.5);}
+  else if(r.k==='star'){for(let i=0;i<40;i++){const a=i/40*5,j=Math.floor(a),f=a-j,p=n=>[Math.sin(n*2.5133),-Math.cos(n*2.5133)],A=p(j),B=p(j+1);xy(A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f,125,i%5?'#ffd94a':'#fff3d8');}}
+  else for(const [u,v] of CRABS)xy(u,v,19,Math.abs(u)===1&&v===-4?'#fff3d8':'#ff6a4a');
+  FWP.push({x:r.x,y:r.y,vx:0,vy:0,t:0,l:0.7,g:0,f:String(hexRgb(r.c))});
+  const d=Math.hypot(r.x-P.x,r.y-P.y),v=clamp(1-d/1100,0.15,1);noise(0.35,0.11*v,240,'lowpass');noise(0.6,0.03*v,3200,'highpass');}
+function fwTick(dt){for(const r of FWR){r.t-=dt;r.y+=r.vy*dt;r.vy+=150*dt;if(Math.random()<dt*40&&FWP.length<520)FWP.push({x:r.x,y:r.y,vx:rnd(-8,8),vy:20,t:0,l:0.35,c:'#ffd9a0',g:60});if(r.t<=0)fwBurst(r);}FWR=FWR.filter(r=>r.t>0);
+  for(const p of FWP){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const k=Math.pow(0.25,dt);p.vx*=k;p.vy=p.vy*k+p.g*dt;}FWP=FWP.filter(p=>p.t<p.l);}
+/* drawn after the dark, so that they shine */
+function xGlow(dn){if(VIN||EYE===2&&!PHO)return;for(const r of FWR)box(cx,'#fff3d8',Math.round(r.x/PS)*PS,Math.round(r.y/PS)*PS,PS,PS*2);for(const p of FWP)if(p.f)glow(p.x,p.y,170*(1-p.t/p.l)+30,p.f,0.55*(1-p.t/p.l));for(const p of FWP){if(p.f)continue;const a=1-p.t/p.l;if(a<0.3&&beat(2,14,p.l*50|0))continue;const s=(a>0.35?2:1)*PS;box(cx,a>0.85?'#fff8e0':p.c,Math.round(p.x/PS)*PS,Math.round(p.y/PS)*PS,s,s);}
+  if(!xOn()||PHO||EYE===2)return;const n=dn.night;if(n>0.05){const t=xTree();if(t&&!EVE){glow(t.x,t.y-100,150,'255,190,100',0.5*n);glow(t.x,t.y-184,46,'255,230,140',0.8*n);for(let i=0;i<14;i++)xBulb(t.x+[-14,8,-10,10,-46,-42,46,48,-8,8,-30,30,2,-4][i],t.y-[150,130,104,84,112,86,136,108,60,36,72,94,160,24][i],i,n);}
+    xBulbs((x,y,i)=>{if(x>camX-30&&x<camX+W/zoom+30&&y>camY-30&&y<camY+H/zoom+30)xBulb(x,y,i,n);});}}
+/* a lamp that shines through the dark */
+function xBulb(x,y,i,n){i=Math.abs(i);if(beat(4,1.4,i*1.7)===0)return;const c=XCOL[i%5];glow(x,y,24,String(hexRgb(c)),0.75*n);box(cx,c,Math.round(x/PS)*PS,Math.round(y/PS)*PS,PS*2,PS*2);box(cx,'#fff3d8',Math.round(x/PS)*PS,Math.round(y/PS)*PS,PS,PS);}
+/* ---------- the small lights: in the trees and along the first house ---------- */
+function xBulbs(f){let n=0;gView((o,d)=>{if(d.cat!=='tree'||/rock|stone|boulder/.test(o.t)||n>130||o.x<0)return;const x=(o.x+(d.w||1)/2)*T,y=(o.y+(d.h||1))*T,h=d.ah||110,w=Math.min(d.aw||80,110);for(let i=0;i<5;i++){const q=(o.x*7+o.y*13+i*5)%11/11;f(x+(i/4-0.5)*w*0.62,y-h*(0.5+0.22*q+0.1*(i%2)),i+o.x+o.y*3);n++;}});
+  const h=island.house;if(h&&HM.st.house&&!((HM.st.house[2]||0)&1))for(let i=0;i<13;i++)f(h.x+h.w*(i/12)+0,h.y+h.h-78+(i%3===1?5:i%3===2?5:0),i);
+  const s=island.stall;if(s&&onMap(s))for(let i=0;i<11;i++)f(s.x-58+i*11.6,s.y-88+[0,4,6,4][i%4],i);}
+const WREATH=()=>pmap('wreath',{G:'#4a9a4c',g:'#2f6b3e',R:'#e2475a',r:'#a32c48',Y:'#ffd94a'},['...GGGg...','.GGYGGGgg.','.GR.....g.','GG......Gg','GG......Yg','YG......gg','.GG.RR.gg.','.GGRrrRgg.','...R..R...']);
+const XPARC=(a,b)=>pmap('parc'+a,{K:'#4a2030',C:a,c:shade(a,-0.3),R:b,r:shade(b,-0.25)},['..RR..RR...','...RRRR....','KKKKRRKKKKK','KCCCRRCCCcK','KCCCRRCCCcK','KRRRRRRRRrK','KCCCRRCCCcK','KCCCRRCCCcK','KKKKKKKKKKK']);
+const SANDM=()=>pmap('sandm',{K:'#7a5230',S:'#f3dba6',s:'#cfa968',L:'#fff1cd',E:'#3a2436',R:'#d62839',r:'#971c30',W:'#fff3d8',N:'#ff8a3a',B:'#7a4a2a'},['......RRR.....','.....RRRRRW...','....RRRRr.WW..','....WWWWWW....','....KLSSSK....','....KESESK....','....KSNNNN....','B...KSSSsK...B','.B.KLSSSSsK.B.','..BKLSSSSssB..','...KSSESSsK...','..KLSSSSSSsK..','..KLSSESSSsK..','..KSSSSSSssK..','...KKKKKKKK...']);
+const MACHN=()=>pmap('snowm',{K:'#33304a',B:'#6f9fc4',b:'#47729a',L:'#bfe0ec',Y:'#ffd94a',R:'#e2475a',W:'#fff8f0'},['...WW.......','..WWWW......','...KKK......','..KLBbK.....','...KBK......','KKKKKKKKKKK.','KLBBBBBBBbK.','KBYYYBBRBbK.','KBYYYBBBBbK.','KBBBBBBBBbK.','KKKKKKKKKKK.','.KK.....KK..']);
+/* ---------- what happens: something silly every day of the game ---------- */
+let XE=null;/* {k,...} going on now. Not saved */
+const XEV=['star','marco','snow','santa'];
+const xFree=()=>started&&scene==='island'&&HM===S&&!VIN&&!paused&&!buildMode&&!dead&&!INTRO&&!FISHING&&!EVE&&!handOn();
+function xStart(k){const t=xTree();if(k==='marco'&&!(onMap(island.forge)&&HM.st.forge&&!turnedNow('forge')))k='star';
+  if(k==='star'){if(!t)return false;XE={k,x:t.x+70,y:t.y+30,n:0};if(!dry(XE.x,XE.y)){XE.x=t.x;XE.y=t.y+30;}toast('⭐ A crab has stolen the star from the tree! It wears it on its head.');}
+  if(k==='marco'){XE={k,n:0,x:island.forge.x+island.forge.w/2,y:island.forge.y+island.forge.h+20};toast('🎅 Somebody shouts at the forge. It sounds like Marco. It sounds like Marco from inside something.');}
+  if(k==='snow'){if(!t)return false;XE={k,x:t.x-96,y:t.y+22,n:0};toast('⛄ Kiki has built a snowman beside the tree. There is no snow here. Go and look.');}
+  if(k==='santa'){XE={k,t:-1.5,l:[],n:6};toast('🎅 Ho ho... ho? Something is coming over the water. Look up!');}
+  logIt('🎄',{star:'A crab stole the star from the Christmas tree.',marco:'Marco got stuck in his own chimney.',snow:'Kiki built a snowman. Out of sand.',santa:'Santa flew over the island. He had very hairy arms and smelled of fish.'}[k]);return true;}
+function xEnd(){XE=null;save();}
+const xPop=(x,y,s)=>popText(x,y,s,'#fff3d8',1);
+function xTick(dt){fwTick(dt);if(!xDay()||away()){XE=null;return;}const k=xDay();
+  if(XHIC>0&&!paused){const b=Math.floor(XHIC/2.6);XHIC-=dt;if(Math.floor(XHIC/2.6)!==b&&scene==='island'){xPop(P.x,P.y-60,pick(['hic!','hic!','HIC!','...hic']));tone(620,0.07,'sine',0.05,320);}}
+  if(k==='nye')nyeTick(dt);if(!xFree())return;
+  if(k==='xmas'&&!XE&&S.x.e!==S.day&&S.day>1&&festNow()<0){const q=XEV[(S.x.n||0)%4];if((q!=='santa'||S.min>=1020)&&S.min<1500&&(S.x.n?S.min>=440:1)){S.x.e=S.day;S.x.n=(S.x.n||0)+1;if(!xStart(q))XE=null;save();}}
+  const e=XE;if(!e)return;
+  if(e.k==='star'){const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy)||1;e.mv=0;if(d<140&&!(e.rest>0)){const s=128*dt,a=Math.atan2(dy,dx),go=[0,0.7,-0.7,1.4,-1.4].map(q=>[e.x+Math.cos(a+q)*s,e.y+Math.sin(a+q)*s*0.8]).find(q=>dry(q[0],q[1])&&coast(q[0],q[1])>20);if(go){e.x=go[0];e.y=go[1];e.mv=1;}e.run=(e.run||0)+dt;if(e.run>1.8){e.run=0;e.rest=1.7;if(++e.n<4)xPop(e.x,e.y-34,pick(['*clack clack*','MINE!','*looks festive*']));}}else if(e.rest>0)e.rest-=dt;
+    if(d<26){SFX.win();emit(e.x,e.y-20,26,['#ffe066','#fff3b8'],150,1,4,-20);add('pearl',1);earn(150);toast('⭐ You have the star! The crab gives you a pearl for it. It thinks this was a sale. (+150g)');xEnd();}}
+  if(e.k==='santa'){e.t+=dt;const x=xSled();if(e.n>0&&e.t>1.6+(6-e.n)*0.62){e.n--;e.l.push({x:x.x-30,y:x.y,gy:clamp(P.y+rnd(-70,90),40,island.h-40),c:e.n%3,h:0});if(e.n===3)xPop(x.x,x.y+44,'HO HO... ay! My back!');}
+    for(const q of e.l){if(q.y<q.gy)q.y=Math.min(q.gy,q.y+230*dt);else{if(!q.h){q.h=1;if(!dry(q.x,q.gy)){q.x=P.x+rnd(-60,60);q.y=q.gy=P.y+20;}emit(q.x,q.y,6,['#f3dba6'],60,0.4,3);}if(dist(P,q)<30&&!q.g){q.g=1;const [i,n]=pick([['pastechi',1],['coal',2],['pearl',1],['cloth',1],['jam',1],['shell',3],['geode',1]]);add(i,n);SFX.chest();popText(q.x,q.y-26,`+${n} ${(ITEMS[i]||MEALS[i]).e}`,'#ffd166');}}}
+    e.l=e.l.filter(q=>!q.g);if(e.t>13&&!e.said){e.said=1;toast('🎅 That was Santa. He has gone behind the pier to put the beard back into the box. Uh, the clouds.');}if(e.t>14&&!e.l.length||e.t>90)xEnd();}}
+const xSled=()=>({x:P.x-W/zoom/2-160+XE.t*150,y:P.y-Math.min(H/zoom*0.3,170)+Math.sin(XE.t*2)*8});
+/* ---------- New Year's Eve ---------- */
+const xHappy=()=>{banner={s:`HAPPY NEW YEAR ${xYear()}!`,sub:'From everybody on the island: 1000g and three blue gems',col:'#ffd166',t:2.5,z:1.5};};
+/* near the tree, and at the chimney, the view leans up a little */
+function xLean(vh){if(!xOn()||VIN||scene!=='island'||EVE)return 0;const t=xTree();return t&&Math.hypot(P.x-t.x,P.y-t.y)<130||XE&&XE.k==='marco'&&Math.hypot(P.x-XE.x,P.y-XE.y)<110?-vh*0.24:0;}
+function nyeTick(dt){const l=xLeft(),s=Math.ceil(l/1000),here=started&&scene==='island'&&!VIN&&!INTRO;
+  if(here&&S.x.y!==xYear()&&xFree()){S.x.y=xYear();S.bulbs.fwbox0=(S.bulbs.fwbox0||0)+1;save();showBanner("NEW YEAR'S EVE",'Fireworks at the tree. A box for your own island waits under 📦 Put away','#ffd166');}
+  if(here&&s!==xSec&&s>0&&s<=10){xSec=s;banner={s:String(s),sub:'',col:'#ffd166',t:1.05,z:3};tone(s>3?660:880,0.12,'square',0.06);}
+  if(l<=0&&l>-60e3&&started&&S.x.m!==xYear()){S.x.m=xYear();XSHOW=60;add('gem',3);earn(1000);save();SFX.level();xHappy();logIt('🎆',`${xYear()} began. Everybody shouted at once, and Kiki was one second early.`);for(const id in NPCS)if(npcState[id].vis)xPop(npcState[id].x,npcState[id].y-90,pick(['Bon Aña!','Happy New Year!','HOORAY!','Bon Aña Nobo!']));}
+  if(XSHOW>0){XSHOW-=dt;if(XSHOW>52&&here&&!(banner&&banner.t>1.2))xHappy();}if(!here)return;
+  xFwT-=dt;if(xFwT<=0){const n=dayInfo().night;xFwT=XSHOW>0?rnd(0.18,0.5):n>0.3?rnd(1.6,4):rnd(9,16);fwLaunch(P.x+rnd(-0.5,0.5)*W/zoom*0.9,P.y+rnd(60,130),null,1);}
+  if(XPAG){XPAG.t+=dt;if(XPAG.t<7){XPAG.a=(XPAG.a||0)-dt;if(XPAG.a<=0){XPAG.a=0.07;const q=xPagAt(XPAG.t/7);emit(q.x,q.y-4,5,['#ff5a3c','#ffd94a','#fff3d8','#d62839'],150,0.4,4,120);noise(0.05,0.09,1600,'bandpass');if(Math.random()<0.2)parts.push({x:q.x,y:q.y-10,vx:rnd(-8,8),vy:-22,life:1.6,max:1.6,col:'rgba(200,190,190,0.4)',size:7,grav:-4,smoke:1});}}else{noise(0.5,0.16,200,'lowpass');shake=Math.max(shake,5);XPAG=null;toast('🧨 The bad luck of the whole year has run away. So have two chickens.');}}
+  /* Kiki practises */const kk=npcState.kiki;if(!paused&&kk.vis&&dist(P,kk)<420&&(l>30e3||l<-90e3)){xKiki-=dt;if(xKiki<=0){const q=['TEN!','NINE!','EIGHT!','SEVEN!','ELEVEN!','...no.','I will start again.'];xPop(kk.x,kk.y-92,q[xKn]);xKn=(xKn+1)%q.length;xKiki=xKn?1.1:75;}}}
+const xPagAt=u=>{const t=xTree()||P;return{x:t.x+76+u*150,y:t.y+34+Math.round(Math.sin(u*9)*7)};};
+/* ---------- what you can do there ---------- */
+function xAct(){if(!xOn()||VIN||scene!=='island')return null;const g=HM!==S,e=XE,t=EVE?null:xTree(),k=xDay();
+  if(e&&!g){if(e.k==='marco'&&Math.hypot(P.x-e.x,P.y-e.y)<74)return{l:'Pull!',x:e.x,y:e.y-90,f:xPull};
+    if(e.k==='snow'&&dist(P,e)<50)return{l:e.n?'Say sorry':'Give it a nose',x:e.x,y:e.y-70,f:xNose};}
+  if(!t)return null;if(k==='nye'&&!XPAG&&S.x.p!==S.day&&!g){const q=xPagAt(0);if(Math.hypot(P.x-q.x,P.y-q.y)<46)return{l:'Light the pagara',x:q.x,y:q.y-40,f:()=>{XPAG={t:0};S.x.p=S.day;save();SFX.click();toast('🧨 Step back. No, further. Have you never seen a pagara?');}};}
+  if(dist(P,{x:t.x,y:t.y+10})>74)return null;const at={x:t.x,y:t.y-150};
+  if(!g&&S.x.g!==xDate())return{l:'Open a present',...at,f:xGift};
+  if(k==='nye')return{l:'Light a rocket',...at,f:()=>fwUse(t.x+rnd(-50,50),t.y+20)};
+  if(!g&&S.x.h!==S.day)return{l:'Ponche crema',...at,f:xPonche};return null;}
+/* a box of your own works all year */
+const fwAct=()=>{if(VIN||scene!=='island'||away())return null;const o=HM.deco.find(o=>o.t==='fwbox'&&Math.hypot(P.x-(o.x+0.5)*T,P.y-(o.y+0.8)*T)<52);return o?{l:'Light one',x:(o.x+0.5)*T,y:o.y*T-34,f:()=>fwUse((o.x+0.5)*T,(o.y+0.4)*T)}:null;};
+let fwLast=-9;function fwUse(x,y){if(time-fwLast<0.7&&time>=fwLast)return;fwLast=time;if(Math.random()<0.08){SFX.hurt();emit(x,y-10,10,['#8d8794','#b8b2bd'],50,0.8,5,-20);toast(pick(['Pfff. A dud. On the box it says: made by Marco.','Pfff. Out comes a very surprised spider.','Pfff. Kiki claps anyway.']));return;}fwLaunch(x,y);}
+function xPull(){const e=XE;e.n++;SFX.dig();shake=Math.max(shake,3);emit(e.x+XCHIM[0],e.y+XCHIM[1],8,['#5a4a52','#8d8794'],90,0.6,4,80);if(e.n<5){xPop(e.x,e.y-150,['Not the leg! The OTHER leg!','I was only TESTING it!','Do not tell Nana!','It is the pastechi. I had four. Pull!'][e.n-1]);return;}
+  const st=npcState.marco;st.vis=true;st.x=e.x;st.y=e.y+14;st.nav=null;SFX.win();emit(e.x,e.y-60,40,['#5a4a52','#8d8794','#ffd166'],220,1,5,160);showBanner('PLOP!','Marco is free','#ffd166');add('coal',5);add('hard',2);earn(200);addFr('marco',40);toast('🎅 “I wanted to surprise Kiki. As Santa. It was my own chimney, I MADE that chimney.” (+200g)');xEnd();}
+function xNose(){const e=XE;if(!e.n){e.n=1;SFX.pluck();emit(e.x,e.y-34,6,['#ff8a3a'],50,0.5,3);setTimeout(()=>{if(XE===e)xPop(e.x,e.y-60,'Ah... ah...');},900);setTimeout(()=>{if(XE!==e)return;xPop(e.x,e.y-64,'TCHOO!');SFX.breakit();emit(e.x,e.y-20,50,['#f3dba6','#d1ac6c','#fff1cd'],230,0.9,5,300);e.gone=1;const n=npcState.kiki;if(n.vis)xPop(n.x,n.y-92,'You BROKE him!');},2100);return;}
+  if(!e.gone)return;add('sandb',12);add('strawberry',2);addFr('kiki',40);SFX.coin();toast('⛄ “It is okay,” says Kiki. “He told me he wanted to be a beach anyway.” She gives you his arms. They are strawberries.');xEnd();}
+function xPonche(){S.x.h=S.day;P.en=maxEn();P.hp=maxHp();XHIC=26;SFX.cook();addFr('nana',15);toast(pick(['🥛 “There is no rum in it,” says Nana. She looks at the sky while she says it.','🥛 Eggs, milk, nutmeg and a secret. You feel wonderful. The tree is waving at you.','🥛 “One cup,” says Nana. It is a very big cup.']));save();}
+/* one present for every real day */
+const XGIFT=[
+  ['A cactus with lights','“We have no fir trees,” says the card. “We have this. Do not hug it.” It waits under 📦 Put away.',()=>{S.bulbs.xtree0=(S.bulbs.xtree0||0)+1;}],
+  ['A box','In the box is a smaller box. In that box is a smaller box. In that box is a note from Kiki: HA HA. Under the note lies a gem.',()=>add('gem',1)],
+  ['A hat, very small','It is much too small for you. Somebody on four legs already looks very interested.',()=>{const p=S.pal;if(p&&!(p.hats||[]).includes('santa'))(p.hats=p.hats||[]).push('santa');else earn(300);}],
+  ['One sock','Only the left one. It is knitted out of good cloth. Soraya says the octopus has the other one, and he says thank you.',()=>add('cloth',2)],
+  ['Coal','“It is the GOOD coal,” says the card. Marco has underlined GOOD three times.',()=>add('coal',8)],
+  ['A cake from last year','Or from the year before. Marco has tested it with a hammer. The hammer is in the parcel too, in two pieces.',()=>add('hard',4)],
+  ['A drawing','You, fighting a lobster. The lobster is winning. On the back Kiki has glued all her pocket money.',()=>earn(400)],
+  ['Something that smells good','Three pastechi. There were four. The card says: sorry.',()=>add('pastechi',3)]];
+function xGift(){const n=S.x.c||0,d=xNow(),big=d.getMonth()===11&&(d.getDate()===25||d.getDate()===24),q=XGIFT[n%XGIFT.length],i=n>=XGIFT.length&&n%XGIFT.length===0?XGIFT[1]:q;S.x.g=xDate();S.x.c=n+1;i[2]();if(big){add('pearl',2);earn(500);}SFX.level();emit(P.x,P.y-40,30,XCOL,150,1.2,4,-40);save();
+  openPanel(xDay()==='nye'?'🎁 The last one of the year':'🎁 For you',b=>{note(b,`<div style="text-align:center"><b style="font-size:20px">${i[0]}</b><br><br>${i[1]}${big?'<br><br>And because it is Christmas: two pearls and 500g.':''}</div>`);note(b,'There is a new one under the tree tomorrow.');const r=el('div','actions'),g=el('button','btn big','Thank you!');g.onclick=()=>{SFX.click();closePanel();};r.appendChild(g);b.appendChild(r);});}
+/* ---------- drawing ---------- */
+const XCHIM=[-28,-118];/* where the chimney of the forge ends, from the place in front of it */
+function xLegs(){if(xLegs.c)return xLegs.c;const s=npcSprites('marco').d[4],c=makeCanvas(16,15),g=c.getContext('2d');g.translate(0,15);g.scale(1,-1);g.drawImage(s,0,17,16,15,Math.round((16-s.width)/2),0,16,15);return xLegs.c=c;}
+function xEnts(ents){if(!xOn()||EYE===2&&!PHO||VIN)return;const k=xDay(),t=EVE?null:xTree();
+  if(t){ents.push({y:t.y,d:()=>{shadow(t.x+4,t.y-3,40,9);const a=iart('bigx',160,230,g=>{g.save();g.scale(1.6,1.6);GART.xtree(g);g.restore();});drawArt(a,t.x,t.y);for(let i=0;i<9;i++)if(beat(2,1.5,i)){const y=t.y-24-i*16;box(cx,XCOL[i%5],Math.round((t.x+(i%2?9:-11))/PS)*PS,Math.round(y/PS)*PS,PS*2,PS*2);}
+      if(XE&&XE.k==='star'){/* the star is gone */drawArt(iart('nostar',60,56,g=>{ell(g,0,-14,17,16,'#2f6b4a');ell(g,-4,-14,13,14,'#4a9a62');}),t.x,t.y-150);}
+      [[-46,4,0],[-26,9,1],[34,6,2],[52,2,0],[14,11,1]].forEach(([x,y,c])=>putSpr(XPARC(XCOL[c],XCOL[(c+1)%5]),t.x+x,t.y+y));}});
+    if(k==='xmas'){ents.push({y:t.y+6,d:()=>{const x=t.x+104,y=t.y+6;shadow(x,y,18,5);putSpr(MACHN(),x,y+4-(beat(2,8)?PS:0));}});ents.push({y:t.y+170,d:()=>{for(let i=0;i<34;i++){const x=t.x-150+((i*53+time*13+Math.sin(time+i)*8)%300),y=t.y-190+((i*37+time*(26+i%3*8))%230);box(cx,i%3?'#fff8f0':'#d5ecf5',Math.round(x/PS)*PS,Math.round(y/PS)*PS,PS,PS);}}});}
+    else if(HM===S&&S.x.p!==S.day||XPAG){const u0=XPAG?XPAG.t/7:0;for(let i=0;i<22;i++){const u=i/22;if(u<u0)continue;const q=xPagAt(u);ents.push({y:q.y-6,d:()=>{box(cx,'#8f1c2c',Math.round((q.x-3)/PS)*PS,Math.round((q.y-5)/PS)*PS,PS*3,PS*4);box(cx,'#e2475a',Math.round((q.x-3)/PS)*PS,Math.round((q.y-5)/PS)*PS,PS*2,PS*3);}});}}}
+  xBulbs((x,y,i)=>ents.push({y:y+130,d:()=>{const on=beat(3,1.2,i)!==0;box(cx,on?XCOL[Math.abs(i)%5]:shade(XCOL[Math.abs(i)%5],-0.4),Math.round(x/PS)*PS,Math.round(y/PS)*PS,PS*2,PS*2);if(on)box(cx,'#fff3d8',Math.round(x/PS)*PS,Math.round(y/PS)*PS,PS,PS);}}));
+  for(const d of homeDoors())if(!d.r)ents.push({y:d.y+4,d:()=>putSpr(WREATH(),d.x,d.y-28)});
+  const e=XE;if(!e||HM!==S)return;
+  if(e.k==='star')ents.push({y:e.y,d:()=>{shadow(e.x,e.y+2,16,4);const f=e.mv?beat(2,12):beat(2,1.5);putSpr(hatCrab(f),e.x,e.y+4);putSpr(pmap('cstar',{Y:'#ffe066',y:'#d09a2c'},['...Y...','...Y...','YYYYYYy','.YYYYy.','..YYY..','.YY.yy.','.y...y.']),e.x,e.y-14-(f?PS:0));}});
+  if(e.k==='marco')ents.push({y:e.y-8,d:()=>{const w=beat(4,6);putSpr(xLegs(),e.x+XCHIM[0]+[0,PS,0,-PS][w],e.y+XCHIM[1]+4);if(beat(8,2)===0)label('Mmmpf!',e.x+XCHIM[0]+26,e.y+XCHIM[1]-26,13,'#fff3d8');}});
+  if(e.k==='snow'&&!e.gone)ents.push({y:e.y,d:()=>{shadow(e.x,e.y+1,20,5);putSpr(SANDM(),e.x,e.y+4);if(!e.n){box(cx,'#f3dba6',Math.round(e.x/PS)*PS,Math.round((e.y-32)/PS)*PS,PS*3,PS);}}});
+  if(e.k==='snow'&&e.gone)ents.push({y:e.y,d:()=>{ell(cx,e.x,e.y-3,26,8,'#cfa968');ell(cx,e.x-2,e.y-6,20,6,'#f3dba6');}});
+  if(e.k==='santa'){for(const q of e.l)ents.push({y:q.gy,d:()=>{shadow(q.x,q.gy,10,3);putSpr(XPARC(XCOL[q.c],XCOL[(q.c+1)%5]),q.x,q.y+4);}});if(e.t<13){const s=xSled();ents.push({y:9e5,d:()=>{for(let i=0;i<4;i++){const x=s.x+62+i*34,y=s.y+Math.sin(time*9+i)*5;box(cx,'#8a4a34',Math.round((x-24)/PS)*PS,Math.round((y-10)/PS)*PS,PS*8,PS);putSpr(hatCrab(beat(2,10,i),1),x,y);}
+      const im=npcSprites('teo_s').r[4];cx.save();cx.drawImage(im,0,0,im.width,22,Math.round((s.x-20)/PS)*PS,Math.round((s.y-44)/PS)*PS,im.width*PS,22*PS);cx.restore();putSpr(XPARC(XCOL[2],XCOL[1]),s.x-34,s.y-14);putSpr(pmap('boat',{K:'#4a1c28',R:'#c43f4f',r:'#8f2a3a',Y:'#ffd94a',W:'#fff3d8'},['K......................K.','KYYYYYYYYYYYYYYYYYYYYYYYK','.KRRRRRRRRRRRRRRRRRRRrrK.','.KRRRWWRRRWWRRRWWRRRrrrK.','..KRRRRRRRRRRRRRRRRrrrK..','...KKKKKKKKKKKKKKKKKKK...','..Y..................Y...','.YYYYYYYYYYYYYYYYYYYYY...']),s.x-8,s.y+14);}});}}}
+NPCLOOK.teo_s={...NPCLOOK.teo,beard:'long',hairC:'#f8f4ea',hat:'santa',hatC:'#d62839',outfit:'robe',shirt:'#d62839',extra:'none'};
+/* ---------- what they say ---------- */
+const XSAY={xmas:{
+  teo:'Santa? No, I have not seen him. Why do you ask? ... This? This is a fishing beard.',marco:'I have built something for Kiki. It has eleven wheels. It was meant to be a chair.',kiki:'I wrote to Santa that I was good all year. And then I wrote it again, in case he checks.',nana:'Drink a cup of ponche crema, child. It is for the cold. It is thirty-one degrees, yes. That is why it is cold in the cup.',
+  mila:'I sewed hats for everybody. Even for the crabs. Do you know how hard it is to measure a crab?',elio:'Forty-two ginger people came out of the oven. Forty-one are left, and I am not saying anything.',yara:'The star on that tree is straight. I checked it with a level. Then a crab came.',soraya:'I hung lights on the reef too. The fish are very confused, and very beautiful.',dante:'If anybody sings that song about the bells one more time, I will sing along. I know myself.',ines:'Everybody looks up in this week. I like that. I only wish they would not all ask me about the reindeer.'},
+ nye:{teo:'My father said: at midnight you look at the water, not at the sky. It has all of it twice.',marco:'I made the rockets myself. Stand over there. No. Further. Do you see that other island?',kiki:'I am going to stay awake until midnight! I have never seen a midnight! What colour is it?',nana:'I have seen eighty-one of these. They always bang, and in the morning I always have the same knees.',
+  mila:'What do I wish for? Nothing new. All of this again, please, and a little slower.',elio:'I baked a coin into one of the oliebollen. I do not remember which one. Chew carefully.',yara:'At midnight everybody kisses somebody. I will be holding a hammer. Just so you know where I am.',soraya:'From below, the fireworks look like flowers that change their mind.',dante:'I tuned the pagara. Do not laugh. It ends on a G.',ines:'Tonight they are all making their own stars. Bad ones. Very loud. I love it.'}};
+const xLine=id=>{const k=ALLIN&&HM===S&&xDay();return k&&XSAY[k][id]&&Math.random()<0.5?XSAY[k][id]:null;};
+function xHud(a){const k=xDay();if(HM!==S||scene!=='island'||k!=='nye')return;const l=xLeft();if(l>0)a.push([`🎆 ${l>3600e3?Math.floor(l/3600e3)+' h '+Math.floor(l/60e3%60)+' min':clock(l/1000)} to midnight`,'#ffd166']);}
 /* ================= MUSIC: original 8-bit tracks (WebAudio chiptune sequencer) ================= */
 const MUS={on:store.get('tb_music',true),track:null,gain:null,nextT:0,step:0,tempoMul:1,vol:0.22};
 function nf(n){const m=n.match(/^([A-G])(#|b)?(\d)$/);if(!m)return 0;const base={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0);return 440*Math.pow(2,((+m[3]+1)*12+base-69)/12);}
@@ -6881,6 +7093,12 @@ const TRACKS={
           "A2 . . E3 . . A2 . A2 . . E3 . . C3 .","F2 . . C3 . . F2 . F2 . . C3 . . A2 .","G2 . . D3 . . G2 . G2 . . D3 . . B2 .","C3 . . G2 . . C3 . C3 . G2 . A2 . B2 ."],
     chords:[['C4','E4','G4'],['F4','A4','C5'],['G4','B4','D5'],['C4','E4','G4'],['A3','C4','E4'],['F4','A4','C5'],['G4','B4','D5'],['C4','E4','G4']],
     stab:[3,6,11,14],arp:null,drums:{k:'x..x..x.x..x..x.',s:'....x..x....x.x.',h:'x.xxx.xxx.xxx.xx',c:'x..x..x...x.x...'},leadType:'square',leadVol:0.46}
+  /* the refrain everybody knows (1857) */
+  ,xmas:{name:'Bells and Palms',bpm:104,
+    lead:["E5 - E5 - E5 - - - E5 - E5 - E5 - - -","E5 - G5 - C5 - . D5 E5 - - - - - . .","F5 - F5 - F5 - . F5 F5 - E5 - E5 - E5 E5","E5 - D5 - D5 - E5 - D5 - - - G5 - - -","E5 - E5 - E5 - - - E5 - E5 - E5 - - -","E5 - G5 - C5 - . D5 E5 - - - - - . .","F5 - F5 - F5 - . F5 F5 - E5 - E5 - E5 E5","G5 - G5 - F5 - D5 - C5 - - - - - . ."],
+    bass:["C3 . . G2 . . C3 . C3 . . G2 . . E2 .","C3 . . G2 . . C3 . C3 . . G2 . . E2 .","F2 . . C3 . . F2 . C3 . . G2 . . C3 .","D3 . . A2 . . D3 . G2 . . D3 . . B2 .","C3 . . G2 . . C3 . C3 . . G2 . . E2 .","C3 . . G2 . . C3 . C3 . . G2 . . E2 .","F2 . . C3 . . F2 . C3 . . G2 . . C3 .","G2 . . D3 . . G2 . C3 . G2 . C3 . . ."],
+    chords:[['C4','E4','G4'],['C4','E4','G4'],['F4','A4','C5'],['G4','B4','D5'],['C4','E4','G4'],['C4','E4','G4'],['F4','A4','C5'],['C4','E4','G4']],
+    stab:[3,6,11,14],arp:null,drums:{k:'x.....x.x.......',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.',c:'x..x..x...x.x...'},leadType:'triangle',leadVol:0.6}
 };
 for(const id in TRACKS){const t=TRACKS[id];t.L=parseLine(t.lead);t.B=parseLine(t.bass);t.total=t.L.len;t.C=t.chords.map(c=>c.map(nf));}
 function mvoice(type,f,t,dur,vol,vib){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
@@ -6912,7 +7130,7 @@ function setTrack(id){if(!AC)return;if(id===MUS.track)return;const now=AC.curren
   MUS.gain=AC.createGain();MUS.gain.gain.setValueAtTime(0.0001,now);MUS.gain.gain.linearRampToValueAtTime(MUS.vol*VOLK[VOL.m||3],now+1.2);MUS.gain.connect(AC.destination);MUS.step=0;MUS.nextT=now+0.15;}
 /* k: s for sounds, m for music */
 function setVol(k,v){if(muted){muted=false;store.set('tb_mute',false);if(k==='s')MUS.on=false;else VOL.s=0;}if(k==='m'){MUS.on=v>0;store.set('tb_music',MUS.on);}if(v||k==='s')VOL[k]=v;store.set('tb_vol',VOL);if(MUS.gain&&AC){const t=AC.currentTime;MUS.gain.gain.cancelScheduledValues(t);MUS.gain.gain.setTargetAtTime(Math.max(0.0001,MUS.vol*VOLK[VOL.m]),t,0.08);}SFX.click();}
-function musicFor(){if(!started||muted||!MUS.on)return null;if(scene==='dungeon')return'grotto';if(scene==='island'&&HM===S&&festNow()>=0&&!INS.on)return'fest';const h=S.min/60;if(scene==='house'||INS.on||h>=19.5||h<5.5)return'night';return'day';}
+function musicFor(){if(!started||muted||!MUS.on)return null;if(scene==='dungeon')return'grotto';if(scene==='island'&&HM===S&&festNow()>=0&&!INS.on)return'fest';const h=S.min/60;if(scene==='island'&&xOn()&&!INS.on){const t=xTree();if(xDay()==='nye'&&h>=15)return'fest';if(t&&dist(P,t)<9*T)return'xmas';}if(scene==='house'||INS.on||h>=19.5||h<5.5)return'night';return'day';}
 let musT=0;
 function updateMusic(dt){if(!AC)return;musT+=dt;if(musT>0.25){musT=0;setTrack(musicFor());}MUS.tempoMul=fighting?1.12:1;musicTick();}
 /* ================= FESTIVALS: day 5 of every season. One table near the market, one thing to do, nobody has to =================
@@ -7269,7 +7487,7 @@ function drawWorld(){
   cx=pcx;pcx.setTransform(1/PX,0,0,1/PX,0,0);pcx.imageSmoothingEnabled=false;deferText=true;textQ.length=0;
   cx.fillStyle=scene==='island'?'#13618f':scene==='house'?'#1c110c':'#0b0812';cx.fillRect(0,0,W+PX*4,H+PX*4);
   cx.save();worldT();const ents=[];
-  if(scene==='island'){if(VIN)drawInside(VIN);else{drawWater();drawBG(islandBG);drawFoam();drawGround();drawPier();drawDigs();drawFarm();}cropEnts(ents);barnEnts(ents);{const I=island,E=(y,d)=>ents.push({y,d});const X=(k,y,d)=>!HM.st[k]||!stSeen(k)?0:turnedNow(k)?E((HM.st[k][1]+sd(k).h)*T-8,()=>drawTurned(k)):E(y,d);if(I.house)X('house',I.house.y+I.house.h-4,drawHouseOut);if(!VIN&&ISLES[I.type].mount)E((ISLES[I.type].mount.y+ISLES[I.type].mount.ry)*T-6,drawMount);X('forge',I.forge.y+I.forge.h-2,drawForge);if(HM.st.forge&&!turnedNow('forge')&&stSeen('forge'))E(I.forge.y+I.forge.h+4,drawAnvil);if(I.nbench)X('nbench',I.nbench.y+2,drawNanaBench);X('cave',I.cave.y+40,atLost()?()=>drawPeak(I.cave.x,I.cave.y+48):drawCave);landEnts(ents);if(I.stove)X('stove',I.stove.y+16,drawStove);X('bin',I.bin.y+14,drawBin);if(HM===S&&washN()&&inSpot(washAt().x,washAt().y))E(washAt().y,drawWash);X('stall',I.stall.y,drawStall);}gardenEnts(ents);houseEnts(ents);kidEnts(ents);palEnts(ents);funEnts(ents);secretEnts(ents);for(const id in NPCS)if(npcState[id].vis&&inSpot(npcState[id].x,npcState[id].y))ents.push({y:npcState[id].y,d:()=>drawNPC(id)});}
+  if(scene==='island'){if(VIN)drawInside(VIN);else{drawWater();drawBG(islandBG);drawFoam();drawGround();drawPier();drawDigs();drawFarm();}cropEnts(ents);barnEnts(ents);{const I=island,E=(y,d)=>ents.push({y,d});const X=(k,y,d)=>!HM.st[k]||!stSeen(k)?0:turnedNow(k)?E((HM.st[k][1]+sd(k).h)*T-8,()=>drawTurned(k)):E(y,d);if(I.house)X('house',I.house.y+I.house.h-4,drawHouseOut);if(!VIN&&ISLES[I.type].mount)E((ISLES[I.type].mount.y+ISLES[I.type].mount.ry)*T-6,drawMount);X('forge',I.forge.y+I.forge.h-2,drawForge);if(HM.st.forge&&!turnedNow('forge')&&stSeen('forge'))E(I.forge.y+I.forge.h+4,drawAnvil);if(I.nbench)X('nbench',I.nbench.y+2,drawNanaBench);X('cave',I.cave.y+40,atLost()?()=>drawPeak(I.cave.x,I.cave.y+48):drawCave);landEnts(ents);if(I.stove)X('stove',I.stove.y+16,drawStove);X('bin',I.bin.y+14,drawBin);if(HM===S&&washN()&&inSpot(washAt().x,washAt().y))E(washAt().y,drawWash);X('stall',I.stall.y,drawStall);}gardenEnts(ents);houseEnts(ents);kidEnts(ents);palEnts(ents);xEnts(ents);funEnts(ents);secretEnts(ents);for(const id in NPCS)if(npcState[id].vis&&inSpot(npcState[id].x,npcState[id].y))ents.push({y:npcState[id].y,d:()=>drawNPC(id)});}
   else if(scene==='house'){drawBack();drawHouseInterior();houseEntities(ents);palEnts(ents);wedEnts(ents);}
   else if(D){drawBG(D.bg);const exitOn=!D.boss||!D.boss.alive;drawPortal(D.exit,'76,201,240','HOME',exitOn);if(VF(D.floor))volcDraw(ents);if(!noDown(D.floor))drawPortal(D.down,'199,125,255',VF(D.floor)?`LEVEL ${vLvl(D.floor)+1}`:`B${D.floor+1}`,D.cleared);if(D.wells)for(const w of D.wells)ents.push({y:w.y,d:()=>drawWell(w.el,true,w.x,w.y)});
     drawZones();drawFoeRings();drawRings();if(D.boss&&D.boss.alive&&D.boss.kind==='keeper')drawEar(D.boss);brewEnts(ents);cartEnts(ents);if(D.gongs)for(const z of D.gongs)ents.push({y:z.y,d:()=>drawGong(z)});if(D.chest)drawChest(D.chest);for(const o of D.rocks)if(o.x>camX-90&&o.x<camX+W/zoom+90&&o.y>camY-60&&o.y<camY+H/zoom+130)ents.push({y:o.y,d:()=>drawProp(o)});for(const n of D.nodes)if(n.hp>0)ents.push({y:n.y,d:()=>drawNode(n)});for(const m of D.mobs)if(m.hp>0)ents.push({y:m.y,d:()=>{drawMob(m);if(!hid(m))drawStatus(m);}});
@@ -7289,7 +7507,7 @@ function drawWorld(){
       else for(const p of hPl()){if(FURN[p.t].glow){const r2=furnRect(p);L.push({x:r2.x+r2.w/2,y:r2.y+10,r:150});}}
       lightPass(`rgba(10,18,50,${(scene==='house'||VIN?0.45:0.58)*[1,0.8,0.4][UIP.light]*dn.night})`,L);}
     drawRain();drawAir();}
-  cx.save();worldT();drawAdditive(dn);cx.restore();
+  cx.save();worldT();drawAdditive(dn);if(scene==='island')xGlow(dn);cx.restore();
   /* the finished picture, enlarged in whole steps */
   deferText=false;cx=MAINCX;cx.setTransform(1,0,0,1,0,0);cx.imageSmoothingEnabled=false;cx.drawImage(pix,0,0,pix.width*PN,pix.height*PN);cx.setTransform(DPR,0,0,DPR,0,0);cx.imageSmoothingEnabled=true;
   if(PHO){textQ.length=0;TAGS.length=0;SIGNQ.length=0;}else flushText();
@@ -7661,7 +7879,7 @@ const putBoss0=(a,x,y)=>cx.drawImage(a.c,(Math.round(x/PS)-a.ox)*PS,(Math.round(
 const BCAM={x:0,y:0,t:0};
 function bossCam(vw,vh,h){const b=scene==='dungeon'&&D&&D.boss&&(D.boss.alive||D.boss.sit)?D.boss:null,k=Math.min(1,Math.max(0,time-BCAM.t)*2.5),bar=(land()?54:138)/zoom;BCAM.t=time;let x=0,y=0;
   if(b&&dist(P,b)<vw*0.5+vh*0.5+160){x=clamp((b.x-P.x)*0.45,-vw*0.2,vw*0.2);if(h>=vh)y=b.y>P.y+40?clamp((b.y-P.y)*0.35,0,vh*0.12):clamp(b.y-b.r*5.4-bar-(P.y-20-vh/2),-vh*0.24,0);}
-  BCAM.x+=(x-BCAM.x)*k;BCAM.y+=(y-BCAM.y)*k;
+  if(scene==='island')y=xLean(vh);BCAM.x+=(x-BCAM.x)*k;BCAM.y+=(y-BCAM.y)*k;
   if(Math.abs(BCAM.x)>1){const x0=camX,q=camX+BCAM.x;camX=BCAM.x>0?Math.max(x0,Math.min(q,P.x-70/zoom)):Math.min(x0,Math.max(q,P.x-(land()?vw*0.64:vw-64/zoom)));}
   if(Math.abs(BCAM.y)>1){const y0=camY,hi=P.y-62-bar,lo=P.y+14-vh+(land()&&barItems(1).length?66:20)/zoom;y=Math.max(y0+BCAM.y,-170);camY=BCAM.y<0?Math.min(y0,Math.max(y,lo)):Math.max(y0,Math.min(y,hi));}}
 /* ================= THE REEF TITAN: a temple that stood up =================
@@ -7891,7 +8109,7 @@ function drawStove(){const s=island.stove,mk=!!HM.mk;shadow(s.x+4,s.y+17,34,8);d
 function drawAnvil(){const f=island.forge,x=f.x-26,y=f.y+f.h+6;shadow(x,y,20,5);drawArt(iart('anvil',52,44,g=>{box(g,'#6b4a2f',-13,-16,26,16);box(g,'#8a5f3b',-13,-16,26,5);strk(g,'#4f351f',2,-6,-1,-6,-10);box(g,'#3f4650',-7,-24,14,9);poly(g,'#565e6a',-22,-35,18,-35,18,-24,-8,-24);box(g,'#c3c8cc',-22,-36,40,4);strk(g,'#8a5f3b',4,2,-38,14,-42);box(g,'#737a85',-6,-42,10,7);}),x,y+2);if(S.forgeJob&&marcoAtForge()&&!jobReady()&&Math.random()<0.2)emit(x+rnd(-8,8),y-34,1,['#ffd166','#f77f00'],90,0.4,3,200);}
 function drawBin(){const b=island.bin;shadow(b.x+3,b.y+15,30,7);drawArt(iart('bin',66,62,g=>{wallBoards(g,-24,-32,48,32,'#b0763f');box(g,'#6b4424',-28,-42,56,12);box(g,'#c98f4f',-27,-41,54,6);box(g,'#8a8f96',-19,-42,5,14);box(g,'#8a8f96',14,-42,5,14);ell(g,0,-16,10,10,'#8a5a00');ell(g,0,-17,9,9,'#ffd166');ell(g,-3,-20,3,3,'#fff4c4');box(g,'#a87400',-1.5,-23,3,12);}),b.x,b.y+17);}
 function drawStall(){const s=island.stall;shadow(s.x+4,s.y+4,66,10);drawArt(iart('stallback',140,124,g=>{for(const x of [-54,54]){box(g,'#7a4f30',x-4,-104,8,104);box(g,'#a9744a',x-4,-104,3,104);}box(g,'#8a5a34',-54,-60,108,30);box(g,'#7a4d2b',-54,-60,108,4);for(let i=0;i<8;i++){box(g,['#e63946','#ffd166','#4cc9f0','#7cb342'][i%4],-48+i*12.5,-56,8,12);}}),s.x,s.y+4);
-  if(!EVE)putSpr(npcSprites('mira').r[beat(2,1.6)?5:4],s.x,s.y-10);habitDraw('mira',s.x,s.y);if(!EVE&&HM===S&&started&&!buildMode&&dist(P,s)>70){const k=taleReady('mira')?'📖':bdayOf('mira')&&S.gifted.mira!==S.day?'🎂':'';if(k)label(k,s.x+18,s.y-122+Math.sin(time*4)*2,14,'#fff');}
+  if(!EVE)putSpr(wedSpr('mira').r[beat(2,1.6)?5:4],s.x,s.y-10);habitDraw('mira',s.x,s.y);if(!EVE&&HM===S&&started&&!buildMode&&dist(P,s)>70){const k=taleReady('mira')?'📖':bdayOf('mira')&&S.gifted.mira!==S.day?'🎂':'';if(k)label(k,s.x+18,s.y-122+Math.sin(time*4)*2,14,'#fff');}
   drawArt(iart('stall',140,132,g=>{wallBoards(g,-58,-30,116,30,'#b9794a');box(g,'#e0a86c',-61,-35,122,7);
     const it=[['#ffb703',0],['#e63946',1],['#7cb342',0],['#ff9a3c',1],['#ffe14d',0]];it.forEach(([c,k],i)=>{const x=-46+i*23;box(g,'#7a4f30',x-10,-43,20,9);box(g,'#a9744a',x-10,-43,20,3);for(let q=0;q<5;q++)ell(g,x-7+q%3*7,-45-(q>2?5:0),4.6,4.6,q%2?c:shade(c,0.2));});
     box(g,'#6b4424',-32,-25,64,18);box(g,'#f4e4c1',-30,-23,60,14);
@@ -7910,7 +8128,7 @@ function drawNanaBench(){const b=island.nbench;shadow(b.x,b.y+9,42,7);drawArt(de
      they have; everyone else runs the same monsters locally and is corrected ten times a second. Dodging is judged on your own
      screen, so it stays fair with a slow connection. If the leader leaves, the next player takes over.
    Everything that arrives from others is checked before use. */
-const BUILD='1.40.1',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
+const BUILD='1.41',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
 const EMOTES=['👋','❤️','😂','👍','❗','🍲'];
 const E36=(v,w)=>clamp(Math.round(v)||0,0,Math.pow(36,w)-1).toString(36).padStart(w,'0'),D36=(s,i,w)=>{const n=parseInt(s.substr(i,w),36);return isFinite(n)?n:0;};
 const num=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d;
@@ -9426,7 +9644,7 @@ function helloDraw(){const h=$('#hello');if(!HELLO.on||!h||started)return;h.inne
   if(now){const q=plInfo(now),b=el('button','hgo');b.appendChild(facePic(q));b.appendChild(el('span','',`<b>${now.cf?'Choose a version':'Continue'}</b><small>${esc(q.n||'Farmer')} · ${q.c?CLASSES[q.c].n+' · ':''}level ${q.l} · day ${q.d}</small>`));b.onclick=()=>{audio();helloGo();};card.appendChild(b);
     const r=el('div','actions');r.appendChild(B(PLIST.length>1?`👥 Characters (${PLIST.length})`:'👥 Characters','ghost',openPlayers));r.appendChild(B('🌱 New character','ghost',openSignIn));card.appendChild(r);}
   else{const tr=trashOf();if(tr)card.appendChild(B(`↩ Bring back ${esc(tr.sum.n||'Farmer')}`,'ghost',()=>{trashBack();helloDraw();}));card.appendChild(el('p','','An island of your own, a sea full of secrets, and something old waking up below.'));card.appendChild(B('🌱 Start your island','big',openSignIn));card.appendChild(B('I already have an island','ghost',openBring));}
-  card.appendChild(el('div','where',plWhere()));if(ON&&CL.st!=='wait'){const r=el('div','actions');r.appendChild(B(ON.btn(),'ghost',ON.open));if(ON.ask&&ON.canInst())r.appendChild(B('📲 Install app','ghost',ON.inst));card.appendChild(r);}h.appendChild(card);h.appendChild(el('div','ver','v1.40.1 alpha'));if(typeof PAD!=='undefined'&&PAD.on&&!vis('#modal'))padKeep(h);}
+  card.appendChild(el('div','where',plWhere()));if(ON&&CL.st!=='wait'){const r=el('div','actions');r.appendChild(B(ON.btn(),'ghost',ON.open));if(ON.ask&&ON.canInst())r.appendChild(B('📲 Install app','ghost',ON.inst));card.appendChild(r);}h.appendChild(card);h.appendChild(el('div','ver','v1.41 alpha'));if(typeof PAD!=='undefined'&&PAD.on&&!vis('#modal'))padKeep(h);}
 /* go on with the player on screen. An island that also lives in the account waits a moment for news from there */
 function helloGo(n){const e=plNow();if(!e){openSignIn();return;}if(CL.st==='wait'&&e.sync&&!(n>12)){const t=$('.hgo b');if(t)t.textContent='Looking for your newest day…';clearTimeout(HELLO.t);HELLO.t=setTimeout(()=>{if(!started)helloGo((n||0)+1);},400);return;}if(e.cf){clAsk(startGame);return;}startGame();}
 /* step one of a new island: where it is kept. The account is the one of Claude itself, so there is no password to make up or lose */
@@ -9608,7 +9826,7 @@ function drawHUD(dn){if(!started){drawStart();drawToast();return;}
   drawChain(HUDR.x+6,HUDR.y+chh+(started&&!fighting?34:16));drawDg(HUDR.x+6,HUDR.y+chh+(CHAIN.n>1&&time<CHAIN.t?58:36));if(!fighting)drawMinimap();drawPings();drawParty(HUDR.x+2,!land()&&fighting?136:HUDR.y+chh+6);
   drawToast();
   if(!banner&&BWAIT.length&&!bossUp())banner=BWAIT.shift();
-  if(banner&&!(bossUp()&&D.boss.speech)){const k=banner.t,a=Math.min(1,k*2,(2.8-k)*4),sc=1+Math.max(0,(k-2.5))*1.5;cx.globalAlpha=clamp(a,0,1);const bh=land()?(fighting?92:58):H*0.22;olabel(banner.s,W/2,bh,Math.min(land()?18:27,W*0.07)*sc,banner.col,'#10002b');olabel(banner.sub,W/2,bh+16,11.5,'#fff','rgba(0,0,0,0.6)');cx.globalAlpha=1;}
+  if(banner&&!(bossUp()&&D.boss.speech)){const k=banner.t,a=Math.min(1,k*2,(2.8-k)*4),sc=1+Math.max(0,(k-2.5))*1.5;cx.globalAlpha=clamp(a,0,1);const bh=land()?(fighting?92:58):H*0.22;olabel(banner.s,W/2,bh,Math.min(land()?18:27,W*0.07)*sc*(banner.z||1),banner.col,'#10002b');olabel(banner.sub,W/2,bh+(banner.z>1?22:16),11.5,'#fff','rgba(0,0,0,0.6)');cx.globalAlpha=1;}
   if(joy.id!==null){circle(joy.ox,joy.oy,55,'rgba(255,255,255,0.10)');cx.strokeStyle='rgba(255,255,255,0.25)';cx.lineWidth=2;cx.beginPath();cx.arc(joy.ox,joy.oy,55,0,7);cx.stroke();circle(joy.ox+joy.dx*55,joy.oy+joy.dy*55,24,'rgba(255,255,255,0.4)');}
   else if(started&&!INTRO&&!buildMode&&!dead&&!UIP.moved&&!PAD.on&&!FISHING){const jx=land()?88:80,jy=land()?H-86:H-92-barLift();circle(jx,jy,46,'rgba(255,255,255,0.06)');label('drag to move',jx,jy+4,11,'rgba(255,255,255,0.45)');}
   if(ARR)drawArrange();
@@ -9630,7 +9848,7 @@ function drawStart(){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'
 const keys=new Set(),joy={id:null,ox:0,oy:0,dx:0,dy:0};
 function startGame(){if(started)return;started=true;hbPush();helloHide();onFirstTap();audio();SFX.click();goIsland(homePoint());giveBoard();festTable();
   if(S.migrated){delete S.migrated;setTimeout(()=>toast('The Grotto Warden still remembers your old fights...'),1500);}
-  buildPlayerSprites();if(!S.cls||S.made===0)setTimeout(()=>openCharacter(true),400);else if(S.newIsles)setTimeout(openNewIsles,500);else if(S.whats||S.news13||S.new14||S.new15||S.new16||S.new17||S.new18||S.new19||S.new20||S.new21||S.new40||S.new39||S.new38||S.new37||S.new36||S.new35||S.new34||S.new33||S.new32||S.new31||S.new30||S.new29||S.new28||S.new27||S.new26||S.new25||S.new24||S.new23||S.new22)setTimeout(openWhats,500);else if(!S.stats.planted&&!S.trk)setTimeout(()=>scene==='island'&&toast('Your farm is the fenced field. Tap Act there to plant. The board by the market has orders.'),600);updateTopbar();}
+  buildPlayerSprites();if(!S.cls||S.made===0)setTimeout(()=>openCharacter(true),400);else if(S.newIsles)setTimeout(openNewIsles,500);else if(S.whats||S.news13||S.new14||S.new15||S.new16||S.new17||S.new18||S.new19||S.new20||S.new21||S.new41||S.new40||S.new39||S.new38||S.new37||S.new36||S.new35||S.new34||S.new33||S.new32||S.new31||S.new30||S.new29||S.new28||S.new27||S.new26||S.new25||S.new24||S.new23||S.new22)setTimeout(openWhats,500);else if(!S.stats.planted&&!S.trk)setTimeout(()=>scene==='island'&&toast('Your farm is the fenced field. Tap Act there to plant. The board by the market has orders.'),600);updateTopbar();}
 function endEye(){EYE=0;updateTopbar();}
 function press(id){audio();if(EYE){endEye();return;}if(!started){helloGo();return;}if(paused||dead)return;
   if(id==='act'){const a=getAct();if(a){a.f();if(a.hand)return;if(a.farm)farmHoldStart(a.farm);else if(TOOLHOLD)toolTick.on=true;}else if(UIP.merge)openEat();}else if(id==='eat')openEat();else if(id==='bomb')bombGo();else if(id==='seed')openSeedPicker();else if(id==='swap')swapSet();else if(id==='ilook')lookOut();else if(id==='build')startGarden();else if(id.startsWith('h:'))handBtn(id.slice(2));else if(id[0]==='i')useIsk(id);else useSkill(id);}

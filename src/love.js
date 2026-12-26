@@ -6,10 +6,12 @@ const wedOn=id=>!!S.wed&&!!S.wed.on&&(!id||S.wed.k===id);
 const wedReady=id=>HM===S&&!!S.wed&&!S.wed.on&&S.wed.k===id&&S.day>=S.wed.d;
 function fixLove(s){const c={};for(const id of LOVES){const d=Math.floor(+(s.came||{})[id]);if(d>0)c[id]=d;}s.came=c;const q=s.wed;if(!q||typeof q!=='object'||!LOVES.includes(q.k)||!c[q.k])delete s.wed;else{const n=v=>Math.max(0,Math.floor(+v)||0);s.wed={k:q.k,d:Math.max(1,n(q.d)),...(q.on?{on:1}:{}),...(n(q.g)?{g:n(q.g)}:{}),...(n(q.h)?{h:n(q.h)}:{})};}}
 Object.assign(TALES,LOVETALES);
-Object.assign(BDAY,{elio:[1,6],yara:[2,6],soraya:[3,4],dante:[0,4]});
+Object.assign(BDAY,{mila:[3,6],ines:[2,1],elio:[1,6],yara:[2,6],soraya:[3,4],dante:[0,4]});
 for(const id of LOVES)BTHANKS[id]=LOVL[id].bday;
-Object.assign(ASK,{elio:['I am out of everything, and it is only seven','For the oven. And a little for me'],yara:['I forgot to eat again. Since Tuesday','For a long day at the saw'],soraya:['Something that does not taste of salt','For when I come up'],dante:['A song costs a dinner. Fair is fair','I was playing, and then it was night']});
+Object.assign(ASK,{mila:['I sewed all night. Feed me','Something nice, and no stains please'],ines:['Breakfast. Yes, I know it is evening','For a long clear night'],elio:['I am out of everything, and it is only seven','For the oven. And a little for me'],yara:['I forgot to eat again. Since Tuesday','For a long day at the saw'],soraya:['Something that does not taste of salt','For when I come up'],dante:['A song costs a dinner. Fair is fair','I was playing, and then it was night']});
 Object.assign(REWARDS,{
+  mila:[{h:2,t:'Three pieces of good cloth',f:()=>add('cloth',3)},{h:4,t:'Mila mends your curtains: your home is 15 comfort cosier',f:()=>{}},{h:6,t:'The blanket of ten families',f:()=>loveGift('quilt')}],
+  ines:[{h:2,t:'Two geodes that fell from somewhere',f:()=>add('geode',2)},{h:4,t:'Inés teaches you to use the night: 15% more experience after sunset',f:()=>{}},{h:6,t:'Her old telescope',f:()=>loveGift('scope')}],
   elio:[{h:2,t:'Three pastechi, still warm',f:()=>add('pastechi',3)},{h:4,t:'Elio\'s recipes: what a meal does for you lasts 30% longer',f:()=>{}},{h:6,t:'Bread oven for your island',f:()=>loveGift('boven')}],
   yara:[{h:2,t:'Twelve planks, planed by hand',f:()=>add('plank',12)},{h:4,t:'Yara\'s way to cut: one more wood each time you get wood',f:()=>{}},{h:6,t:'The door without a house',f:()=>loveGift('ydoor')}],
   soraya:[{h:2,t:'Two pearls from below the third buoy',f:()=>add('pearl',2)},{h:4,t:'Soraya\'s map: rare fish bite more often',f:()=>{}},{h:6,t:'Her first diving helmet',f:()=>loveGift('dhelm')}],
@@ -19,10 +21,10 @@ function loveGift(t){S.bulbs[t+'0']=(S.bulbs[t+'0']||0)+1;setTimeout(()=>toast(`
 /* everybody with a birthday: the five, and whoever has come since */
 const bdayFolk=()=>[...FOLKS,...LOVES.filter(loveHere)];
 /* ---------- the mail boat ---------- */
-function loveDawn(){wedDawn();const l=Object.values(S.came);if(l.length&&S.day-Math.max(...l)<2||festNow()>=0)return;const id=LOVES.find(k=>!loveHere(k)&&LOVECOME[k]());if(!id)return;S.came[id]=S.day;logIt('⛵',LOVEIN[id]);const tell=()=>{if(!started||S.day!==S.came[id])return;if(paused||scene==='dungeon'){setTimeout(tell,4000);return;}showBanner('SOMEBODY NEW',`${FOLK[id].n} came with the mail boat and waits at the pier`,'#ffd1ea');};setTimeout(tell,5200);}
+function loveDawn(){wedDawn();const l=Object.values(S.came);if(l.length&&S.day-Math.max(...l)<1||festNow()>=0)return;const id=LOVES.find(k=>!loveHere(k)&&LOVECOME[k]());if(!id)return;S.came[id]=S.day;logIt('⛵',LOVEIN[id]);const tell=()=>{if(!started||S.day!==S.came[id])return;if(paused||scene==='dungeon'){setTimeout(tell,4000);return;}showBanner('SOMEBODY NEW',`${FOLK[id].n} came with the mail boat and waits at the pier`,'#ffd1ea');};setTimeout(tell,5200);}
 /* ---------- where they stand ---------- */
 const LSPOT={};
-const LFEST={elio:[-4.3,0.8],yara:[4.3,0.8],soraya:[-5.2,-0.2],dante:[5.2,-0.2]};
+const LFEST={mila:[-3.4,1.7],ines:[3.4,1.7],elio:[-4.3,0.8],yara:[4.3,0.8],soraya:[-5.2,-0.2],dante:[5.2,-0.2]};
 const loveSpot=(id,spot)=>loveNear(id,spot,NPC_SPOTS[spot],LOVEP[id].off);
 /* the stall can be put away: then everybody meets at the pier */
 const onMap=p=>p.x>0&&p.y>0&&p.x<island.w&&p.y<island.h&&coast(p.x,p.y)>0;
@@ -47,7 +49,7 @@ function wedInside(){if(scene!=='house'||HM!==S||!wedOn()||buildMode)return null
 function wedEnts(ents){const q=wedInside();if(!q)return;const id=S.wed.k;ents.push({y:q.y,d:()=>{const near=dist(P,q)<130,img=sprOf(npcSprites(id),{fx:near?P.x-q.x:0.01,fy:near?P.y-q.y:1},beat(2,1.6,id.length)?5:4);shadow(q.x,q.y+5,12,4);putSpr(img,q.x,q.y+9);if(dist(P,q)>46)nameTag(FOLK[id].n,q.x,q.y-78,'#fff3d6',1);}});}
 function wedAct(){const q=wedInside();if(!q||dist(P,q)>52)return null;const id=S.wed.k;return{l:`Talk to ${FOLK[id].n}`,x:q.x,y:q.y-86,f:()=>talkTo(id)};}
 /* ---------- what they say ---------- */
-const LOVEHI={elio:'Hello. Elio. I bake. I also have a paper with me that I will not show you today. Do you like bread? Good. Then we start with bread.',yara:'Do not say it. Yes, it is a door. No, there is no house. I am Yara, I build boats. Hold this for a moment, please.',soraya:'You are the one who goes down there on purpose. I like you already. Soraya. I dive. We should compare.',dante:'Wait. ... Did you hear that? The gate. Whose gate is that? Yours? I am Dante, and I think I will stay here for a while.'};
+const LOVEHI={mila:'Hi! No, stay like that, the light is good. I am Mila. I sew. That sleeve of yours has a story, and I want to hear it.',ines:'Oh. Good evening. It is morning? That explains the birds. Inés. I look at the sky. If I bump into you, it is nothing personal.',elio:'Hello. Elio. I bake. I also have a paper with me that I will not show you today. Do you like bread? Good. Then we start with bread.',yara:'Do not say it. Yes, it is a door. No, there is no house. I am Yara, I build boats. Hold this for a moment, please.',soraya:'You are the one who goes down there on purpose. I like you already. Soraya. I dive. We should compare.',dante:'Wait. ... Did you hear that? The gate. Whose gate is that? Yours? I am Dante, and I think I will stay here for a while.'};
 function loveLine(id){const q=LOVL[id],h=hearts(id);if(S.rew['hi'+id]===undefined){S.rew['hi'+id]=1;return LOVEHI[id];}if(bdayOf(id))return'Today? Yes, today. I did not want to make a thing of it. ... You may make a thing of it.';if(festNow()>=0)return q.fest;const t=taleLine(id);if(t&&!wedOn(id))return t;if(S.rain&&Math.random()<0.4)return q.rain;const l=wedOn(id)?[...q.wed,...q.wed,...q.warm]:h>=8?[...q.close,...q.close,...q.warm,...q.any]:h>=4?[...q.warm,...q.warm,...q.any]:q.any;return pick(l);}
 /* ---------- the ring ---------- */
 const loveCan=id=>LOVES.includes(id)&&!S.wed&&hearts(id)>=8&&taleHeard(id)===4;
@@ -76,5 +78,5 @@ function lovePeople(b){const l=LOVES.filter(loveHere);b.appendChild(el('div','sh
 function loveTales(b){for(const id of LOVES.filter(loveHere)){b.appendChild(el('div','sh',FOLK[id].n));for(const h of TALEH){const k=S.tale[id+h],e=TALES[id][h];row(b,k?{face:id,title:e.t,sub:`You: ${esc((e.a[k-1]||e.a[0])[0].replace(/^\*/,''))}`,btns:[{l:'Read',cls:'ghost',f:()=>taleStart(id,h,true)}]}:{icon:'🔒',title:'Not heard yet',sub:hearts(id)>=h?S.taleD[id]===S.day?'Tomorrow. One story a day.':`Speak to ${FOLK[id].n}`:`At ❤ ${h}`,dim:true});}
   if(S.tale[id+'wed'])row(b,{face:id,title:'The wedding',sub:'At the market, with everybody',btns:[{l:'Read',cls:'ghost',f:()=>taleStart(id,'wed',true)}]});}}
 /* dressed for the day */
-Object.assign(NPCLOOK,{elio_w:{...LOVELOOK.elio,outfit:'suit',shirt:'#f4ead6',pants:'#8a5a34',extra:'none'},yara_w:{...LOVELOOK.yara,outfit:'dress',shirt:'#fff3d8',pants:'#ffd166',feet:'shoes'},soraya_w:{...LOVELOOK.soraya,outfit:'dress',shirt:'#bfe8ec',pants:'#fff3d8',legs:'long'},dante_w:{...LOVELOOK.dante,outfit:'suit',shirt:'#8f3f5f',pants:'#3a3f5f'}});
-const wedSpr=id=>npcSprites(EVE&&EVE.who===id?id+'_w':id);
+Object.assign(NPCLOOK,{mila_w:{...LOVELOOK.mila,extra:'none',outfit:'dress',shirt:'#fff3d8',pants:'#ff9ac0',feet:'shoes',hat:'flowers'},ines_w:{...LOVELOOK.ines,outfit:'dress',shirt:'#c9a7f0',pants:'#fff3d8',feet:'shoes'},elio_w:{...LOVELOOK.elio,outfit:'suit',shirt:'#f4ead6',pants:'#8a5a34',extra:'none'},yara_w:{...LOVELOOK.yara,outfit:'dress',shirt:'#fff3d8',pants:'#ffd166',feet:'shoes'},soraya_w:{...LOVELOOK.soraya,outfit:'dress',shirt:'#bfe8ec',pants:'#fff3d8',legs:'long'},dante_w:{...LOVELOOK.dante,outfit:'suit',shirt:'#8f3f5f',pants:'#3a3f5f'}});
+const wedSpr=id=>npcSprites(EVE&&EVE.who===id?id+'_w':xHat(id));

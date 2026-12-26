@@ -33,7 +33,8 @@ const PALHATS={none:{n:'No hat',g:0},
   chef:{n:'Chef hat',g:450,p:{W:'#fffaf0',w:'#d3cbd0',K:'#6a5f72'},m:['.KKKKK.','KWWWWwK','KWWWWwK','.KWWwK.','.KwwwK.']},
   pirate:{n:'Pirate hat',g:700,p:{D:'#3a3350',d:'#272138',W:'#fff3d8',Y:'#e0b040'},m:['..DDDD..','.DDWWDd.','DDDWWDdd','YYYYYYYY']},
   witch:{n:'Witch hat',g:900,p:{V:'#6b4bb0',v:'#472f80',K:'#261a48',Y:'#ffd94a'},m:['...KK..','..KVK..','..KVvK.','.KVVvK.','.KYYYK.','KVVVVvK']},
-  crown:{n:'Crown',g:1500,p:{Y:'#ffd94a',y:'#d09a2c',R:'#e2475a',K:'#6a4412'},m:['K.K.K','YKYKY','YYRYY','yyyyy'],ok:()=>(S.mem.warden||{}).wins>0,ul:'Beat the Grotto Warden first'}};
+  crown:{n:'Crown',g:1500,p:{Y:'#ffd94a',y:'#d09a2c',R:'#e2475a',K:'#6a4412'},m:['K.K.K','YKYKY','YYRYY','yyyyy'],ok:()=>(S.mem.warden||{}).wins>0,ul:'Beat the Grotto Warden first'},
+  santa:{n:'Christmas hat',g:400,p:{R:'#d62839',r:'#971c30',W:'#fff3d8',K:'#4a1428'},m:['..KKK...','.KRRRKWW','KRRRRrWW','KRRRRrK.','WWWWWWW.']}};
 const PALLIST=Object.keys(PALS),HATLIST=Object.keys(PALHATS);
 const hatOk=(p,h)=>h==='none'||PALHATS[h].g===0||(p.hats||[]).includes(h);
 function fixPal(s){const p=s.pal;if(!p||typeof p!=='object'||!PALS[p.k]){delete s.pal;return;}const N=(v,m)=>clamp(Math.floor(+v)||0,0,m);s.pal={k:p.k,v:N(p.v,PALS[p.k].cols.length-1),n:cleanName(p.n)||PALS[p.k].n,h:PALHATS[p.h]?p.h:'none',hats:(Array.isArray(p.hats)?p.hats:[]).filter(h=>PALHATS[h]),f:N(p.f,100),d:N(p.d,1e6),fd:N(p.fd,1e6),...(p.stay?{stay:1}:{})};if(!hatOk(s.pal,s.pal.h))s.pal.h='none';}

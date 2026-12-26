@@ -29,7 +29,7 @@ function earn(g){S.gold+=g;S.stats.earned+=g;}
 /* the price as a small checklist: green when you have it, red with where to find it when you do not */
 function costText(cost,gold){let s='';const li=(ok,t,w)=>{s+=`<span class="nd ${ok?'ok':'no'}">${ok?'✓':'✗'} ${t}${ok||!w?'':`<i>${w}</i>`}</span>`;};
   if(gold)li(S.gold>=gold,`💰 Gold ${Math.min(S.gold,gold)}/${gold}`,'Ship crops and fish, or sell old gear');for(const k in (cost||{}))li(avail(k)>=cost[k],`${ITEMS[k].e} ${ITEMS[k].n} ${Math.min(avail(k),cost[k])}/${cost[k]}${avail(k)>=cost[k]&&cnt(k)<cost[k]?' 📦':''}`,S.lock[k]&&have(k)>=cost[k]?'🔒 You have it, but it is locked. Unlock it in your bag':WHERE[k]);return`<span class="nds">${s}</span>`;}
-function comfort(){let c=0;for(const p of S.placed)c+=FURN[p.t].c;if(HM===S)for(const o of S.deco){const d=DECO[o.t];if(d.cat==='room'&&ROOMAT.has(gk(o.x,o.y)))c+=d.furn?FURN[d.furn].c:d.b;}return c;}
+function comfort(){let c=S.rew.mila4?15:0;for(const p of S.placed)c+=FURN[p.t].c;if(HM===S)for(const o of S.deco){const d=DECO[o.t];if(d.cat==='room'&&ROOMAT.has(gk(o.x,o.y)))c+=d.furn?FURN[d.furn].c:d.b;}return c;}
 function comfortTier(c){let t=0;for(let i=0;i<COMFORT_TIERS.length;i++)if(c>=COMFORT_TIERS[i].at)t=i;return t;}
 
 /* ---------- runtime globals ---------- */
@@ -52,7 +52,7 @@ const dmgMul=()=>(P.cryT>0?1.3:1)*(1+ringPerk('pow'))*(1+0.02*S.lost.bl[0])*(set
 const gearDmg=()=>weaponDmg()+(S.level-1)+(S.sharp||0)+3*(S.reforge||0);
 const maxEn=()=>100+(CLASSES[S.cls]?CLASSES[S.cls].en:0)+Math.round(gearPerk('en'))+(S.level-1)*3+restB().hp;
 const xpNeed=l=>Math.round(60*Math.pow(l,1.45));
-function gainXP(n){if(KIDGET&&n>4)n=Math.ceil(n/2);S.xp+=n;while(S.xp>=xpNeed(S.level)){S.xp-=xpNeed(S.level);S.level++;showBanner('LEVEL UP!',`Level ${S.level} · +5 HP · +1 damage${S.level%2?'':' · ⭐ skill point'}`,'#ffd166');SFX.level();P.hp=maxHp();}}
+function gainXP(n){if(KIDGET&&n>4)n=Math.ceil(n/2);if(S.rew.ines4&&(S.min>=1170||S.min<330))n=Math.ceil(n*1.15);S.xp+=n;while(S.xp>=xpNeed(S.level)){S.xp-=xpNeed(S.level);S.level++;showBanner('LEVEL UP!',`Level ${S.level} · +5 HP · +1 damage${S.level%2?'':' · ⭐ skill point'}`,'#ffd166');SFX.level();P.hp=maxHp();}}
 P.hp=maxHp();P.en=maxEn();
 
 /* ---------- farm ---------- */
@@ -81,7 +81,7 @@ function goHouse(nearBed,door){if(door&&HM===S)S.lastDoor=[Math.round(door.x),Ma
 
 /* ---------- time & days ---------- */
 const EVENING=1080;/* a night only counts for crops and visitors from 6pm on, so sleeping all day is no farm */
-function dayInfo(){const h=S.min/60;const night=scene==='dungeon'||flatOn()?0:clamp((h-19.2)/1.6,0,1)*clamp((30-h)/1.5,0,1);const dusk=clamp(1-Math.abs(h-18.6)/1.4,0,1);return{h,night:EVE&&scene==='island'?0.85:HUNT&&scene==='island'&&HM===S&&!flatOn()?Math.max(night,Math.min(0.95,HUNT.t*0.7)):night,dusk,isNight:h>=19.5&&h<29.5};}
+function dayInfo(){const h=S.min/60;const night=scene==='dungeon'||flatOn()?0:Math.max(xNight(h),clamp((h-19.2)/1.6,0,1)*clamp((30-h)/1.5,0,1));const dusk=clamp(1-Math.abs(h-18.6)/1.4,0,1);return{h,night:EVE&&scene==='island'?0.85:HUNT&&scene==='island'&&HM===S&&!flatOn()?Math.max(night,Math.min(0.95,HUNT.t*0.7)):night,dusk,isNight:h>=19.5&&h<29.5};}
 /* a day can start in bed (slept) or simply at sunrise while you keep playing */
 function newDay(slept){
   const eve=S.min>=EVENING;S.day++;S.stats.days++;S.min=360;
@@ -358,7 +358,7 @@ function mobStep(m,dt){
 /* ---------- interactions ---------- */
 /* the main places you can use from here, the nearest one. When a loose piece stands beside one, the nearest wins, and the quest you follow wins a tie */
 function mainAct(){const I=island;let b=null;const see=(k,x,y,r)=>{const d=dist(P,{x,y});if(d<r&&(!b||d<b.d))b={k,d};};see('forge',I.forge.x+I.forge.w/2,I.forge.y+I.forge.h+10,66);see('bin',I.bin.x,I.bin.y+24,44);see('stall',I.stall.x,I.stall.y+18,58);see('cave',I.cave.x,I.cave.y+58,54);return b;}
-function getAct(){const no=buildMode||dead||P.hp<=0||scene==='dungeon'||handOn(),a=!no&&secretAct()||getAct1()||(no?null:wedAct()||duoAct()||funAct()||palAct());return actInside(a)?a:null;}
+function getAct(){const no=buildMode||dead||P.hp<=0||scene==='dungeon'||handOn(),a=!no&&(secretAct()||xAct()||fwAct())||getAct1()||(no?null:wedAct()||duoAct()||funAct()||palAct());return actInside(a)?a:null;}
 function getAct1(){
   if(P.hp<=0||dead||buildMode)return null;if(handOn())return{hand:1,l:HAND.er?'Pick up':'Place',f:handAct};
   if(scene==='island'){if(away())return landAct();
@@ -433,7 +433,7 @@ function update(dt){
   clockTick(dt);if(sleepFade>0)return;
   const cc=CLASSES[S.cls]||{};if(P.down>0){P.healT=0;P.dashT=0;P.shieldT=0;}P.en=Math.min(maxEn(),P.en+8*((cc.regen||1)+gearPerk('regen'))*(P.wetT>0?0.6:1)*dt);
   P.cryT=Math.max(0,P.cryT-dt);P.windT=Math.max(0,P.windT-dt);P.swing=Math.max(0,P.swing-dt);if(P.shieldT>0)P.shieldT-=dt;if(P.healT>0){P.healT-=dt;P.hp=Math.min(maxHp(),P.hp+15*dt);if(Math.random()<0.4)emit(P.x+rnd(-14,14),P.y-30,1,['#95d5b2','#ffffff'],10,0.6,3,120);}
-  landTick(dt);if(scene==='island')updateNPCs(dt);kidTick(dt);palTick(dt);habitTick();funTick(dt);secretTick(dt);
+  landTick(dt);if(scene==='island')updateNPCs(dt);kidTick(dt);palTick(dt);habitTick();funTick(dt);xTick(dt);secretTick(dt);
   if(FISHING){updateFishing(dt);P.moving=false;return;}
   saveT+=dt;if(saveT>20){saveT=0;save();}
   questT+=dt;if(questT>1){questT=0;checkQuests();millTick();if(scene!=='dungeon'&&deepDue())taleStart('kiki','deep');}
