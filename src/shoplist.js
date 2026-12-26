@@ -15,7 +15,7 @@ function shopSum(){if(time-SHN.t<1&&time>=SHN.t&&SHN.v===navV)return SHN;const l
 const shopNeeds=id=>shopSum().m[id]||0;
 const shopOK=()=>shopSum().ok;
 let shopT=0;
-function shopTick(){if(time<shopT&&shopT-time<9||!started||HM!==S)return;shopT=time+4;if(!shopL().length){return;}const ok=shopSum().ok;if(ok&&!S.shopTold&&!fighting&&!pendN()){S.shopTold=1;SFX.ready();toast('📋 You have everything for your building plan. Open the shopping list in ☰.');logIt('📋','You have everything for your building plan.');}else if(!ok&&S.shopTold)delete S.shopTold;}
+function shopTick(){if(time<shopT&&shopT-time<9||!started||HM!==S)return;shopT=time+4;if(!shopL().length){return;}const ok=shopSum().ok;if(ok&&!S.shopTold&&!fighting&&!pendN()){S.shopTold=1;SFX.ready();toast('📋 You have everything for your building plan. Open ☰ My plan.');logIt('📋','You have everything for your building plan.');}else if(!ok&&S.shopTold)delete S.shopTold;}
 /* rooms and bridges go on the list piece by piece, so they can be built bit by bit */
 function shopSplit(e){const o=(t,x,y,v,r,c)=>{const q={t,x,y};if(v)q.v=v;if(r)q.r=r;if(c)q.c=1;return q;};
   if(e.t==='%bridge')return asPlan(e,()=>{const s=brSpan(e.x,e.y);return s?s.l.map(([a,b])=>o('bridge',a,b,e.v,s.V?1:0,1)):[];});
@@ -33,7 +33,7 @@ function shopBuild(){if(HM!==S||scene!=='island'){toast('Go to your island first
   const left=shopNow().length;save();shopLook();renderGarden();toast(left?`Built ${was-left} pieces. ${left} are still on your list.`:'Your plan is finished!');if(!left)SFX.win();}
 function shopGo(){const n=PEND.l.length;planGo();if(PEND.l.length===n)pendDrop();SHN.t=-9;}
 function shopLook(){const l=shopL();if(!l.length||!gCam)return;const x=l.map(e=>e.x),y=l.map(e=>e.y);gCam={x:(Math.min(...x)+Math.max(...x)+1)/2*T,y:(Math.min(...y)+Math.max(...y)+1)/2*T};}
-function openShopList(){openPanel('Shopping list',b=>{const l=HM===S?shopNow():[];
+function shopBody(b){const l=HM===S?shopNow():[];
   if(!l.length){note(b,'No building plan yet. Go to 🔨 Build and plan anything you like, also what you cannot pay for yet: rooms, walls, furniture. The green button then turns into 📋 and keeps the plan here, with what is missing and where to find it.');const r=el('div','actions'),k=el('button','btn big','🔨 Start planning');k.disabled=scene!=='island'||HM!==S;k.onclick=()=>{SFX.click();closePanel();startGarden(true);gCat='kit';renderGarden();};r.appendChild(k);b.appendChild(r);return;}
   const q=shopNeed(l),part=shopPart(),all=part.length===l.length,here=scene==='island';note(b,`<b>${l.length} pieces</b> to build on ${ISLES[S.isle].n}.${all?' You have everything!':''}`);
   const a=el('div','actions'),go=el('button','btn big',all?'🔨 Build it all':part.length?`🔨 Build ${part.length} now`:'🔨 Build');go.style.flex='1';go.disabled=!part.length||!here;go.onclick=()=>{SFX.click();shopBuild();};const see=el('button','btn ghost','👁️ Show me');see.disabled=!here;see.onclick=()=>{SFX.click();closePanel();if(!buildMode)startGarden(true);gCat='kit';shopLook();renderGarden();};a.appendChild(go);a.appendChild(see);b.appendChild(a);
@@ -41,7 +41,7 @@ function openShopList(){openPanel('Shopping list',b=>{const l=HM===S?shopNow():[
   for(const k of ks){const h=avail(k),n=q.m[k],ok=h>=n;row(b,{icon:ITEMS[k].e,title:`${ITEMS[k].n} <span class="${ok?'okc':'noc'}">${h}/${n}</span>`,sub:ok?'✓ You have enough':`${n-h} more.${S.lock[k]&&have(k)?' 🔒 It is locked in your bag.':''} ${WHERE[k]?'📍 '+WHERE[k]:''}`,dim:ok});}
   if(q.g)row(b,{icon:'💰',title:`Gold <span class="${S.gold>=q.g?'okc':'noc'}">${S.gold}/${q.g}</span>`,sub:''});if(q.miss)note(b,q.miss);
   const c={};for(const e of l)c[e.t]=(c[e.t]||0)+1;b.appendChild(el('div','sh','Pieces'));note(b,Object.keys(c).map(t=>`${c[t]} × ${DECO[t].n}`).join(' · '));
-  const r=el('div','actions'),x=el('button','btn red','Throw the plan away');x.onclick=()=>{if(!x.sure){askSure(x,'Throw it away?');return;}delete S.plans[S.isle];delete S.shopTold;SHN.t=-9;SFX.click();save();refresh();};r.appendChild(x);b.appendChild(r);},openShopList);}
+  const r=el('div','actions'),x=el('button','btn red','Throw the plan away');x.onclick=()=>{if(!x.sure){askSure(x,'Throw it away?');return;}delete S.plans[S.isle];delete S.shopTold;SHN.t=-9;SFX.click();save();refresh();};r.appendChild(x);b.appendChild(r);}
 function shopCard(list){if(gCat!=='kit'&&gCat!=='room')return;const n=shopNow().length;if(!n)return;const c=el('div','fcard gcard mirc'+(shopOK()?' on':''),'<span style="font-size:24px">📋</span>');c.appendChild(el('b','','Your plan'));c.appendChild(el('small','',shopOK()?'You have everything':n+' pieces waiting'));c.onclick=()=>{audio();SFX.click();openShopList();};list.appendChild(c);}
 /* the plan on the ground, faint and blue */
 function shopDraw(){if(!buildMode||HM!==S)return;const x0=camX/T-4,y0=camY/T-3,x1=(camX+W/zoom)/T+1,y1=(camY+H/zoom)/T+3;for(const e of shopNow()){if(e.x<x0||e.y<y0||e.x>x1||e.y>y1)continue;const d=dd({t:e.t,r:e.r||0}),X=e.x*T,Y=e.y*T;cx.fillStyle=d.g?'rgba(90,170,255,0.20)':isKit(e)?'rgba(40,110,220,0.45)':'rgba(90,170,255,0.38)';cx.fillRect(X,Y,d.w*T,d.h*T);if(!d.g){cx.fillStyle='rgba(220,240,255,0.75)';for(const [a,c,w,h] of [[0,0,d.w*T,PS],[0,d.h*T-PS,d.w*T,PS],[0,0,PS,d.h*T],[d.w*T-PS,0,PS,d.h*T]])cx.fillRect(X+a,Y+c,w,h);if(!isKit(e)){const o={t:e.t,x:e.x,y:e.y,v:e.v||0,ghost:1};if(e.r)o.r=e.r;drawDeco(o,0.35);}}}}

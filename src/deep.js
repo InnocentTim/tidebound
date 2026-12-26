@@ -114,7 +114,7 @@ const PROJ=[
   {id:'tpost',e:'⚓',n:'Trading post',g:100000,d:'Every day a trader from overseas asks for 4 good things and pays 90% of their full worth, for up to 15 of each. The market pays 75% at most.'},
   {id:'gstat',e:'🏆',n:'Golden statue of you',g:250000,d:'It looks like you and wears what you wear. The most beautiful piece there is: +400 beauty.'}];
 const projN=id=>(S.proj&&S.proj[id])||0;
-function projRows(b){b.appendChild(el('div','sh','Big projects'));for(const q of PROJ){const n=projN(q.id),mx=q.many||1,full=n>=mx;row(b,{icon:q.e,title:`${q.n}${full?' <small>built</small>':mx>1&&n?` <small>${n} of ${mx}</small>`:''}`,sub:`${q.d}${full?'':costText({},q.g)}`,dim:full,btns:full?[]:[{l:'Build',sure:1,off:short({},q.g),f:()=>projBuy(q)}]});}}
+function projRows(b){b.appendChild(el('div','sh','Big projects'));for(const q of PROJ){const n=projN(q.id),mx=q.many||1,full=n>=mx;row(b,{icon:q.e,title:`${q.n}${full?' <small>built</small>':mx>1&&n?` <small>${n} of ${mx}</small>`:''}`,sub:`${q.d}${full?'':costText({},q.g)}`,dim:full,btns:full?[]:[goalB('proj/'+q.id+'@'+n),{l:'Build',sure:1,off:short({},q.g),f:()=>projBuy(q)}]});}}
 function projBuy(q){if(S.gold<q.g||projN(q.id)>=(q.many||1))return;pay({},q.g);S.proj=S.proj||{};S.proj[q.id]=projN(q.id)+1;GLASST=0;if(DECO[q.id])S.bulbs[q.id+0]=(S.bulbs[q.id+0]||0)+1;SFX.win();showBanner(q.n.toUpperCase(),DECO[q.id]?'Place it with 🔨 Build, 📦 Put away':S.deco.some(o=>o.t==='windmill')?'Your windmill turns for the whole farm now':'Now you need a windmill: 🔨 Build, Buildings','#ffd166');logIt(q.e,`${q.n} finished. The whole island came to look.`);for(const id of FOLKS)addFr(id,30);checkQuests();save();refresh();}
 /* beds under glass */
 let GLASS=[],GLASST=0,GLASSH=null;

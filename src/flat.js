@@ -45,7 +45,7 @@ function roomDraw(){const b=roomBox();if(!b)return;const [x,y,w,h]=b,ok=w>2&&h>2
 /* ---------- hold still, then drag: a box that chooses pieces ---------- */
 function boxFrom(x,y){const p=gPick;selClear();if(p){if(p.grp){for(const o of p.grp)SEL.o.add(o);for(const k of p.sts)SEL.st.add(k);}else if(p.st)SEL.st.add(p.st);else selPut(p.o,true);}
   gPick=null;gSel=null;gGhost=null;gTool='area';HOLDIN=false;renderGarden();setCamera();const t=gTile(x,y);gTouch={x,y,lx:x,ly:y,cx:gCam.x,cy:gCam.y,a:t,b:t,has:false,hb:true};tone(520,0.08,'triangle',0.05,200);rumble(0.2,25);}
-function boxTick(){shopTick();if(!buildMode||scene!=='island'||paused||gTool!=='pan')return;const u=gTouch;if(!u||u.two||u.slid||u.drag||u.pd||u.t0===undefined||time-u.t0<0.34)return;boxFrom(u.lx,u.ly);}
+function boxTick(){shopTick();goalTick();snapTick();if(!buildMode||scene!=='island'||paused||gTool!=='pan')return;const u=gTouch;if(!u||u.two||u.slid||u.drag||u.pd||u.t0===undefined||time-u.t0<0.34)return;boxFrom(u.lx,u.ly);}
 /* ---------- the list: rows that a mouse can pull and roll, or a big grid ---------- */
 const finePtr=()=>{try{return matchMedia('(pointer:fine)').matches;}catch(e){return false;}};
 const bigList=()=>UIP.list===undefined?finePtr():!!UIP.list;

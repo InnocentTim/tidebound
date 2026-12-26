@@ -40,7 +40,7 @@ function aboutItem(id){const L=[];
   else if(MEALS[id]){const m=MEALS[id];L.push(m.desc,m.buy?`📍 Mira sells it for ${m.buy}g`:`📍 Cook it from ${Object.keys(m.need).map(k=>`${ITEMS[k].e} ${m.need[k]} ${ITEMS[k].n}`).join(', ')}`);}
   else{if(ABOUT[id])L.push(ABOUT[id]);const w=WHERE[id]||(FISH[id]&&fishWhere(id));if(w)L.push('📍 '+(FISH[id]?fishWhere(id):w));L.push(...usesOf(id));}
   if(it.sell)L.push(`💰 Sells for ${sellOf(id)}g`);const a=cnt(id),b=stored(id);L.push(`🎒 ${a} in your bag${b?` · 📦 ${b} in chests`:''}${S.lock[id]?' · 🔒 locked':''}`);
-  {const n=shopNeeds(id);if(n)L.push(`📋 Your building plan needs ${n}`);}
+  {const n=shopNeeds(id);if(n)L.push(`📋 Your building plan needs ${n}`);const g=goalNeeds(id);if(g)L.push(`🎯 Your goals need ${g}`);}
   return{e:it.e,n:it.n,k:{seed:'Seeds',crop:'From the farm',fish:'Fish',farm:'Farm supplies',raw:'Building material',mat:'Material from the Grotto',meal:'Meal',brew:POTIONS[id]?'Potion':'For the cauldron'}[it.k],L};}
 
 /* ---------- the card ---------- */

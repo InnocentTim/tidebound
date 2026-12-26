@@ -213,8 +213,8 @@ function drawDeco(o,a){if(flatOn())return flatPiece(o,a);if(isKit(o))return draw
   if(d.blades&&o.r===2&&!o.mf)spinBlades(o,d,x,y);
   drawArt(FRUIT[o.t]&&HM===S&&!o.ghost&&fruitLeft(o)>0&&bareTurned(o)||decoArtR(o,d.join?gMask(o):0),x,y);if(!buildMode)barnSign(o,x,y,d);
   if(d.show&&!o.ghost)showDraw(o,d,x,y);
-  if(d.box&&o.bx&&HM===S&&!EYE)boxLabel(o,x,y-d.ah*0.84);
-  if(FIND&&o.bx&&FIND.ids.includes(o.bx)&&HM===S&&!EYE){if(FIND.end<time)FIND=null;else{const k=Math.sin(time*6);cx.strokeStyle=`rgba(255,224,102,${0.7+k*0.3})`;cx.lineWidth=4;cx.beginPath();cx.ellipse(x,y-14,30+k*3,28+k*3,0,0,7);cx.stroke();label('👇',x,y-66+k*6,24,'#fff');}}
+  if(d.box&&o.bx&&HM===S&&!EYE&&!PHO)boxLabel(o,x,y-d.ah*0.84);
+  if(FIND&&o.bx&&FIND.ids.includes(o.bx)&&HM===S&&!EYE&&!PHO){if(FIND.end<time)FIND=null;else{const k=Math.sin(time*6);cx.strokeStyle=`rgba(255,224,102,${0.7+k*0.3})`;cx.lineWidth=4;cx.beginPath();cx.ellipse(x,y-14,30+k*3,28+k*3,0,0,7);cx.stroke();label('👇',x,y-66+k*6,24,'#fff');}}
   {const f=fireAt(d,o.r||0,o.mf);if(f)FIRE(x+f[0],y+f[1],f[2]||1);}
   if(d.blades&&(o.r!==2||o.mf))spinBlades(o,d,x,y);
   if(o.t==='gstat')drawGold(x,y);
