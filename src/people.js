@@ -103,7 +103,7 @@ const PMARK={
 function personGrid(L,pose,trim,kid,v){const w=14,hh=30,a=Array(w*hh).fill('');let U=0;
   const put=(x,y,q)=>{y+=U;if(x>=0&&x<w&&y>=0&&y<hh)a[y*w+x]=q;},B=(x,y,n,m,q)=>{for(let j=0;j<m;j++)for(let i=0;i<n;i++)put(x+i,y+j,q);},
     M=p=>{if(!p)return;p[1].split('/').forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.')put(i,p[0]+j,r[i]==='_'?'':r[i]);});};
-  const K=kid?5:0,up=pose===5?1:pose===1||pose===3||pose===6?-1:0,f=L.body==='f',m=L.body==='m',O=L.outfit,H=L.hair,hat=L.hat!=='none',side=v==='s',back=v==='u',st=PHAIR[H]||{};
+  const K=kid?5:0,up=pose===7?4:pose===5?1:pose===1||pose===3||pose===6?-1:0,f=L.body==='f',m=L.body==='m',O=L.outfit,H=L.hair,hat=L.hat!=='none',side=v==='s',back=v==='u',st=PHAIR[H]||{};
   const long=O==='robe',coat=O==='coat',skirt=O==='dress'||long,G=skirt||coat?'long':L.legs,bare=O==='dress'||(!skirt&&!coat&&G!=='long'),cape=L.extra==='cape';
   /* shoulders and waist: x0 and n are the trunk, arms go left and right of it */
   const x0=side?4:f?4:3,n=side?(f?6:7):f?6:8;
@@ -113,8 +113,8 @@ function personGrid(L,pose,trim,kid,v){const w=14,hh=30,a=Array(w*hh).fill('');l
   /* legs */
   const leg=(x,lift,far)=>{const y=21+K,k=8-lift-K,c=bare?(far?'s':'S'):(far?'p':'P');B(x,y,3,k-2,c);if(!far)B(x+2,y,1,k-2,bare?'s':'p');if(G==='bare'&&!f&&!far){B(x,y,2,1,'P');B(x+2,y,1,1,'p');}if(G==='shorts'){const j=Math.max(1,Math.min(3,k-2));B(x,y,3,j,far?'p':'P');if(!far)B(x+2,y,1,j,'p');}
     const F=L.feet;if(F==='bare'){B(x,y+k-2,3,1,far?'s':'S');B(x,y+k-1,side?4:3,1,'s');}else{const j=F==='boots'?Math.max(1,Math.min(3,k-2)):0;B(x,y+k-2-j,3,1+j,far?'b':'B');if(j&&!far)B(x+2,y+k-2-j,1,1+j,'b');B(x,y+k-1,side?4:3,1,'b');}};
-  if(side){if(pose===0||pose===2){leg(pose?8:7,pose?1:0,pose===2);leg(pose?3:2,pose?0:1,pose===0);}else if(pose===1||pose===3){leg(4,pose===1?2:0,pose===1);leg(6,pose===1?0:2,pose===3);}else{leg(7,0,true);leg(4,0,false);}}
-  else{const l=pose===0?[0,1]:pose===2?[1,0]:pose===1?[0,2]:pose===3?[2,0]:[0,0],q=f?1:0;leg(3+q,l[0],l[0]>0);leg(8-q,l[1],l[1]>0);}
+  if(side){if(pose===7){const c=bare?'S':'P',e=bare?'s':'p',Q=L.feet==='bare',F=Q?'S':'B',D=Q?'s':'b';B(5,24,6,3,c);B(5,26,4,1,e);B(8,26,3,2,c);B(10,26,1,2,e);B(8,28,4,1,F);B(8,29,4,1,D);}else if(pose===0||pose===2){leg(pose?8:7,pose?1:0,pose===2);leg(pose?3:2,pose?0:1,pose===0);}else if(pose===1||pose===3){leg(4,pose===1?2:0,pose===1);leg(6,pose===1?0:2,pose===3);}else{leg(7,0,true);leg(4,0,false);}}
+  else{const l=pose===0?[0,1]:pose===2?[1,0]:pose===1?[0,2]:pose===3?[2,0]:[0,0],q=f?1:0;leg(3+q,l[0],l[0]>0);leg(8-q,l[1],l[1]>0);if(pose===7){B(2+q,24,4,2,bare?'S':'P');B(8-q,24,4,2,bare?'S':'P');B(2+q,26,4,1,bare?'s':'p');B(8-q,26,4,1,bare?'s':'p');}}
   U=up+K;
   /* trunk */
   B(x0,14,n,7,'T');B(x0,14,2,3,'l');B(x0+n-2,15,2,6,'t');

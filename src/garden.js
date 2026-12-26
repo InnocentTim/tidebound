@@ -215,7 +215,7 @@ function drawDeco(o,a){if(flatOn())return flatPiece(o,a);if(isKit(o))return draw
   if(d.show&&!o.ghost)showDraw(o,d,x,y);
   if(d.box&&o.bx&&HM===S&&!EYE&&!PHO)boxLabel(o,x,y-d.ah*0.84);
   if(FIND&&o.bx&&FIND.ids.includes(o.bx)&&HM===S&&!EYE&&!PHO){if(FIND.end<time)FIND=null;else{const k=Math.sin(time*6);cx.strokeStyle=`rgba(255,224,102,${0.7+k*0.3})`;cx.lineWidth=4;cx.beginPath();cx.ellipse(x,y-14,30+k*3,28+k*3,0,0,7);cx.stroke();label('👇',x,y-66+k*6,24,'#fff');}}
-  {const f=fireAt(d,o.r||0,o.mf);if(f)FIRE(x+f[0],y+f[1],f[2]||1);}
+  {const f=fireAt(d,o.r||0,o.mf);if(f&&!o.of)FIRE(x+f[0],y+f[1],f[2]||1);if(o.fi)tankDraw(o,o.t,x,y);}
   if(d.blades&&(o.r!==2||o.mf))spinBlades(o,d,x,y);
   if(o.t==='gstat')drawGold(x,y);
   if(o.t==='fountain')for(let k=0;k<9;k++){const u=(time*1.1+k*0.21)%1,s=(k%2?1:-1)*(6+k*2.2);cx.fillStyle=`rgba(200,240,255,${1-u*0.7})`;cx.fillRect(x+s*u*1.5-2,y-86-Math.sin(u*Math.PI)*20+u*u*56,4,5);}
@@ -223,7 +223,7 @@ function drawDeco(o,a){if(flatOn())return flatPiece(o,a);if(isKit(o))return draw
   cx.globalAlpha=1;}
 function gView(f){const x0=camX-110,x1=camX+W/zoom+110,y0=camY-40,y1=camY+H/zoom+240;for(const o of HM.deco){const X=o.x*T,Y=o.y*T;if(X>x0&&X<x1&&Y>y0&&Y<y1&&!(gPick&&gPick.o===o&&gTouch&&gTouch.drag&&gTouch.drag.moved)){const d=dd(o);if(!unseen(o,d))f(o,d);}}}
 function gardenEnts(ents){layerEnts(ents);glassEnts(ents);layerEnts2(ents);gView((o,d)=>{if(d.g||d.hang||d.rug||d.top)return;if(d.bridge)brRails(o,ents);if(d.flat)drawDeco(o);else ents.push({y:(o.y+d.h)*T-8,d:()=>drawDeco(o)});});}
-function gardenLights(f){let n=0;gView((o,d)=>{if(o.t==='hwin'){if(VIN)return;const h=HWALL.get(gk(o.x,o.y));if(h&&n<90&&!ROOMAT.has(gk(o.x,o.y+1))&&!HWALL.has(gk(o.x,o.y+1))){n++;f((o.x+0.5)*T,(o.y+0.6)*T,['255,205,120',95]);}return;}if(!d.glow||n>=90)return;const rm=ROOMAT.get(gk(o.x,o.y))||d.hang&&ROOMAT.get(gk(o.x,o.y+1));if(rm&&rm.ro<0.5&&rm.rm!==4)return;n++;if(d.hang||d.top){f((o.x+d.w/2)*T,(o.y+d.h)*T-46,d.glow);return;}f((o.x+d.w/2)*T,(o.y+d.h)*T+(d.glow[2]||(d.fire?d.fire[1]:-20)),d.glow);});}
+function gardenLights(f){let n=0;gView((o,d)=>{if(o.t==='hwin'){if(VIN)return;const h=HWALL.get(gk(o.x,o.y));if(h&&n<90&&!ROOMAT.has(gk(o.x,o.y+1))&&!HWALL.has(gk(o.x,o.y+1))){n++;f((o.x+0.5)*T,(o.y+0.6)*T,['255,205,120',95]);}return;}if(!d.glow||o.of||n>=90)return;const rm=ROOMAT.get(gk(o.x,o.y))||d.hang&&ROOMAT.get(gk(o.x,o.y+1));if(rm&&rm.ro<0.5&&rm.rm!==4)return;n++;if(d.hang||d.top){f((o.x+d.w/2)*T,(o.y+d.h)*T-46,d.glow);return;}f((o.x+d.w/2)*T,(o.y+d.h)*T+(d.glow[2]||(d.fire?d.fire[1]:-20)),d.glow);});}
 function gardenCollide(P){const i=Math.floor(P.x/T),j=Math.floor(P.y/T);for(let b=j-1;b<=j+1;b++)for(let a=i-1;a<=i+1;a++){const k=gk(a,b),o=gObj.get(k),g=gGround.get(k);if(o&&DECO[o.t].block){const m=DECO[o.t].w>1||DECO[o.t].h>1||DECO[o.t].join?1:7;pushOut(P,{x:a*T+m,y:b*T+m+4,w:T-m*2,h:T-m*2-4});}else if(g&&g.t==='pond'&&!(o&&DECO[o.t].bridge))pushOut(P,{x:a*T+4,y:b*T+4,w:T-8,h:T-8});}}
 /* ---------- build mode ---------- */
 const HOMECATS=['last','own','kit','room','level','rug','wallit','top','store','base','light'];

@@ -51,12 +51,12 @@ const tblH=o=>o?DECO[o.t].tbl||TBL[o.t]||0:0;
 const wallFace=(a,b)=>{const o=gObj.get(gk(a,b));return isKit(o)&&o.t!=='hdoor'&&!isKit(gObj.get(gk(a,b+1)));};
 /* everything fixed to a piece: goes along when it moves, goes into storage when it is put away */
 function attached(o){const out=[];if(isKit(o)){const h=gHang.get(gk(o.x,o.y));if(h)out.push(h);}else if(tblH(o))eachT(o,k=>{const t=gTop.get(k);if(t)out.push(t);});return out;}
-function drawHang(o){const d=DECO[o.t],w=gObj.get(gk(o.x,o.y));if(!w||!isKit(w))return;const [hh]=wallHeights(w);if(hh<WH)return;const x=(o.x+d.w/2)*T,y=(o.y+1)*T-10-(d.up===undefined?18:d.up);const h=HWALL.get(gk(o.x,o.y));drawArt(decoArt(o.t,o.v||0,0),x,y);if(d.fire)FIRE(x+d.fire[0],y+d.fire[1],d.fire[2]||1);
+function drawHang(o){const d=DECO[o.t],w=gObj.get(gk(o.x,o.y));if(!w||!isKit(w))return;const [hh]=wallHeights(w);if(hh<WH)return;const x=(o.x+d.w/2)*T,y=(o.y+1)*T-10-(d.up===undefined?18:d.up);const h=HWALL.get(gk(o.x,o.y));drawArt(decoArt(o.t,o.v||0,0),x,y);if(d.fire&&!o.of)FIRE(x+d.fire[0],y+d.fire[1],d.fire[2]||1);
   /* daylight falls through a window onto the floor */if(d.beam&&!S.rain){const n=dayInfo();if(n.night<0.4)beam(x,(o.y+1)*T-8,d.w*T-14,0.3*(1-n.night*2));}}
 function beam(x,y,w,a){cx.save();cx.globalCompositeOperation='lighter';for(let i=0;i<3;i++){cx.fillStyle=`rgba(255,236,170,${a*(0.42-i*0.1)})`;cx.beginPath();cx.moveTo(x-w/2+i*2,y);cx.lineTo(x+w/2-i*2,y);cx.lineTo(x+w/2+10+i*4,y+38+i*13);cx.lineTo(x-w/2-2-i*2,y+38+i*13);cx.fill();}cx.restore();}
 function layerEnts(ents){gView((o,d)=>{if(d.rug&&!d.glass)drawRug(o);});}
 function layerEnts2(ents){gView((o,d)=>{if(d.hang)ents.push({y:(o.y+1)*T-7.6,d:()=>drawHang(o)});else if(d.top){const b=gObj.get(gk(o.x,o.y));if(b)ents.push({y:(b.y+dd(b).h)*T-7.5,d:()=>drawTop(o)});}else if(o.t==='hwin'&&ROOMAT.has(gk(o.x,o.y+1))&&!S.rain){const h=HWALL.get(gk(o.x,o.y)),n=dayInfo().night;if(h&&h.a>0.5&&n<0.4)ents.push({y:o.y*T+T-7.4,d:()=>beam((o.x+0.5)*T,(o.y+1)*T-8,24,0.3*(1-n*2))});}});}
-function drawTop(o,a){const b=gObj.get(gk(o.x,o.y)),d=DECO[o.t],x=(o.x+0.5)*T,y=(o.y+1)*T-2-tblH(b);cx.globalAlpha=a||1;drawArt(decoArt(o.t,o.v||0,0),x,y);if(d.fire)FIRE(x+d.fire[0],y+d.fire[1],d.fire[2]||1);cx.globalAlpha=1;}
+function drawTop(o,a){const b=gObj.get(gk(o.x,o.y)),d=DECO[o.t],x=(o.x+0.5)*T,y=(o.y+1)*T-2-tblH(b);cx.globalAlpha=a||1;drawArt(decoArt(o.t,o.v||0,0),x,y);if(d.fire&&!o.of)FIRE(x+d.fire[0],y+d.fire[1],d.fire[2]||1);if(o.fi)tankDraw(o,o.t,x,y);cx.globalAlpha=1;}
 /* ---------- picking a whole building, or everything in an area ---------- */
 function houseGroup(h){const T0=new Set([...h.walls.map(o=>gk(o.x,o.y)),...h.rooms.map(([x,y])=>gk(x,y))]),R0=new Set(h.rooms.map(([x,y])=>gk(x,y))),objs=[],sts=[];
   for(const o of S.deco){const d=DECO[o.t];let all=true;eachT(o,k=>{if(!T0.has(k))all=false;});if(!all||(d.g&&!R0.has(gk(o.x,o.y))))continue;if(d.g&&o.t==='deck')continue;objs.push(o);}

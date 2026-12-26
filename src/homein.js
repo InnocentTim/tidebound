@@ -14,7 +14,7 @@ function insideTick(dt,me){const k=gk(Math.floor(P.x/T),Math.floor(P.y/T));
 function insWide(v){if(INS.wide===v)return;INS.wide=v;if(buildMode)renderGarden();}
 /* asked once for each picture */
 function insideSet(){if(PHO&&PHO.all){VIN=null;return null;}if(scene==='island')findHouses();const h=scene==='island'&&started&&INS.on&&!EYE&&!flatOn()&&!(buildMode&&INS.wide)?inHouse():null;
-  if(!!h!==!!INS.was){INS.was=h;if(scene==='island'){INS.t=time;if(!buildMode)parts=[];}}INS.f=scene==='island'?clamp(1-(time-INS.t)*3.2,0,1):0;VIN=h;return h;}
+  if(!!h!==!!INS.was){INS.was=h;if(scene==='island'){INS.t=time;PANC.on=1;if(!buildMode)parts=[];}}INS.f=scene==='island'?clamp(1-(time-INS.t)*3.2,0,1):0;VIN=h;return h;}
 const inTile=(x,y)=>{const k=gk(x,y);return ROOMAT.get(k)===VIN||HWALL.get(k)===VIN;};
 const inSpot=(x,y)=>!VIN||inTile(Math.floor(x/T),Math.floor(y/T));
 /* a piece counts as inside when one of its tiles is */

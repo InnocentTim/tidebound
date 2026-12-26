@@ -50,7 +50,7 @@ const restB=()=>COMFORT_TIERS[S.rested||0];
 const maxHp=()=>100+12*S.lost.bl[1]+(CLASSES[S.cls]?CLASSES[S.cls].hp:0)+(S.blessing||0)+Math.round(ARMORS[S.armor].hp*plusK(S.armor))+offHp()+(wishOn('grotto')?15:0)+(S.level-1)*5+((P.buff&&P.buff.hp)||0)+restB().hp;
 const dmgMul=()=>(P.cryT>0?1.3:1)*(1+ringPerk('pow'))*(1+0.02*S.lost.bl[0])*(setOn()?1+SET_BONUS:1)*(1+((P.buff&&P.buff.dmg)||0)+(pot('pstr')?0.15:0)+restB().dmg);
 const gearDmg=()=>weaponDmg()+(S.level-1)+(S.sharp||0)+3*(S.reforge||0);
-const maxEn=()=>100+(CLASSES[S.cls]?CLASSES[S.cls].en:0)+Math.round(gearPerk('en'))+(S.level-1)*3+restB().hp;
+const maxEn=()=>100+(feel('fresh')?30:0)+(CLASSES[S.cls]?CLASSES[S.cls].en:0)+Math.round(gearPerk('en'))+(S.level-1)*3+restB().hp;
 const xpNeed=l=>Math.round(60*Math.pow(l,1.45));
 function gainXP(n){if(KIDGET&&n>4)n=Math.ceil(n/2);if(S.rew.ines4&&(S.min>=1170||S.min<330))n=Math.ceil(n*1.15);S.xp+=n;while(S.xp>=xpNeed(S.level)){S.xp-=xpNeed(S.level);S.level++;showBanner('LEVEL UP!',`Level ${S.level} · +5 HP · +1 damage${S.level%2?'':' · ⭐ skill point'}`,'#ffd166');SFX.level();P.hp=maxHp();}}
 P.hp=maxHp();P.en=maxEn();
@@ -86,7 +86,7 @@ function dayInfo(){const h=S.min/60;const night=scene==='dungeon'||flatOn()?0:Ma
 function newDay(slept){
   const eve=S.min>=EVENING;S.day++;S.stats.days++;S.min=360;
   if(slept&&eve)growBy(600);if(slept&&S.forgeJob)S.forgeJob.ready=Math.min(S.forgeJob.ready,Date.now());/* a night is long enough for everything already growing or on the anvil */
-  S.rain=Math.random()<SEAS[ownSea()].rain;if(S.rain)for(const p of S.plots)if(p.c&&!plotReady(p))p.w=true;
+  S.rain=rainToday();if(S.rain)for(const p of S.plots)if(p.c&&!plotReady(p))p.w=true;
   sprinkleAll(S);for(const k in S.isles)if(S.isles[k]&&S.isles[k].deco)sprinkleAll(S.isles[k]);
   S.rested=slept?comfortTier(comfort()):0;if(slept){P.buff=null;P.hp=maxHp();P.en=maxEn();}crossFlowers();const tips=slept&&!eve?0:Math.round(Math.min(gBeauty,2500)*0.5*(pk('build',6,0)?1.5:1));if(tips>4){earn(tips);logIt('🌷',`Visitors loved your garden and left ${tips}g in tips.`);setTimeout(()=>toast(`🌷 Visitors left ${tips}g in tips for your garden.`),2600);}festDawn();palDawn();funDawn(slept);loveDawn();save();
   if(scene==='dungeon'){logIt('🌅',`Day ${S.day} began while you were in the Grotto.`);return;}
@@ -358,8 +358,8 @@ function mobStep(m,dt){
 /* ---------- interactions ---------- */
 /* the main places you can use from here, the nearest one. When a loose piece stands beside one, the nearest wins, and the quest you follow wins a tie */
 function mainAct(){const I=island;let b=null;const see=(k,x,y,r)=>{const d=dist(P,{x,y});if(d<r&&(!b||d<b.d))b={k,d};};see('forge',I.forge.x+I.forge.w/2,I.forge.y+I.forge.h+10,66);see('bin',I.bin.x,I.bin.y+24,44);see('stall',I.stall.x,I.stall.y+18,58);see('cave',I.cave.x,I.cave.y+58,54);return b;}
-function getAct(){const no=buildMode||dead||P.hp<=0||scene==='dungeon'||handOn(),a=!no&&(secretAct()||xAct()||fwAct())||getAct1()||(no?null:wedAct()||duoAct()||funAct()||palAct());return actInside(a)?a:null;}
-function getAct1(){
+function getAct(){const no=buildMode||dead||P.hp<=0||scene==='dungeon'||handOn(),a=!no&&(secretAct()||xAct()||fwAct())||getAct1()||(no?null:wedAct()||duoAct()||funAct()||useAct()||palAct());return actInside(a)?a:null;}
+function getAct1(){if(sitting())return useAct();
   if(P.hp<=0||dead||buildMode)return null;if(handOn())return{hand:1,l:HAND.er?'Pick up':'Place',f:handAct};
   if(scene==='island'){if(away())return landAct();
     const guest=HM!==S;{const f=festAct(guest)||bellAct()||deepAct();if(f)return f;}if(!guest||coHelpOK()){const b=bedAct(guest);if(b)return b;}
@@ -372,7 +372,7 @@ function getAct1(){
     if(bn){const st=npcState[bn];return{l:`Talk to ${NPCS[bn].n}`,x:st.x,y:st.y-86,f:()=>talkTo(bn)};}
     {const k=!guest&&kidAct();if(k)return k;}
     {const dr=homeDoors().find(d=>dist(P,d)<42);if(dr&&(!guest||hGuest()))return{l:guest?'Go inside':'Enter home',x:dr.x,y:dr.y-56,f:()=>goHouse(false,dr)};if(dr)return{l:'Knock knock',x:dr.x,y:dr.y-56,f:()=>toast(`${homeName()}'s house. Decorating happens inside your own.`)};}
-    {const bd=HM.deco.find(o=>DECO[o.t].sleep&&dist(P,{x:(o.x+dd(o).w/2)*T,y:(o.y+dd(o).h/2)*T})<58);if(bd&&!guest)return{l:'Sleep',x:(bd.x+0.5)*T,y:bd.y*T-14,f:openSleep};}
+    {const bd=HM.deco.find(o=>DECO[o.t].sleep&&edge(o)<30);if(bd&&!guest&&!overBed(bd))return{l:'Sleep',x:(bd.x+0.5)*T,y:bd.y*T-14,f:openSleep};}
     {const k=cookAct();if(k)return k;}if(I.stove&&dist(P,{x:I.stove.x,y:I.stove.y+28})<46)return{l:'Kitchen',x:I.stove.x,y:I.stove.y-44,f:openKitchen};
     {const fc={x:I.forge.x+I.forge.w/2,y:I.forge.y+I.forge.h+10};if(dist(P,fc)<66)return{l:jobReady()?'Collect gear':'Forge',x:fc.x,y:I.forge.y-20,f:openForge};}
     {const h=hiveAct()||brewAct();if(h)return h;const mu=HM.deco.find(o=>o.t==='museum'&&dist(P,{x:(o.x+1.5)*T,y:(o.y+2)*T+8})<52);if(mu)return{l:'Shell House',x:(mu.x+1.5)*T,y:mu.y*T-46,f:()=>guest?toast(`${homeName()}'s Shell House. Yours shows what you found.`):openMuseum()};}
@@ -431,7 +431,7 @@ function update(dt){
   for(const f of flies){f.ph+=dt;f.x+=Math.cos(f.ph*0.7)*30*dt;f.y+=Math.sin(f.ph*1.1)*24*dt;f.x=(f.x+island.w)%island.w;f.y=clamp(f.y,30,island.h-30);}
   if(dead)return;
   clockTick(dt);if(sleepFade>0)return;
-  const cc=CLASSES[S.cls]||{};if(P.down>0){P.healT=0;P.dashT=0;P.shieldT=0;}P.en=Math.min(maxEn(),P.en+8*((cc.regen||1)+gearPerk('regen'))*(P.wetT>0?0.6:1)*dt);
+  const cc=CLASSES[S.cls]||{};if(P.down>0){P.healT=0;P.dashT=0;P.shieldT=0;}P.en=Math.min(maxEn(),P.en+8*((cc.regen||1)+gearPerk('regen')+(feel('fresh')?0.2:0))*(P.wetT>0?0.6:1)*dt);
   P.cryT=Math.max(0,P.cryT-dt);P.windT=Math.max(0,P.windT-dt);P.swing=Math.max(0,P.swing-dt);if(P.shieldT>0)P.shieldT-=dt;if(P.healT>0){P.healT-=dt;P.hp=Math.min(maxHp(),P.hp+15*dt);if(Math.random()<0.4)emit(P.x+rnd(-14,14),P.y-30,1,['#95d5b2','#ffffff'],10,0.6,3,120);}
   landTick(dt);if(scene==='island')updateNPCs(dt);kidTick(dt);palTick(dt);habitTick();funTick(dt);xTick(dt);secretTick(dt);
   if(FISHING){updateFishing(dt);P.moving=false;return;}
@@ -442,7 +442,7 @@ function update(dt){
   let mx=0,my=0;
   if(keys.has('w')||keys.has('arrowup'))my-=1;if(keys.has('s')||keys.has('arrowdown'))my+=1;if(keys.has('a')||keys.has('arrowleft'))mx-=1;if(keys.has('d')||keys.has('arrowright'))mx+=1;
   if(joy.id!==null){mx=joy.dx;my=joy.dy;}else if(PAD.on&&(PAD.mx||PAD.my)){mx=PAD.mx;my=PAD.my;}
-  const len=Math.hypot(mx,my);P.moving=false;
+  const len=Math.hypot(mx,my);P.moving=false;useTick(dt,len);
   if(len>0.15&&P.dashT<=0&&P.hp>0){const n=Math.min(1,len);P.fx=mx/len;P.fy=my/len;const sp=175*n*((cc.move||1)+gearPerk('move')+(pot('pspeed')?0.2:0)+(P.windT>0?0.3:0))*(P.slowT>0?0.55:P.coldT>0?0.8:1)*dt;if(scene==='island')islandMove(P,P.fx*sp,P.fy*sp);else if(scene==='dungeon')slide(P,P.fx*sp,P.fy*sp);else{P.x+=P.fx*sp;P.y+=P.fy*sp;}P.walk+=sp;P.moving=true;
     P.dustT-=dt;if(P.dustT<=0){P.dustT=0.18;emit(P.x,P.y+4,1,scene==='dungeon'?'rgba(120,110,140,0.6)':'rgba(200,170,110,0.6)',20,0.4,3,-10);}}
   if(P.dashT>0){P.dashT-=dt;if(scene==='dungeon')slide(P,P.fx*P.dashV*dt,P.fy*P.dashV*dt);else{P.x+=P.fx*P.dashV*dt;P.y+=P.fy*P.dashV*dt;}fx.push({type:'ghost',x:P.x,y:P.y,fl:P.fx<0,t:0.2});dashHits();}

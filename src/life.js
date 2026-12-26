@@ -14,7 +14,7 @@ function fixLife(s){const st=s.stats||{},o=s.life&&typeof s.life==='object'?s.li
   for(const k in LIFE){const q=o&&o[k]||{},p={};for(const l of [3,6,9])if(q.p&&(q.p[l]===0||q.p[l]===1))p[l]=q.p[l];L[k]={x:Math.max(0,+q.x||(k==='mine'&&!(o&&o.mine)?Math.min(500,(st.ore||0)*5):o?0:d[k])||0),p};}s.life=L;
   if(!s.found||typeof s.found!=='object'){s.found={};for(const i of [s.inv||{},...Object.values(s.boxes||{}).map(b=>b.inv||{})])for(const id in i)if(!id.startsWith('seed_'))s.found[id]=1;}
   s.shelf=s.shelf||{};s.gsets=s.gsets||{};s.bulbs=s.bulbs&&typeof s.bulbs==='object'?s.bulbs:{};s.lock=s.lock&&typeof s.lock==='object'?s.lock:{};}
-function lifeXP(k,n){if(!KIDGET&&S.kids&&S.kids.length)kidLearn(k,n);if(KIDGET&&n>4)n=Math.ceil(n/2);const a=lifeLv(k);S.life[k].x+=n;const b=lifeLv(k);if(b>a)lifeUp(k,b,a);}
+function lifeXP(k,n){if(n>0&&!KIDGET&&k!=='build'&&feel('insp'))n+=ROLL1(n*0.1);if(!KIDGET&&S.kids&&S.kids.length)kidLearn(k,n);if(KIDGET&&n>4)n=Math.ceil(n/2);const a=lifeLv(k);S.life[k].x+=n;const b=lifeLv(k);if(b>a)lifeUp(k,b,a);}
 function lifeUp(k,l,was){const L=LIFE[k],sk=ISK.find(q=>q.k===k&&q.lv<=l&&q.lv>was);showBanner(`${L.n.toUpperCase()} ${l}`,sk?`New island skill: ${sk.n}`:l%3===0&&l<10?'Choose a perk in ☰ Island life':L.how,'#b5e48c');SFX.level();logIt(L.e,`${L.n} is now level ${l}.`);updateTopbar();}
 /* The island market always pays less than a thing is worth, and less and less the more of one thing it gets.
    It is the floor under later prices between players. The value (ITEMS[id].sell) stays the measure for orders, experience and trades. */

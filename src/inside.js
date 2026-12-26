@@ -50,10 +50,10 @@ function buildDown(sx,sy){const t=tileAt(sx,sy);if(ERA||runSel()){RUNP={x0:t.x,y
 const hoverAt=t=>{const f=fdim(buildSel,buildRot);return{x:t.x-Math.floor((f.w-1)/2),y:t.y-Math.floor((f.h-1)/2)};};
 function buildMove(sx,sy){const u=buildTouch;if(!u)return;if(u.run){if(RUNP)runMove(sx,sy);return;}if(!u.moved&&Math.hypot(sx-(u.x||sx),sy-(u.y||sy))<8&&!u.held)return;u.moved=true;const t=tileAt(sx,sy);if(buildSel&&(u.held||u.grab)){buildHover=u.grab?{x:t.x-u.grab.x,y:t.y-u.grab.y}:hoverAt(t);return;}
   if(hCam){const R=room();hCam.x=clamp(u.cx-(sx-u.x)/zoom,0,R.w);hCam.y=clamp(u.cy-(sy-u.y)/zoom,0,R.h);}}
-let HBACK=null;
+let HBACK=null,LIFTU=null;/* what a lifted piece plays, holds or shines */
 /* lifts a piece off the floor. A chest keeps what is in it while you carry it */
-function liftPiece(p){showLift(p);S.placed.splice(S.placed.indexOf(p),1);fAdd(p.t,p.v,1);if(p.bx&&boxes()[p.bx]){boxes()[p.bx].off=Date.now();PACK=p.bx;}buildSel=p.t;buildV=p.v||0;buildRot=p.r||0;buildHover={x:p.x,y:p.y};HBACK={t:p.t,x:p.x,y:p.y,r:p.r||0,v:p.v||0};}
-function setPiece(t,x,y,r,v){const p={t,x,y,r};if(v)p.v=v;if(FURN[t].deco&&DECO[FURN[t].deco].box){const k=packFor(FURN[t].deco,v);if(k)p.bx=k;}S.placed.push(p);showLand(p);fAdd(t,v,-1);return p;}
+function liftPiece(p){showLift(p);S.placed.splice(S.placed.indexOf(p),1);fAdd(p.t,p.v,1);if(p.bx&&boxes()[p.bx]){boxes()[p.bx].off=Date.now();PACK=p.bx;}buildSel=p.t;buildV=p.v||0;buildRot=p.r||0;buildHover={x:p.x,y:p.y};LIFTU={t:p.t,of:p.of,tn:p.tn,fi:p.fi};HBACK={t:p.t,x:p.x,y:p.y,r:p.r||0,v:p.v||0};}
+function setPiece(t,x,y,r,v){const p={t,x,y,r};if(v)p.v=v;if(LIFTU&&LIFTU.t===t){for(const k of ['of','tn','fi'])if(LIFTU[k])p[k]=LIFTU[k];LIFTU=null;}if(FURN[t].deco&&DECO[FURN[t].deco].box){const k=packFor(FURN[t].deco,v);if(k)p.bx=k;}S.placed.push(p);showLand(p);fAdd(t,v,-1);return p;}
 function inPlace(){if(RUNP){runPlace();buildHover=null;return;}const f=FURN[buildSel];if(!fStock(buildSel,buildV)){const w=f.price?needWhy(fNeed(buildSel,buildV)):'You have none left.';if(w){toast(w);return;}needPay(fNeed(buildSel,buildV));}
     setPiece(buildSel,buildHover.x,buildHover.y,buildRot,buildV);HBACK=null;SFX.place();emit((buildHover.x+0.5)*T,(buildHover.y+2.5)*T,10,['#ffd166','#ffffff'],100,0.4,3);
     if(!fStock(buildSel,buildV)&&(!f.price||needWhy(fNeed(buildSel,buildV))||inCat==='mine')){buildSel=null;buildHover=null;}checkQuests();save();renderDrawer();return;}

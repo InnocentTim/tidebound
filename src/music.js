@@ -38,6 +38,11 @@ const TRACKS={
     bass:["C3 . . G2 . . C3 . C3 . . G2 . . E2 .","C3 . . G2 . . C3 . C3 . . G2 . . E2 .","F2 . . C3 . . F2 . C3 . . G2 . . C3 .","D3 . . A2 . . D3 . G2 . . D3 . . B2 .","C3 . . G2 . . C3 . C3 . . G2 . . E2 .","C3 . . G2 . . C3 . C3 . . G2 . . E2 .","F2 . . C3 . . F2 . C3 . . G2 . . C3 .","G2 . . D3 . . G2 . C3 . G2 . C3 . . ."],
     chords:[['C4','E4','G4'],['C4','E4','G4'],['F4','A4','C5'],['G4','B4','D5'],['C4','E4','G4'],['C4','E4','G4'],['F4','A4','C5'],['C4','E4','G4']],
     stab:[3,6,11,14],arp:null,drums:{k:'x.....x.x.......',s:'....x.......x...',h:'x.x.x.x.x.x.x.x.',c:'x..x..x...x.x...'},leadType:'triangle',leadVol:0.6}
+  ,home:{name:'Rain on the Roof',bpm:84,
+    lead:["E5 - - B4 - - G4 - A4 - B4 - - - . .","D5 - - A4 - - F#4 - G4 - A4 - - - . .","C5 - - G4 - - E4 - G4 - C5 - E5 - D5 -","B4 - - - A4 - G4 - A4 - - - . . . .","E5 - - B4 - - G4 - A4 - B4 - D5 - - -","G5 - - F#5 - - D5 - E5 - D5 - A4 - - -","C5 - - - E5 - - - D5 - C5 - B4 - A4 -","G4 - - - - - A4 - G4 - - - - - . ."],
+    bass:["E2 - - - B2 - - - E3 - - - B2 - - -","D2 - - - A2 - - - D3 - - - A2 - - -","C2 - - - G2 - - - C3 - - - G2 - - -","G2 - - - D3 - - - D2 - - - A2 - - -","E2 - - - B2 - - - E3 - - - B2 - - -","D2 - - - A2 - - - D3 - - - A2 - - -","C2 - - - G2 - - - A2 - - - D3 - - -","G2 - - - D3 - - - G2 - - - - - - -"],
+    chords:[['E4','G4','B4'],['D4','F#4','A4'],['C4','E4','G4'],['G3','B3','D4'],['E4','G4','B4'],['D4','F#4','A4'],['C4','E4','G4'],['G3','B3','D4']],
+    stab:null,arp:'updown',drums:{k:'x.........x.....',s:'................',h:'....x.......x..x',c:'................'},leadType:'triangle',leadVol:0.5}
 };
 for(const id in TRACKS){const t=TRACKS[id];t.L=parseLine(t.lead);t.B=parseLine(t.bass);t.total=t.L.len;t.C=t.chords.map(c=>c.map(nf));}
 function mvoice(type,f,t,dur,vol,vib){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
@@ -69,6 +74,6 @@ function setTrack(id){if(!AC)return;if(id===MUS.track)return;const now=AC.curren
   MUS.gain=AC.createGain();MUS.gain.gain.setValueAtTime(0.0001,now);MUS.gain.gain.linearRampToValueAtTime(MUS.vol*VOLK[VOL.m||3],now+1.2);MUS.gain.connect(AC.destination);MUS.step=0;MUS.nextT=now+0.15;}
 /* k: s for sounds, m for music */
 function setVol(k,v){if(muted){muted=false;store.set('tb_mute',false);if(k==='s')MUS.on=false;else VOL.s=0;}if(k==='m'){MUS.on=v>0;store.set('tb_music',MUS.on);}if(v||k==='s')VOL[k]=v;store.set('tb_vol',VOL);if(MUS.gain&&AC){const t=AC.currentTime;MUS.gain.gain.cancelScheduledValues(t);MUS.gain.gain.setTargetAtTime(Math.max(0.0001,MUS.vol*VOLK[VOL.m]),t,0.08);}SFX.click();}
-function musicFor(){if(!started||muted||!MUS.on)return null;if(scene==='dungeon')return'grotto';if(scene==='island'&&HM===S&&festNow()>=0&&!INS.on)return'fest';const h=S.min/60;if(scene==='island'&&xOn()&&!INS.on){const t=xTree();if(xDay()==='nye'&&h>=15)return'fest';if(t&&dist(P,t)<9*T)return'xmas';}if(scene==='house'||INS.on||h>=19.5||h<5.5)return'night';return'day';}
+function musicFor(){if(!started||muted||!MUS.on)return null;if(scene==='dungeon')return'grotto';{const r=roomTune();if(r!==undefined)return r;}if(scene==='island'&&HM===S&&festNow()>=0&&!INS.on)return'fest';const h=S.min/60;if(scene==='island'&&xOn()&&!INS.on){const t=xTree();if(xDay()==='nye'&&h>=15)return'fest';if(t&&dist(P,t)<9*T)return'xmas';}if(scene==='house'||INS.on||h>=19.5||h<5.5)return'night';return'day';}
 let musT=0;
 function updateMusic(dt){if(!AC)return;musT+=dt;if(musT>0.25){musT=0;setTrack(musicFor());}MUS.tempoMul=fighting?1.12:1;musicTick();}

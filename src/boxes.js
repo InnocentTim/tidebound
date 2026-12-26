@@ -27,12 +27,13 @@ function packFor(t,v){const c=packHas();if(c&&boxes()[c].t===t&&(boxes()[c].v||0
 /* the picture for a chest is the first thing in it */
 const boxIcon=b=>{const id=sorted(b.inv)[0];return id?itemOf(id).e:KINDS[b.k][0];};
 /* the word on the button in front of a chest */
-const boxWord=o=>{const b=boxOf(o);return b.hide||UIP.nobn?'Open chest':b.n;};
+const boxKind=o=>{const k=FURN[o.t]&&FURN[o.t].deco||o.t;return['kfridge','kpantry','hdress'].includes(k)?DECO[k].n:'';};/* a fridge is called a fridge until you give it a name */
+const boxWord=o=>{const b=boxOf(o),k=boxKind(o);return b.hide||UIP.nobn?k||'Open chest':k&&/^Chest \d+$/.test(b.n)?k:b.n;};
 const boxName=o=>{const b=o&&o.bx&&boxes()[o.bx];return b?b.n:'';};
 /* over the chest: the picture always, the name when you are next to it and have not switched it off */
 let NEARBX={t:-1,o:null};
 function nearBox(){if(NEARBX.t===time)return NEARBX.o;if(HM!==S)return null;let b=null,bd=130;const see=(o,x,y)=>{const d=Math.hypot(P.x-x,P.y-y);if(d<bd){bd=d;b=o;}};if(scene==='house')for(const p of S.placed){if(p.bx){const m=mid(p);see(p,m.x,m.y);}}else for(const o of S.deco)if(o.bx){const q=dd(o);see(o,(o.x+q.w/2)*T,(o.y+q.h)*T-12);}NEARBX={t:time,o:b,d:bd};return b;}
-function boxLabel(o,x,y){const b=boxes()[o.bx];if(!b)return;const full=sorted(b.inv).length>0,pk=buildMode&&(gPick&&gPick.o===o);circle(x,y-6,12,full?'rgba(43,26,16,0.72)':'rgba(43,26,16,0.4)');label(boxIcon(b),x,y,full?17:13,'#fff');if(b.hide||UIP.nobn)return;if(pk||!buildMode&&nearBox()===o&&NEARBX.d>54)olabel(b.n,x,y-24,12,'#fff3d6','rgba(43,26,16,0.85)');}
+function boxLabel(o,x,y){const b=boxes()[o.bx];if(!b)return;const full=sorted(b.inv).length>0,pk=buildMode&&(gPick&&gPick.o===o);circle(x,y-6,12,full?'rgba(43,26,16,0.72)':'rgba(43,26,16,0.4)');label(boxIcon(b),x,y,full?17:13,'#fff');if(b.hide||UIP.nobn)return;if(pk||!buildMode&&nearBox()===o&&NEARBX.d>54)olabel(boxKind(o)&&/^Chest \d+$/.test(b.n)?boxKind(o):b.n,x,y-24,12,'#fff3d6','rgba(43,26,16,0.85)');}
 /* a card for each chest that is put away */
 function packCards(list,ok,on,use){for(const k of packs()){const b=boxes()[k];if(!ok(b))continue;const n=sorted(b.inv).length,c=el('div','fcard gcard packc'+(on(b,k)?' on':'')),im=el('canvas');gThumb(im,b.t,b.v||0);c.appendChild(im);c.appendChild(el('span','pki',boxIcon(b)));c.appendChild(el('b','',esc(b.n)));c.appendChild(el('small','',n?`${n} kind${n>1?'s':''} of things inside`:'Empty'));c.onclick=()=>{audio();SFX.click();use(b,k);};list.appendChild(c);}}
 const packN=(t,v)=>DECO[t]&&DECO[t].box?packs(t,v).length:0;
