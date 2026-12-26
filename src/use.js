@@ -2,8 +2,8 @@
    Sitting, lamps and music are for fun and have no limit. A bath and a fire give one feeling for the body, the piano one for the mind.
    This file comes before world.js, because opening a saved game asks for feelings, tunes and fish.
    A feeling lasts six game hours at most and is always weaker than a meal. Chests, kitchens, machines and beds come first when they are close too. */
-const USE={},USEW={bath:['Take a bath','Take a bath in it'],fire:['Warm up','Warm yourself at it'],nap:['Lie down','Lie down in it. Once a day a nap makes you healthy again'],sit:['Sit','Sit on it'],piano:['Play','Play a tune, or your own'],tune:['Music','Choose the music for this house'],lamp:['Light','Switch it on and off'],look:['Change look','Change clothes and hair'],read:['Read','Read in it. Once a day you learn something'],tv:['Watch','See tomorrow\'s weather and a tip'],cal:['Calendar','See festivals and birthdays'],clock:['Look','See how long the day still is'],fish:['Fill it','Put fish in it that you have caught']};
-for(const [u,s] of [['bath','obath'],['fire','ohearth hfire campfire'],['nap','f_hammock hammock'],['sit','ochair f_chair harm hcouch f_sofa bench'],['piano','hpiano'],['tune','gramo f_radio tradio'],['lamp','f_lamp f_coral_lamp hstand tcandle tlamp wlamp wbulbs lavalamp lantern'],['look','wmirror f_wardrobe hscreen'],['read','oshelf f_bookshelf hbooks tbooks'],['tv','htv'],['cal','wcal'],['clock','hclock wclock'],['fish','f_aquarium haqua tbowl']])for(const k of s.split(' '))if(DECO[k])USE[k]=u;
+const USE={},USEW={bath:['Take a bath','Take a bath in it'],fire:['Warm up','Warm yourself at it'],nap:['Lie down','Lie down in it. Once a day a nap makes you healthy again'],sit:['Sit','Sit on it'],piano:['Play','Play a tune, or your own'],tune:['Music','Choose the music for this house'],lamp:['Light','Switch it on and off'],look:['Change look','Change clothes and hair'],read:['Read','Read in it. Once a day you learn something'],tv:['Watch','See tomorrow\'s weather and a tip'],cal:['Calendar','See festivals and birthdays'],clock:['Look','See how long the day still is'],fish:['Fill it','Put fish in it that you have caught'],board:['Choose','Hang up the longest fish you have caught']};
+for(const [u,s] of [['bath','obath'],['fire','ohearth hfire campfire'],['nap','f_hammock hammock'],['sit','ochair f_chair harm hcouch f_sofa bench'],['piano','hpiano'],['tune','gramo f_radio tradio'],['lamp','f_lamp f_coral_lamp hstand tcandle tlamp wlamp wbulbs lavalamp lantern pierlamp'],['look','wmirror f_wardrobe hscreen'],['read','oshelf f_bookshelf hbooks tbooks'],['tv','htv'],['cal','wcal'],['clock','hclock wclock'],['fish','f_aquarium haqua tbowl'],['board','wfish']])for(const k of s.split(' '))if(DECO[k])USE[k]=u;
 const TANK={f_aquarium:3,haqua:5,tbowl:1};
 /* ---------- feelings. S.fu: b body, m mind, each {k, t: the game minute it ends}; n and r are the days of the last nap and the last page ---------- */
 const FEEL={fresh:{n:'Fresh',e:'🛁',s:'b',d:'+30 maximum energy, and it refills 20% faster'},warm:{n:'Warm',e:'🔥',s:'b',d:'Cold slows you half as long, and you slowly heal'},insp:{n:'Inspired',e:'🎵',s:'m',d:'10% more experience in island life'}},FEELMIN=360;
@@ -13,7 +13,12 @@ function feelSet(k){const F=FEEL[k],had=feel(k);S.fu[F.s]={k,t:Math.round(absMin
 const ROLL1=x=>Math.floor(x)+(Math.random()<x%1?1:0);
 const feelInfo=()=>{let s='';for(const k in FEEL)if(feel(k))s+=FEEL[k].e;return s?' · '+s:'';};
 function fixUse(s){const o=s.fu&&typeof s.fu==='object'&&!Array.isArray(s.fu)?s.fu:{},r={};for(const k of ['b','m']){const q=o[k];if(q&&FEEL[q.k]&&FEEL[q.k].s===k&&q.t>0)r[k]={k:q.k,t:Math.min(q.t,(s.day||1)*1440+(s.min||0)+FEELMIN)};}for(const k of ['n','r'])if(o[k]>0)r[k]=Math.min(Math.round(o[k]),s.day||1);if(o.rt>0)r.rt=Math.min(Math.round(o.rt),Date.now());if(o.wd>0){r.wd=Math.round(o.wd);r.w=o.w?1:0;}s.fu=r;
-  for(const p of [...(s.deco||[]),...(s.placed||[])]){if(p.tn!==undefined&&p.tn!=='off'&&!TUNES[p.tn])delete p.tn;if(p.fi!==undefined){p.fi=Array.isArray(p.fi)?p.fi.filter(k=>FISHCOL[k]).slice(0,5):[];if(!p.fi.length)delete p.fi;}}}
+  for(const p of [...(s.deco||[]),...(s.placed||[])]){if(p.tn!==undefined&&p.tn!=='off'&&!TUNES[p.tn])delete p.tn;if(p.fi!==undefined){p.fi=Array.isArray(p.fi)?p.fi.filter(k=>typeof k==='string'&&Object.hasOwn(FISHCOL,k)).slice(0,5):[];if(!p.fi.length)delete p.fi;}}}
+/* what a visitor sees of it: fish in a tank or on the wall, and lamps that are off. Which list, where, off, length, fish */
+const useOf=p=>USE[p.t]||USE[(FURN[p.t]||{}).deco]||USE['f_'+p.t];
+function useCode(){const l=[],add=(k,o)=>{if(l.length<200)l.push([k,o.x,o.y,o.of?1:0,o.mm||0,(o.fi||[]).join('.')].join(','));},A=[['p',S.placed.slice(0,450)],['d',S.deco.slice(0,4500)]];for(const f of [1,0])for(const [k,a] of A)for(const o of a)if(f?o.fi:o.of&&!o.fi)add(k,o);return l.join(';');}
+function useFrom(h,c){if(typeof c!=='string'||!c)return;for(const e of c.split(';').slice(0,200)){const [k,x,y,of,mm,fi]=e.split(','),f=(fi||'').split('.').filter(q=>Object.hasOwn(FISH,q)),o=(k==='p'?h.placed:h.deco).find(q=>q.x===+x&&q.y===+y&&(f.length?['fish','board']:['lamp']).includes(useOf(q)));if(!o)continue;
+  if(!f.length){if(of==='1')o.of=1;continue;}const b=useOf(o)==='board';o.fi=f.slice(0,b?1:5);if(b&&+mm>0&&+mm<=FISH[f[0]].cm[1]*10)o.mm=Math.round(+mm);}}
 /* tomorrow's weather is settled when somebody asks for it */
 function rainOn(day){return Math.random()<SEAS[seaAt(day)].rain;}
 const seaAt=d=>{const k=S.day;S.day=d;try{return ownSea();}finally{S.day=k;}};
@@ -31,12 +36,12 @@ function usePick(){let b=null,bd=1e9;const own=HM===S;for(const p of useList()){
 /* a lamp or a book you stand closer to than the bed, and look at, comes before sleeping */
 const facing=r=>{const x=r[0]+r[2]/2-P.x,y=r[1]+r[3]/2-P.y;return(x*P.fx+y*P.fy)/(Math.hypot(x,y)||1);};
 function overBed(o){const c=usePick();return !!c&&['lamp','tune','read','clock','look'].includes(c.u)&&!DECO[c.t].hang&&awayFrom(c.r)<awayFrom(rectOf(o))+3&&facing(c.r)>facing(rectOf(o));}
-function useAct(){if(P.sit)return{l:P.sit.k==='bath'?'Get out':'Get up',x:P.sit.x,y:P.sit.y-(P.sit.k==='sit'?84:58),f:standUp};if(scene!=='island'&&scene!=='house'||away()&&scene==='island')return null;const c=usePick();if(!c)return null;const {p,t,u,r}=c,d=DECO[t],l=u==='lamp'?(p.of?'Light on':'Light off'):u==='fish'&&p.fi?'Fish':USEW[u][0];return{l,use:u,x:r[0]+r[2]/2,y:r[1]+r[3]-Math.min(72,(d.furn?d.ah-34:d.ah||40)+8),f:()=>useGo(c)};}
+function useAct(){if(P.sit)return{l:P.sit.k==='bath'?'Get out':'Get up',x:P.sit.x,y:P.sit.y-(P.sit.k==='sit'?84:58),f:standUp};if(scene!=='island'&&scene!=='house'||away()&&scene==='island')return null;const c=usePick();if(!c)return null;const {p,t,u,r}=c,d=DECO[t],l=u==='board'&&p.fi&&FISH[p.fi[0]]?`${FISH[p.fi[0]].n}${p.mm?' '+fcm(p.mm):''}`:u==='lamp'?(p.of?'Light on':'Light off'):u==='fish'&&p.fi?'Fish':USEW[u][0];return{l,use:u,x:r[0]+r[2]/2,y:r[1]+r[3]-Math.min(72,(d.furn?d.ah-34:d.ah||40)+8),f:()=>useGo(c)};}
 function useGo(c){const {p,t,u,r}=c;P.moving=false;
   if(u==='sit'||u==='bath'||u==='nap'){sitOn(c);return;}
   if(u==='fire'){SFX.click();noise(0.5,0.05,700,'bandpass');for(let i=0;i<14;i++)emit(r[0]+r[2]/2+rnd(-14,14),r[1]+r[3]-20,1,['#ffd166','#f77f00','#ffe9a8'],40,0.9,3,-60);P.coldT=0;P.wetT=0;feelSet('warm');return;}
   if(u==='lamp'){if(p.of)delete p.of;else p.of=1;SFX.click();save();return;}
-  SFX.click();if(u==='piano'){sitOn(c);openPiano();}else if(u==='tune')openTune(p);else if(u==='look')openCharacter(false,'look');else if(u==='read')openRead();else if(u==='tv')openTv();else if(u==='cal')openPanel('Calendar',yearTab);else if(u==='clock')clockSay(t);else openTank(p,TANK[t]);}
+  SFX.click();if(u==='piano'){sitOn(c);openPiano();}else if(u==='tune')openTune(p);else if(u==='look')openCharacter(false,'look');else if(u==='read')openRead();else if(u==='tv')openTv();else if(u==='cal')openPanel('Calendar',yearTab);else if(u==='clock')clockSay(t);else if(u==='board')openBoard(p);else openTank(p,TANK[t]);}
 
 /* ---------- sitting down. You stay where you stood, only your picture sits, so nothing can hold you there ---------- */
 const SITK=['sit','bath','nap'],SITV=['d','s','u'];
@@ -86,7 +91,8 @@ function sitParse(o,j){o.st=null;if(!Array.isArray(j)||!SITK[j[0]]||!SITV[j[3]])
 
 /* ---------- fish behind glass ---------- */
 const FISHCOL={sardine:['#9fc3d6','#5f8aa3'],snapper:['#ff6b5d','#c23c3c'],parrot:['#2ec4b6','#ff8fab'],moon:['#fff0b0','#e0b84a'],storm:['#8f7bff','#ffe066'],grouper:['#b98a4c','#7a5230'],flyfish:['#7fb8ff','#dff1ff'],needle:['#a8d8c0','#4f9a80'],dradu:['#ffd23f','#2fae66'],lobster:['#e2502f','#a8321e'],lionfish:['#c9543a','#fff0dc'],octopus:['#c07bd8','#8a4fa8'],mula:['#5d8fd6','#2f558f'],barra:['#c2ccd4','#6f7f8c']};
-function tankDraw(p,t,x,y){const l=p.fi;if(!l)return;const W0=t==='haqua'?[33,-60,24]:t==='tbowl'?[9,-14,4]:[28,-32,16];l.forEach((k,i)=>{const c=FISHCOL[k]||FISHCOL.sardine,s=0.35+i*0.09,u=(time*s+i*0.37)%2,r=u<1,a=(r?u:2-u)*2-1,X=x+a*(W0[0]-7),Y=y+W0[1]+((i*9)%W0[2])+Math.round(Math.sin(time*1.3+i*2))*PS;
+for(const k in FISH2)FISHCOL[k]=FISH2[k].c;
+function tankDraw(p,t,x,y){const l=p.fi;if(!l)return;if(t==='wfish'){boardDraw(p,x,y);return;}const W0=t==='haqua'?[33,-60,24]:t==='tbowl'?[9,-14,4]:[28,-32,16];l.forEach((k,i)=>{const c=FISHCOL[k]||FISHCOL.sardine,s=0.35+i*0.09,u=(time*s+i*0.37)%2,r=u<1,a=(r?u:2-u)*2-1,X=x+a*(W0[0]-7),Y=y+W0[1]+((i*9)%W0[2])+Math.round(Math.sin(time*1.3+i*2))*PS;
 const q=r?1:-1,x0=Math.round(X/PS),y0=Math.round(Y/PS),B=(a,b,w,h,f)=>{cx.fillStyle=f;cx.fillRect((q>0?x0+a:x0-a-w)*PS,(y0+b)*PS,w*PS,h*PS);};B(-1,-1,3,1,c[0]);B(-2,0,5,1,c[0]);B(-1,1,3,1,c[1]);B(-3,-1,1,3,c[1]);B(1,-1,1,1,'#2b2340');});}
 
 /* ---------- the windows ---------- */

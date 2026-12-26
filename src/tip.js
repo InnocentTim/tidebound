@@ -18,8 +18,9 @@ const ABOUT={
   wood:'Plain wood, the start of almost everything you build.',stone:'Solid grey stone.',fiber:'Tough strands of grass and leaves.',clay:'Soft clay from the beach.',sandb:'Very fine, clean sand.',resin:'Sticky golden sap from pine trees.',acorn:'Grows into a tree when you build one.',hard:'Dense, dark wood from strong trees.',
   coal:'Burns hot. Every bar you smelt needs one.',cuore:'Rock with orange copper in it.',feore:'Rock with grey iron in it.',auore:'Rock with a golden glow.',gem:'A clear blue gem from deep in the rock.',plank:'Wood, sawn straight.',brickb:'Clay, baked hard.',glass:'Sand, melted clear.',cubar:'A bar of pure copper.',febar:'A bar of pure iron.',aubar:'A bar that shines like the sun.',
   sardine:'A small silver fish.',snapper:'A red fish that puts up a fight.',parrot:'As colourful as a parrot.',moon:'Pale and round, like the moon.',storm:'Only comes up when the weather is rough.',grouper:'The oldest fish in these waters.'};
+for(const k in FISH2)ABOUT[k]=FISH2[k].a;
 for(const k in POTIONS)ABOUT[k]=POTIONS[k].d+(POTIONS[k].secs?`, for ${clock(POTIONS[k].secs)}`:'')+'.';
-const fishWhere=k=>{const f=FISH[k];return'Fish at the pier'+(f.sea>=0?`, in ${SEAS[f.sea].n.toLowerCase()}`:f.day?', by day':f.night?', at night':f.rain?', when it rains':f.legend?', early in the morning. Ask around about it first':'');};
+const fishWhere=k=>{const f=FISH[k];if(FISH2[k])return(f.lost?'Fish on Lost Isle':'Fish at the pier')+(f.sea>=0?`, in ${SEAS[f.sea].n.toLowerCase()}`:'')+(fishWhen(f)==='all day'?'':', '+fishWhen(f));return'Fish at the pier'+(f.sea>=0?`, in ${SEAS[f.sea].n.toLowerCase()}`:f.day?', by day':f.night?', at night':f.rain?', when it rains':f.legend?', early in the morning. Ask around about it first':'');};
 /* a few names, then how many more there are */
 const someOf=(l,n,w)=>l.slice(0,n).join(', ')+(l.length>n?` and ${l.length-n} more${w||''}`:'');
 /* everything one item goes into, read from the recipes themselves */

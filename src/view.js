@@ -13,7 +13,8 @@ function planLines(){if(GAIN.id&&time<GAIN.t){const n=wantOf(GAIN.id),h=avail(GA
 function trackGo(y){SFX.click();if(planR&&y>=planR[0]&&y<planR[1]){openPlan(GAIN.id&&time<GAIN.t&&!shopNeeds(GAIN.id)?'goal':'build');return;}openJournal();}
 /* ---------- the year: one season at a time ---------- */
 let yrSea=-1;
-const fishWhen=f=>[f.day?'by day':f.night?'at night':'',f.rain?'when it rains':'',f.legend?'very rare':''].filter(Boolean).join(', ')||'all day';
+const fishHours=o=>o[1]<=930&&o[0]>=600?'around noon':o[1]<=600?'early':o[0]<1100?'in the evening':'late in the evening';
+const fishWhen=f=>[f.old?fishHours(f.old):f.day?'by day':f.night?'at night':'',f.dry?'when it is dry':'',f.lost?'only on Lost Isle':'',f.lv>fishLv()?`from fishing level ${f.lv}`:'',f.rain?'when it rains':'',f.legend||f.old?'very rare':''].filter(Boolean).join(', ')||'all day';
 function yearTab(b){const y=yday(),me=ownSea(),i=yrSea<0?me:yrSea,q=SEAS[i],n=FESTDAY-seaDay(),left=YEARD-seaDay()+1;
   note(b,`${SEAS[me].e} <b>${SEAS[me].n}, day ${seaDay()} of ${YEARD}</b>, year ${yearNo()}. ${n>0?`${FESTS[me].n} in ${n} day${n>1?'s':''}.`:n===0?`Today: ${FESTS[me].n}!`:`${SEAS[(me+1)%4].n} begins in ${left} day${left>1?'s':''}.`}${S.wish&&S.day<S.wish.t?`<br>${WISHES[S.wish.k][0]} Your wish: ${WISHES[S.wish.k][2]}, ${S.wish.t-S.day} more day${S.wish.t-S.day>1?'s':''}`:''}`);
   const c=el('div','chips yrc');SEAS.forEach((s,k)=>{const a=el('button','chip'+(k===i?' on':''),`${s.e} ${s.n}${k===me?' (now)':''}`);a.onclick=()=>{SFX.click();yrSea=k;refresh();};c.appendChild(a);});b.appendChild(c);

@@ -11,8 +11,8 @@ const RWARN=0.35,RRED=0.8,RSLACK=3.2,rbt=(a,r)=>a[0]+(a[1]-a[0])*r();
 /* o: line 0.5 near, 0.75 middle, 1 far. soft: tension times this. fast: reel speed times this. safe: relaxed fishing, the line never breaks */
 function reelNew(f,o={},r=Math.random){const R=RHY[f.rhy]||RHY.calm;return{f,R,o:{line:0.75,soft:1,fast:1,...o},r,d:o.line||0.75,t:0.25,st:'rest',left:rbt(R.rest,r)*0.7,tired:1,slack:0,red:0,over:0,time:0,pulls:0,end:''};}
 function reelStep(q,hold,dt){if(q.end)return'';const R=q.R,o=q.o,D=q.f.diff;let ev='';q.time+=dt;q.left-=dt;
-  if(q.left<=0){if(q.st==='rest'){q.st='warn';q.left=RWARN;ev='warn';}else if(q.st==='warn'){q.st='pull';q.pulls++;q.left=rbt(R.pull,q.r)*(0.6+0.4*q.tired);ev='pull';}
-    else{q.tired*=0.93;if(q.r()<R.twice){q.st='warn';q.left=RWARN;ev='warn';}else{q.st='rest';q.left=rbt(R.rest,q.r);ev='rest';}}}
+  if(q.left<=0){if(q.st==='rest'){q.st='warn';q.left=o.warn||RWARN;ev='warn';}else if(q.st==='warn'){q.st='pull';q.pulls++;q.left=rbt(R.pull,q.r)*(0.6+0.4*q.tired);ev='pull';}
+    else{q.tired*=0.93;if(q.r()<R.twice){q.st='warn';q.left=o.warn||RWARN;ev='warn';}else{q.st='rest';q.left=rbt(R.rest,q.r);ev='rest';}}}
   const pull=q.st==='pull',str=R.str*(0.55+0.75*D)*(0.55+0.45*q.tired)*o.soft;
   if(hold){q.slack=0;q.t+=(pull?str:(0.38-q.t)*2.2)*dt;q.d-=(pull?0.015:0.11*(1.15-0.3*D)*o.fast)*dt;}
   else{q.t-=(pull?0.45:0.9)*dt;if(pull){q.d+=R.run*(0.5+D)*q.tired*dt;}else if(q.t<=0)q.slack+=dt;}
@@ -30,12 +30,12 @@ const fcm=mm=>`${(mm/10).toFixed(mm<1000?1:0)} cm`,STARF=['','★','★★'];
 
 /* ---------- the evening at the water ---------- */
 let FISHING=null,FSTOP=null,FEVE=null,FCARD=null;
-const fishLv=()=>lifeLv('fish'),fishFar=()=>fishLv()>=4,fishDusk=()=>S.min>=1050&&S.min<=1200||!!S.rain,fishNew=()=>(S.stats.fished||0)<10;
+const fishLv=()=>lifeLv('fish'),fishFar=()=>fishLv()>=4||hookOn('lead'),fishDusk=()=>S.min>=1050&&S.min<=1200||!!S.rain,fishNew=()=>(S.stats.fished||0)<10;
 const fishHeld=()=>!!FISHING&&FISHING.hold||actHeld()||PAD.on&&!!PAD.now.a;
 /* a longer stay at one place brings bigger ones closer */
 const fishStay=()=>{const n=FEVE?FEVE.l.length:0;return n>=10?6:n>=6?4:n>=3?2:0;};
-function rollFish(zone){const dn=dayInfo(),pool=[];for(const k in FISH){const f=FISH[k];if(f.day&&dn.isNight)continue;if(f.night&&!dn.isNight&&!rareOn('lure'))continue;if(f.rain&&!S.rain||f.sea>=0&&f.sea!==ownSea())continue;if(f.legend&&!(S.grouper&&S.min<9*60))continue;
-    pool.push([k,f.w*(zone===undefined||f.zn<0?1:f.zn===zone?2:0.45)*(f.diff>0.5&&pk('fish',3,1)?1.9:1)*(f.diff>0.5&&pot('pfish')?1.6:1)*(f.diff>0.5&&S.rew.soraya4?1.3:1)]);}
+function rollFish(zone){const dn=dayInfo(),pool=[];if(zone!==undefined){const o=oldNow(zone);if(o&&Math.random()<OLDP)return o;}for(const k in FISH){const f=FISH[k];if(f.old||f.lv>fishLv()||f.lost&&!atLost())continue;if(f.day&&dn.isNight)continue;if(f.night&&!dn.isNight&&!rareOn('lure'))continue;if(f.rain&&!S.rain||f.sea>=0&&f.sea!==ownSea())continue;if(f.legend&&!(S.grouper&&S.min<9*60))continue;
+    pool.push([k,f.w*(zone===undefined||f.zn<0?1:f.zn===zone?2:0.45)*(f.diff>0.5&&pk('fish',3,1)?1.9:1)*(f.diff>0.5&&pot('pfish')?1.6:1)*(f.diff>0.5&&S.rew.soraya4?1.3:1)*(hookOn('lead')&&(f.rhy==='heavy'||f.rhy==='dive')?1.7:1)*(hookOn('feather')&&f.diff<0.5?1.5:1)]);}
   let r=Math.random()*pool.reduce((a,b)=>a+b[1],0);for(const [k,w] of pool){r-=w;if(r<=0)return k;}return'sardine';}
 /* where the three rings lie: along your line of sight, as far as there is water */
 function fishZones(){const q=FISHAT||{x:island.pier.x,y:island.pier.y+150},dx=q.x-P.x,dy=q.y-P.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,wet=l=>!tileLand(Math.floor((P.x+ux*l)/T),Math.floor((P.y+uy*l)/T)),a=FISHAT?L:Math.min(L,84),o=[[P.x+ux*a,P.y+uy*a]];
@@ -46,28 +46,28 @@ function startFishing(){if(!S.rod){toast('You need a fishing rod. Talk to Teo th
   const z=fishZones();FISHING={phase:'cast',t:0,u:0,zone:1,z,x:P.x,y:P.y,cam:FISHING?FISHING.cam:0,hold:FISHING?FISHING.hold:false,bub:Math.random()<0.4?Math.floor(Math.random()*(fishFar()?3:2)):-1,sh:[0,1,2].map(i=>({r:7+i*5,a:Math.random()*6.28,v:(0.25+Math.random()*0.3)*(i%2?1:-1),z:i}))};}
 function fishThrow(z){const F=FISHING;P.en-=6;F.zone=clamp(z,0,fishFar()?2:1);F.phase='fly';F.t=0.42;[F.tx,F.ty]=F.z[F.zone];P.swing=0.16;tone(420,0.12,'triangle',0.04,260);F.fish=rollFish(F.zone);}
 function fishSink(){const F=FISHING;F.phase='wait';F.x=F.tx;F.y=F.ty;SFX.splash();emit(F.x,F.y,8,['#bfe9ff','#ffffff'],70,0.45,3,240);const near=[...CO.peers.values()].some(o=>o.fi&&Math.hypot(o.x-P.x,o.y-P.y)<4*T);
-  F.t=Math.max(3,rnd(5,13)*(S.bait?0.6:1)*(pk('fish',6,0)?0.5:1)*(wishOn('sea')?0.75:1)*(pot('pfish')?0.6:1)*(F.bub===F.zone?0.5:1)*(fishDusk()?0.75:1)*(near?0.8:1)*(capeOn('fish')?0.85:1));F.t0=F.t;F.nib=F.t>4?[F.t*0.45,...(Math.random()<0.5?[F.t*0.22]:[])].filter(q=>q>0.9):[];}
+  F.t=Math.max(3,rnd(5,13)*(S.bait?0.6:1)*(pk('fish',6,0)?0.5:1)*(wishOn('sea')?0.75:1)*(pot('pfish')?0.6:1)*(F.bub===F.zone?0.5:1)*(fishDusk()?0.75:1)*(near?0.8:1)*(capeOn('fish')?0.85:1)*(hookOn('feather')?0.75:1));F.bon=rollBonus();F.yel=0;F.t0=F.t;F.nib=F.t>4?[F.t*0.45,...(Math.random()<0.5?[F.t*0.22]:[])].filter(q=>q>0.9):[];}
 function fishBite(){const F=FISHING;F.phase='bite';F.t=fishNew()?2.2:1.4;SFX.splash();tone(880,0.1,'square',0.05);tone(1100,0.1,'square',0.05,0,0.1);rumble(0.6,120);try{if(navigator.vibrate&&UIP.vib!==0)navigator.vibrate(60);}catch(e){}emit(F.x,F.y,10,['#ffffff','#bfe9ff'],90,0.4,3,260);}
-function fishHook(){const F=FISHING,f=FISH[F.fish];F.phase='reel';F.q=reelNew(f,{line:[0.5,0.75,1][F.zone||0],soft:(pk('fish',3,0)?0.8:1)*(S.goldrod?0.9:1)*(pot('pfish')?0.85:1),fast:S.goldrod?1.2:1,safe:UIP.easyfish?1:0});F.jx=0;SFX.counter();}
+function fishHook(){const F=FISHING,f=FISH[F.fish];F.phase='reel';F.q=reelNew(f,{line:[0.5,0.75,1][F.zone||0],soft:(pk('fish',3,0)?0.8:1)*(S.goldrod?0.9:1)*(pot('pfish')?0.85:1),fast:(S.goldrod?1.2:1)*(f.old?0.65:1),warn:RWARN+(hookOn('cork')?0.15:0),safe:UIP.easyfish?1:0});F.jx=0;SFX.counter();}
 /* gets up again. Before anything has bitten the strength comes back */
 function fishStop(){if(!FISHING)return;const p=FISHING.phase;if(p==='wait'||p==='fly')P.en=Math.min(maxEn(),P.en+6);FISHING=null;SFX.click();if(FEVE&&FEVE.l.length>=3&&FEVE.l.length!==FEVE.sh){FEVE.sh=FEVE.l.length;FCARD={t:7,l:FEVE.l.slice().sort((a,b)=>b.s-a.s||b.mm-a.mm).slice(0,7),n:FEVE.l.length};}}
 function fishPress(down,x,y){const F=FISHING;if(!F)return;if(down&&x!==undefined&&FSTOP&&Math.hypot(x-FSTOP.x,y-FSTOP.y)<FSTOP.r+8){fishStop();return;}F.hold=!!down;if(!down)return;
-  if(F.phase==='bite')fishHook();else if(F.phase==='wait'&&F.dip>0){F.dip=0;F.t+=2;F.nib=[];F.say=['Not yet...',1.6];tone(300,0.08,'triangle',0.03);}else if(F.phase==='done'&&F.t<=0){if(P.en<6){toast('Too tired to cast. Rest a moment.');return;}const h=F.hold;startFishing();FISHING.hold=h;}}
+  if(F.phase==='bite')fishHook();else if(F.phase==='wait'&&F.dip>0){F.dip=0;F.t+=2;F.nib=[];F.say=['Not yet...',1.6];tone(300,0.08,'triangle',0.03);}else if(F.phase==='done'&&F.t<=0){if(F.bot){const i=F.bot;F.bot=0;F.hold=false;F.up='';setTimeout(()=>openLetter(i),120);return;}if(P.en<6){toast('Too tired to cast. Rest a moment.');return;}const h=F.hold;startFishing();FISHING.hold=h;}}
 function fishCaught(){const F=FISHING,k=F.fish,f=FISH[k],perf=reelPerfect(F.q),z=sizeOf(f,{zone:F.zone||0,skill:fishLv()+fishStay()+(fishDusk()?3:0)+(pot('pfish')?3:0),perfect:perf}),b=S.fishb[k]||[0,0,0,0],mm=Math.round(z.cm*10),isNew=!S.found[k],rec=b[0]>0&&mm>b[1];
   F.phase='done';F.res='caught';F.t=0.5;F.perf=perf;F.mm=mm;F.star=z.star;F.neu=isNew;F.rec=rec;F.n=Math.min(5,1+z.star+(pk('fish',6,1)&&Math.random()<0.25?1:0)+lureN());
   S.fishb[k]=[b[0]+1,Math.max(b[1],mm),Math.max(b[2],z.star),mm>b[1]?S.day:b[3]];if(k==='grouper')S.caughtGrouper=true;add(k,F.n);festFish(k,F.n);landFish();
   /* the banner of a new level waits until you have seen the fish */{const x=Math.round((8+f.diff*24)*(perf?1.5:1))+(isNew?15:0)+(rec?5:0),me=S;setTimeout(()=>{if(S===me){lifeXP('fish',x);save();}},1300);}if(pk('fish',9,1)&&Math.random()<0.2){F.ex=pick(['coral','shell','pearl','fang']);add(F.ex,1);}
-  FEVE.l.push({k,mm,s:z.star});SFX.win();if(isNew||rec)setTimeout(()=>{for(const [n,t] of [[784,0],[988,0.12],[1175,0.24],[1568,0.36]])tone(n,0.18,'triangle',0.06,0,t);},350);
+  FEVE.l.push({k,mm,s:z.star});bonusUp();if(f.old)oldLanded(k);SFX.win();if(isNew||rec)setTimeout(()=>{for(const [n,t] of [[784,0],[988,0.12],[1175,0.24],[1568,0.36]])tone(n,0.18,'triangle',0.06,0,t);},350);
   emit(P.x,P.y-60,14,['#bfe9ff','#ffffff','#ffd166'],120,0.7,3,200);S.stats.fished=(S.stats.fished||0)+1;gainXP(Math.round(5+f.diff*30));checkQuests();save();}
 function fishLost(r){const F=FISHING;F.phase='done';F.res=r;F.t=0.4;SFX.splash();F.txt={late:'Too late. It was only having a look.',broke:'The line snapped. It took the bait, and the bait was free.',slipped:'The line hung loose and it swam away.'}[r];}
 function updateFishing(dt){const F=FISHING;if(!F)return;F.cam=Math.min(1,(F.cam||0)+dt*1.4);if(F.say&&(F.say[1]-=dt)<=0)F.say=null;if(F.dip>0)F.dip-=dt;
   if((F.phase==='done'&&F.t<=0||F.phase==='wait')&&(['w','a','s','d'].some(k=>keys.has(k))||PAD.on&&Math.hypot(PAD.lx,PAD.ly)>0.6)){fishStop();return;}
-  if(F.phase==='cast'){F.t+=dt;if(F.t>0.22)F.u=(F.t-0.22)/1.5;const p=F.u%2,k=p>1?2-p:p,N=fishFar()?3:2;F.k=k;F.aim=F.t>0.22?Math.min(N-1,Math.floor(k*N)):1;if(!fishHeld())fishThrow(F.aim);return;}
+  if(F.phase==='cast'){F.t+=dt;if(F.t>0.22)F.u=(F.t-0.22)/1.5;const p=F.u%2,k=p>1?2-p:p,N=fishFar()?3:2;F.k=k;F.aim=F.t>0.22?Math.min(N-1,Math.floor(k*N)):hookOn('lead')?2:1;if(!fishHeld())fishThrow(F.aim);return;}
   F.t-=dt;
   if(F.phase==='fly'){const u=1-Math.max(0,F.t)/0.42,[a,b]=rodTip();F.x=a+(F.tx-a)*u;F.y=b+(F.ty-b)*u-Math.sin(u*Math.PI)*34;if(F.t<=0)fishSink();}
   else if(F.phase==='wait'){if(F.nib&&F.nib.length&&F.t<F.nib[0]){F.nib.shift();F.dip=0.55;tone(520,0.05,'sine',0.05);}if(F.t<=0)fishBite();}
   else if(F.phase==='bite'){if(F.t<=0)fishLost('late');}
-  else if(F.phase==='reel'){const e=reelStep(F.q,F.hold,dt),t=F.q.t;if(e==='warn'){F.jx=1;tone(190,0.16,'triangle',0.06,-60);rumble(0.25,60);}else if(e==='pull'){SFX.splash();rumble(0.5,120);emit(F.x,F.y,6,['#ffffff','#bfe9ff'],80,0.4,3,240);}
+  else if(F.phase==='reel'){const e=reelStep(F.q,F.hold,dt),t=F.q.t;if(t>0.55&&t<=RRED)F.yel=(F.yel||0)+dt;if(e==='warn'){F.jx=1;tone(190,0.16,'triangle',0.06,-60);rumble(0.25,60);}else if(e==='pull'){SFX.splash();rumble(0.5,120);emit(F.x,F.y,6,['#ffffff','#bfe9ff'],80,0.4,3,240);}
     F.jx*=Math.max(0,1-dt*4);if(F.hold&&F.q.st!=='pull'){F.ck=(F.ck||0)-dt;if(F.ck<=0){F.ck=0.13;tone(900+t*500,0.02,'square',0.012);}}else if(t>RRED){F.ck=(F.ck||0)-dt;if(F.ck<=0){F.ck=0.1;tone(1500,0.03,'sawtooth',0.02);}}
     const [ax,ay]=F.z[0],s=Math.max(0,F.q.d/([0.5,0.75,1][F.zone||0]||1)),bx=P.x+(ax-P.x)*0.55,by=P.y+(ay-P.y)*0.55,w=Math.sin(time*1.7)*10;F.x=bx+(F.tx-bx)*s+(P.fy?w+F.jx*14:0);F.y=by+(F.ty-by)*s+(P.fx?w*0.6+F.jx*9:0);
     if(F.q.end==='caught')fishCaught();else if(F.q.end)fishLost(F.q.end);}}
@@ -83,7 +83,7 @@ function drawBobber(){const F=FISHING;if(!F||!F.z)return;const lit=F.phase==='ca
   if(F.phase==='done')return;const [rx,ry]=rodTip(),x=F.x,q=F.q,t=q?q.t:0;let y=F.y;
   if(F.phase==='wait'){const u=time*0.6%1;fring(x,y+3,5+u*14,`rgba(235,250,255,${(0.5*(1-u)).toFixed(2)})`,1.5);y+=Math.sin(time*2.2)*1.5+(F.dip>0?4*Math.sin(F.dip/0.55*Math.PI):0);if(F.t<F.t0*0.5||F.dip>0){const k=clamp(F.t/(F.t0*0.5),0,1);fishShade(x+Math.cos(time)*46*k+6,y+8+Math.sin(time*1.4)*10*k,fishR(F.fish),time+1.57,0.42);}}
   if(F.phase==='bite'){y+=7;const u=time*2.4%1;fring(x,y-2,8+u*20,`rgba(255,255,255,${(0.9*(1-u)).toFixed(2)})`,2.5);}
-  if(F.phase==='reel'){fishShade(x,y+7,fishR(F.fish)*1.15,(P.fy?0:P.fx>0?0:3.14)+(q.st==='rest'?0:0.4*Math.sin(time*14)),0.5);if(q.st==='pull'){const u=time*3%1;fring(x,y,8+u*18,`rgba(255,255,255,${(1-u).toFixed(2)})`,2.5);}}
+  if(F.phase==='reel'){fishShade(x,y+7,fishR(F.fish)*1.15,(P.fy?0:P.fx>0?0:3.14)+(q.st==='rest'?0:0.4*Math.sin(time*14)),0.5);bonusDraw(x,y);if(q.st==='pull'){const u=time*3%1;fring(x,y,8+u*18,`rgba(255,255,255,${(1-u).toFixed(2)})`,2.5);}}
   cx.strokeStyle=t>RRED?'#ff4d5a':t>0.55?'#ffd34d':'rgba(255,255,255,0.85)';cx.lineWidth=q?2:1.5;const sag=F.phase==='reel'?Math.max(0,1-t*2.2)*20:14;cx.beginPath();cx.moveTo(rx,ry);cx.quadraticCurveTo((rx+x)/2,(ry+y)/2+sag,x,y-3);cx.stroke();
   if(F.phase!=='reel'){circle(x,y,4.5,'#2a1508');circle(x,y,3.5,'#ff5d73');circle(x,y-2.5,2,'#fff6e0');}if(F.phase==='bite')label('❗',x,y-16,18,'#ffd166');}
 const fishR=k=>{const c=FISH[k].cm;return clamp(6+(c[0]+c[1])/2*0.09,7,20);};
@@ -96,21 +96,22 @@ function fishPill(s,y,sz,col){cx.font=`800 ${sz}px system-ui`;const w=Math.min(W
 function drawFishing(){const F=FISHING;FSTOP=null;if(!F){fishCard();return;}{const r=26,x=W-r-16,y=H-r-18;FSTOP={x,y,r};circle(x,y,r+2.5,'#2a1508');circle(x,y,r,'#a9693a');circle(x,y,r-5,'#c98d55');label('✕',x,y+2,15,'#fff','center',900);label('Get up',x,y+15,9,'#fff','center',800);}
   const y0=H-22,help=(S.stats.fished||0)<6,key=PAD.on?pg('a'):KBD.on?'Space':'';
   if(F.phase==='cast'){if(help||F.t>0.3)fishPill(F.t>0.3?`Let go: ${ZONEN[F.aim]}`:'Hold to throw farther',y0,13);return;}
-  if(F.phase==='wait'){if(F.say)fishPill(F.say[0],y0,13);else if(help&&F.t0-F.t<4)fishPill('Wait until the float goes under. Small dips are only nibbles.',y0,12.5);return;}
+  if(F.phase==='wait'){if(F.say)fishPill(F.say[0],y0,13);else if(hookOn('glass')&&F.t<F.t0*0.6)fishPill(S.found[F.fish]?`👁️ ${FISH[F.fish].n}`:'👁️ Something you do not know yet',y0,13);else if(help&&F.t0-F.t<4)fishPill('Wait until the float goes under. Small dips are only nibbles.',y0,12.5);return;}
   if(F.phase==='bite'){fishPill(key?`${key}!`:'Tap!',y0,20,'#ffd166');return;}
   if(F.phase==='reel'){const q=F.q,b=S.fishb[F.fish],sx=(P.x-camX)*zoom+shX,sy=(P.y-34-camY)*zoom+shY,side=P.fx>0?-1:1,R=52,a0=0.9,A=k=>side>0?a0-k*2*a0:Math.PI-a0+k*2*a0;cx.lineCap='round';
     const arcs=(k0,k1,c,w)=>{cx.strokeStyle=c;cx.lineWidth=w;cx.beginPath();cx.arc(sx,sy,R,A(k0),A(k1),side>0);cx.stroke();};arcs(0,1,'rgba(42,21,8,0.85)',12);arcs(RRED,1,'rgba(255,77,90,0.45)',7);if(q.t>0.02)arcs(0,q.t,q.t>RRED?'#ff4d5a':q.t>0.55?'#ffd34d':'#7ddf64',7);cx.lineCap='butt';
     if(q.pulls>=2&&b&&b[0]>=2)fishPill(FISH[F.fish].n,y0,13,'#ffd166');else if(help||q.time<2.4)fishPill(q.st==='rest'?(key?`Hold ${key} to reel`:'Hold to reel'):'It pulls. Let go!',y0,14,q.st==='rest'?'#b8f29a':'#ffb3ba');return;}
-  if(F.res==='caught'){const f=FISH[F.fish],y=y0-24;fishPill(`${F.neu?'New! ':''}${f.n}, ${fcm(F.mm)} ${STARF[F.star]}${F.n>1?` ×${F.n}`:''}${F.ex?` + ${ITEMS[F.ex].e}`:''}`,y,16,'#ffd166');fishPill(`${F.rec?'Your longest! ':''}${F.perf?'Perfect. ':''}${key||'Tap'} to cast again, hold to throw farther`,y0+3,11.5);}
+  if(F.res==='caught'){const f=FISH[F.fish],y=y0-24;fishPill(`${F.neu?'New! ':''}${f.n}, ${fcm(F.mm)} ${STARF[F.star]}${F.n>1?` ×${F.n}`:''}${F.ex?` + ${ITEMS[F.ex].e}`:''}`,y,16,'#ffd166');fishPill(`${F.rec?'Your longest! ':''}${F.perf?'Perfect. ':''}${key||'Tap'} ${F.bot?'to read the letter':'to cast again, hold to throw farther'}`,y0+3,11.5);if(F.up)fishPill(F.up,y-33,13,'#fff3d6');}
   else fishPill(F.txt||'It got away.',y0,13);}
 /* what the evening brought, side by side on the planks */
 function fishCard(){const C=FCARD;if(!C||paused||scene!=='island')return;C.t-=0.016;if(C.t<=0){FCARD=null;return;}const n=C.l.length,c=Math.min(58,(W-40)/n),w=n*c+20,x=W/2-w/2,h=86,y=H-h-(land()?56:150);cx.globalAlpha=Math.min(1,C.t*2);rrg(cx,x-3,y-3,w+6,h+6,8);cx.fillStyle='#2a1508';cx.fill();for(let i=0;i<4;i++)box(cx,i%2?'#b57b47':'#c08a55',x,y+i*h/4,w,h/4-1.5);
   label(`This stay: ${C.n} fish`,W/2,y+15,12.5,'#fff3d6','center',800);C.l.forEach((q,i)=>{const X=x+10+c*(i+0.5);label(FISH[q.k].e,X,y+48,i?22:30,'#fff');label(fcm(q.mm),X,y+66,9.5,'#fff3d6','center',800);if(q.s)label(STARF[q.s],X,y+79,10,'#ffd166','center',900);});cx.globalAlpha=1;}
 /* ---------- the book ---------- */
 const FLINE={sardine:'Small, but it was here first.',snapper:'Red because it knows it tastes good.',parrot:'It eats coral and leaves sand. Half this beach is parrotfish.',flyfish:'It does not fly. It just refuses to land.',needle:'Mind the end with the teeth. Both ends, to be safe.',dradu:'Gold in the water, grey on the planks. Look quickly.',lobster:'Not a fish. Do not tell it.',lionfish:'Pretty like that, nobody has to be friendly.',octopus:'It opened my lunch box once. From outside.',mula:'By the time you see it, it has already left.',barra:'It smiles the whole time. Do not smile back.',moon:'Only comes up when the lamp is out.',storm:'If your hair stands up, let it go a little.',grouper:'Older than the pier. Be polite.'};
+for(const k in FISH2)FLINE[k]=FISH2[k].s;
 let fishSel=null;
-function fishBook(b){const K=Object.keys(FISH),n=K.filter(k=>S.found[k]).length;note(b,`<b>${n} of ${K.length}</b> kinds caught. A big fish has one star, a huge one two, and they count as two and three.`);const g=el('div','grid');for(const k of K){const f=FISH[k],q=S.fishb[k],ok=S.found[k],c=el('button','cell'+(ok?'':' miss')+(fishSel===k?' pick':''),`<span>${ok?f.e:'❔'}</span><b>${q?STARF[q[2]]:''}</b><small>${ok?f.n:'?'}${q?`<br>${fcm(q[1])}`:''}</small>`);c.onclick=()=>{fishSel=k;SFX.click();refresh();};g.appendChild(c);}
-  if(fishSel&&FISH[fishSel]){const k=fishSel,f=FISH[k],q=S.fishb[k],ok=S.found[k];note(b,`${ok?f.e:'❔'} <b>${ok?f.n:'Not caught yet'}</b>${q?` · your longest ${fcm(q[1])}, day ${q[3]} · ${q[0]} caught`:''}<br>${fishWhen(f)[0].toUpperCase()+fishWhen(f).slice(1)}, ${f.zn<0?'anywhere':ZONEN[f.zn]}.${ok?` ${RHYN[f.rhy]}<br>Teo: “${FLINE[k]}”`:''}`);}b.appendChild(g);}
+function fishBook(b){const K=Object.keys(FISH),n=K.filter(k=>S.found[k]).length;note(b,`<b>${n} of ${K.length}</b> kinds caught. A big fish has one star, a huge one two, and they count as two and three.`);hookPick(b);const g=el('div','grid');for(const k of K){const f=FISH[k],q=S.fishb[k],ok=S.found[k],c=el('button','cell'+(ok?'':' miss')+(fishSel===k?' pick':''),`<span>${ok?f.e:'❔'}</span><b>${q?STARF[q[2]]:''}</b><small>${ok?f.n:'?'}${q?`<br>${fcm(q[1])}`:''}</small>`);c.onclick=()=>{fishSel=k;SFX.click();refresh();};g.appendChild(c);}
+  if(fishSel&&FISH[fishSel]){const k=fishSel,f=FISH[k],q=S.fishb[k],ok=S.found[k];note(b,`${ok?f.e:'❔'} <b>${ok?f.n:'Not caught yet'}</b>${q?` · your longest ${fcm(q[1])}, day ${q[3]} · ${q[0]} caught`:''}<br>${fishWhen(f)[0].toUpperCase()+fishWhen(f).slice(1)}, ${f.zn<0?'anywhere':ZONEN[f.zn]}${f.sea>=0?`, in ${SEAS[f.sea].n.toLowerCase()}`:''}.${ok?` ${RHYN[f.rhy]}<br>Teo: “${FLINE[k]}”`:f.old?`<br>${oldHint(k)}`:''}`);}b.appendChild(g);letterRows(b);}
 /* ---------- friends see you sit there: your rod, your float and what you hold up ---------- */
 const FKEYS=Object.keys(FISH),FPH=['','wait','bite','reel','done'];
 function fishCode(){const F=FISHING;if(!F||!F.z||!fishSits())return 0;return[FPH.indexOf(F.phase),SITV.indexOf(P.view),P.fx<0?1:0,Math.round(F.x),Math.round(F.y),F.phase==='done'&&F.res==='caught'?FKEYS.indexOf(F.fish)+1:0,F.mm||0,F.star||0];}

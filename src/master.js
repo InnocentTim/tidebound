@@ -31,7 +31,7 @@ const lessonLeft=k=>{const m=S.mst&&S.mst[k],q=MASTER[k].first[1],l=[];if(!m||!m
 const lessonOk=k=>{const l=lessonLeft(k);return!!l&&l.every(([a,b])=>a>=b);};
 const lastOk=k=>lifeLv(k)>=LIFEMAX&&MASTER[k].last.every(q=>{const [a,b]=q[1]();return a>=b;});
 /* what the next level brings */
-function lifeNext(k,l){const o=[];if([3,6,9].includes(l))o.push('a perk to choose');if(LIFE2[l])o.push(`the other perk of level ${LIFE2[l]} as well`);const s=ISK.find(q=>q.k===k&&q.lv===l);if(s)o.push(`the skill ${s.n}`);if(k==='farm'&&l<=10)o.push('6 more garden beds');if(k==='fish')o.push(l===4?'the farthest throw':'bigger fish');if(l>10)o.push('1 more energy');if(l===LIFEMAX)o.push('the last lesson');return o.join(', ')||'you get better at everything here';}
+function lifeNext(k,l){const o=[];if([3,6,9].includes(l))o.push('a perk to choose');if(LIFE2[l])o.push(`the other perk of level ${LIFE2[l]} as well`);const s=ISK.find(q=>q.k===k&&q.lv===l);if(s)o.push(`the skill ${s.n}`);if(k==='farm'&&l<=10)o.push('6 more garden beds');if(k==='fish'){const n=Object.keys(FISH).filter(q=>FISH[q].lv===l&&!FISH[q].old);o.push(l===4?'the farthest throw':n.length?`a new fish: ${FISH[n[0]].n}`:l===8?'the four old ones begin to notice you':'bigger fish');}if(l>10)o.push('1 more energy');if(l===LIFEMAX)o.push('the last lesson');return o.join(', ')||'you get better at everything here';}
 function openTeach(k){const M=MASTER[k],w=masterOf(k),L=LIFE[k],m=mstRec(k),l=lifeLv(k);if(!m.s){m.s=1;if(!m.b){m.b={};for(const s in M.first[1])m.b[s]=stN(s);}save();}
   openPanel(`${L.n} with ${FOLK[w].n}`,b=>{if(moodGate(b,w))return;const done=S.capes&&S.capes[k];
     note(b,sayBox(w,`<b>${FOLK[w].n}</b> · Master of ${L.n}<br>“${done?M.end:M.hi}”`));

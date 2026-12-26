@@ -51,7 +51,7 @@ const tblH=o=>o?DECO[o.t].tbl||TBL[o.t]||0:0;
 const wallFace=(a,b)=>{const o=gObj.get(gk(a,b));return isKit(o)&&o.t!=='hdoor'&&!isKit(gObj.get(gk(a,b+1)));};
 /* everything fixed to a piece: goes along when it moves, goes into storage when it is put away */
 function attached(o){const out=[];if(isKit(o)){const h=gHang.get(gk(o.x,o.y));if(h)out.push(h);}else if(tblH(o))eachT(o,k=>{const t=gTop.get(k);if(t)out.push(t);});return out;}
-function drawHang(o){const d=DECO[o.t],w=gObj.get(gk(o.x,o.y));if(!w||!isKit(w))return;const [hh]=wallHeights(w);if(hh<WH)return;const x=(o.x+d.w/2)*T,y=(o.y+1)*T-10-(d.up===undefined?18:d.up);const h=HWALL.get(gk(o.x,o.y));drawArt(decoArt(o.t,o.v||0,0),x,y);if(d.fire&&!o.of)FIRE(x+d.fire[0],y+d.fire[1],d.fire[2]||1);
+function drawHang(o){const d=DECO[o.t],w=gObj.get(gk(o.x,o.y));if(!w||!isKit(w))return;const [hh]=wallHeights(w);if(hh<WH)return;const x=(o.x+d.w/2)*T,y=(o.y+1)*T-10-(d.up===undefined?18:d.up);const h=HWALL.get(gk(o.x,o.y));drawArt(decoArt(o.t,o.v||0,0),x,y);if(o.fi)boardDraw(o,x,y);if(d.fire&&!o.of)FIRE(x+d.fire[0],y+d.fire[1],d.fire[2]||1);
   /* daylight falls through a window onto the floor */if(d.beam&&!S.rain){const n=dayInfo();if(n.night<0.4)beam(x,(o.y+1)*T-8,d.w*T-14,0.3*(1-n.night*2));}}
 function beam(x,y,w,a){cx.save();cx.globalCompositeOperation='lighter';for(let i=0;i<3;i++){cx.fillStyle=`rgba(255,236,170,${a*(0.42-i*0.1)})`;cx.beginPath();cx.moveTo(x-w/2+i*2,y);cx.lineTo(x+w/2-i*2,y);cx.lineTo(x+w/2+10+i*4,y+38+i*13);cx.lineTo(x-w/2-2-i*2,y+38+i*13);cx.fill();}cx.restore();}
 function layerEnts(ents){gView((o,d)=>{if(d.rug&&!d.glass)drawRug(o);});}

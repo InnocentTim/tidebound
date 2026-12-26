@@ -115,4 +115,5 @@ const FISH={sardine:{n:'Sardine',e:'🐟',sell:25,diff:0.25,w:30},snapper:{n:'Re
   flyfish:{n:'Flying Fish',e:'🐟',sell:70,diff:0.45,w:18,sea:0},needle:{n:'Needlefish',e:'🐟',sell:115,diff:0.62,w:12,sea:0},dradu:{n:'Mahi-mahi',e:'🐠',sell:120,diff:0.62,w:13,sea:1},lobster:{n:'Spiny Lobster',e:'🦞',sell:75,diff:0.4,w:15,sea:1},
   lionfish:{n:'Lionfish',e:'🐡',sell:80,diff:0.5,w:16,sea:2},octopus:{n:'Octopus',e:'🐙',sell:125,diff:0.65,w:12,sea:2},mula:{n:'Wahoo',e:'🐟',sell:130,diff:0.67,w:12,sea:3},barra:{n:'Barracuda',e:'🐟',sell:72,diff:0.48,w:16,sea:3},
   moon:{n:'Moonfish',e:'🌕',sell:150,diff:0.7,w:12,night:1},storm:{n:'Stormfish',e:'🌩️',sell:180,diff:0.75,w:12,rain:1},grouper:{n:'Old Grouper',e:'👑',sell:700,diff:0.93,w:4,legend:1}};
+for(const k in FISH2)FISH[k]={e:'🐟',...FISH2[k]};
 for(const k in FISH){FISH[k].e=ICO[k]||FISH[k].e;ITEMS[k]={n:FISH[k].n,e:FISH[k].e,sell:FISH[k].sell,k:'fish'};}
