@@ -41,6 +41,7 @@ button.cell{font-family:inherit;color:#4a2c14}.cell.pick{border-color:#e0a100;ba
 .btn:disabled{background:#cdb38a;color:#8a6a45;border-color:#a88a62;text-shadow:none}
 .btn.big{padding:12px 22px;font-size:16px;width:100%}.btn.red{background:linear-gradient(180deg,#e63946,#a4161a);border-color:#6a040f}.btn.ghost{background:#e9cfa0;color:#5c3a1a;border-color:#b5835a;text-shadow:none}
 .paper{background:#fff3d8;color:#4a2d18;border:2px solid #c9a566;border-radius:4px;padding:14px 16px;font:italic 600 15px/1.5 Georgia,serif}.note{font-size:13px;color:#5c3a1a;line-height:1.45;padding:8px 4px}.note.gold{font-size:15px;color:#8a5a00;font-weight:800;padding:2px 4px}.note.warn{color:#c1121f;font-weight:700}
+.newdot .ndot{position:absolute;right:3px;top:3px;width:9px;height:9px;background:#e2475a;border:2px solid #fff6dc;pointer-events:none}.introb .av{flex:none}.introb>div:not(.actions){flex:1 1 220px;min-width:0}
 .npc{display:flex;gap:10px;align-items:flex-start;background:#fff8e4;border:2px solid #b5835a;border-radius:10px;padding:10px}.av{font-size:34px}.hearts{font-size:11px;letter-spacing:-1px}.hearts{white-space:nowrap}@media (max-width:430px){.hearts .ic{width:14px;height:14px;margin:-3px 1px}}
 .tabs{display:flex;gap:4px;margin:8px 0 4px;overflow-x:auto}.tab{flex:1 0 auto;white-space:nowrap;background:#e9cfa0;border:2px solid #b5835a;color:#5c3a1a;border-radius:9px;padding:7px 5px;font-weight:800;font-size:11.5px}.tab.on{background:#ffd166;border-color:#8b5a2b;color:#4a2c14}
 .sh{font-weight:900;font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:#8b5a2b;margin:14px 2px 6px}
@@ -3352,7 +3353,7 @@ function putAway(only){/* into the chest you stand at */let n=0;for(const id of 
 let boxAmt=0;/* 0 = all, else a number */
 function moveItem(b,id,out){const from=out?b.inv:S.inv;let n=Math.min(boxAmt||1e9,from[id]||0);if(out){n=Math.min(n,bagRoom(id));if(!n){toast('Your bag is full.');return;}}else if(n>0){n=Math.min(n,boxRoom(b,id));if(!n){toast('This chest is full.');return;}}if(n<=0)return;if(out){b.inv[id]-=n;if(!b.inv[id])delete b.inv[id];add(id,n);}else{add(id,-n);b.inv[id]=(b.inv[id]||0)+n;}SFX.place();save();}
 function itemGrid(inv,f,empty){const g=el('div','grid');const l=sorted(inv);for(const id of l){const it=itemOf(id),c=el('button','cell',`<span>${it.e}</span><b>${inv[id]}</b><small>${it.n}</small>`);c.onclick=()=>f(id);g.appendChild(c);}return l.length?g:el('div','note',empty);}
-function openBox(o){const b=boxOf(o),again=()=>openBox(o);openPanel(b.n,B=>{
+function openBox(o){const b=boxOf(o),again=()=>openBox(o);introPanel.box=1;openPanel(b.n,B=>{
   const top=el('div','boxtop');const nm=el('input','name');nm.value=b.n;nm.maxLength=16;nm.setAttribute('aria-label','Chest name');nm.onchange=()=>{b.n=cleanName(nm.value)||b.n;save();const t=$('#modal .pt');if(t)t.textContent=b.n;};top.appendChild(nm);
   const pa=el('button','btn','📥 Put away');pa.onclick=()=>{const n=putAway(b);if(!n)toast('Nothing in your bag belongs here. Tap things to move them, or choose a label.');refresh();};top.appendChild(pa);B.appendChild(top);
   const c=el('div','chips tight');c.appendChild(el('span','lab','Label'));for(const k in KINDS){const q=el('button','chip'+(b.k===k?' on':''),`${KINDS[k][0]} ${KINDS[k][1]}`);q.onclick=()=>{b.k=k;if(/^Chest \d+$/.test(b.n)&&k!=='any')b.n=KINDS[k][1];SFX.click();save();refresh();};c.appendChild(q);}B.appendChild(c);
@@ -3417,7 +3418,8 @@ function slotGrid(inv,max,sel,f,named,gr){const g=el('div','tray'+(named?' named
 function fixBag(s,fresh){s.bag=clamp(Math.floor(+s.bag||0),0,BAGS.length-1);const w={};for(const id in s.wash||{})if(itemOf(id)&&s.wash[id]>0)w[id]=Math.floor(s.wash[id]);s.wash=w;
   if(s.bal)return;s.bal=1;if(fresh||!s.cls)return;s.bag=Math.max(1,s.bag);const g=Math.min(10,2*((s.mem.serpent||{}).wins||0)+3*((s.mem.mother||{}).wins||0));if(g)s.inv.scale=(s.inv.scale||0)+g;const t=Object.keys(s.tune||{}).length*25;s.gold+=t;delete s.tune;s.whats={scale:g,gold:t};}
 function openWhats(){const w=S.whats||{},n=S.news13,g=S.newLand;delete S.whats;delete S.news13;delete S.newLand;save();openPanel('What is new',b=>{const L=(i,t,s,f)=>row(b,{icon:i,title:t,sub:s,btns:f?[f]:[]});
-  if(S.new42){delete S.new42;save();b.appendChild(el('div','sh','What the bosses guard'));L('🧵','Mila is called Lali now','The seamstress in the denim jacket has a new name. Everything between you stays as it was.');L('🌟','Five very rare tools','Every boss has one, and every win that counts for the day is a chance. The longer it takes, the better your luck. Your old wins count too.');L('🗿',"Titan's Scythe",'Swings all the way around you. It harvests every ripe bed in reach, or chops all trees and bushes together.');L('📖','Boss book','☰ Menu, Journal, Bosses: what they guard, your wins, your best time and the chance of the next win.');}
+  if(S.new43){delete S.new43;save();b.appendChild(el('div','sh','First time somewhere?'));L('👋','Short introductions','The first time you open the forge, the kitchen, the Grotto and so on, an islander says what it is for. Skip all turns them off, Settings turns them on again.');L('👉','What is this for?','Hold any item: the first line says what to do with it. A geode? Marco opens it.');L('🌾','Trees can stay when you swing the scythe','If you have it: Journal, Bosses, and tap the button until it says Harvest only. The Tide Handbell now rests ten minutes after it rings.');L('📖','How things work','☰ Menu, Journal, Diary: read it all again.');}
+  if(S.new42){delete S.new42;save();b.appendChild(el('div','sh','What the bosses guard'));L('🧵','Mila is called Lali now','The seamstress in the denim jacket has a new name. Everything between you stays as it was.');L('🌟','Five very rare tools','Every boss has one, and every win that counts for the day is a chance. The longer it takes, the better your luck. Some of your old wins count too: up to 10 against the Titan and 20 against each other boss.');L('🗿',"Titan's Scythe",'Swings all the way around you. It harvests every ripe bed in reach, or chops all trees and bushes together.');L('📖','Boss book','☰ Menu, Journal, Bosses: what they guard, your wins, your best time and the chance of the next win.');}
   if(S.new41){delete S.new41;save();b.appendChild(el('div','sh','Christmas on the island'));L('🎄','Merry Christmas!','Lights, hats for everybody and a big tree beside the market, with a new present every day until the 31st. Something silly happens every day too. Nana has made ponche crema.');L('🎆',"New Year's Eve",'For one day: rockets, a pagara, and a countdown to real midnight.');L('🧵','Two more newcomers','Lali the seamstress and Inés the stargazer. Now four women and two men can come to the island.');L('👕','Ready looks','☰ Menu, You, Look, Body: a whole look with one tap. Two of them wear denim.');}
   if(S.new40){delete S.new40;save();b.appendChild(el('div','sh','Somebody comes with the mail boat'));L('⛵','New islanders','Lali sews, Elio bakes, Yara builds boats, Soraya dives, Dante plays guitar and Inés watches the stars. They come one after the other while your farm and your name grow. Each of them has four stories, things they love, a birthday and presents for you.');L('💍','Somebody to marry','At 8 hearts, and when you have heard all four stories, you can offer one of them a Promise Ring from Marco. The whole island comes to the wedding, and after that you share a home. You can still have a friend as your partner too.');}
   if(S.new39){delete S.new39;save();b.appendChild(el('div','sh','Partners, pretty beds and odd neighbours'));L('💍','A friend as your partner','Marco makes a Promise Ring. Give it to a friend you play with, and if they say yes you both have a heart by your name and a table for two, where you can eat together once a day.');L('🌼','Pretty beds pay','A bed beside a path grows a little faster. Beside flowers, a lamp or a bench it sometimes gives one more. 🔨 Build, Farm shows how many of yours do.');L('👀','Keep your eyes open','The islanders do odd things when they think nobody looks. Some mornings are odd too. And the island has a few things this list will not tell you about.');}
@@ -3681,7 +3683,7 @@ let TOOLHOLD=null;
 const REACH=34;
 function edgeGap(o){const d=dd(o),x=clamp(P.x,o.x*T+7,(o.x+d.w)*T-7),y=clamp(P.y,o.y*T+11,(o.y+d.h)*T-7);return Math.hypot(P.x-x,P.y-y);}
 function wildAct(){let b=null,bs=1e9;const a=Math.floor(P.x/T),c=Math.floor(P.y/T);for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const o=gObj.get(gk(a+i,c+j)),w=o&&WILD[o.t];if(!w)continue;const cut=isCut(o);if(cut&&(w.low||o.cutT>time))continue;const g=edgeGap(o);if(g>REACH)continue;const q=wildAt(o),l=Math.hypot(q.x-P.x,q.y-P.y)||1,s=g-14*((q.x-P.x)*P.fx+(q.y-P.y)*P.fy)/l/(Math.hypot(P.fx,P.fy)||1)+(cut?60:0);if(s<bs){bs=s;b={o,w,q,cut};}}
-  if(!b)return null;const {o,w,q,cut}=b;return{l:cut?w.k==='axe'?'Dig out stump':'Clear rubble':w.low?'Cut':w.k==='axe'?'Chop':'Break rock',x:q.x,y:q.y-(cut||w.low?34:64),spin:!cut&&rareOn(w.k==='axe'?'scythe':'maul')?1:0,f:()=>!cut&&rareOn(w.k==='axe'?'scythe':'maul')?w.k==='axe'?spinChop():maulGo():swing({o,w,q,cut,kind:w.k})};}
+  if(!b)return null;const {o,w,q,cut}=b;return{l:cut?w.k==='axe'?'Dig out stump':'Clear rubble':w.low?'Cut':w.k==='axe'?'Chop':'Break rock',x:q.x,y:q.y-(cut||w.low?34:64),spin:!cut&&rareOn(w.k==='axe'?'chop':'maul')?1:0,f:()=>!cut&&rareOn(w.k==='axe'?'chop':'maul')?w.k==='axe'?spinChop():maulGo():swing({o,w,q,cut,kind:w.k})};}
 function oreAct(){let b=null,bd=58;for(const n of D.nodes)if(n.ore&&n.hp>0){const d=dist(P,n);if(d<bd){bd=d;b=n;}}if(!b)return null;const O=ORES[b.kind];return{l:toolLv('pick')<O.lv?`Needs ${TOOLS.pick[O.lv].n}`:'Mine',x:b.x,y:b.y-42,spin:toolLv('pick')>=O.lv&&rareOn('maul')?1:0,f:()=>toolLv('pick')>=O.lv&&rareOn('maul')?maulGo():toolLv('pick')<O.lv?(SFX.hurt(),toast(`${ITEMS[b.kind].n} is too hard for your ${TOOLS.pick[toolLv('pick')].n.toLowerCase()}. Marco can forge a ${TOOLS.pick[O.lv].n}.`)):swing({ore:b,q:b,kind:'pick'})};}
 const THIT={axe:()=>{noise(0.07,0.12,900,'bandpass');tone(170,0.09,'square',0.05,-70);},pick:()=>{noise(0.05,0.1,3200);tone(900,0.07,'triangle',0.05,-300);}};
 function swing(j){if(P.toolT>0.12)return;const {q,kind}=j,lv=toolLv(kind);P.toolT=P.toolM=0.36;P.toolK=kind;if(Math.abs(q.x-P.x)>3)P.fx=q.x<P.x?-1:1;TOOLHOLD=j;THIT[kind]();rumble(0.15,30);const pw=(1+lv*0.55)*(pk('gather',6,0)?1.5:1)*(kind==='pick'&&pot('pmine')?1.5:1);
@@ -5515,8 +5517,8 @@ function orderRow(b){const o=dayOrder();if(!o)return;const w=o.done?0:orderLeft(
 function starUses(id){const l=[];for(const k in GEAR){const g=S[GEAR[k].eq];if(!g||!S[GEAR[k].own].includes(g))continue;const c=starCost(k,g);if(c&&c.cost[id])l.push(`${GEAR[k].t[g].n} (${c.cost[id]})`);}const s=scrollCost();if(s&&s.cost[id])l.push(`Skill Scroll (${s.cost[id]})`);const o=S.go;if(o&&o.d===S.day&&!o.done&&o.w[id])l.push(`Order of the day (${o.w[id]})`);return l;}
 /* a save from before, or a broken one */
 /* the first save is read while the page is still being put together. What needs lists from later files is checked at the very end (ui.js), and right away from then on */
-let ALLIN=false;function fixLate(s){fixGoals(s);fixPal(s);fixMate(s);fixSec(s);fixSnap(s);fixLove(s);fixX(s);fixRare(s);}
-function fixHoard(s,fresh){if(ALLIN)fixLate(s);fixShow(s);const N=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v)||0));s.rings=[...new Set(Array.isArray(s.rings)?s.rings:[])].filter(id=>RINGS[id]);if(!s.rings.includes(s.ring))s.ring=s.rings[0]||null;const p=s.plus&&typeof s.plus==='object'?s.plus:{};s.plus={};for(const k in GEAR)for(const id in GEAR[k].t)if(N(p[id],STARS))s.plus[id]=N(p[id],STARS);s.scroll=N(s.scroll,SCROLLS);{const o=s.go,ok=q=>q&&typeof q==='object'&&Object.keys(q).length&&Object.keys(q).every(k=>k==='ch'?ELS[q[k]]:ITEMS[k]&&q[k]>0);if(!o||typeof o!=='object'||!ok(o.w)||!ok(o.r))delete s.go;s.goN=N(s.goN,1e6);s.goT=N(s.goT,9e15);}if(!s.n35){s.n35=1;if(!fresh)s.new35=1;}if(!s.n42){s.n42=1;if(!fresh)s.new42=1;}if(!s.n41){s.n41=1;if(!fresh)s.new41=1;}if(!s.n40){s.n40=1;if(!fresh)s.new40=1;}if(!s.n39){s.n39=1;if(!fresh)s.new39=1;}if(!s.n38){s.n38=1;if(!fresh)s.new38=1;}if(!s.n37){s.n37=1;if(!fresh)s.new37=1;}if(!s.n36){s.n36=1;if(!fresh)s.new36=1;}}
+let ALLIN=false;function fixLate(s){fixGoals(s);fixPal(s);fixMate(s);fixSec(s);fixSnap(s);fixLove(s);fixX(s);fixRare(s);fixIntro(s,s.new43||(s.stats||{}).planted>3);}
+function fixHoard(s,fresh){if(ALLIN)fixLate(s);fixShow(s);const N=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v)||0));s.rings=[...new Set(Array.isArray(s.rings)?s.rings:[])].filter(id=>RINGS[id]);if(!s.rings.includes(s.ring))s.ring=s.rings[0]||null;const p=s.plus&&typeof s.plus==='object'?s.plus:{};s.plus={};for(const k in GEAR)for(const id in GEAR[k].t)if(N(p[id],STARS))s.plus[id]=N(p[id],STARS);s.scroll=N(s.scroll,SCROLLS);{const o=s.go,ok=q=>q&&typeof q==='object'&&Object.keys(q).length&&Object.keys(q).every(k=>k==='ch'?ELS[q[k]]:ITEMS[k]&&q[k]>0);if(!o||typeof o!=='object'||!ok(o.w)||!ok(o.r))delete s.go;s.goN=N(s.goN,1e6);s.goT=N(s.goT,9e15);}if(!s.n35){s.n35=1;if(!fresh)s.new35=1;}if(!s.n43){s.n43=1;if(!fresh)s.new43=1;}if(!s.n42){s.n42=1;if(!fresh)s.new42=1;}if(!s.n41){s.n41=1;if(!fresh)s.new41=1;}if(!s.n40){s.n40=1;if(!fresh)s.new40=1;}if(!s.n39){s.n39=1;if(!fresh)s.new39=1;}if(!s.n38){s.n38=1;if(!fresh)s.new38=1;}if(!s.n37){s.n37=1;if(!fresh)s.new37=1;}if(!s.n36){s.n36=1;if(!fresh)s.new36=1;}}
 /* ---------- what a boss pays in gold: more the deeper it lives. Straight to a boss 20 or more floors above your deepest one is no risk any more: half the gold, all the materials ---------- */
 const BPAY={warden:[1200,2000],serpent:[3000,600],mother:[5000,800],keeper:[6500,800]};
 const bossTop=()=>Math.max(0,...Object.keys(S.bossAt||{}).map(Number).filter(f=>f<200)),bossEasy=f=>bossTop()-f>=20;
@@ -7076,9 +7078,11 @@ const BRARE={
 };
 const RAREK=['warden','serpent','mother','keeper','titan'],RAREBY={};for(const k of RAREK)RAREBY[BRARE[k].id]=k;
 const RLUCK={titan:[4,10,1,30]},RLUCK0=[2.5,20,0.5,50];/* chance, wins until the luck turns, more per win after that, certain at */
-function fixRare(s){const q=s.rare&&typeof s.rare==='object'?s.rare:{},r=s.rare={o:{},off:{},w:{},t:{}},N=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v)||0));for(const k of RAREK){const id=BRARE[k].id;if((q.o||{})[id])r.o[id]=1;if((q.off||{})[id])r.off[id]=1;const l=RLUCK[k]||RLUCK0;
-    /* wins from before 1.42 count, but only until the luck turns */r.w[k]=q.w&&q.w[k]!==undefined?N(q.w[k],999):Math.min(l[1],N(((s.mem||{})[k]||{}).wins,999));const t=N((q.t||{})[k],36000);if(t)r.t[k]=t;}r.h=N(q.h,1e6);}
-const rareHas=id=>!!(S.rare&&S.rare.o[id]),rareOn=id=>rareHas(id)&&!S.rare.off[id];
+function fixRare(s){const q=s.rare&&typeof s.rare==='object'?s.rare:{},r=s.rare={o:{},off:{},w:{},t:{}},N=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v)||0));for(const k of RAREK){const id=BRARE[k].id;if((q.o||{})[id])r.o[id]=1;if((q.off||{})[id])r.off[id]=id==='scythe'&&q.off[id]===2?2:1;const l=RLUCK[k]||RLUCK0;
+    /* wins from before 1.42 count, but only until the luck turns */r.w[k]=q.w&&q.w[k]!==undefined?N(q.w[k],999):Math.min(l[1],N(((s.mem||{})[k]||{}).wins,999));const t=N((q.t||{})[k],36000);if(t)r.t[k]=t;}r.h=N(q.h,1e6);r.ht=Math.min(Date.now(),N(q.ht,9e15));}
+/* the handbell: once a day, and not again within ten real minutes however often you sleep */
+const hbellLeft=()=>{const n=Date.now(),t=S.rare.ht||0;return t<=n?Math.max(0,BOSSREST-(n-t)/1000):0;};
+const rareHas=id=>!!(S.rare&&S.rare.o[id]),rareOn=id=>id==='chop'?rareHas('scythe')&&!S.rare.off.scythe:rareHas(id)&&S.rare.off[id]!==1;/* chop: the scythe also takes trees */
 /* chance of the next win, in percent */
 function rareLuck(k){const [a,b,c,d]=RLUCK[k]||RLUCK0,n=S.rare.w[k]+1;return n>=d?100:a+Math.max(0,n-b)*c;}
 let RSHOW=null,RNEWS=0,RNEWK='',FT0=0;
@@ -7091,14 +7095,14 @@ function rareParse(o,q){const n=Number.isInteger(q)&&q>0&&q<=RAREK.length?q:0;if
 function rareTick(dt){if(P.rswT>0)P.rswT-=dt;if(!RSHOW)return;const q=RSHOW;q.t-=dt;if(q.t>0)return;if(!started||dead||fighting||INTRO||BUSYP()){q.t=0.5;return;}RSHOW=null;rareShow(q.k);}
 const BUSYP=()=>vis('#modal');
 function rareShow(k){const r=BRARE[k];SFX.level();emit(P.x,P.y-30,60,['#ffd166','#fff3d8','#e0aaff','#4cc9f0'],260,1.4,5,-20);
-  openPanel('🌟 A rare find',b=>{const c=el('div','rarebig');c.style.cssText='text-align:center;padding:8px';c.appendChild(rareImg(r.id,4));b.appendChild(c);note(b,`<div style="text-align:center"><b style="font-size:21px">${r.n}</b><br>from ${BOSSLINES[k].name}<br><br>${r.d}<br><br><i>${r.s}</i></div>`);note(b,`It is yours for good and takes no room in your bag. ${r.id==='hbell'?'You ring it':'You switch it on and off'} in ☰ Menu, Journal, Bosses.`);const a=el('div','actions'),g=el('button','btn big','Wow!');g.onclick=()=>{SFX.click();closePanel();};a.appendChild(g);b.appendChild(a);});}
+  openPanel('🌟 A rare find',b=>{const c=el('div','rarebig');c.style.cssText='text-align:center;padding:8px';c.appendChild(rareImg(r.id,4));b.appendChild(c);note(b,`<div style="text-align:center"><b style="font-size:21px">${r.n}</b><br>from ${BOSSLINES[k].name}<br><br>${r.d}<br><br><i>${r.s}</i></div>`);note(b,`It is yours for good and takes no room in your bag. ${r.id==='hbell'?'You ring it':r.id==='scythe'?'You can switch it off, or to harvest only so it leaves trees alone,':'You switch it on and off'} in ☰ Menu, Journal, Bosses.`);const a=el('div','actions'),g=el('button','btn big','Wow!');g.onclick=()=>{SFX.click();closePanel();};a.appendChild(g);b.appendChild(a);});}
 /* ---------- the boss book ---------- */
 function rareImg(id,n,dark){const a=rareArt(id),c=document.createElement('canvas');c.width=a.c.width;c.height=a.c.height;c.className='rarei';c.style.imageRendering='pixelated';c.style.display='inline-block';const k=n||2;c.style.width=c.width*k*PSCSS+'px';c.style.height=c.height*k*PSCSS+'px';const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(a.c,0,0);if(dark){g.globalCompositeOperation='source-in';g.fillStyle='#8a6a48';g.fillRect(0,0,c.width,c.height);}return c;}
 const PSCSS=0.8;
 function rareBook(b){b.appendChild(el('div','sh','What they guard'));note(b,'Every boss has one very rare thing. Each win that counts for the day is a new chance, and the longer it takes, the better your luck.');
   for(const k of RAREK){const r=BRARE[k],m=S.mem[k]||{},has=rareHas(r.id),met=m.attempts>0,p=rareLuck(k),t=S.rare.t[k];
     const q=row(b,{icon:'',dim:!has&&!met,title:has?r.n:met?`${r.n} <small>not found yet</small>`:'???',sub:!met&&!has?`Somebody you have not met yet has it. Good for ${r.w}.`:`${has?r.d:`Good for ${r.w}. ${r.d}`}<br>${BOSSLINES[k].name}: ${m.wins||0} win${m.wins===1?'':'s'}${t?`, best time ${clock(t)}`:''}${has?'':` · next win: <b>${+p.toFixed(1)}%</b>`}`,
-      btns:!has?[]:r.id==='hbell'?[{l:S.rare.h===S.day?'Rung today':'Ring it',off:S.rare.h===S.day,f:()=>{closePanel();hbellRing();}}]:[{l:rareOn(r.id)?'On':'Off',f:()=>{if(rareOn(r.id))S.rare.off[r.id]=1;else delete S.rare.off[r.id];SFX.click();save();refresh();}}]});
+      btns:!has?[]:r.id==='hbell'?[{l:S.rare.h===S.day?'Rung today':hbellLeft()?`Rests ${clock(hbellLeft())}`:'Ring it',off:S.rare.h===S.day||hbellLeft()>0,f:()=>{closePanel();hbellRing();}}]:[{l:!rareOn(r.id)?'Off':r.id==='scythe'&&!rareOn('chop')?'Harvest only':'On',f:()=>{const v=S.rare.off[r.id];if(v===1)delete S.rare.off[r.id];else S.rare.off[r.id]=r.id==='scythe'&&!v?2:1;SFX.click();save();refresh();}}]});
     const i=q.querySelector('.ri');i.textContent='';i.appendChild(rareImg(r.id,1.4,!has));if(has)q.classList.add('hot');}}
 /* ---------- the scythe ---------- */
 const SPINR=2.5*T;
@@ -7124,8 +7128,8 @@ function pourFx(l){for(const k of l){const q=PLOT_POS[k];S.plots[k].fk=1;if(q)em
 /* ---------- the lure ---------- */
 const lureN=()=>!rareOn('lure')?0:Math.random()<0.15?2:Math.random()<0.35?1:0;
 /* ---------- the handbell ---------- */
-function hbellRing(){if(!rareHas('hbell')||S.rare.h===S.day)return;if(HM!==S||away()||scene==='dungeon'){toast('🔔 Nobody here knows this bell. Ring it on your own island.');return;}
-  S.rare.h=S.day;[0,0.35,0.8].forEach((t,i)=>{tone([1320,1100,1480][i],0.9,'sine',0.09,-30,t);tone([2640,2200,2960][i],0.5,'sine',0.03,0,t);});let n=0,m=0,left=0;
+function hbellRing(){if(!rareHas('hbell')||S.rare.h===S.day)return;if(hbellLeft()){toast(`🔔 The bell still hums. It can ring again in ${clock(hbellLeft())}.`);return;}if(HM!==S||away()||scene==='dungeon'){toast('🔔 Nobody here knows this bell. Ring it on your own island.');return;}
+  S.rare.h=S.day;S.rare.ht=Date.now();[0,0.35,0.8].forEach((t,i)=>{tone([1320,1100,1480][i],0.9,'sine',0.09,-30,t);tone([2640,2200,2960][i],0.5,'sine',0.03,0,t);});let n=0,m=0,left=0;
   for(const p of S.pets){if(!p.at)continue;if(bagRoom(PETS[p.k].out)<=0){p.at=Math.min(p.at,Date.now());left++;continue;}p.at=Math.min(p.at,Date.now());petGive(p);n++;}
   for(const o of S.deco){if(!o.m)continue;o.m.end=Math.min(o.m.end,Date.now());if(bagRoom(o.m.o)<=0){left++;continue;}const q=mc(o);machTake(o,{x:q.x,y:q.y});if(!o.m)m++;}
   toast(n+m?`🔔 ${n?`${n} animal${n===1?'':'s'} came running`:''}${n&&m?', and ':''}${m?`${m} machine${m===1?' was':'s were'} done at once`:''}.${left?' Your bag is full, the rest waits there.':''}`:left?'🔔 Everything is ready, but your bag is full.':'🔔 It rings beautifully. Nobody had anything for you: feed the animals and fill the machines first.');save();}
@@ -7143,6 +7147,80 @@ const spinArt=(id,i)=>iart('spin_'+id+i,140,140,g=>{g.translate(0,-70);g.rotate(
 function drawSpin(front){if(!(P.rswT>0))return;const u=1-P.rswT/P.rswM,id=P.rswK,i=Math.floor(u*9)%8,a=i*Math.PI/4,back=i>1&&i<7?0:1;if(!!front===!!back&&id==='scythe')return;
   if(front)for(let k=0;k<46&&k<u*52+8;k++){const b=a-Math.PI/2-k*0.085,f=1-k/46;for(let z=0;z<3;z++){if(z>f*3)break;const r=(id==='maul'?SPINR*(0.3+u*0.55):SPINR*0.94)-z*PS*2.4,n=f>0.6?3:f>0.25?2:1;cx.globalAlpha=0.9*f+0.08;box(cx,z?z>1?'#3fa7a0':'#7fe0c8':'#e8fff6',Math.round((P.x+Math.cos(b)*r)/PS)*PS,Math.round((P.y-8+Math.sin(b)*r*0.78)/PS)*PS,PS*n,PS*n);}}cx.globalAlpha=1;
   drawArt(id==='maul'?rareArt('maul'):spinArt(id,i),P.x+(id==='maul'?(P.fx<0?-22:22):0),P.y+(id==='maul'?(u<0.4?-30:8):56));}
+/* ================= FIRST TIME: short introductions =================
+   The first visit to a place gets one strip inside its window, spoken by an islander. It stops nothing and can be skipped. Items get a line that says what to do with them.
+   S.intro = {p: {place: 1 = seen}, h: {item: 1 = told}, s: {item: 1 = its card was read}, off: 1 = no introductions} */
+const INTROS={
+  island:{w:'teo',t:'Your island',x:'Everything around here is yours: the beds, the trees, even the rocks. Not sure what a thing is for? Hold your finger on it in your bag or a chest. And ☰ Menu, Journal, Find tells you where things come from.'},
+  forge:{w:'marco',t:"Marco's forge",m:"Marco's Forge",x:'Bring me what the monsters drop and I make you weapons and armor. Tools, rings and geodes have their own page up here. Yes, geodes. The stones that rattle. I open them.'},
+  kitchen:{w:'nana',t:'The kitchen',m:'Kitchen',x:'Cook what you grow, child. A meal makes you stronger for a while, so eat it right before a fight and not after.'},
+  stall:{w:'mira',t:'Market stall',m:'Market Stall',x:'Seeds, animals and furniture are here, and more land when you are ready. I buy minerals and old gear too. Your harvest goes in the bin over there.'},
+  bin:{w:'mira',t:'Shipping bin',m:'Shipping Bin',x:'Whatever you put in here is paid right away. I pay less for a lot of the same, so mix it up. The order board pays much more.'},
+  grotto:{w:'teo',t:'The Grotto',m:'The Grotto',x:'Beat enough of them and the way down opens. Every fifth floor has a boss, and it remembers how you fight. Take food. And go home whenever you like, nobody counts.'},
+  build:{w:'teo',t:'Building',x:'Pick a piece, then tap where it goes. What you put away is never lost, it waits under 📦 Put away.'},
+  chest:{w:'mira',t:'Chests',box:1,x:'The forge, the kitchen and your building use what is in here too, so no need to carry it. Lock a thing in your bag if nobody may touch it.'},
+  orders:{w:'mira',t:'Order board',m:'Order board',x:'People ask for things here, and they pay better than the bin. There is no hurry.'},
+  animals:{w:'kiki',t:'Animals',m:'My animals',x:'One feed gives one product. And pet them every day! They give more when they like you. The goat only pretends not to.'},
+  pots:{w:'teo',t:'Crab pots',m:"Teo's crab pots",x:'Put a pot in shallow water, with bait in it, and come back later. What crawls in does not find the way out. Do not tell it I said that.'},
+  cauldron:{w:'nana',t:'The cauldron',m:'Cauldron',x:'Three different things in the water. If they belong together you learn a potion. If not, you learn how close you were.'},
+  cart:{w:'marco',t:'The minecart',m:'Minecart',x:'The Quarry is for ore, the Old Forest for hardwood. Everything there grows back after a while. Hold on to your hat in the second curve.'},
+  lost:{w:'teo',t:'Lost Isle',x:'The mountain in the middle burns inside. And look around for golden shells, the parrots want them.'},
+  peak:{w:'teo',t:'Fire Mountain',m:'Fire Mountain',x:'Lava lies on the way down there. Pour water on it and it turns to stone. The geodes from in there are warm. Marco opens them too.'},
+  bed:{w:'nana',t:'Going to bed',m:'Bed',x:'Go to bed after six in the evening, and your crops grow a little further in the night. Do not stay up until two. You will wake up poorer.'},
+  skills:{w:'teo',t:'Skills',m:'Skills',x:'Any skill of your path fits in any slot, so try them all. What you hold in your hands can lend you one more.'},
+  plan:{w:'mira',t:'My plan',m:'My plan',x:'Put a pin on anything you want, and this list tells you what is still missing for it. I have one too. Mine is longer.'}
+};
+const INTROM={};for(const k in INTROS)if(INTROS[k].m)INTROM[INTROS[k].m]=k;
+/* what to do with it, for things whose use you cannot guess. Kept short: it stands on top of the item card */
+const HINTS={geode:'Bring it to Marco. He cracks it open for 25g, at the forge under Geodes.',fgeode:'Bring it to Marco. He cracks it open for 25g. Some minerals are only in these.',cpot:'Put it in shallow water with bait, and come back later.',bait:'Goes into a crab pot.',gbait:'Goes into a crab pot and brings in twice as much.',goldsh:'The parrots on Lost Isle trade for it.',bomb:'Put it down beside rock or monsters, and step back.',bigbomb:'Put it down beside rock or monsters, and step back. Far back.',feed:'Goes into the trough, or straight to an animal. One feed gives one product.',compost:'Put it on a bed where something grows.',vow:'For a friend you play with, or for a newcomer who trusts you completely.',acorn:'Build a tree with it.'};
+const TOLD=['geode','fgeode','cpot','gbait','goldsh','bigbomb','bomb','compost','feed'];
+const BREWH=['redcap','bluecap','fennel','moonfl','kelp','driftroot'];
+function hintOf(id){if(HINTS[id])return HINTS[id];const it=ITEMS[id];if(!it||it.k==='seed'||POTIONS[id])return'';
+  if(BREWH.includes(id)&&!Object.keys(POTIONS).some(k=>potKnown(k)&&POTIONS[k].need.includes(id)))return'Put it in a cauldron with two other things and see what happens.';
+  if(usesOf(id).length)return'';if(it.k==='fish')return'Sell it in the shipping bin.'+(FISH[id]?' The first of each kind counts for your Collection.':'');if(it.mn)return'Sell it to Mira. The first of each kind counts for your Collection.';
+  return it.sell?`Made for selling: ${it.k==='crop'?'put it in the shipping bin, or keep it for an order':'Mira buys it at the stall'}.`:'';}
+function fixIntro(s,old){const q=s.intro&&typeof s.intro==='object'?s.intro:null,r=s.intro={p:{},h:{},s:{}},cp=(a,b,ok)=>{if(b&&typeof b==='object')for(const k in b)if(b[k]&&ok(k))a[k]=1;};
+  if(q){cp(r.p,q.p,k=>INTROS[k]);cp(r.h,q.h,k=>HINTS[k]);cp(r.s,q.s,k=>itemOf(k));if(q.off)r.off=1;}
+  else if(old){/* an island from before: the places introduce themselves once, but the bag does not light up */for(const k in s.found||{})if(itemOf(k))r.s[k]=1;for(const k in s.inv||{})if(itemOf(k))r.s[k]=1;for(const k of ['bomb','compost','feed'])r.h[k]=1;}}
+const introOn=k=>started&&ALLIN&&!!S.intro&&!S.intro.off&&!S.intro.p[k]&&HM===S&&!INTRO&&!HELLO.making;
+let INTROK=null;/* the strip on the screen now */
+function introStrip(k,done){const q=INTROS[k],d=el('div','npc introb');d.innerHTML=`<span class="av">${faceImg(q.w,4)}</span><div><b>${FOLK[q.w].n}</b><br>“${q.x}”</div>`;d.style.cssText='margin-bottom:8px;flex-wrap:wrap';const a=el('div','actions'),g=el('button','btn','Got it'),o=el('button','btn ghost','Skip all');a.style.cssText='margin:0 0 0 auto;align-self:flex-end;justify-content:flex-end';
+  g.onclick=e=>{e.stopPropagation();SFX.click();introSeen(k);done();};o.onclick=e=>{e.stopPropagation();SFX.click();S.intro.off=1;save();done();toast('No more introductions. ☰ Menu, Settings, Playing turns them on again.');};a.appendChild(g);a.appendChild(o);d.appendChild(a);return d;}
+function introSeen(k){if(!S.intro.p[k]){S.intro.p[k]=1;save();}if(INTROK===k)INTROK=null;}
+/* called for every window that opens. A strip stays while the window is redrawn, and counts as seen once the window is gone */
+function introPanel(title,body){let k=INTROM[title.replace(/ *[\d()]+/g,'').trim()];if(!k&&introPanel.box)k='chest';introPanel.box=0;if(INTROK&&INTROK!==k)introSeen(INTROK);if(k&&introOn(k)){INTROK=k;const n=body.firstElementChild,q=n&&(n.matches('.npc')?n:n.querySelector('.npc')),twice=q&&n.children.length<2&&!n.querySelector('[data-left]')&&n.textContent.trim().startsWith(FOLK[INTROS[k].w].n),s=introStrip(k,()=>{s.remove();if(twice)n.style.display='';});if(twice)n.style.display='none';body.insertBefore(s,body.firstChild);}
+  if(title==='Bag')introDots(body);}
+function introClose(){if(INTROK)introSeen(INTROK);}
+/* ---------- outside of windows: a small card on the island, for places without a window ---------- */
+let IFLOAT=null;
+/* where there is little height, and always while building, it starts as a small button under your health: it covers nothing and takes no drag */
+const introSmall=k=>k==='build'||innerHeight<520;
+function introPut(k,d,small){if(IFLOAT)IFLOAT.d.remove();d.id='introf';d.style.cssText+=';position:fixed;z-index:30;box-sizing:border-box;color:#4a2c14;font-size:13px;line-height:1.35;box-shadow:0 4px 0 rgba(42,21,8,.35);margin:0;';
+  if(introSmall(k)){const dr=$('#drawer').getBoundingClientRect(),side=buildMode&&dr.width&&dr.left>200;d.style.left='calc(env(safe-area-inset-left,0px) + 10px)';d.style.top=(k==='build'&&!side?'calc(env(safe-area-inset-top,0px) + 112px)':'calc(env(safe-area-inset-top,0px) + 72px)');if(!small)d.style.width=`min(430px,${side?Math.max(240,Math.floor(dr.left-24))+'px':'calc(100vw - 24px)'})`;}
+  else{d.style.left='50%';d.style.transform='translateX(-50%)';d.style.top='calc(env(safe-area-inset-top,0px) + 58px)';d.style.width='min(430px,calc(100vw - 24px))';}
+  for(const e of ['pointerdown','touchstart','mousedown'])d.addEventListener(e,q=>q.stopPropagation());document.body.appendChild(d);icoWalk(d);IFLOAT={k,d,t:0,sc:S.isle,small:!!small};}
+function introFloat(k){introGone();if(!introSmall(k)){introPut(k,introStrip(k,introGone));return;}
+  const c=el('button','npc introc',`<span class="av">${faceImg(INTROS[k].w,2)}</span><b>💬 ${FOLK[INTROS[k].w].n}</b>`);c.style.cssText='padding:4px 10px 4px 6px;align-items:center;gap:6px;cursor:pointer;width:auto';c.setAttribute('aria-label',`${FOLK[INTROS[k].w].n} has something to say`);
+  c.onclick=e=>{e.stopPropagation();SFX.click();introPut(k,introStrip(k,introGone));};introPut(k,c,true);}
+/* you start to draw: the open card has been read and makes room */
+document.addEventListener('pointerdown',e=>{const f=IFLOAT;if(f&&!f.small&&introSmall(f.k)&&!f.d.contains(e.target)){introSeen(f.k);introGone();}},true);
+function introGone(){if(!IFLOAT)return;IFLOAT.d.remove();IFLOAT=null;}
+let introT=0,introH=20;
+function introTick(dt){if(!started||!S.intro)return;const f=IFLOAT;
+  if(f){f.t+=dt;if(f.small&&f.t>90){introSeen(f.k);introGone();return;}const bad=scene!=='island'||dead||INTRO||vis('#modal')||HM!==S||(f.k==='build')!==!!buildMode||f.k==='lost'&&!atLost();f.d.style.display=vis('#modal')?'none':'flex';if(bad&&!vis('#modal')){if(f.t>2)introSeen(f.k);introGone();}return;}
+  introT-=dt;if(introT>0)return;introT=0.6;if(S.intro.off||scene!=='island'||vis('#modal')||dead||INTRO||HM!==S||FISHING||EVE||VIN||fighting)return;
+  if(buildMode){if(introOn('build'))introFloat('build');return;}
+  if(atLost()){if(introOn('lost'))introFloat('lost');return;}if(away())return;
+  introH-=0.6;if(introH>0||toastMsg||banner)return;if(introOn('island')&&S.quests.length>0){introFloat('island');return;}
+  /* at most one a minute: what you can do with something you have */const id=TOLD.find(i=>!S.intro.h[i]&&avail(i)>0);if(id){S.intro.h[id]=1;introH=60;save();toast(`${ITEMS[id].e} ${ITEMS[id].n}: ${HINTS[id]}`);}}
+/* ---------- a dot on things whose card you have not read ---------- */
+function introDots(body){if(!S.intro||S.intro.off)return;icoWalk(body);for(const i of body.querySelectorAll('.ic[data-i]')){const id=i.dataset.i,c=i.closest('.slotc,.cell');if(!c||c.closest('.introb')||S.intro.s[id]||id.includes(':')||id[0]==='#'||!itemOf(id)||id.startsWith('seed_')||MEALS[id])continue;c.classList.add('newdot');c.style.position='relative';if(!c.querySelector('.ndot'))c.appendChild(el('i','ndot'));}}
+function introRead(id){if(S.intro&&itemOf(id)&&!S.intro.s[id]){S.intro.s[id]=1;for(const c of document.querySelectorAll('.newdot'))if([...c.querySelectorAll('.ic[data-i]')].some(q=>q.dataset.i===id)){c.classList.remove('newdot');const d=c.querySelector('.ndot');if(d)d.remove();}}}
+/* the first tap reads the card, the next ones do what they always do */
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.newdot');if(!c||!vis('#modal'))return;const i=c.querySelector('.ic[data-i]');if(!i)return;e.stopPropagation();e.preventDefault();SFX.click();if(tipShow(i.dataset.i,c.getBoundingClientRect(),c))tipEnd();introRead(i.dataset.i);save();},true);
+/* ---------- to read again ---------- */
+function openHow(){openPanel('How things work',b=>{const n=Object.keys(INTROS).filter(k=>S.intro.p[k]).length;note(b,`What the islanders told you about their places: ${n} of ${Object.keys(INTROS).length}.`);for(const k in INTROS){const q=INTROS[k],on=S.intro.p[k];row(b,{face:on?q.w:'',icon:'❔',title:on?q.t:'?',sub:on?`“${q.x}”`:'You have not been there yet.',dim:!on});}},openHow);}
+const introRow=b=>row(b,{icon:'📖',title:'How things work',sub:'Everything the islanders told you about their places, to read again',btns:[{l:'Open',f:openHow}]});
 /* ================= MUSIC: original 8-bit tracks (WebAudio chiptune sequencer) ================= */
 const MUS={on:store.get('tb_music',true),track:null,gain:null,nextT:0,step:0,tempoMul:1,vol:0.22};
 function nf(n){const m=n.match(/^([A-G])(#|b)?(\d)$/);if(!m)return 0;const base={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0);return 440*Math.pow(2,((+m[3]+1)*12+base-69)/12);}
@@ -8212,7 +8290,7 @@ function drawNanaBench(){const b=island.nbench;shadow(b.x,b.y+9,42,7);drawArt(de
      they have; everyone else runs the same monsters locally and is corrected ten times a second. Dodging is judged on your own
      screen, so it stays fair with a slow connection. If the leader leaves, the next player takes over.
    Everything that arrives from others is checked before use. */
-const BUILD='1.42',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
+const BUILD='1.43.1',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
 const EMOTES=['👋','❤️','😂','👍','❗','🍲'];
 const E36=(v,w)=>clamp(Math.round(v)||0,0,Math.pow(36,w)-1).toString(36).padStart(w,'0'),D36=(s,i,w)=>{const n=parseInt(s.substr(i,w),36);return isFinite(n)?n:0;};
 const num=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d;
@@ -9250,7 +9328,7 @@ function bigHit(q,pw){const st=q.k==='stump';if(q.day!==S.day){q.day=S.day;q.hp=
   give(q.x,q.y-10,st?{hard:4+a+ROLL(0.5),wood:4,resin:ROLL(0.5,2)}:{stone:14,coal:4,geode:2+ROLL(0.4),gem:ROLL(0.06)},pk('gather',3,st?0:1)&&Math.random()<0.3);SFX.breakit();SFX.slam();addShake(6);emit(q.x,q.y-14,34,st?['#c98f5b','#8a5a34','#6cbd55']:['#aeb5bd','#8b929c','#dfe3e7'],240,0.8,5,300);const k=st?'bigw':'bigr';S.stats[k]=(S.stats[k]||0)+1;lifeXP(st?'gather':'mine',12);gainXP(6);redoSolids();checkQuests();save();}
 
 /* ---------- what you can do there ---------- */
-function bigAct(){let b=null,bd=78;for(const q of RPL.big)if(bigUp(q)){const d=Math.hypot(P.x-q.x,(P.y-q.y+8)*1.2);if(d<bd){bd=d;b=q;}}if(!b)return null;const [k,l]=BIGLV[b.k],ok=toolLv(k)>=l;return{l:ok?b.k==='stump'?'Split':'Break':`Needs ${TOOLS[k][l].n}`,x:b.x,y:b.y-66,spin:ok&&rareOn(b.k==='stump'?'scythe':'maul')?1:0,f:()=>ok&&rareOn(b.k==='stump'?'scythe':'maul')?b.k==='stump'?spinChop():maulGo():ok?swing({big:b,q:b,kind:k}):(SFX.hurt(),toast(`Too tough for your ${TOOLS[k][toolLv(k)].n.toLowerCase()}. Marco can forge a ${TOOLS[k][l].n}.`))};}
+function bigAct(){let b=null,bd=78;for(const q of RPL.big)if(bigUp(q)){const d=Math.hypot(P.x-q.x,(P.y-q.y+8)*1.2);if(d<bd){bd=d;b=q;}}if(!b)return null;const [k,l]=BIGLV[b.k],ok=toolLv(k)>=l;return{l:ok?b.k==='stump'?'Split':'Break':`Needs ${TOOLS[k][l].n}`,x:b.x,y:b.y-66,spin:ok&&rareOn(b.k==='stump'?'chop':'maul')?1:0,f:()=>ok&&rareOn(b.k==='stump'?'chop':'maul')?b.k==='stump'?spinChop():maulGo():ok?swing({big:b,q:b,kind:k}):(SFX.hurt(),toast(`Too tough for your ${TOOLS[k][toolLv(k)].n.toLowerCase()}. Marco can forge a ${TOOLS[k][l].n}.`))};}
 function veinAct(){let b=null,bd=56;for(const n of RPL.veins)if(veinUp(n)){const d=dist(P,n);if(d<bd){bd=d;b=n;}}if(!b)return null;const O=ORES[b.kind],ok=toolLv('pick')>=O.lv;return{l:ok?'Mine':`Needs ${TOOLS.pick[O.lv].n}`,x:b.x,y:b.y-42,spin:ok&&rareOn('maul')?1:0,f:()=>ok&&rareOn('maul')?maulGo():ok?swing({ore:b,q:b,kind:'pick'}):(SFX.hurt(),toast(`${ITEMS[b.kind].n} is too hard for your ${TOOLS.pick[toolLv('pick')].n.toLowerCase()}. Marco can forge a ${TOOLS.pick[O.lv].n}.`))};}
 /* what a held Act goes on with */
 const toolAway=()=>atLost()?wildAct():bigAct()||veinAct()||wildAct();
@@ -9669,7 +9747,7 @@ function aboutItem(id){const L=[];
   const it=itemOf(id);if(!it)return null;const sd=it.k==='seed'?id.slice(5):'';
   if(sd){const c=CROPS[sd];L.push(`Plant it in a garden bed and water it. Ready in ${clock(c.secs)}${c.give>1?`, and gives ${c.give}`:''}.`,`📍 Mira sells it for ${seedPrice(sd)}g${c.ok()?'':`. ${c.ul}`}`,c.sea?`Its season: ${seaNames(c.sea)}. In another season it grows at half speed.`:'Grows all year.');}
   else if(MEALS[id]){const m=MEALS[id];L.push(m.desc,m.buy?`📍 Mira sells it for ${m.buy}g`:`📍 Cook it from ${Object.keys(m.need).map(k=>`${ITEMS[k].e} ${m.need[k]} ${ITEMS[k].n}`).join(', ')}`);}
-  else{if(ABOUT[id])L.push(ABOUT[id]);const w=WHERE[id]||(FISH[id]&&fishWhere(id));if(w)L.push('📍 '+(FISH[id]?fishWhere(id):w));L.push(...usesOf(id));}
+  else{{const h=hintOf(id);if(h)L.push(`👉 <b>${h}</b>`);}if(ABOUT[id])L.push(ABOUT[id]);const w=WHERE[id]||(FISH[id]&&fishWhere(id));if(w)L.push('📍 '+(FISH[id]?fishWhere(id):w));L.push(...usesOf(id));}
   if(it.sell)L.push(`💰 Sells for ${sellOf(id)}g`);const a=cnt(id),b=stored(id);L.push(`🎒 ${a} in your bag${b?` · 📦 ${b} in chests`:''}${S.lock[id]?' · 🔒 locked':''}`);
   {const n=shopNeeds(id);if(n)L.push(`📋 Your building plan needs ${n}`);const g=goalNeeds(id);if(g)L.push(`🎯 Your goals need ${g}`);}
   return{e:it.e,n:it.n,k:{seed:'Seeds',crop:'From the farm',fish:'Fish',farm:'Farm supplies',raw:'Building material',mat:'Material from the Grotto',meal:'Meal',brew:POTIONS[id]?'Potion':'For the cauldron'}[it.k],L};}
@@ -9679,7 +9757,7 @@ const TIP={ms:380,at:null,id:'',eat:false,t:0,end:0,pt:null,by:''};
 const tipBox=(b=>{b.id='tip';b.setAttribute('role','tooltip');document.body.appendChild(b);return b;})(el('div'));
 function tipHide(){clearTimeout(TIP.t);clearTimeout(TIP.end);TIP.t=0;TIP.at=null;TIP.id='';TIP.by='';tipBox.classList.remove('on');}
 /* r: where the item is on the screen. The card goes above it, and beside it when there is no room, so a finger never covers it */
-function tipShow(id,r,at,by){const a=aboutItem(id);if(!a)return false;tipHide();tipBox.innerHTML='';const h=el('div','tph',`<span>${a.e||''}</span><div><b>${a.n}</b><small>${a.k}</small></div>`);
+function tipShow(id,r,at,by){const a=aboutItem(id);if(!a)return false;introRead(id);tipHide();tipBox.innerHTML='';const h=el('div','tph',`<span>${a.e||''}</span><div><b>${a.n}</b><small>${a.k}</small></div>`);
   if(a.piece){const p=pieceArt(a.piece[0],a.piece[1]),c=document.createElement('canvas');c.width=p.width;c.height=p.height;c.getContext('2d').drawImage(p,0,0);const k=Math.min(2,44/p.width,44/p.height);c.style.width=p.width*k+'px';h.firstChild.appendChild(c);}
   tipBox.appendChild(h);for(const l of a.L)tipBox.appendChild(el('p','',l));icoWalk(tipBox);
   const w=tipBox.offsetWidth,t=tipBox.offsetHeight,vw=innerWidth,vh=innerHeight,cl=(v,a,b)=>Math.max(a,Math.min(b,v));let x=cl((r.left+r.right)/2-w/2,6,vw-w-6),y=r.top-t-12;
@@ -9728,7 +9806,7 @@ function helloDraw(){const h=$('#hello');if(!HELLO.on||!h||started)return;h.inne
   if(now){const q=plInfo(now),b=el('button','hgo');b.appendChild(facePic(q));b.appendChild(el('span','',`<b>${now.cf?'Choose a version':'Continue'}</b><small>${esc(q.n||'Farmer')} · ${q.c?CLASSES[q.c].n+' · ':''}level ${q.l} · day ${q.d}</small>`));b.onclick=()=>{audio();helloGo();};card.appendChild(b);
     const r=el('div','actions');r.appendChild(B(PLIST.length>1?`👥 Characters (${PLIST.length})`:'👥 Characters','ghost',openPlayers));r.appendChild(B('🌱 New character','ghost',openSignIn));card.appendChild(r);}
   else{const tr=trashOf();if(tr)card.appendChild(B(`↩ Bring back ${esc(tr.sum.n||'Farmer')}`,'ghost',()=>{trashBack();helloDraw();}));card.appendChild(el('p','','An island of your own, a sea full of secrets, and something old waking up below.'));card.appendChild(B('🌱 Start your island','big',openSignIn));card.appendChild(B('I already have an island','ghost',openBring));}
-  card.appendChild(el('div','where',plWhere()));if(ON&&CL.st!=='wait'){const r=el('div','actions');r.appendChild(B(ON.btn(),'ghost',ON.open));if(ON.ask&&ON.canInst())r.appendChild(B('📲 Install app','ghost',ON.inst));card.appendChild(r);}h.appendChild(card);h.appendChild(el('div','ver','v1.42 alpha'));if(typeof PAD!=='undefined'&&PAD.on&&!vis('#modal'))padKeep(h);}
+  card.appendChild(el('div','where',plWhere()));if(ON&&CL.st!=='wait'){const r=el('div','actions');r.appendChild(B(ON.btn(),'ghost',ON.open));if(ON.ask&&ON.canInst())r.appendChild(B('📲 Install app','ghost',ON.inst));card.appendChild(r);}h.appendChild(card);h.appendChild(el('div','ver','v1.43 alpha'));if(typeof PAD!=='undefined'&&PAD.on&&!vis('#modal'))padKeep(h);}
 /* go on with the player on screen. An island that also lives in the account waits a moment for news from there */
 function helloGo(n){const e=plNow();if(!e){openSignIn();return;}if(CL.st==='wait'&&e.sync&&!(n>12)){const t=$('.hgo b');if(t)t.textContent='Looking for your newest day…';clearTimeout(HELLO.t);HELLO.t=setTimeout(()=>{if(!started)helloGo((n||0)+1);},400);return;}if(e.cf){clAsk(startGame);return;}startGame();}
 /* step one of a new island: where it is kept. The account is the one of Claude itself, so there is no password to make up or lose */
@@ -9932,7 +10010,7 @@ function drawStart(){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'
 const keys=new Set(),joy={id:null,ox:0,oy:0,dx:0,dy:0};
 function startGame(){if(started)return;started=true;hbPush();helloHide();onFirstTap();audio();SFX.click();goIsland(homePoint());giveBoard();festTable();
   if(S.migrated){delete S.migrated;setTimeout(()=>toast('The Grotto Warden still remembers your old fights...'),1500);}
-  buildPlayerSprites();if(!S.cls||S.made===0)setTimeout(()=>openCharacter(true),400);else if(S.newIsles)setTimeout(openNewIsles,500);else if(S.whats||S.news13||S.new14||S.new15||S.new16||S.new17||S.new18||S.new19||S.new20||S.new21||S.new42||S.new41||S.new40||S.new39||S.new38||S.new37||S.new36||S.new35||S.new34||S.new33||S.new32||S.new31||S.new30||S.new29||S.new28||S.new27||S.new26||S.new25||S.new24||S.new23||S.new22)setTimeout(openWhats,500);else if(!S.stats.planted&&!S.trk)setTimeout(()=>scene==='island'&&toast('Your farm is the fenced field. Tap Act there to plant. The board by the market has orders.'),600);updateTopbar();}
+  buildPlayerSprites();if(!S.cls||S.made===0)setTimeout(()=>openCharacter(true),400);else if(S.newIsles)setTimeout(openNewIsles,500);else if(S.whats||S.news13||S.new14||S.new15||S.new16||S.new17||S.new18||S.new19||S.new20||S.new21||S.new43||S.new42||S.new41||S.new40||S.new39||S.new38||S.new37||S.new36||S.new35||S.new34||S.new33||S.new32||S.new31||S.new30||S.new29||S.new28||S.new27||S.new26||S.new25||S.new24||S.new23||S.new22)setTimeout(openWhats,500);else if(!S.stats.planted&&!S.trk)setTimeout(()=>scene==='island'&&toast('Your farm is the fenced field. Tap Act there to plant. The board by the market has orders.'),600);updateTopbar();}
 function endEye(){EYE=0;updateTopbar();}
 function press(id){audio();if(EYE){endEye();return;}if(!started){helloGo();return;}if(paused||dead)return;
   if(id==='act'){const a=getAct();if(a){a.f();if(a.hand)return;if(a.farm)farmHoldStart(a.farm);else if(TOOLHOLD||a.spin)toolTick.on=true;}else if(UIP.merge)openEat();}else if(id==='eat')openEat();else if(id==='bomb')bombGo();else if(id==='seed')openSeedPicker();else if(id==='swap')swapSet();else if(id==='ilook')lookOut();else if(id==='build')startGarden();else if(id.startsWith('h:'))handBtn(id.slice(2));else if(id[0]==='i')useIsk(id);else useSkill(id);}
@@ -9978,9 +10056,9 @@ const tabOn=()=>{const t=$('#modal .tabs .tab.on');return t?t.textContent:'';};
 function openPanel(title,build,fn){for(const k in HELD)delete HELD[k];const m=$('#modal'),was=vis('#modal')&&NOWP,key=title.replace(/[\d()]+/g,''),old=was?{key:NOWP.key,tab:tabOn(),y:($('#modal .pb')||{}).scrollTop||0,x:($('#modal .tabs')||{}).scrollLeft||0}:null;
   if(!was)NAV=[];else if(key!==NOWP.key){const i=NAV.findIndex(n=>n.key===key);if(i>=0)NAV.length=i;else if(NOWP.fn)NAV.push({key:NOWP.key,fn:NOWP.fn,y:old.y});}NOWP={key,fn:fn||null};hbPush();m.innerHTML='';m.style.display='flex';paused=true;panelFn=fn||null;joy.id=null;joy.dx=joy.dy=0;
   const p=el('div','panel'),h=el('div','ph');if(NAV.length&&!HELLO.making){const k=el('button','px pbk','‹');k.setAttribute('aria-label','Back');k.onclick=()=>{SFX.click();goBack();};h.appendChild(k);}h.appendChild(el('div','pt',title));const x=el('button','px','✕');x.setAttribute('aria-label','Close');x.onclick=()=>{SFX.click();if(HELLO.making&&!started){if(!x.sure){x.sure=1;x.textContent='Stop?';x.classList.add('sure');setTimeout(()=>{x.sure=0;x.textContent='✕';x.classList.remove('sure');},3000);return;}}closePanel();};h.appendChild(x);p.appendChild(h);
-  const body=el('div','pb');p.appendChild(body);m.appendChild(p);build(body);if(old&&old.key===key&&old.tab===tabOn())body.scrollTop=old.y;if(old&&old.key===key&&$('#modal .tabs'))$('#modal .tabs').scrollLeft=old.x;m.onclick=e=>{if(e.target===m&&!(HELLO.making&&!started))closePanel();};}
+  const body=el('div','pb');p.appendChild(body);m.appendChild(p);build(body);introPanel(title,body);if(old&&old.key===key&&old.tab===tabOn())body.scrollTop=old.y;if(old&&old.key===key&&$('#modal .tabs'))$('#modal .tabs').scrollLeft=old.x;m.onclick=e=>{if(e.target===m&&!(HELLO.making&&!started))closePanel();};}
 function goBack(){const n=NAV.pop();if(!n)return closePanel();NOWP=null;saidLine=null;n.fn();const b=$('#modal .pb');if(b)b.scrollTop=n.y;}
-function closePanel(){saidLine=null;NAV=[];NOWP=null;$('#modal').style.display='none';paused=false;panelFn=null;if(!started){leaveMaking();leaveEdit();}}
+function closePanel(){introClose();saidLine=null;NAV=[];NOWP=null;$('#modal').style.display='none';paused=false;panelFn=null;if(!started){leaveMaking();leaveEdit();}}
 function refresh(){if(panelFn){const sc=$('#modal .pb')?$('#modal .pb').scrollTop:0;panelFn();const pb=$('#modal .pb');if(pb)pb.scrollTop=sc;}}
 /* the first tap asks, the second one does it */
 function askSure(bt,t){const l=bt.innerHTML;SFX.click();bt.sure=1;bt.innerHTML=t===1?'Sure?':t;bt.classList.add('sure');setTimeout(()=>{bt.sure=0;bt.innerHTML=l;bt.classList.remove('sure');},3000);}
@@ -10174,6 +10252,7 @@ function openJournal(){openPanel('Journal',b=>{
   }
   if(jTab==='year')yearTab(b);
   if(jTab==='diary'){
+  introRow(b);
   paperRows(b);
   if(S.log.length){b.appendChild(el('div','diary',S.log.slice(0,14).map(l=>`<div><span>${l.e}</span><p>${l.s}<small>Day ${l.d}, ${fmtTime(l.m)}</small></p></div>`).join('')));}
   b.appendChild(el('div','sh','Stats'));const st=S.stats;note(b,`📅 Day ${S.day} · 🌱 ${st.planted} planted · 📦 ${st.shipped} shipped · 🍲 ${st.cooked} cooked<br>⚔️ ${st.kills} defeated · 💀 ${st.deaths} deaths · 🕳️ deepest B${S.maxFloor} · 💰 ${st.earned}g earned total<br>🏠 ${comfort()} comfort (${COMFORT_TIERS[comfortTier(comfort())].n}) · 🌷 ${gBeauty} garden beauty (${GLEVELS[gLevel()].n})`);
@@ -10199,6 +10278,7 @@ function openSettings(t){if(typeof t==='string')sTab=t;openPanel('Settings',b=>{
   row(b,{icon:'✏️',title:'My drawings',sub:'Swap any item icon for one you drew yourself',btns:[{l:'Open',f:openArt}]});
   }
   if(sTab==='play'){
+  pickRow('👋','Introductions','The first visit to a place gets a few words from an islander. All of them are in ☰ Menu, Journal, Diary to read again.',[[0,'On'],[1,'Off']],S.intro.off?1:0,v=>{if(v)S.intro.off=1;else delete S.intro.off;save();});
   pickRow('✅','Building','First look, then build: green builds it, red cancels.',[[1,'Ask before building'],[0,'Build at once']],UIP.two===0?0:1,v=>{UIP.two=v;pendDrop();});
   pickRow('🗺️','View while building','The floor plan shows every wall as one tile, from straight above. F switches it on a keyboard.',[[null,'By itself for houses'],[true,'Always floor plan'],[false,'Always normal']],UIP.flat===undefined?null:UIP.flat,v=>UIP.flat=v);
   pickRow('▦','Grid while building','Clear also counts the tiles of your house from both sides and marks the middle.',[[2,'Clear'],[1,'Soft'],[0,'Off']],gridMode(),v=>UIP.grid=v);
@@ -10268,7 +10348,7 @@ function openFullHelp(){openPanel('Full screen',b=>{note(b,'This app keeps its o
 /* ---------- loop ---------- */
 setHome(S);coInit();clInit();
 let last=performance.now();
-function loop(now){const dt=clamp((now-last)/1000,0,0.05);last=now;time+=dt;xMid();
+function loop(now){const dt=clamp((now-last)/1000,0,0.05);last=now;time+=dt;xMid();introTick(dt);
   if(paused&&toastMsg&&!INTRO&&!coBusy()){toastMsg.t-=dt;if(toastMsg.t<=0)toastMsg=null;}
   try{padTick(dt);holdTick(dt);houseTick(dt);farmHoldTick(dt);toolTick(dt);handTick();planTick();finTick();if(started)barnTick(dt);if(started)tickTimers(dt);coTick(dt);if(started&&(!paused||coBusy())&&!buildMode&&!sleepFade){if(freezeT>0&&!coBusy())freezeT-=dt;else{let k=1;if(SLOWMO>0){SLOWMO-=dt;if(!coBusy())k=0.35;}update(dt*k);}}else if(!paused){updateCommon(dt);buildWalk(dt);}
     cx.setTransform(DPR,0,0,DPR,0,0);const dn=drawWorld();drawHUD(dn);drawHold();updateMusic(dt);}catch(err){console.error(err);}

@@ -10,9 +10,11 @@ const BRARE={
 };
 const RAREK=['warden','serpent','mother','keeper','titan'],RAREBY={};for(const k of RAREK)RAREBY[BRARE[k].id]=k;
 const RLUCK={titan:[4,10,1,30]},RLUCK0=[2.5,20,0.5,50];/* chance, wins until the luck turns, more per win after that, certain at */
-function fixRare(s){const q=s.rare&&typeof s.rare==='object'?s.rare:{},r=s.rare={o:{},off:{},w:{},t:{}},N=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v)||0));for(const k of RAREK){const id=BRARE[k].id;if((q.o||{})[id])r.o[id]=1;if((q.off||{})[id])r.off[id]=1;const l=RLUCK[k]||RLUCK0;
-    /* wins from before 1.42 count, but only until the luck turns */r.w[k]=q.w&&q.w[k]!==undefined?N(q.w[k],999):Math.min(l[1],N(((s.mem||{})[k]||{}).wins,999));const t=N((q.t||{})[k],36000);if(t)r.t[k]=t;}r.h=N(q.h,1e6);}
-const rareHas=id=>!!(S.rare&&S.rare.o[id]),rareOn=id=>rareHas(id)&&!S.rare.off[id];
+function fixRare(s){const q=s.rare&&typeof s.rare==='object'?s.rare:{},r=s.rare={o:{},off:{},w:{},t:{}},N=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v)||0));for(const k of RAREK){const id=BRARE[k].id;if((q.o||{})[id])r.o[id]=1;if((q.off||{})[id])r.off[id]=id==='scythe'&&q.off[id]===2?2:1;const l=RLUCK[k]||RLUCK0;
+    /* wins from before 1.42 count, but only until the luck turns */r.w[k]=q.w&&q.w[k]!==undefined?N(q.w[k],999):Math.min(l[1],N(((s.mem||{})[k]||{}).wins,999));const t=N((q.t||{})[k],36000);if(t)r.t[k]=t;}r.h=N(q.h,1e6);r.ht=Math.min(Date.now(),N(q.ht,9e15));}
+/* the handbell: once a day, and not again within ten real minutes however often you sleep */
+const hbellLeft=()=>{const n=Date.now(),t=S.rare.ht||0;return t<=n?Math.max(0,BOSSREST-(n-t)/1000):0;};
+const rareHas=id=>!!(S.rare&&S.rare.o[id]),rareOn=id=>id==='chop'?rareHas('scythe')&&!S.rare.off.scythe:rareHas(id)&&S.rare.off[id]!==1;/* chop: the scythe also takes trees */
 /* chance of the next win, in percent */
 function rareLuck(k){const [a,b,c,d]=RLUCK[k]||RLUCK0,n=S.rare.w[k]+1;return n>=d?100:a+Math.max(0,n-b)*c;}
 let RSHOW=null,RNEWS=0,RNEWK='',FT0=0;
@@ -25,14 +27,14 @@ function rareParse(o,q){const n=Number.isInteger(q)&&q>0&&q<=RAREK.length?q:0;if
 function rareTick(dt){if(P.rswT>0)P.rswT-=dt;if(!RSHOW)return;const q=RSHOW;q.t-=dt;if(q.t>0)return;if(!started||dead||fighting||INTRO||BUSYP()){q.t=0.5;return;}RSHOW=null;rareShow(q.k);}
 const BUSYP=()=>vis('#modal');
 function rareShow(k){const r=BRARE[k];SFX.level();emit(P.x,P.y-30,60,['#ffd166','#fff3d8','#e0aaff','#4cc9f0'],260,1.4,5,-20);
-  openPanel('🌟 A rare find',b=>{const c=el('div','rarebig');c.style.cssText='text-align:center;padding:8px';c.appendChild(rareImg(r.id,4));b.appendChild(c);note(b,`<div style="text-align:center"><b style="font-size:21px">${r.n}</b><br>from ${BOSSLINES[k].name}<br><br>${r.d}<br><br><i>${r.s}</i></div>`);note(b,`It is yours for good and takes no room in your bag. ${r.id==='hbell'?'You ring it':'You switch it on and off'} in ☰ Menu, Journal, Bosses.`);const a=el('div','actions'),g=el('button','btn big','Wow!');g.onclick=()=>{SFX.click();closePanel();};a.appendChild(g);b.appendChild(a);});}
+  openPanel('🌟 A rare find',b=>{const c=el('div','rarebig');c.style.cssText='text-align:center;padding:8px';c.appendChild(rareImg(r.id,4));b.appendChild(c);note(b,`<div style="text-align:center"><b style="font-size:21px">${r.n}</b><br>from ${BOSSLINES[k].name}<br><br>${r.d}<br><br><i>${r.s}</i></div>`);note(b,`It is yours for good and takes no room in your bag. ${r.id==='hbell'?'You ring it':r.id==='scythe'?'You can switch it off, or to harvest only so it leaves trees alone,':'You switch it on and off'} in ☰ Menu, Journal, Bosses.`);const a=el('div','actions'),g=el('button','btn big','Wow!');g.onclick=()=>{SFX.click();closePanel();};a.appendChild(g);b.appendChild(a);});}
 /* ---------- the boss book ---------- */
 function rareImg(id,n,dark){const a=rareArt(id),c=document.createElement('canvas');c.width=a.c.width;c.height=a.c.height;c.className='rarei';c.style.imageRendering='pixelated';c.style.display='inline-block';const k=n||2;c.style.width=c.width*k*PSCSS+'px';c.style.height=c.height*k*PSCSS+'px';const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(a.c,0,0);if(dark){g.globalCompositeOperation='source-in';g.fillStyle='#8a6a48';g.fillRect(0,0,c.width,c.height);}return c;}
 const PSCSS=0.8;
 function rareBook(b){b.appendChild(el('div','sh','What they guard'));note(b,'Every boss has one very rare thing. Each win that counts for the day is a new chance, and the longer it takes, the better your luck.');
   for(const k of RAREK){const r=BRARE[k],m=S.mem[k]||{},has=rareHas(r.id),met=m.attempts>0,p=rareLuck(k),t=S.rare.t[k];
     const q=row(b,{icon:'',dim:!has&&!met,title:has?r.n:met?`${r.n} <small>not found yet</small>`:'???',sub:!met&&!has?`Somebody you have not met yet has it. Good for ${r.w}.`:`${has?r.d:`Good for ${r.w}. ${r.d}`}<br>${BOSSLINES[k].name}: ${m.wins||0} win${m.wins===1?'':'s'}${t?`, best time ${clock(t)}`:''}${has?'':` · next win: <b>${+p.toFixed(1)}%</b>`}`,
-      btns:!has?[]:r.id==='hbell'?[{l:S.rare.h===S.day?'Rung today':'Ring it',off:S.rare.h===S.day,f:()=>{closePanel();hbellRing();}}]:[{l:rareOn(r.id)?'On':'Off',f:()=>{if(rareOn(r.id))S.rare.off[r.id]=1;else delete S.rare.off[r.id];SFX.click();save();refresh();}}]});
+      btns:!has?[]:r.id==='hbell'?[{l:S.rare.h===S.day?'Rung today':hbellLeft()?`Rests ${clock(hbellLeft())}`:'Ring it',off:S.rare.h===S.day||hbellLeft()>0,f:()=>{closePanel();hbellRing();}}]:[{l:!rareOn(r.id)?'Off':r.id==='scythe'&&!rareOn('chop')?'Harvest only':'On',f:()=>{const v=S.rare.off[r.id];if(v===1)delete S.rare.off[r.id];else S.rare.off[r.id]=r.id==='scythe'&&!v?2:1;SFX.click();save();refresh();}}]});
     const i=q.querySelector('.ri');i.textContent='';i.appendChild(rareImg(r.id,1.4,!has));if(has)q.classList.add('hot');}}
 /* ---------- the scythe ---------- */
 const SPINR=2.5*T;
@@ -58,8 +60,8 @@ function pourFx(l){for(const k of l){const q=PLOT_POS[k];S.plots[k].fk=1;if(q)em
 /* ---------- the lure ---------- */
 const lureN=()=>!rareOn('lure')?0:Math.random()<0.15?2:Math.random()<0.35?1:0;
 /* ---------- the handbell ---------- */
-function hbellRing(){if(!rareHas('hbell')||S.rare.h===S.day)return;if(HM!==S||away()||scene==='dungeon'){toast('🔔 Nobody here knows this bell. Ring it on your own island.');return;}
-  S.rare.h=S.day;[0,0.35,0.8].forEach((t,i)=>{tone([1320,1100,1480][i],0.9,'sine',0.09,-30,t);tone([2640,2200,2960][i],0.5,'sine',0.03,0,t);});let n=0,m=0,left=0;
+function hbellRing(){if(!rareHas('hbell')||S.rare.h===S.day)return;if(hbellLeft()){toast(`🔔 The bell still hums. It can ring again in ${clock(hbellLeft())}.`);return;}if(HM!==S||away()||scene==='dungeon'){toast('🔔 Nobody here knows this bell. Ring it on your own island.');return;}
+  S.rare.h=S.day;S.rare.ht=Date.now();[0,0.35,0.8].forEach((t,i)=>{tone([1320,1100,1480][i],0.9,'sine',0.09,-30,t);tone([2640,2200,2960][i],0.5,'sine',0.03,0,t);});let n=0,m=0,left=0;
   for(const p of S.pets){if(!p.at)continue;if(bagRoom(PETS[p.k].out)<=0){p.at=Math.min(p.at,Date.now());left++;continue;}p.at=Math.min(p.at,Date.now());petGive(p);n++;}
   for(const o of S.deco){if(!o.m)continue;o.m.end=Math.min(o.m.end,Date.now());if(bagRoom(o.m.o)<=0){left++;continue;}const q=mc(o);machTake(o,{x:q.x,y:q.y});if(!o.m)m++;}
   toast(n+m?`🔔 ${n?`${n} animal${n===1?'':'s'} came running`:''}${n&&m?', and ':''}${m?`${m} machine${m===1?' was':'s were'} done at once`:''}.${left?' Your bag is full, the rest waits there.':''}`:left?'🔔 Everything is ready, but your bag is full.':'🔔 It rings beautifully. Nobody had anything for you: feed the animals and fill the machines first.');save();}

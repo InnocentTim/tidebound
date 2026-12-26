@@ -18,6 +18,8 @@ if(h[1]){const g=await p.evaluate(`(()=>{const k='${h[2]}',q=PLOT_POS[Math.floor
  ok(g.near>1&&g.b-g.a===g.near&&g.got>=g.near&&g.again===0,'one swing harvests every ripe bed in reach, once',g);}else ok(false,'no ripe bed for the test',h);
 /* the handbell */
 const bell=await p.evaluate("(()=>{for(const q of S.pets)q.at=Date.now()+9e6;const n=S.pets.length;closePanel();scene='island';hbellRing();const a=S.pets.filter(q=>q.at&&q.at>Date.now()).length,g=S.stats.goods||0;for(const q of S.pets)q.at=Date.now()+9e6;hbellRing();return{n,a,again:(S.stats.goods||0)-g,h:S.rare.h===S.day};})()");ok(bell.a===0&&bell.again===0&&bell.h,'the handbell rings once a day',bell);await p.evaluate('save()');await open();await go();ok(await p.evaluate('S.rare.h===S.day'),'also after a restart');
+await p.evaluate('S.day++;for(const q of S.pets)q.at=Date.now()+9e6;window.B0=S.stats.goods||0;hbellRing()');ok(await p.evaluate('S.rare.h!==S.day&&hbellLeft()>500&&(S.stats.goods||0)===B0'),'on the next day it still rests, ten real minutes',await p.evaluate('[S.rare,hbellLeft()]'));await p.evaluate('S.rare.ht-=601e3;hbellRing()');ok(await p.evaluate('S.rare.h===S.day'),'then it rings again');
+await p.evaluate('S.rare.off.scythe=2;save()');await open();await go();ok(await p.evaluate("S.rare.off.scythe===2&&rareOn('scythe')&&!rareOn('chop')"),'harvest only is kept after a restart: beds yes, trees no');
 await p.evaluate("openPanel('Bosses',b=>rareBook(b))");await zz(200);await p.screenshot({path:'/tmp/rare2.png'});await p.evaluate('closePanel()');
 /* nothing for the player market */
 ok(await p.evaluate("RAREK.every(k=>!ITEMS[BRARE[k].id])"),'the tools are not goods, so they cannot be sold');

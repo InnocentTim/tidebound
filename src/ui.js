@@ -106,7 +106,7 @@ function drawStart(){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'
 const keys=new Set(),joy={id:null,ox:0,oy:0,dx:0,dy:0};
 function startGame(){if(started)return;started=true;hbPush();helloHide();onFirstTap();audio();SFX.click();goIsland(homePoint());giveBoard();festTable();
   if(S.migrated){delete S.migrated;setTimeout(()=>toast('The Grotto Warden still remembers your old fights...'),1500);}
-  buildPlayerSprites();if(!S.cls||S.made===0)setTimeout(()=>openCharacter(true),400);else if(S.newIsles)setTimeout(openNewIsles,500);else if(S.whats||S.news13||S.new14||S.new15||S.new16||S.new17||S.new18||S.new19||S.new20||S.new21||S.new42||S.new41||S.new40||S.new39||S.new38||S.new37||S.new36||S.new35||S.new34||S.new33||S.new32||S.new31||S.new30||S.new29||S.new28||S.new27||S.new26||S.new25||S.new24||S.new23||S.new22)setTimeout(openWhats,500);else if(!S.stats.planted&&!S.trk)setTimeout(()=>scene==='island'&&toast('Your farm is the fenced field. Tap Act there to plant. The board by the market has orders.'),600);updateTopbar();}
+  buildPlayerSprites();if(!S.cls||S.made===0)setTimeout(()=>openCharacter(true),400);else if(S.newIsles)setTimeout(openNewIsles,500);else if(S.whats||S.news13||S.new14||S.new15||S.new16||S.new17||S.new18||S.new19||S.new20||S.new21||S.new43||S.new42||S.new41||S.new40||S.new39||S.new38||S.new37||S.new36||S.new35||S.new34||S.new33||S.new32||S.new31||S.new30||S.new29||S.new28||S.new27||S.new26||S.new25||S.new24||S.new23||S.new22)setTimeout(openWhats,500);else if(!S.stats.planted&&!S.trk)setTimeout(()=>scene==='island'&&toast('Your farm is the fenced field. Tap Act there to plant. The board by the market has orders.'),600);updateTopbar();}
 function endEye(){EYE=0;updateTopbar();}
 function press(id){audio();if(EYE){endEye();return;}if(!started){helloGo();return;}if(paused||dead)return;
   if(id==='act'){const a=getAct();if(a){a.f();if(a.hand)return;if(a.farm)farmHoldStart(a.farm);else if(TOOLHOLD||a.spin)toolTick.on=true;}else if(UIP.merge)openEat();}else if(id==='eat')openEat();else if(id==='bomb')bombGo();else if(id==='seed')openSeedPicker();else if(id==='swap')swapSet();else if(id==='ilook')lookOut();else if(id==='build')startGarden();else if(id.startsWith('h:'))handBtn(id.slice(2));else if(id[0]==='i')useIsk(id);else useSkill(id);}
@@ -152,9 +152,9 @@ const tabOn=()=>{const t=$('#modal .tabs .tab.on');return t?t.textContent:'';};
 function openPanel(title,build,fn){for(const k in HELD)delete HELD[k];const m=$('#modal'),was=vis('#modal')&&NOWP,key=title.replace(/[\d()]+/g,''),old=was?{key:NOWP.key,tab:tabOn(),y:($('#modal .pb')||{}).scrollTop||0,x:($('#modal .tabs')||{}).scrollLeft||0}:null;
   if(!was)NAV=[];else if(key!==NOWP.key){const i=NAV.findIndex(n=>n.key===key);if(i>=0)NAV.length=i;else if(NOWP.fn)NAV.push({key:NOWP.key,fn:NOWP.fn,y:old.y});}NOWP={key,fn:fn||null};hbPush();m.innerHTML='';m.style.display='flex';paused=true;panelFn=fn||null;joy.id=null;joy.dx=joy.dy=0;
   const p=el('div','panel'),h=el('div','ph');if(NAV.length&&!HELLO.making){const k=el('button','px pbk','‹');k.setAttribute('aria-label','Back');k.onclick=()=>{SFX.click();goBack();};h.appendChild(k);}h.appendChild(el('div','pt',title));const x=el('button','px','✕');x.setAttribute('aria-label','Close');x.onclick=()=>{SFX.click();if(HELLO.making&&!started){if(!x.sure){x.sure=1;x.textContent='Stop?';x.classList.add('sure');setTimeout(()=>{x.sure=0;x.textContent='✕';x.classList.remove('sure');},3000);return;}}closePanel();};h.appendChild(x);p.appendChild(h);
-  const body=el('div','pb');p.appendChild(body);m.appendChild(p);build(body);if(old&&old.key===key&&old.tab===tabOn())body.scrollTop=old.y;if(old&&old.key===key&&$('#modal .tabs'))$('#modal .tabs').scrollLeft=old.x;m.onclick=e=>{if(e.target===m&&!(HELLO.making&&!started))closePanel();};}
+  const body=el('div','pb');p.appendChild(body);m.appendChild(p);build(body);introPanel(title,body);if(old&&old.key===key&&old.tab===tabOn())body.scrollTop=old.y;if(old&&old.key===key&&$('#modal .tabs'))$('#modal .tabs').scrollLeft=old.x;m.onclick=e=>{if(e.target===m&&!(HELLO.making&&!started))closePanel();};}
 function goBack(){const n=NAV.pop();if(!n)return closePanel();NOWP=null;saidLine=null;n.fn();const b=$('#modal .pb');if(b)b.scrollTop=n.y;}
-function closePanel(){saidLine=null;NAV=[];NOWP=null;$('#modal').style.display='none';paused=false;panelFn=null;if(!started){leaveMaking();leaveEdit();}}
+function closePanel(){introClose();saidLine=null;NAV=[];NOWP=null;$('#modal').style.display='none';paused=false;panelFn=null;if(!started){leaveMaking();leaveEdit();}}
 function refresh(){if(panelFn){const sc=$('#modal .pb')?$('#modal .pb').scrollTop:0;panelFn();const pb=$('#modal .pb');if(pb)pb.scrollTop=sc;}}
 /* the first tap asks, the second one does it */
 function askSure(bt,t){const l=bt.innerHTML;SFX.click();bt.sure=1;bt.innerHTML=t===1?'Sure?':t;bt.classList.add('sure');setTimeout(()=>{bt.sure=0;bt.innerHTML=l;bt.classList.remove('sure');},3000);}
@@ -348,6 +348,7 @@ function openJournal(){openPanel('Journal',b=>{
   }
   if(jTab==='year')yearTab(b);
   if(jTab==='diary'){
+  introRow(b);
   paperRows(b);
   if(S.log.length){b.appendChild(el('div','diary',S.log.slice(0,14).map(l=>`<div><span>${l.e}</span><p>${l.s}<small>Day ${l.d}, ${fmtTime(l.m)}</small></p></div>`).join('')));}
   b.appendChild(el('div','sh','Stats'));const st=S.stats;note(b,`📅 Day ${S.day} · 🌱 ${st.planted} planted · 📦 ${st.shipped} shipped · 🍲 ${st.cooked} cooked<br>⚔️ ${st.kills} defeated · 💀 ${st.deaths} deaths · 🕳️ deepest B${S.maxFloor} · 💰 ${st.earned}g earned total<br>🏠 ${comfort()} comfort (${COMFORT_TIERS[comfortTier(comfort())].n}) · 🌷 ${gBeauty} garden beauty (${GLEVELS[gLevel()].n})`);
@@ -373,6 +374,7 @@ function openSettings(t){if(typeof t==='string')sTab=t;openPanel('Settings',b=>{
   row(b,{icon:'✏️',title:'My drawings',sub:'Swap any item icon for one you drew yourself',btns:[{l:'Open',f:openArt}]});
   }
   if(sTab==='play'){
+  pickRow('👋','Introductions','The first visit to a place gets a few words from an islander. All of them are in ☰ Menu, Journal, Diary to read again.',[[0,'On'],[1,'Off']],S.intro.off?1:0,v=>{if(v)S.intro.off=1;else delete S.intro.off;save();});
   pickRow('✅','Building','First look, then build: green builds it, red cancels.',[[1,'Ask before building'],[0,'Build at once']],UIP.two===0?0:1,v=>{UIP.two=v;pendDrop();});
   pickRow('🗺️','View while building','The floor plan shows every wall as one tile, from straight above. F switches it on a keyboard.',[[null,'By itself for houses'],[true,'Always floor plan'],[false,'Always normal']],UIP.flat===undefined?null:UIP.flat,v=>UIP.flat=v);
   pickRow('▦','Grid while building','Clear also counts the tiles of your house from both sides and marks the middle.',[[2,'Clear'],[1,'Soft'],[0,'Off']],gridMode(),v=>UIP.grid=v);
@@ -442,7 +444,7 @@ function openFullHelp(){openPanel('Full screen',b=>{note(b,'This app keeps its o
 /* ---------- loop ---------- */
 setHome(S);coInit();clInit();
 let last=performance.now();
-function loop(now){const dt=clamp((now-last)/1000,0,0.05);last=now;time+=dt;xMid();
+function loop(now){const dt=clamp((now-last)/1000,0,0.05);last=now;time+=dt;xMid();introTick(dt);
   if(paused&&toastMsg&&!INTRO&&!coBusy()){toastMsg.t-=dt;if(toastMsg.t<=0)toastMsg=null;}
   try{padTick(dt);holdTick(dt);houseTick(dt);farmHoldTick(dt);toolTick(dt);handTick();planTick();finTick();if(started)barnTick(dt);if(started)tickTimers(dt);coTick(dt);if(started&&(!paused||coBusy())&&!buildMode&&!sleepFade){if(freezeT>0&&!coBusy())freezeT-=dt;else{let k=1;if(SLOWMO>0){SLOWMO-=dt;if(!coBusy())k=0.35;}update(dt*k);}}else if(!paused){updateCommon(dt);buildWalk(dt);}
     cx.setTransform(DPR,0,0,DPR,0,0);const dn=drawWorld();drawHUD(dn);drawHold();updateMusic(dt);}catch(err){console.error(err);}

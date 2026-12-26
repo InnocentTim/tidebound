@@ -38,7 +38,7 @@ function aboutItem(id){const L=[];
   const it=itemOf(id);if(!it)return null;const sd=it.k==='seed'?id.slice(5):'';
   if(sd){const c=CROPS[sd];L.push(`Plant it in a garden bed and water it. Ready in ${clock(c.secs)}${c.give>1?`, and gives ${c.give}`:''}.`,`📍 Mira sells it for ${seedPrice(sd)}g${c.ok()?'':`. ${c.ul}`}`,c.sea?`Its season: ${seaNames(c.sea)}. In another season it grows at half speed.`:'Grows all year.');}
   else if(MEALS[id]){const m=MEALS[id];L.push(m.desc,m.buy?`📍 Mira sells it for ${m.buy}g`:`📍 Cook it from ${Object.keys(m.need).map(k=>`${ITEMS[k].e} ${m.need[k]} ${ITEMS[k].n}`).join(', ')}`);}
-  else{if(ABOUT[id])L.push(ABOUT[id]);const w=WHERE[id]||(FISH[id]&&fishWhere(id));if(w)L.push('📍 '+(FISH[id]?fishWhere(id):w));L.push(...usesOf(id));}
+  else{{const h=hintOf(id);if(h)L.push(`👉 <b>${h}</b>`);}if(ABOUT[id])L.push(ABOUT[id]);const w=WHERE[id]||(FISH[id]&&fishWhere(id));if(w)L.push('📍 '+(FISH[id]?fishWhere(id):w));L.push(...usesOf(id));}
   if(it.sell)L.push(`💰 Sells for ${sellOf(id)}g`);const a=cnt(id),b=stored(id);L.push(`🎒 ${a} in your bag${b?` · 📦 ${b} in chests`:''}${S.lock[id]?' · 🔒 locked':''}`);
   {const n=shopNeeds(id);if(n)L.push(`📋 Your building plan needs ${n}`);const g=goalNeeds(id);if(g)L.push(`🎯 Your goals need ${g}`);}
   return{e:it.e,n:it.n,k:{seed:'Seeds',crop:'From the farm',fish:'Fish',farm:'Farm supplies',raw:'Building material',mat:'Material from the Grotto',meal:'Meal',brew:POTIONS[id]?'Potion':'For the cauldron'}[it.k],L};}
@@ -48,7 +48,7 @@ const TIP={ms:380,at:null,id:'',eat:false,t:0,end:0,pt:null,by:''};
 const tipBox=(b=>{b.id='tip';b.setAttribute('role','tooltip');document.body.appendChild(b);return b;})(el('div'));
 function tipHide(){clearTimeout(TIP.t);clearTimeout(TIP.end);TIP.t=0;TIP.at=null;TIP.id='';TIP.by='';tipBox.classList.remove('on');}
 /* r: where the item is on the screen. The card goes above it, and beside it when there is no room, so a finger never covers it */
-function tipShow(id,r,at,by){const a=aboutItem(id);if(!a)return false;tipHide();tipBox.innerHTML='';const h=el('div','tph',`<span>${a.e||''}</span><div><b>${a.n}</b><small>${a.k}</small></div>`);
+function tipShow(id,r,at,by){const a=aboutItem(id);if(!a)return false;introRead(id);tipHide();tipBox.innerHTML='';const h=el('div','tph',`<span>${a.e||''}</span><div><b>${a.n}</b><small>${a.k}</small></div>`);
   if(a.piece){const p=pieceArt(a.piece[0],a.piece[1]),c=document.createElement('canvas');c.width=p.width;c.height=p.height;c.getContext('2d').drawImage(p,0,0);const k=Math.min(2,44/p.width,44/p.height);c.style.width=p.width*k+'px';h.firstChild.appendChild(c);}
   tipBox.appendChild(h);for(const l of a.L)tipBox.appendChild(el('p','',l));icoWalk(tipBox);
   const w=tipBox.offsetWidth,t=tipBox.offsetHeight,vw=innerWidth,vh=innerHeight,cl=(v,a,b)=>Math.max(a,Math.min(b,v));let x=cl((r.left+r.right)/2-w/2,6,vw-w-6),y=r.top-t-12;

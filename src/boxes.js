@@ -48,7 +48,7 @@ function putAway(only){/* into the chest you stand at */let n=0;for(const id of 
 let boxAmt=0;/* 0 = all, else a number */
 function moveItem(b,id,out){const from=out?b.inv:S.inv;let n=Math.min(boxAmt||1e9,from[id]||0);if(out){n=Math.min(n,bagRoom(id));if(!n){toast('Your bag is full.');return;}}else if(n>0){n=Math.min(n,boxRoom(b,id));if(!n){toast('This chest is full.');return;}}if(n<=0)return;if(out){b.inv[id]-=n;if(!b.inv[id])delete b.inv[id];add(id,n);}else{add(id,-n);b.inv[id]=(b.inv[id]||0)+n;}SFX.place();save();}
 function itemGrid(inv,f,empty){const g=el('div','grid');const l=sorted(inv);for(const id of l){const it=itemOf(id),c=el('button','cell',`<span>${it.e}</span><b>${inv[id]}</b><small>${it.n}</small>`);c.onclick=()=>f(id);g.appendChild(c);}return l.length?g:el('div','note',empty);}
-function openBox(o){const b=boxOf(o),again=()=>openBox(o);openPanel(b.n,B=>{
+function openBox(o){const b=boxOf(o),again=()=>openBox(o);introPanel.box=1;openPanel(b.n,B=>{
   const top=el('div','boxtop');const nm=el('input','name');nm.value=b.n;nm.maxLength=16;nm.setAttribute('aria-label','Chest name');nm.onchange=()=>{b.n=cleanName(nm.value)||b.n;save();const t=$('#modal .pt');if(t)t.textContent=b.n;};top.appendChild(nm);
   const pa=el('button','btn','📥 Put away');pa.onclick=()=>{const n=putAway(b);if(!n)toast('Nothing in your bag belongs here. Tap things to move them, or choose a label.');refresh();};top.appendChild(pa);B.appendChild(top);
   const c=el('div','chips tight');c.appendChild(el('span','lab','Label'));for(const k in KINDS){const q=el('button','chip'+(b.k===k?' on':''),`${KINDS[k][0]} ${KINDS[k][1]}`);q.onclick=()=>{b.k=k;if(/^Chest \d+$/.test(b.n)&&k!=='any')b.n=KINDS[k][1];SFX.click();save();refresh();};c.appendChild(q);}B.appendChild(c);
