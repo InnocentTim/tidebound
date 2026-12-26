@@ -5,7 +5,7 @@
      they have; everyone else runs the same monsters locally and is corrected ten times a second. Dodging is judged on your own
      screen, so it stays fair with a slow connection. If the leader leaves, the next player takes over.
    Everything that arrives from others is checked before use. */
-const BUILD='1.43.2',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
+const BUILD='1.44.2',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
 const EMOTES=['👋','❤️','😂','👍','❗','🍲'];
 const E36=(v,w)=>clamp(Math.round(v)||0,0,Math.pow(36,w)-1).toString(36).padStart(w,'0'),D36=(s,i,w)=>{const n=parseInt(s.substr(i,w),36);return isFinite(n)?n:0;};
 const num=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d;
@@ -52,7 +52,7 @@ function coSend(){const sc={island:0,house:1,dungeon:2}[scene],busy=scene==='dun
 
 /* ---------- visiting an island ---------- */
 function isleCode(){const pl=S.plots.map(p=>p.c?E36(CROPK.indexOf(p.c),1)+E36(plotReady(p)?9:Math.min(8,Math.floor(p.d/CROPS[p.c].secs*4)*2),1)+(p.big!==undefined?(p.big===gk(p.x,p.y)?2:3):p.w?1:0):'---').join('');
-  return JSON.stringify([S.isle,S.st,0,0,S.mk?1:0,ownSea()])+'|'+pl+'|'+S.deco.slice(0,2500).map(o=>E36(DECOK.indexOf(o.t),2)+E36(o.x,2)+E36(o.y,2)+E36((o.v||0)+36*(o.r||0)+144*((o.u||0)+(o.dk?3:0)),2)).join('')+'|'+roofCode()+'|'+cotCode()+'|'+showCode();}
+  return JSON.stringify([S.isle,S.st,0,0,S.mk?1:0,ownSea()])+'|'+pl+'|'+S.deco.slice(0,4500).map(o=>E36(DECOK.indexOf(o.t),2)+E36(o.x,2)+E36(o.y,2)+E36((o.v||0)+36*(o.r||0)+144*((o.u||0)+(o.dk?3:0)),2)).join('')+'|'+roofCode()+'|'+cotCode()+'|'+showCode();}
 /* the roofs: one wall of every house that has its own, with colour, shape and covering */
 function roofCode(){const l=[],seen=new Set();if(HM===S){findHouses();for(const h of HOUSES){const o=h.walls.find(w=>w.rc!==undefined);if(o&&!seen.has(o)){seen.add(o);l.push(E36(o.x,2)+E36(o.y,2)+E36(o.rc||0,1)+E36(o.rs||0,1)+E36(o.rm||0,1));}}}return l.slice(0,40).join('');}
 const hashOf=s=>{let h=7;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return(h>>>0).toString(36);};
@@ -62,7 +62,7 @@ function coChunk(){const ask=[...CO.peers.values()].filter(o=>o.want&&o.want[0]=
 function coVisit(id){const o=CO.peers.get(id);if(!o)return;if(o.old){toast(`${o.nm} plays another version. Both reload the game and try again.`);return;}if(!o.open){toast(`${o.nm} is not taking visitors right now.`);return;}
   if(scene==='dungeon'){toast('Leave the Grotto first.');return;}if(buildMode)endBuild();CO.going=id;CO.want=[id,''];CO.parts={v:''};CO.goT=20;toast(`Sailing to ${o.nm}'s island...`);}
 function coReceive(o,dt){const l=o.il;if(CO.going){CO.goT-=dt;if(CO.goT<=0){CO.going=null;CO.want=null;toast('No answer. Is the game open on their screen?');return;}}
-  if(!l||typeof l.v!=='string')return;if(l.v!==CO.parts.v&&l.v!==CO.want[1])CO.parts={v:l.v,n:0,a:[]};if(typeof l.d!=='string'||l.v!==CO.parts.v||CO.parts.done)return;const n=Math.round(num(l.n,1,40,1));CO.parts.n=n;CO.parts.a[Math.round(num(l.i,0,39,0))]=l.d.slice(0,1400);
+  if(!l||typeof l.v!=='string')return;if(l.v!==CO.parts.v&&l.v!==CO.want[1])CO.parts={v:l.v,n:0,a:[]};if(typeof l.d!=='string'||l.v!==CO.parts.v||CO.parts.done)return;const n=Math.round(num(l.n,1,60,1));CO.parts.n=n;CO.parts.a[Math.round(num(l.i,0,59,0))]=l.d.slice(0,1400);
   for(let i=0;i<n;i++)if(CO.parts.a[i]===undefined)return;const h=isleFrom(CO.parts.a.slice(0,n).join(''),o);CO.parts.done=1;if(!h){return;}CO.want=[o.id,l.v];coShow(h,o);}
 function isleFrom(c,o){try{const a=c.split('|'),q=JSON.parse(a[0]);if(!ISLES[q[0]])return null;const h={isle:q[0],st:{},mk:!!q[4],deco:[],name:o.nm,sea:Math.round(num(q[5],0,3,1))};
     for(const k in ST){const p=q[1]&&q[1][k];if(Array.isArray(p)){const r=Math.round(num(p[2],0,3,0)),d=sdim(k,r);h.st[k]=[Math.round(num(p[0],0,IW-d.w,1)),Math.round(num(p[1],0,IH-d.h,1))];if(r)h.st[k].push(r);}else h.st[k]=ST[k].store?null:ISLES[h.isle].st[k].slice();}
