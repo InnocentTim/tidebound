@@ -345,12 +345,12 @@ function mobStep(m,dt){if(D.hall){hallMob(m,dt);return;}
     if(m.st==='move'&&m.stT<=0&&d<330){m.st='tele';m.stT=0.8;}
     else if(m.st==='tele'){vx=vy=0;if(m.stT<=0){m.st='move';m.stT=3.2+Math.random();const a0=Math.random()*Math.PI;for(let i=0;i<6;i++){const a=a0+i*Math.PI/3;proj.push({x:m.x,y:m.y,vx:Math.cos(a)*150,vy:Math.sin(a)*150,r:7,dmg:Math.round(m.dmg*0.8),from:'b',src:'jelly',life:2.2,ink:1});}SFX.ring();}}}
   else if(m.t==='angler'){
-    if(m.st==='move'){vx=tx*m.spd;vy=ty*m.spd;if(m.stT<=0&&d<230){m.st='tele';m.stT=0.6;}}
+    if(m.st==='move'){vx=tx*m.spd;vy=ty*m.spd;if(m.stT<=0&&d<230){m.st='tele';m.stT=0.72;}}
     else if(m.st==='tele'){if(m.stT<=0){m.st='lunge';m.stT=0.45;m.lx=ax;m.ly=ay;}}
     else{vx=m.lx*450;vy=m.ly*450;if(m.stT<=0){m.st='move';m.stT=2.2;}}}
   else if(DEEPAI[m.t])[vx,vy]=DEEPAI[m.t](m,dt,{tx,ty,ax,ay,d,see,Q});
   else if(m.t==='eel'){
-    if(m.st==='move'){vx=tx*m.spd;vy=ty*m.spd;if(m.stT<=0&&d<220){m.st='tele';m.stT=0.5;}}
+    if(m.st==='move'){vx=tx*m.spd;vy=ty*m.spd;if(m.stT<=0&&d<220){m.st='tele';m.stT=0.62;}}
     else if(m.st==='tele'){if(m.stT<=0){m.st='lunge';m.stT=0.4;m.lx=ax;m.ly=ay;}}
     else{vx=m.lx*480;vy=m.ly*480;if(m.stT<=0){m.st='move';m.stT=2;}}}
   /* blocked by a rock or crystal on the way: walk around it */

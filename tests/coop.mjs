@@ -2,7 +2,7 @@
 import {chromium} from 'playwright';import fs from 'fs';
 const U='http://127.0.0.1:8080/',A='http://127.0.0.1:54321/auth/v1',{SB_SECRET:SK,TB_SAVE}=process.env,PW='sea-breeze-77';let bad=0;const t00=Date.now(),ok=(c,t,x)=>{console.log((c?'ok   ':'FAIL ')+t+(c?'':' -> '+JSON.stringify(x)));if(!c)bad++;};const zz=t=>new Promise(r=>setTimeout(r,t));
 const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'}),errs=[],save=JSON.parse(fs.readFileSync(TB_SAVE));fs.mkdirSync('shots',{recursive:true});
-const mk=async n=>{const email=`${n.toLowerCase()}${Date.now()}@example.com`;await fetch(A+'/admin/users',{method:'POST',headers:{apikey:SK,Authorization:'Bearer '+SK,'Content-Type':'application/json'},body:JSON.stringify({email,password:PW,email_confirm:true})});return email;};
+const mk=async n=>{const email=`${n.toLowerCase()}${Date.now()}x${process.pid}@example.com`;await fetch(A+'/admin/users',{method:'POST',headers:{apikey:SK,Authorization:'Bearer '+SK,'Content-Type':'application/json'},body:JSON.stringify({email,password:PW,email_confirm:true})});return email;};
 const dev=async(n,url=U)=>{const c=await b.newContext({viewport:{width:640,height:360},serviceWorkers:'block'}),p=await c.newPage();p.nm=n;p.setDefaultTimeout(6000);p.on('pageerror',e=>errs.push(n+': '+e.message));p.on('console',m=>{if(m.type()==='error'&&!/Failed to load|ERR_INTERNET|WebSocket connection/.test(m.text()))errs.push(n+' console: '+m.text().slice(0,200));});await p.goto(url);await zz(600);return p;};
 const login=(p,email)=>p.evaluate(([e,w])=>ON.sb.auth.signInWithPassword({email:e,password:w}).then(r=>!r.error),[email,PW]);
 const PT=process.env.PART,P1=!PT||PT==='1',P2=!PT||PT==='2',P3=!PT||PT==='3',P4=!PT||PT==='4';

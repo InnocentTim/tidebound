@@ -13,7 +13,7 @@ const TOUGH=[[1,1.15,1.1,1.1],[2,1.4,1.25,1.25],[5,2.4,1.8,1.25],[12,3,2.2,1.25]
 /* what each path is best at. Warrior: tough up close, no reach. Mage: groups. Ranger: one target */
 const ONEHIT=new Set(['bolt','ember','jet','shells','shard','spark','inkd','venom','gust']),AIMED=new Set(['arrow','gale','longs']);
 const clsMul=k=>S.cls==='mage'?(ONEHIT.has(k)?0.8:1.25):S.cls==='ranger'?(AIMED.has(k)?1.2:k==='volley'||k==='arain'?0.75:1):1;
-const steady=()=>S.cls==='warrior'&&!!D&&(!D.boss||D.boss.kind==='titan')?0.7:1;
+const steady=()=>!D||D.boss&&(S.cls!=='warrior'||D.boss.kind!=='titan')?1:S.cls==='warrior'?0.7:S.cls==='ranger'?0.85:1;
 function breakOff(t,k){if(S.cls!=='warrior'||(k!=='slash'&&k!=='whirl')||t.hp<=0||D.boss||!(t.st==='tele'||t.st==='wind'||t.st==='aim'))return;t.st='move';t.stT=1.2;coHit(t,0,4);if(!(t.brT>time)){t.brT=time+0.8;popText(t.x,t.y-t.r-22,'INTERRUPTED','#ffd166');}}
 /* what a floor expects, shown where you pick one */
 const wantLv=n=>n<6?Math.max(1,n):n+2,wantTier=n=>n<3?0:n<6?1:n<11?2:3;

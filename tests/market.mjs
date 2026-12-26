@@ -1,7 +1,7 @@
 // The market. PART=1 the server alone, also with requests a cheater would send; PART=2 two games trade. Needs a local Supabase, `wrangler dev` on port 8080, SB_SECRET, SB_KEY and TB_SAVE.
 import {chromium} from 'playwright';import fs from 'fs';import {ITEMS} from '../worker/items.js';
 const A='http://127.0.0.1:54321/auth/v1',W='http://127.0.0.1:8080',{SB_SECRET:SK,SB_KEY:PK,TB_SAVE,PART}=process.env,PW='sea-breeze-77';let bad=0;const t00=Date.now(),ok=(c,t,x)=>{console.log((c?'ok   ':'FAIL ')+t+(c?'':' -> '+JSON.stringify(x)));if(!c)bad++;};const zz=t=>new Promise(r=>setTimeout(r,t));
-const H={apikey:PK,'Content-Type':'application/json'},mk=async n=>{const email=`${n}${Date.now()}@example.com`,u=await(await fetch(A+'/admin/users',{method:'POST',headers:{...H,apikey:SK,Authorization:'Bearer '+SK},body:JSON.stringify({email,password:PW,email_confirm:true})})).json();
+const H={apikey:PK,'Content-Type':'application/json'},mk=async n=>{const email=`${n}${Date.now()}x${process.pid}@example.com`,u=await(await fetch(A+'/admin/users',{method:'POST',headers:{...H,apikey:SK,Authorization:'Bearer '+SK},body:JSON.stringify({email,password:PW,email_confirm:true})})).json();
   const r=await(await fetch(A+'/token?grant_type=password',{method:'POST',headers:H,body:JSON.stringify({email,password:PW})})).json();return{email,id:u.id,t:r.access_token};};
 let kn=0;const key=()=>'k'+Date.now().toString(36)+String(++kn).padStart(6,'0'),ask=async(u,m)=>{const r=await fetch(W+'/market',{method:'POST',headers:{Authorization:'Bearer '+u.t,'Content-Type':'application/json'},body:JSON.stringify(m)});return r.json();},go=(u,m)=>ask(u,{k:key(),...m});
 if(PART!=='2'){

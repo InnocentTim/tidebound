@@ -38,15 +38,15 @@ function deedKill(){if(!D||D.hall||curCls()!=='ranger'||depOf(D.floor)<8||HN('cl
 const TECH={warrior:{whirl:['Wide water','Reaches a third farther, and you wait longer for it','Pull of the sea','Drags them in before it hits'],dash:['Long run','A third farther','Two steps','Short, but you can do it twice'],
     parry:['Sharp answer','A shorter moment, and a much harder blow back','Calm answer','A longer moment. No blow back, but 45 energy'],quake:['Deep shock','Stuns nearly twice as long, hits a little softer','Broken ground','Leaves ground that slows them for 5 seconds'],
     anchor:['Hold fast','What you pull in is stunned longer','Let it pull you','You fly to it, and nothing hits you on the way'],warcry:['Alone','+42% damage, but only for 6 seconds','Long breath','+20% damage for 13 seconds']},
-  mage:{orb:['Heavy tide','Slow and big','Quick tide','Fast, small, and sooner back'],blink:['Arrive loud','The blast where you land is stronger','Leave loud','The blast stays where you left, and is wider'],
+  mage:{orb:['Heavy tide','Slow, big and strong. Best against groups','Quick tide','Fast, small, and sooner back. Best against bosses'],blink:['Arrive loud','The blast where you land is stronger','Leave loud','The blast stays where you left, and is wider'],
     pool:['Deep water','Wider, stays where it is','Tame water','Follows you around'],storm:['Many tongues','Hits six, a little softer','One word','Hits the nearest one three times'],
     fring:['Winter','Wider around you','Frozen aim','Bursts at your target instead of around you'],bubble:['Thick skin','Holds half as much again, for 7 seconds','Thin skin','Holds less, but for 25 seconds']},
   ranger:{volley:['Wide fan','Seven arrows, far apart','Tight fan','All five straight ahead'],dash:['Leave something','A small snare stays where you started','Quick hand','Your next arrow hits 35% harder'],
     trap:['One, for long','Holds almost four seconds, but only a small spot','Many, for short','A wide snare that holds a moment'],arain:['Follow','The rain runs after its target','Stay','Stays where it falls, wider and harder'],
-    buoy:['Stubborn','Bobs for 8 seconds','Surprise','Bursts after 4 seconds'],mark:['Open wound','+28% damage instead of 20%','Heavy mark','+14% damage, and the marked one is slowed']}};
+    buoy:['Stubborn','Bobs for 8 seconds','Surprise','Bursts after 4 seconds'],mark:['Open wound','+30% damage instead of 20%','Heavy mark','+10% damage, and the marked one is slowed']}};
 const TECHK={warrior:Object.keys(TECH.warrior),mage:Object.keys(TECH.mage),ranger:Object.keys(TECH.ranger)};
 const tq=s=>{const l=S.hall&&S.hall.t[curCls()];return l&&l[s]!==undefined?l[s]:-1;},tqp=(s,a,b,o)=>{const q=tq(s);return q===0?a:q===1?b:o;};
-const techCd=s=>s==='whirl'?tqp(s,1.2,1,1):s==='orb'?tqp(s,1.25,0.72,1):1,techOpen=(c,s)=>TECHK[c].indexOf(s)<deedsN(c);
+const techCd=s=>s==='whirl'?tqp(s,1.2,1,1):s==='orb'?tqp(s,1.25,0.78,1):1,techOpen=(c,s)=>TECHK[c].indexOf(s)<deedsN(c);
 function techSet(c,s,i){const t=hallS().t;t[c]=t[c]||{};if(!techOpen(c,s))return false;if(i<0)delete t[c][s];else t[c][s]=i;save();return true;}
 /* a dash that can be done twice: the second one within two seconds */
 function dash2(){if(P.d2>time){P.d2=0;P.cd.dash=skillCd('dash')*1.35;}else{P.d2=time+2;P.cd.dash=0.28;}}

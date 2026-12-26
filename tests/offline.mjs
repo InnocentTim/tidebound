@@ -5,7 +5,7 @@ const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'}),c=aw
 const open=async()=>{const p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto(U);await zz(1200);return p;};
 const until=async(f,t,ms=45000)=>{const t0=Date.now();let v;while(Date.now()-t0<ms){try{v=await f();if(v===true){ok(true,t+' ('+(Date.now()-t0)+' ms)');return;}}catch(e){v=e.message;}await zz(150);}ok(false,t,v);};
 try{
-const email=`olga${Date.now()}@example.com`,u=await(await fetch(H+'/auth/v1/admin/users',{method:'POST',headers:h,body:JSON.stringify({email,password:PW,email_confirm:true})})).json();
+const email=`olga${Date.now()}x${process.pid}@example.com`,u=await(await fetch(H+'/auth/v1/admin/users',{method:'POST',headers:h,body:JSON.stringify({email,password:PW,email_confirm:true})})).json();
 /* what the account holds, read past the game */
 const acc=async()=>{const r=await(await fetch(H+'/rest/v1/islands?select=at,z&user_id=eq.'+u.id,{headers:h})).json();return r.length?JSON.parse(zlib.gunzipSync(Buffer.from(r[0].z,'base64'))):r;};
 let p=await open();await p.evaluate(([e,w])=>ON.sb.auth.signInWithPassword({email:e,password:w}),[email,PW]);await p.evaluate(s=>{plLoad(plImport(s).id);},JSON.parse(fs.readFileSync(TB_SAVE)));
