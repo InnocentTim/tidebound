@@ -7,11 +7,13 @@ function fixMate(s){if(!okUid(s.uid))s.uid=newUid();for(const k of ['mate','vow'
 /* S.ex: whom you left. It is said in so many words, because an older copy of an island on a second device also wears no ring, and that is no goodbye */
 const exDrop=u=>{if(S.ex)S.ex=S.ex.filter(q=>q!==u);};
 const VOWCOST={pearl:3,coral:10,gem:1},VOWGOLD=2000;
-GOALUP.vow=()=>[0,'Promise Ring','💍',!S.mate&&have('vow')<1&&{m:VOWCOST,g:disc(VOWGOLD)},'forge'];
+GOALUP.vow=()=>[0,'Promise Ring','💍',ringNeed()&&{m:VOWCOST,g:disc(VOWGOLD)},'forge'];
 let NOVOW={};/* the question opens by itself twice at most. After that it waits in ☰ Friends */let VOWSAY=null;
 const mateOn=()=>S.mate?[...CO.peers.values()].find(o=>o.uid===S.mate.u)||null:null,mateHere=()=>{const o=mateOn();return o&&coSame(o)?o:null;};
 /* what we send: my name for good, whose ring I wear, whom I ask, a no, and whom of those here I have left */
-const mateCode=()=>[S.uid,S.mate?S.mate.u:0,S.vow?S.vow.u:0,VOWSAY&&VOWSAY.t>Date.now()?VOWSAY.u:0,S.ex&&S.ex.length?S.ex.find(u=>[...CO.peers.values()].some(o=>o.uid===u))||0:0];
+/* one at a time, in turn, so that everybody hears it */
+const exNow=()=>{const l=(S.ex||[]).filter(u=>[...CO.peers.values()].some(o=>o.uid===u));return l.length?l[Math.floor(Date.now()/3000)%l.length]:0;};
+const mateCode=()=>[S.uid,S.mate?S.mate.u:0,S.vow?S.vow.u:0,VOWSAY&&VOWSAY.t>Date.now()?VOWSAY.u:0,exNow()];
 function mateParse(o,q){const a=Array.isArray(q)?q:[];o.uid=okUid(a[0])?a[0]:'';o.mu=okUid(a[1])?a[1]:'';o.vu=okUid(a[2])?a[2]:'';o.no=okUid(a[3])?a[3]:'';o.xu=okUid(a[4])?a[4]:'';}
 function mateBond(o,asked){S.mate={u:o.uid,n:o.nm,d:S.day,ok:asked?1:0};if(!asked)delete S.mate.ok;delete S.vow;exDrop(o.uid);S.bulbs.duo0=(S.bulbs.duo0||0)+1;SFX.win();logIt('💍',`${o.nm} and you are partners now.`);save();updateTopbar();if(coSame(o))for(const p of [P,o])emit(p.x,p.y-40,26,['#ff8fab','#ffd1e0','#ffd166'],150,1.3,4,-70);showBanner(`${o.nm.toUpperCase()} AND YOU`,'Partners from today. A table for two waits under 📦 Put away.','#ff8fab');}
 let mateT=0;
@@ -20,6 +22,8 @@ function mateTick(dt){if(!CO.room||!started)return;mateT-=dt;if(mateT>0)return;m
     {const q=NOVOW[o.uid];if(q&&o.vu!==S.uid)q.on=0;}
     /* they wear my ring */
     if(o.mu===S.uid){if(S.mate&&S.mate.u===o.uid){if(!S.mate.ok||S.mate.n!==o.nm){S.mate.ok=1;S.mate.n=o.nm;save();}}else if(S.vow&&S.vow.u===o.uid&&!S.mate){spend('vow',1);mateBond(o,true);}continue;}
+    /* I said yes, but they took the question back in the same moment */
+    if(S.mate&&S.mate.u===o.uid&&!S.mate.ok){if(o.vu===S.uid)o.lone=0;else if(!o.lone)o.lone=Date.now();else if(Date.now()-o.lone>5000){delete S.mate;if(S.bulbs.duo0>0&&!--S.bulbs.duo0)delete S.bulbs.duo0;save();toast(`${o.nm} took the question back before you answered.`);}continue;}
     /* they took it off, or wear another one */
     if(S.mate&&S.mate.u===o.uid&&(o.xu===S.uid||o.mu&&S.mate.ok)){delete S.mate;save();logIt('💍',`${o.nm} no longer wears your ring.`);toast(`${o.nm} no longer wears your ring.`);continue;}
     if(o.no===S.uid&&S.vow&&S.vow.u===o.uid){delete S.vow;save();toast(`${o.nm} is not ready for that. You keep the ring.`);continue;}
@@ -36,7 +40,7 @@ function mateRow(b,top){const m=S.mate;if(top&&!m)return;if(!top&&m)return;if(m)
   else if(!have('vow'))row(b,{icon:ICO.vow,title:'A partner',sub:'Marco makes a Promise Ring, at his forge under 💍 Rings. Offer it to a friend you play with.'});}
 const vowBtn=o=>{if(o.vu===S.uid&&!S.mate&&!o.me)return[{l:'💍 Answer',f:()=>openVow(o)}];const w=vowWhy(o);return S.mate||o.mu||o.me||have('vow')<1?[]:[{l:'💍 Ask',cls:'alt',off:w,f:()=>{closePanel();vowAsk(o);}}];};
 /* at the forge */
-function vowRow(b){if(S.mate||have('vow')>0)return;row(b,{icon:ICO.vow,title:'Promise Ring',sub:`Nobody wears it for strength. Offer it to a friend you play with, under ☰ Friends.${costText(VOWCOST,disc(VOWGOLD))}`,btns:[goalB('up/vow0'),{l:'Make it',off:short(VOWCOST,disc(VOWGOLD),'vow'),f:()=>work('💍 Setting the pearls',1.8,'hammer',0.35,()=>{if(!canPay(VOWCOST,disc(VOWGOLD)))return;pay(VOWCOST,disc(VOWGOLD));add('vow',1);SFX.win();showBanner('PROMISE RING','Offer it to a friend, under ☰ Friends','#ff8fab');save();refresh();})}]});}
+function vowRow(b){if(!ringNeed())return;row(b,{icon:ICO.vow,title:'Promise Ring',sub:`Nobody wears it for strength. For a friend you play with, under ☰ Friends, or for one of the newcomers who trusts you completely.${costText(VOWCOST,disc(VOWGOLD))}`,btns:[goalB('up/vow0'),{l:'Make it',off:short(VOWCOST,disc(VOWGOLD),'vow'),f:()=>work('💍 Setting the pearls',1.8,'hammer',0.35,()=>{if(!canPay(VOWCOST,disc(VOWGOLD)))return;pay(VOWCOST,disc(VOWGOLD));add('vow',1);SFX.win();showBanner('PROMISE RING','For a friend, or for somebody who came by boat','#ff8fab');save();refresh();})}]});}
 /* the table: both sit down, once a day */
 const duoNear=(q,d)=>HM.deco.find(o=>o.t==='duo'&&Math.hypot((o.x+1)*T-q.x,(o.y+0.6)*T-q.y)<d);
 function duoAct(){if(scene!=='island'||!S.mate||away())return null;const o=duoNear(P,70);if(!o)return null;const m=mateHere(),x=(o.x+1)*T,y=o.y*T-34;if(S.mate.e===S.day)return null;return{l:m&&duoNear(m,90)===o?'Eat together':'Sit down',x,y,f:()=>{const m=mateHere();if(!m||duoNear(m,90)!==o){toast(`The table is set. It needs ${S.mate.n} too.`);return;}S.mate.e=S.day;P.hp=maxHp();P.en=maxEn();gainXP(30+S.level*4);lifeXP('cook',10);SFX.cook();emit(x,y,24,['#ff8fab','#ffd166','#fff3d8'],130,1,3,-60);toast(`You eat with ${S.mate.n} and talk until the plates are empty.`);save();}};}

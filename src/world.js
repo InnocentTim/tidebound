@@ -88,7 +88,7 @@ function newDay(slept){
   if(slept&&eve)growBy(600);if(slept&&S.forgeJob)S.forgeJob.ready=Math.min(S.forgeJob.ready,Date.now());/* a night is long enough for everything already growing or on the anvil */
   S.rain=Math.random()<SEAS[ownSea()].rain;if(S.rain)for(const p of S.plots)if(p.c&&!plotReady(p))p.w=true;
   sprinkleAll(S);for(const k in S.isles)if(S.isles[k]&&S.isles[k].deco)sprinkleAll(S.isles[k]);
-  S.rested=slept?comfortTier(comfort()):0;if(slept){P.buff=null;P.hp=maxHp();P.en=maxEn();}crossFlowers();const tips=slept&&!eve?0:Math.round(Math.min(gBeauty,2500)*0.5*(pk('build',6,0)?1.5:1));if(tips>4){earn(tips);logIt('🌷',`Visitors loved your garden and left ${tips}g in tips.`);setTimeout(()=>toast(`🌷 Visitors left ${tips}g in tips for your garden.`),2600);}festDawn();palDawn();funDawn(slept);save();
+  S.rested=slept?comfortTier(comfort()):0;if(slept){P.buff=null;P.hp=maxHp();P.en=maxEn();}crossFlowers();const tips=slept&&!eve?0:Math.round(Math.min(gBeauty,2500)*0.5*(pk('build',6,0)?1.5:1));if(tips>4){earn(tips);logIt('🌷',`Visitors loved your garden and left ${tips}g in tips.`);setTimeout(()=>toast(`🌷 Visitors left ${tips}g in tips for your garden.`),2600);}festDawn();palDawn();funDawn(slept);loveDawn();save();
   if(scene==='dungeon'){logIt('🌅',`Day ${S.day} began while you were in the Grotto.`);return;}
   if(dayNews())return;showBanner(`${SEAS[ownSea()].n.toUpperCase()} · DAY ${seaDay()}`,(S.rain?'🌧️ Rain watered your crops':'☀️ Sunny day')+(S.rested?` · ${COMFORT_TIERS[S.rested].n} rest bonus`:''),'#ffd166');
 }
@@ -358,7 +358,7 @@ function mobStep(m,dt){
 /* ---------- interactions ---------- */
 /* the main places you can use from here, the nearest one. When a loose piece stands beside one, the nearest wins, and the quest you follow wins a tie */
 function mainAct(){const I=island;let b=null;const see=(k,x,y,r)=>{const d=dist(P,{x,y});if(d<r&&(!b||d<b.d))b={k,d};};see('forge',I.forge.x+I.forge.w/2,I.forge.y+I.forge.h+10,66);see('bin',I.bin.x,I.bin.y+24,44);see('stall',I.stall.x,I.stall.y+18,58);see('cave',I.cave.x,I.cave.y+58,54);return b;}
-function getAct(){const a=getAct1()||(buildMode||dead||P.hp<=0||scene==='dungeon'||handOn()?null:duoAct()||funAct()||secretAct()||palAct());return actInside(a)?a:null;}
+function getAct(){const no=buildMode||dead||P.hp<=0||scene==='dungeon'||handOn(),a=!no&&secretAct()||getAct1()||(no?null:wedAct()||duoAct()||funAct()||palAct());return actInside(a)?a:null;}
 function getAct1(){
   if(P.hp<=0||dead||buildMode)return null;if(handOn())return{hand:1,l:HAND.er?'Pick up':'Place',f:handAct};
   if(scene==='island'){if(away())return landAct();

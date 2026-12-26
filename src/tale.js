@@ -71,16 +71,16 @@ function fixTale(s,fresh){if(!s.tale||typeof s.tale!=='object')s.tale={};if(!s.t
 const taleHeard=id=>TALEH.filter(h=>S.tale[id+h]).length,talesDone=()=>FOLKS.every(id=>taleHeard(id)===4);
 const taleNext=id=>{const h=TALEH.find(q=>!S.tale[id+q]);return h&&hearts(id)>=h&&S.taleD[id]!==S.day?h:0;};
 const endReady=()=>talesDone()&&!S.tale.end;
-const taleReady=id=>HM===S&&(endReady()||!!taleNext(id));
+const taleReady=id=>HM===S&&(FOLKS.includes(id)&&endReady()||wedReady(id)||!!taleNext(id));
 /* ---------- telling it: the same box as on the pier, with a face for whoever speaks ---------- */
-function taleParse(id,s){const me=s.replace(/\{me\}/g,myName());if(me[0]==='*')return{w:null,s:me.slice(1).trim()};if(me[0]==='>')return{w:'me',s:me.slice(1).trim()};const m=/^(teo|mira|marco|kiki|nana):/.exec(me);return m?{w:m[1],s:me.slice(m[0].length)}:{w:id,s:me};}
-function taleStart(id,h,again){const e=h==='end'?TALEEND:h==='deep'?TALEDEEP:TALES[id][h];closePanel();if(INTRO)return;INTRO={i:0,l:e.l.map(s=>taleParse(id,s)),tale:{id,h,e,again,q:0}};paused=true;joy.id=null;joy.dx=joy.dy=0;if(h==='end')eveStart();updateTopbar();introDraw();}
+function taleParse(id,s){const me=s.replace(/\{me\}/g,myName());if(me[0]==='*')return{w:null,s:me.slice(1).trim()};if(me[0]==='>')return{w:'me',s:me.slice(1).trim()};const m=/^(teo|mira|marco|kiki|nana|elio|yara|soraya|dante):/.exec(me);return m?{w:m[1],s:me.slice(m[0].length)}:{w:id,s:me};}
+function taleStart(id,h,again){const e=h==='end'?TALEEND:h==='deep'?TALEDEEP:h==='wed'?LOVEWED(id):TALES[id][h];closePanel();if(INTRO)return;INTRO={i:0,l:e.l.map(s=>taleParse(id,s)),tale:{id,h,e,again,q:0}};paused=true;joy.id=null;joy.dx=joy.dy=0;if(h==='end')eveStart();if(h==='wed'&&!again)eveStart(id);updateTopbar();introDraw();}
 /* the last evening: everybody around one table at the market */
 let EVE=null;
-function eveStart(){if(scene!=='island'||HM!==S||VIN)return;const p=festRoom(1)||festRoom(0);if(!p)return;const x=(p[0]+1.5)*T,y=(p[1]+1)*T;EVE={x,y};P.x=x;P.y=y+44;P.fx=0;P.fy=-1;P.moving=false;for(const [id,a,b] of [['nana',-104,2],['teo',104,2],['marco',-62,40],['kiki',60,42]]){const s=npcState[id];s.vis=true;s.moving=false;s.x=x+a;s.y=y+b;s.fx=-a;s.fy=b>20?-20:0;}}
+function eveStart(who){if(scene!=='island'||HM!==S||VIN)return;const p=festRoom(1)||festRoom(0);if(!p)return;const x=(p[0]+1.5)*T,y=(p[1]+1)*T;EVE={x,y};P.x=x;P.y=y+44;P.fx=0;P.fy=-1;P.moving=false;for(const [id,a,b] of [['nana',-104,2],['teo',104,2],['marco',-62,40],['kiki',60,42]]){const s=npcState[id];s.vis=true;s.moving=false;s.x=x+a;s.y=y+b;s.fx=-a;s.fy=b>20?-20:0;}if(who){EVE.who=who;const s=npcState[who];P.x=x-17;P.fx=1;P.fy=0;s.vis=true;s.moving=false;s.x=x+17;s.y=y+44;s.fx=-20;s.fy=0;let k=0;for(const id of LOVES)if(id!==who&&loveHere(id)){const s=npcState[id],a=[-150,150,-196][k],b=[26,26,20][k++];s.vis=true;s.moving=false;s.x=x+a;s.y=y+b;s.fx=-a;s.fy=0;}}}
 function eveEnts(ents){if(!EVE)return;const e=EVE;ents.push({y:e.y,d:()=>{shadow(e.x,e.y-3,64,9);drawArt(decoArt('festt',2),e.x,e.y);}},{y:e.y-8,d:()=>{shadow(e.x+34,e.y-20,15,5);putSpr(npcSprites('mira').d[4],e.x+34,e.y-20);}});}
 function taleDraw(d){const I=INTRO,q=I.tale,ln=I.l[I.i],ask=q.q===1;const b=el('div','tbox'+(ln.w?'':' say')),t=el('div','ttxt');
-  if(ln.w){const im=el('canvas','face'),c=im.getContext('2d');im.width=16;im.height=18;im.style.width='64px';im.style.height='72px';c.drawImage(ln.w==='me'?PSET.d[4]:npcSprites(ln.w).d[4],0,0);b.appendChild(im);t.appendChild(el('b','',ln.w==='me'?esc(myName()):FOLK[ln.w].n));}
+  if(ln.w){const im=el('canvas','face'),c=im.getContext('2d');im.width=16;im.height=18;im.style.width='64px';im.style.height='72px';c.drawImage(ln.w==='me'?PSET.d[4]:wedSpr(ln.w).d[4],0,0);b.appendChild(im);t.appendChild(el('b','',ln.w==='me'?esc(myName()):FOLK[ln.w].n));}
   t.appendChild(el('p','typ'));b.appendChild(t);const r=el('div','tbtn');
   if(ask){r.classList.add('ask');b.classList.add('asks');taleAns(q.e,q.again&&{alt:S.tale.teoL}).forEach((a,i)=>{const k=el('button','btn sm',a[0]);k.onclick=v=>{v.stopPropagation();SFX.click();taleAnswer(i);};r.appendChild(k);});}
   else{const n=el('button','btn sm','Next'),s=el('button','btn ghost sm','Skip');n.onclick=v=>{v.stopPropagation();introNext();};s.onclick=v=>{v.stopPropagation();SFX.click();taleSkip();};r.appendChild(n);r.appendChild(s);}
@@ -91,21 +91,23 @@ function taleSkip(){const q=INTRO.tale;if(q.q===2)taleOver();else taleAsk();}
 /* kept the moment you choose, so a closed browser loses nothing */
 function taleKeep(q,i){if(q.h==='end'){S.tale.end=i+1;S.bulbs.ibell0=(S.bulbs.ibell0||0)+1;logIt('🔔',`The new bell rang for the first time. ${BELLBY[i]==='everybody together'?'Everybody rang it together':BELLBY[i]+' rang it first'}.`);}
   else if(q.h==='deep'){S.tale.deep=i+1;S.bulbs.obell0=(S.bulbs.obell0||0)+1;logIt('🔔','The one below gave you the old bell back. It was never angry.');}
+  else if(q.h==='wed')wedDone(q,i);
   else{S.tale[q.id+q.h]=i+1;if(q.e.altA)S.tale.teoL=q.e.alt()?1:0;S.taleD[q.id]=S.day;logIt('📖',`${FOLK[q.id].n} told you: ${q.e.t}.`);}save();}
-function taleOver(){const q=INTRO.tale;clearInterval(INTRO.iv);INTRO=null;EVE=null;introDraw();paused=false;updateTopbar();deepSit();if(q.again){openTales();return;}if(q.h==='end'){showBanner('THE ISLAND BELL','Place it with 🔨 Build, 📦 Put away. Ring it once a day.','#ffd166');SFX.level();}else if(q.h==='deep'){tollSound(1);showBanner('THE OLD BELL','Place it with 🔨 Build, 📦 Put away','#8ff0dc');}else{SFX.win();addFr(q.id,30);if(endReady())setTimeout(()=>toast('🔔 Everybody wants to talk to you together. Speak to anyone.'),1500);}save();}
+function taleOver(){const q=INTRO.tale;clearInterval(INTRO.iv);INTRO=null;EVE=null;introDraw();paused=false;updateTopbar();deepSit();if(q.again){openTales();return;}if(q.h==='end'){showBanner('THE ISLAND BELL','Place it with 🔨 Build, 📦 Put away. Ring it once a day.','#ffd166');SFX.level();}else if(q.h==='deep'){tollSound(1);showBanner('THE OLD BELL','Place it with 🔨 Build, 📦 Put away','#8ff0dc');}else if(q.h==='wed')wedOver(q.id);else{SFX.win();addFr(q.id,30);if(endReady())setTimeout(()=>toast('🔔 Everybody wants to talk to you together. Speak to anyone.'),1500);}save();}
 /* ---------- the journal keeps them to read again ---------- */
 function openTales(){openPanel('Stories',b=>{const n=FOLKS.reduce((a,id)=>a+taleHeard(id),0);note(b,n<20?`<b>${n} of 20 heard.</b> Everybody here knows one piece of why the people left. They tell you more at 2, 4, 6 and 8 hearts, one story a day each.`:S.tale.end?'<b>All of them heard.</b> The island rings again.':'<b>All twenty heard.</b> Speak to anyone. They want to tell you something together.');
   for(const id of FOLKS){b.appendChild(el('div','sh',`${FOLK[id].n}`));for(const h of TALEH){const k=S.tale[id+h],e=TALES[id][h];row(b,k?{face:id,title:e.t,sub:`You: ${esc(e.a[k-1]?taleAns(e,{alt:S.tale.teoL})[k-1][0]:'')}`,btns:[{l:'Read',cls:'ghost',f:()=>taleStart(id,h,true)}]}:{icon:'🔒',title:'Not heard yet',sub:hearts(id)>=h?S.taleD[id]===S.day?'Tomorrow. One story a day.':`Speak to ${FOLK[id].n}`:`At ❤ ${h}`,dim:true});}}
+  loveTales(b);
   if(S.tale.end){b.appendChild(el('div','sh','Together'));row(b,{icon:'🔔',title:TALEEND.t,sub:`First rung by ${BELLBY[S.tale.end-1]}`,btns:[{l:'Read',cls:'ghost',f:()=>taleStart('nana','end',true)}]});}if(S.tale.deep){b.appendChild(el('div','sh','Far below'));row(b,{icon:ITEMS.bronze.e,title:TALEDEEP.t,sub:`You: ${TALEDEEP.a[S.tale.deep-1][0]}`,btns:[{l:'Read',cls:'ghost',f:()=>taleStart('kiki','deep',true)}]});}},openTales);}
 /* ---------- in the panel where you talk ---------- */
-function taleRow(b,id){if(HM!==S)return;const end=endReady(),h=taleNext(id);if(!end&&!h)return;const r=row(b,{icon:end?'🔔':'📖',title:end?TALEEND.t:TALES[id][h].t,sub:end?'Everybody is here. It is time.':`${FOLK[id].n} wants to tell you something`,btns:[{l:'Listen',f:()=>taleStart(id,end?'end':h)}]});r.classList.add('hot');}
+function taleRow(b,id){if(HM!==S)return;const end=FOLKS.includes(id)&&endReady(),h=wedReady(id)?'wed':taleNext(id);if(!end&&!h)return;const e=h==='wed'?LOVEWED(id):TALES[id][h];const r=row(b,{icon:end?'🔔':'📖',title:end?TALEEND.t:e.t,sub:h==='wed'?'Everybody is here. It is time.':end?'Everybody is here. It is time.':`${FOLK[id].n} wants to tell you something`,btns:[{l:'Listen',f:()=>taleStart(id,end?'end':h)}]});r.classList.add('hot');}
 /* Mira stands behind her stall, so her part sits on top of the shop */
 function miraTalk(){if(HM===S&&S.talked.mira!==S.day){S.talked.mira=S.day;addFr('mira',20);save();}}
 function miraBar(b){if(HM!==S)return;taleRow(b,'mira');const r=el('div','actions'),g=el('button','btn sm ghost',S.gifted.mira===S.day?'🎁 Gifted today':`🎁 Give a gift${bdayOf('mira')?' 🎂':''}`);g.disabled=S.gifted.mira===S.day;g.onclick=()=>openGift('mira');r.appendChild(g);b.appendChild(r);}
 /* ---------- birthdays: season and day ---------- */
 const BDAY={mira:[0,3],nana:[0,6],teo:[1,2],marco:[2,3],kiki:[3,2]};
-const bdayOf=id=>!!BDAY[id]&&BDAY[id][0]===ownSea()&&BDAY[id][1]===seaDay(),bdayToday=()=>FOLKS.find(bdayOf);
-const bdayOn=(s,d)=>FOLKS.find(id=>BDAY[id][0]===s&&BDAY[id][1]===d);
+const bdayOf=id=>!!BDAY[id]&&BDAY[id][0]===ownSea()&&BDAY[id][1]===seaDay(),bdayToday=()=>bdayFolk().find(bdayOf);
+const bdayOn=(s,d)=>bdayFolk().find(id=>BDAY[id][0]===s&&BDAY[id][1]===d);
 const BTHANKS={teo:'You remembered! My father always gave me the first fish of the day. This is better than a fish. Do not tell the fish.',marco:'For me? Today? ... There is something in my eye. Iron, probably.',kiki:'A PRESENT! I am one year bigger now! Can you see it? Look at my arms!',nana:'At my age one counts the friends, child, not the candles. Today I counted one more.',mira:'Everybody buys from me, dushi. Hardly anybody brings me something. Masha danki.'};
 /* what you know about their taste, from what you gave before */
 const TASTE={2:'❤️ loves it',1:'🙂 likes it',0:'fine with it','-1':'🙁 not this'};
@@ -116,7 +118,7 @@ const BOSSAY={keeper:{teo:'You talked with it? All those years I looked out over
 /* these three only make sense after the next story of the same person */
 const TWAIT={marco4:1,nana4:2,marco6:2};
 function taleLine(id){const L=[];for(const h of TALEH){const k=S.tale[id+h];const e=TALES[id][h];if(k&&e.a[k-1]&&!(TWAIT[id+h]===k&&!S.tale[id+(h+2)]))L.push(taleAns(e,{alt:S.tale.teoL||e.altA&&e.alt()})[k-1][2]);}for(const k of ['keeper','mother','serpent','warden'])if(S.mem[k]&&S.mem[k].wins&&BOSSAY[k][id]){L.push(BOSSAY[k][id]);break;}
-  if(S.tale.end)L.push({teo:'I hear the bell from my boat now. It is a good thing to steer by.',marco:'She is a little flat, the bell. A quarter tone. Do not tell anybody. I like it.',kiki:'It answers every evening! I ring dommm and it goes dommm! We are pen pals, but with bells!',nana:'The hole in my song is full again. I had to learn to wait for it.',mira:'The first family is packing. They asked me what the bell sounds like. I said, come and hear.'}[id]);
+  if(S.tale.end&&FOLKS.includes(id))L.push({teo:'I hear the bell from my boat now. It is a good thing to steer by.',marco:'She is a little flat, the bell. A quarter tone. Do not tell anybody. I like it.',kiki:'It answers every evening! I ring dommm and it goes dommm! We are pen pals, but with bells!',nana:'The hole in my song is full again. I had to learn to wait for it.',mira:'The first family is packing. They asked me what the bell sounds like. I said, come and hear.'}[id]);
   return L.length&&Math.random()<0.4?pick(L):null;}
 /* ---------- the bell ---------- */
 let BELLT=0;
