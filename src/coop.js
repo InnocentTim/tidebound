@@ -5,7 +5,7 @@
      they have; everyone else runs the same monsters locally and is corrected ten times a second. Dodging is judged on your own
      screen, so it stays fair with a slow connection. If the leader leaves, the next player takes over.
    Everything that arrives from others is checked before use. */
-const BUILD='1.47',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
+const BUILD='1.48',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
 const EMOTES=['👋','❤️','😂','👍','❗','🍲'];
 const E36=(v,w)=>clamp(Math.round(v)||0,0,Math.pow(36,w)-1).toString(36).padStart(w,'0'),D36=(s,i,w)=>{const n=parseInt(s.substr(i,w),36);return isFinite(n)?n:0;};
 const num=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d;
@@ -35,7 +35,7 @@ function readPeers(){const list=CO.room.peers(),seen=new Set();for(const p of li
 function coParse(o,q){o.old=q.b!==BUILD;const I=q.i&&typeof q.i==='object'?q.i:{},k=JSON.stringify(I);
   if(k!==o.ik){o.ik=k;o.nm=cleanName(I.n)||'Friend';o.cls=CLASSES[I.c]?I.c:'warrior';o.lv=Math.round(num(I.l,1,999,1));o.wp=WEAPONS[I.w]?I.w:null;o.look=cleanLook(I.k);o.spr=heroSprites(o.look,ARMORS[I.a]?I.a:'straw');o.pal=palParse(I.z);mateParse(o,I.u);rareParse(o,I.r);o.mf=Math.round(num(I.f,1,999,1));o.open=I.o!==0;o.help=I.h!==0;updateTopbar();}
   const v=Array.isArray(q.p)?q.p:[],sc=['island','house','dungeon'][v[5]]||'island',x=num(v[0],0,9000,0),y=num(v[1],0,9000,0),jump=sc!==o.sc||o.at!==q.at||Math.hypot(x-o.tx,y-o.ty)>150;
-  o.tx=x;o.ty=y;sitParse(o,q.j);if(q.tr!==o.w0){o.w0=q.tr;o.w=tresParse(q.tr);}if(jump){o.x=x;o.y=y;}const a=num(v[2],-7,7,0);o.fx=Math.cos(a);o.fy=Math.sin(a);o.mv=!!v[3];o.sc=sc;o.sh=!!v[4];o.hp=num(v[6],0,99999,1);o.mh=num(v[7],1,99999,1);
+  o.tx=x;o.ty=y;sitParse(o,q.j);fishParse(o,q.fi);if(q.tr!==o.w0){o.w0=q.tr;o.w=tresParse(q.tr);}if(jump){o.x=x;o.y=y;}const a=num(v[2],-7,7,0);o.fx=Math.cos(a);o.fy=Math.sin(a);o.mv=!!v[3];o.sc=sc;o.sh=!!v[4];o.hp=num(v[6],0,99999,1);o.mh=num(v[7],1,99999,1);
   const at=typeof q.at==='string'?q.at:'';if(started&&at!==o.at&&at===CO.id&&!CO.visit){toast(`${o.nm} came to visit your island!`);SFX.portal();o.greeted=1;}o.at=at;o.want=Array.isArray(q.w)?q.w:null;
   const r=q.r;o.run=r&&typeof r==='object'&&typeof r.id==='string'?{id:r.id.slice(0,20),e:num(r.e,0,1e6,0),f:Math.round(num(r.f,1,999,1)),s:Math.round(num(r.s,1,2e9,1)),k:Math.round(num(r.k,1,MAXP,1))}:null;
   o.inn=Array.isArray(q.in)?String(q.in[0]).slice(0,20):null;o.fs=o.inn?q.in[1]:0;o.fl=o.inn?Math.round(num(q.in[2],1,999,1)):0;
@@ -47,7 +47,7 @@ function coParse(o,q){o.old=q.b!==BUILD;const I=q.i&&typeof q.i==='object'?q.i:{
 const coSame=o=>scene==='dungeon'?!!CO.run&&o.inn===CO.run.id&&o.fs===CO.run.s:(scene==='island'||scene==='house')&&o.sc===scene&&o.at===homeId();
 function coSend(){const sc={island:0,house:1,dungeon:2}[scene],busy=scene==='dungeon'&&mates().length>0;CO.tick=(CO.tick+1)%1e6;
   const d={b:BUILD,i:{n:myName(),c:S.cls||'warrior',l:S.level,w:S.weapon,a:S.armor,k:packLook(S.look),f:S.maxFloor,z:palCode(),u:mateCode(),r:rareCode(),o:CO.open?1:0,h:CO.help?1:0},p:[Math.round(P.x),Math.round(P.y),+Math.atan2(P.fy,P.fx).toFixed(2),P.moving||P.dashT>0?1:0,P.shieldT>0?1:0,sc,Math.max(0,Math.ceil(P.hp)),maxHp()],at:homeId(),w:CO.want||null,e:CO.em,s:CO.sk,
-    in:CO.run?[CO.run.id,CO.run.s,CO.run.f]:null,r:CO.run&&CO.lead?CO.run:null,q:CO.rq,h:CO.log.length?{s:CO.run?CO.run.s:0,l:CO.log.slice(0,40)}:null,m:busy&&CO.lead&&D?coSnap():null,l:coChunk(),t:CO.visit&&CO.hq.length?CO.hq:null,u:Object.keys(CO.hk).length?CO.hk:null,y:CO.ml||null,j:sitCode(),tr:tresCode(),g:CO.pg||null,n:CO.run?CO.tick:Math.floor(time/2)};
+    in:CO.run?[CO.run.id,CO.run.s,CO.run.f]:null,r:CO.run&&CO.lead?CO.run:null,q:CO.rq,h:CO.log.length?{s:CO.run?CO.run.s:0,l:CO.log.slice(0,40)}:null,m:busy&&CO.lead&&D?coSnap():null,l:coChunk(),t:CO.visit&&CO.hq.length?CO.hq:null,u:Object.keys(CO.hk).length?CO.hk:null,y:CO.ml||null,j:sitCode(),fi:fishCode(),tr:tresCode(),g:CO.pg||null,n:CO.run?CO.tick:Math.floor(time/2)};
   const j=JSON.stringify(d);if(j===CO.last)return;if(j.length>3900)d.l=null;CO.last=j;try{const r=CO.room.presence(d);if(r&&r.catch)r.catch(()=>{});}catch(e){}}
 
 /* ---------- visiting an island ---------- */
@@ -164,7 +164,7 @@ function friendSkill(o,s,a,x,y){const w=o.wp?WEAPONS[o.wp]:WEAPONS[S.weapon],col
 function friendZone(s,x,y,a){const e=targets().filter(t=>!t.node&&Math.hypot(t.x-x,t.y-y)<340).sort((p,q)=>Math.hypot(p.x-x,p.y-y)-Math.hypot(q.x-x,q.y-y))[0],q=e||{x:x+Math.cos(a)*130,y:y+Math.sin(a)*130};zone({type:{umbra:'pool',miasma:'mias',vial:'mias'}[s]||s,sk:s,x:q.x,y:q.y,r:{pool:130,umbra:130,geyser:74,boil:84,snare:86,miasma:92,vial:82}[s],t:{pool:1.7,umbra:1.7,geyser:0.55,boil:4,snare:2,miasma:5,vial:5}[s],fr:1});}
 function friendProj(p){if(p.thru?false:targets().some(t=>dist(p,t)<p.r+t.r))p.life=0;if(solidAt(p.x,p.y,3))p.life=0;if(p.life<=0){if(p.boom)boom(p.x,p.y,p.boom,'76,201,240');else emit(p.x,p.y,4,p.col,90,0.3,3);}}
 function coEnts(ents){if(!CO.room)return;for(const o of CO.peers.values())if(o.spr&&coSame(o)&&inSpot(o.x,o.y)&&(scene!=='dungeon'||live(o)))ents.push({y:o.st?sitY(o.st):o.y,d:()=>drawMate(o)});}
-function drawMate(o){if(o.st&&scene!=='dungeon'){sitDraw(o.spr,o.st);nameTag(heartName(o),o.st.x,o.st.b+17,'#ffe9a8',2);if(o.emT>0)label(o.emo,o.st.x,o.st.b-92-Math.sin(time*6)*3,24,'#fff');return;}const l=o.fx<0,fr=o.mv?beat(4,10):beat(2,1.6,1)?5:4,img=sprOf(o.spr,o,fr),down=scene==='dungeon'&&o.hp<=0;shadow(o.x,o.y+5,15,5);
+function drawMate(o){if(o.fi&&scene==='island'){mateFish(o);if(o.emT>0)label(o.emo,o.x,o.y-104,24,'#fff');return;}if(o.st&&scene!=='dungeon'){sitDraw(o.spr,o.st);nameTag(heartName(o),o.st.x,o.st.b+17,'#ffe9a8',2);if(o.emT>0)label(o.emo,o.st.x,o.st.b-92-Math.sin(time*6)*3,24,'#fff');return;}const l=o.fx<0,fr=o.mv?beat(4,10):beat(2,1.6,1)?5:4,img=sprOf(o.spr,o,fr),down=scene==='dungeon'&&o.hp<=0;shadow(o.x,o.y+5,15,5);
   if(down){drawLying(o.spr.r[4],o.x,o.y,l?-1:1);label('HELP!',o.x,o.y-30,12,'#ff8fab','center',800);}
   else{const w=o.wp&&WEAPONS[o.wp],rest=w&&w.hands===2,arm=()=>{if(w&&w.look)drawClassWeapon(w,o.x+(l?-1:1)*(rest?18:14),o.y-17,l?-1:1,0);};if(rest)arm();putSpr(img,o.x,o.y+9);if(!rest)arm();if(o.sh){cx.strokeStyle='rgba(255,143,171,0.7)';cx.lineWidth=3;cx.beginPath();cx.arc(o.x,o.y-26,40,0,7);cx.stroke();}}
   nameTag(heartName(o),o.x,o.y+17,'#ffe9a8',2);if(o.emT>0){label(o.emo,o.x,o.y-88-Math.sin(time*6)*3,24,'#fff');}}

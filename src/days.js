@@ -1,7 +1,7 @@
 /* ================= DAYS: a slower clock, 2am, and the house you wake up in ================= */
 /* 6am to 2am takes a bit over 13 minutes. In the Grotto the clock runs at half speed, and it stands still in a boss fight, with friends in the Grotto, in menus and while you build */
 const DAYRATE=1.5,LATE=1560;
-const clockRate=()=>fighting||(scene==='dungeon'&&D&&D.boss&&D.boss.alive)||(CO.run&&scene==='dungeon')?0:scene==='dungeon'?0.5:1;
+const clockRate=()=>fighting||(scene==='dungeon'&&D&&D.boss&&D.boss.alive)||(CO.run&&scene==='dungeon')?0:scene==='dungeon'||FISHING?0.5:1;/* an evening at the water lasts twice as long */
 function clockTick(dt){const a=S.min,k=clockRate();S.min+=dt*DAYRATE*k;if(S.no2){if(S.min>=1800)newDay(false);return;}
   const at=m=>a<m&&S.min>=m;if(at(1440)){toast('🌙 It is midnight. At 2am you fall asleep wherever you are.');tone(392,0.3,'sine',0.05,0);tone(330,0.4,'sine',0.05,0,0.3);}if(at(1500))toast(scene==='dungeon'?'🥱 1am. Finish up and take a blue portal home.':'🥱 1am. You can hardly keep your eyes open. Time for bed.');if(at(1540))toast('😴 Almost 2am! Get to a bed.');
   if(S.min>=LATE){if(HM!==S&&!away()||sleepFade>0||P.hp<=0||dead){S.min=LATE-0.01;return;}passOut();}}

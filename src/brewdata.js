@@ -13,7 +13,7 @@ const POTIONS={
   pstone:{n:'Stone Skin Potion',e:'🗿',need:['driftroot','bluecap','shell'],secs:180,d:'25% less damage taken'},
   pspeed:{n:'Swift Potion',e:'👟',need:['fennel','redcap','wing'],secs:300,d:'Walk 20% faster'},
   pluck:{n:'Lucky Potion',e:'🍀',need:['moonfl','fennel','coral'],secs:300,d:'30% chance of double from monsters, trees and rock'},
-  pfish:{n:'Angler Potion',e:'🎣',need:['kelp','moonfl','gel'],secs:300,d:'Fish bite sooner, rare ones more often, and the green bar is wider'},
+  pfish:{n:'Angler Potion',e:'🎣',need:['kelp','moonfl','gel'],secs:300,d:'Fish bite sooner, rare and big ones more often, and the line holds more'},
   pmine:{n:'Miner Potion',e:'⛏️',need:['bluecap','driftroot','coal'],secs:300,d:'Your pick hits harder, and every ore gives one more'},
   pnight:{n:'Night Eye Potion',e:'👁️',need:['moonfl','bluecap','lantern'],secs:300,d:'See much farther in the dark, and see what hides there'},
   plife:{n:'Phoenix Potion',e:'🔥',need:['moonfl','redcap','amber'],once:1,d:'If you fall today, you stand up again with half your health. One a day, and never in the Sunken Temple'}

@@ -40,9 +40,8 @@ function drawWater(){
 /* waves that roll in and fade on the sand */
 function drawFoam(){const x0=camX-20,x1=camX+W/zoom+20,y0=camY-20,y1=camY+H/zoom+20;for(let k=0;k<foam.length;k++){const u=(time*0.28+k/foam.length)%1,i=foam.length-1-Math.floor(u*foam.length),a=Math.sin(((u*foam.length)%1)*Math.PI)*(0.75-i*0.14);if(a<=0.03)continue;cx.fillStyle=`rgba(240,252,255,${(Math.ceil(a*4)/4*0.8).toFixed(2)})`;const l=foam[i];for(let n=0;n<l.length;n+=2)if(l[n]>x0&&l[n]<x1&&l[n+1]>y0&&l[n+1]<y1)cx.fillRect(l[n],l[n+1],PS,PS);}}
 /* the rod in the hand, and where its line begins */
-const rodTip=()=>{const v=P.view,f=P.fx<0?-1:1;return v==='d'?[P.x+44,P.y-40]:v==='u'?[P.x+14,P.y-56]:[P.x+f*42,P.y-46];};
+const rodTip=()=>{const v=P.view,f=P.fx<0?-1:1,o=v==='d'?[P.x+44,P.y-40]:v==='u'?[P.x+14,P.y-56]:[P.x+f*42,P.y-46],F=FISHING;if(F&&F.phase==='reel'){const k=0.2+F.q.t*0.8,dx=F.x-o[0],dy=F.y-o[1],L=Math.hypot(dx,dy)||1;o[0]+=dx/L*13*k;o[1]+=dy/L*13*k;}return o;};
 function drawRod(){const [x,y]=rodTip(),f=P.fx<0?-1:1,v=P.view,a=P.x+(v==='d'||v==='u'?9:f*8),b=P.y-14;cx.lineCap='butt';for(const [c,w] of [['#2b1a10',6],['#f0c070',3]]){cx.strokeStyle=c;cx.lineWidth=w;cx.beginPath();cx.moveTo(a-(x-a)*0.25,b-(y-b)*0.25);cx.lineTo(x,y);cx.stroke();}box(cx,'#8a929c',a-2.5,b-2.5,5,5);}
-function drawBobber(){const p=FISHAT?{x:FISHAT.x,y:FISHAT.y-150}:island.pier,F=FISHING;const by=p.y+150+Math.sin(time*4)*(F.phase==='bite'?6:2);cx.strokeStyle='rgba(255,255,255,0.6)';cx.lineWidth=1;cx.beginPath();const [rx,ry]=rodTip();cx.moveTo(rx,ry);cx.quadraticCurveTo((rx+p.x)/2,ry-6,p.x+4,by);cx.stroke();circle(p.x+4,by,5,'#ff5d73');circle(p.x+4,by-3,3,'#ffffff');if(F.phase==='bite')label('❗',p.x+4,by-14,16,'#ffd166');}
 function drawNPC(id){const st=npcState[id],spr=wedSpr(id),hp=habitPose(id),img=sprOf(spr,{fx:hp?hp.fx:st.fx||st.face,fy:hp?hp.fy:st.fy||0,get view(){return st.view;},set view(v){st.view=v;}},hp?hp.f%4:st.moving?beat(4,10):beat(2,1.6,id.length)?5:4);
   shadow(st.x,st.y+5,15,5);putSpr(img,st.x,st.y+9-(hp?hp.up:0));habitDraw(id,st.x,st.y);
   if(id==='nana'&&!st.moving&&!habitBusy(id)){cx.strokeStyle='#8d6a45';cx.lineWidth=3;cx.beginPath();cx.moveTo(st.x+18,st.y-26);cx.lineTo(st.x+18,st.y+8);cx.stroke();}
@@ -138,8 +137,8 @@ function heroFrameNo(o,moving){if(moving)return beat(4,10);return beat(2,1.6)?5:
 function drawPlayer(){if(!started&&!plNow())return;if(sitting()){sitDraw(PSET,P.sit);const q=[P.x,P.y];P.x=P.sit.x;P.y=P.sit.b;drawSelfCo();[P.x,P.y]=q;return;}
   const blink=P.inv>0&&P.dashT<=0&&Math.floor(time*20)%2===0;shadow(P.x,P.y+5,15,5);drawSelfCo();if(blink)return;if(P.down>0){drawLying(PSPR[4],P.x,P.y,1);return;}
   const f=P.fx<0?-1:1,sw=P.swing>0?P.swing/0.16:0,fr=sw>0?(sw>0.75?5:6):heroFrameNo(P,P.moving),img=sprOf(PSET,P,fr),away=P.view==='u',/* a long weapon at rest stands behind the shoulder, so it never covers the face */rest=!away&&!sw&&WEAPONS[S.weapon].hands===2;
-  const held=scene==='dungeon'||WEAPONS[S.weapon].rank,wp=WEAPONS[S.weapon];const arm=()=>drawClassWeapon(wp.look?wp:{look:'blade',col:wp.col},P.x+f*(rest?18:14),P.y-17,f,sw);if(held){if(away||rest)arm();if(!away)drawOffhand(f);}
-  if(FISHING&&FISHING.phase!=='done'&&away)drawRod();putSpr(img,P.x,P.y+9);if(FISHING&&FISHING.phase!=='done'&&!away)drawRod();if(held&&away)drawOffhand(f);
+  const held=!FISHING&&(scene==='dungeon'||WEAPONS[S.weapon].rank),wp=WEAPONS[S.weapon];const arm=()=>drawClassWeapon(wp.look?wp:{look:'blade',col:wp.col},P.x+f*(rest?18:14),P.y-17,f,sw);if(held){if(away||rest)arm();if(!away)drawOffhand(f);}
+  if(FISHING&&FISHING.phase!=='done'&&away)drawRod();putSpr(fishPic(img),P.x,P.y+9);fishTop();if(FISHING&&FISHING.phase!=='done'&&!away)drawRod();if(held&&away)drawOffhand(f);
   if(S.name&&CO.peers.size&&(scene==='island'||(CO.run&&mates().length)))nameTag(S.name,P.x,P.y+17,'#d9f2ff',2);
   if(held){if(P.cryT>0){cx.strokeStyle='rgba(255,93,115,0.6)';cx.lineWidth=3;cx.beginPath();cx.ellipse(P.x,P.y+6,22,9,0,0,7);cx.stroke();}if(P.windT>0&&P.moving&&Math.random()<0.5)emit(P.x,P.y-8,1,'#95d5b2',30,0.4,3);if(!away&&!rest)arm();}
   if(P.shieldT>0){cx.save();cx.globalAlpha=0.35+Math.sin(time*12)*0.1;cx.strokeStyle='#ff8fab';cx.lineWidth=3;cx.beginPath();cx.arc(P.x,P.y-26,40,0,7);cx.stroke();cx.fillStyle='rgba(255,143,171,0.15)';cx.fill();cx.restore();}
@@ -253,7 +252,7 @@ function setCam1(){
   else if(!started){/* the welcome screen drifts slowly over the island */setZoom(homeSize());const vw=W/zoom,vh=H/zoom,q=time*0.05,b=island.pier,c=Math.sin(q);camX=Math.round(clamp(b.x-vw/2+c*9*T,0,Math.max(0,island.w-vw))/PS)*PS;camY=Math.round(clamp(b.y-vh*0.62-(1-Math.cos(q))*3*T,0,Math.max(0,island.h-vh))/PS)*PS;}
   else if(scene==='island'&&buildMode&&gCam){setZoom(sizeFor(gZoom,1));const L=land(),vh=L?H:H-(renderGarden.h||210),vw=L&&!gMini()?W-292:W;camX=Math.round((gCam.x-vw/2/zoom)/PS)*PS;camY=Math.round((gCam.y-vh/2/zoom)/PS)*PS;}
   else if(scene==='island'&&EYE){setZoom([8,4,2,1].find(n=>island.w/PS*n<=cv.width*1.25&&island.h/PS*n<=cv.height*1.25)||1);camX=Math.round((island.w-W/zoom)/2/PS)*PS;camY=Math.round((island.h-H/zoom)/2/PS)*PS;}
-  else{setZoom(playSize());const B=scene==='island'?island:D,vw=W/zoom,vh=H/zoom,effH=B.h;camX=B.w<vw&&!(scene==='dungeon'&&land())?(B.w-vw)/2:scene==='dungeon'&&land()?clamp(P.x-vw*.44,-60,B.w-vw+Math.min(260,vw*.3)):clamp(P.x-vw/2,-60,B.w-vw+60);camY=effH<vh?(effH-vh)/2-30:clamp(P.y-20-vh/2,-60,effH-vh+60);bossCam(vw,vh,effH);camX=Math.round(camX/PS)*PS;camY=Math.round(camY/PS)*PS;}
+  else{setZoom(playSize());const B=scene==='island'?island:D,vw=W/zoom,vh=H/zoom,effH=B.h;camX=B.w<vw&&!(scene==='dungeon'&&land())?(B.w-vw)/2:scene==='dungeon'&&land()?clamp(P.x-vw*.44,-60,B.w-vw+Math.min(260,vw*.3)):clamp(P.x-vw/2,-60,B.w-vw+60);camY=effH<vh?(effH-vh)/2-30:clamp(P.y-20-vh/2,-60,effH-vh+60);bossCam(vw,vh,effH);fishCam(vw,vh,B);camX=Math.round(camX/PS)*PS;camY=Math.round(camY/PS)*PS;}
 }
 function worldT(){cx.translate(shX,shY);cx.scale(zoom,zoom);cx.translate(-camX,-camY);}
 function drawWorld(){
