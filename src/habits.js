@@ -1,0 +1,43 @@
+/* ================= ODD HABITS AND FUNNY MORNINGS =================
+   Every islander does one strange thing now and then, when they think nobody looks. S.habit[id]=1 once you caught them. Shops stay open all the time. */
+/* one number for a day. The first ones of rand follow the seed too closely */
+const oddOf=n=>{const r=rand(n);r();r();return r();};
+const PMC={};/* small drawings: one letter is one pixel */
+function pmap(k,pal,rows){if(PMC[k])return PMC[k];const c=makeCanvas(rows[0].length,rows.length),g=c.getContext('2d');rows.forEach((r,y)=>[...r].forEach((q,x)=>{if(pal[q]){g.fillStyle=pal[q];g.fillRect(x,y,1,1);}}));return PMC[k]=c;}
+const CRABP={K:'#5a1a22',R:'#e2574a',r:'#b0383a',L:'#ff8f70',E:'#fff3d8',S:'#f0cf7a',s:'#c89a48',H:'#cf4a3c',D:'#6a4a22'};
+const hatCrab=(f,hat)=>pmap('crab'+f+(hat?1:0),CRABP,[...(hat?['....DDDDDD....','...DSSSSSsD...','...DHHHHHHD...','..DSSSSSSSsD..','..DDDDDDDDDD..']:['..............','..............','..............','..............','...K......K...']),'.KKKEK..KEKKK.','KRLK.KKKK.KLRK','KRRKKLLRRKKRRK','.KKKLLRRRrKKK.','..KRRRRRRrrK..','..KKrrrrrrKK..',f?'.K.K.K..K.K.K.':'K.K.K....K.K.K']);
+const ANVP=()=>pmap('anvil',{K:'#23262f',G:'#7d8792',g:'#565e6c',L:'#b9c2cb'},['.KKKKKKKKKKK','KLLLLLLLLLGK','.KGGGGGGGgK.','..KKGGGgKK..','...KGGgK....','..KGGGGgK...','..KKKKKKK...']);
+const HABITS={
+  teo:{at:[1200,1290],to:()=>NPC_SPOTS.pier,see:'Teo reads a bedtime story to the fish.',l:['“...and then the little sardine said good night to the big, big whale.”','Oh! You there. This is, ah... bait training. Very technical.'],say:['...good night, whale...','...and they lived wet ever after.','No, Pedro, one story is enough.']},
+  marco:{at:[780,870],to:()=>NPC_SPOTS.forge,far:120,see:'Marco dances when he is alone.',l:['*He stands very still. There is still music in his foot.*','That was hammer practice. For the hips. You saw nothing.'],say:['♪ la la, dushi ♪','♪ hey! ♪','*spins*']},
+  kiki:{at:[600,655],to:()=>NPC_SPOTS.beach,see:'Kiki leads a parade of crabs.',l:['Left, right, left, right! They are really good today. Except Gerald.','Gerald only goes sideways. ALL of them only go sideways.'],say:['Left, right!','Gerald!!','Salute the farmer!']},
+  nana:{at:[1080,1150],to:()=>NPC_SPOTS.bench,far:120,see:"Nana lifts Marco's anvil.",l:["*She sits down very slowly and holds her back.*",'An anvil? No, child. That was already here. These old bones can hardly lift a spoon.'],say:['...ninety-eight...','...ninety-nine...','Hah. Light.']},
+  mira:{at:[900,975],see:'Mira sleeps with open eyes.',l:['*She does not blink.* ...ninety gold... no... for the fish it is ninety gold... zzz...','HM? Welcome to the market! I was counting. In my head. With my eyes open.'],say:['zzz... ninety gold...','zzz... no refunds...','zzz']}};
+const habitDay=id=>oddOf(S.day*131+id.charCodeAt(0)*17+id.length)<0.5;
+const habitOn=id=>{const h=HABITS[id];return !!h&&HM===S&&started&&S.day>2&&S.min>=h.at[0]&&S.min<h.at[1]&&festNow()<0&&!HUNT&&!EVE&&habitDay(id);};
+/* they stop as soon as somebody comes close. After that they behave for the rest of the day */
+const HAB={};
+function habitTick(){if(scene!=='island'||away())return;for(const id in HABITS){const h=HABITS[id],on=habitOn(id),q=HAB[id]||(HAB[id]={});q.on=on&&q.stop!==S.day;if(!q.on)continue;const s=id==='mira'?island.stall:npcState[id];if(!s||id!=='mira'&&(!s.vis||s.moving)){q.go=0;continue;}q.go=1;q.d=dist(P,s);if(q.d<330&&!q.seen){q.seen=S.day;}if(h.far&&q.d<h.far){q.stop=S.day;q.on=false;if(!S.habit[id])q.caught=1;}}}
+const habitBusy=id=>!!HAB[id]&&HAB[id].on&&!!HAB[id].go;
+/* what they say when you talk to them right then, and the friendship for finding out */
+function habitLine(id){const h=HABITS[id],q=HAB[id];if(!h||!q||!habitOn(id)&&!q.caught||!(q.go&&(q.on||q.caught)))return null;q.caught=0;const first=!S.habit[id];if(first){S.habit[id]=1;q.line=S.day;setTimeout(()=>{addFr(id,40);toast(`👀 ${h.see}`);logIt('👀',h.see);save();},900);}return h.l.join('<br>');}
+function habitDraw(id,x,y){if(!habitBusy(id)||PHO)return;const h=HABITS[id],k=beat(12,1);if(id==='kiki')for(let i=0;i<4;i++){const a=time*0.7-i*0.62-0.5;putSpr(hatCrab(beat(2,6,i)),x+Math.cos(a)*74+(i===3?Math.sin(time*2)*9:0),y+16+Math.sin(a)*24);}if(id==='nana')putSpr(ANVP(),x,y-58-[0,2,4,2][beat(4,2)]*PS);if(id==='marco'){if(beat(6,2)===0)label('♪',x-22,y-66,16,'#ffe9a8');if(beat(6,2)===3)label('♫',x+24,y-72,16,'#ffd1e0');}
+  if(k<3&&HAB[id].d<420)nameTag(h.say[Math.floor(time/12)%3],x,y-(id==='mira'?146:id==='nana'?112:104),'#ffe9a8',3);}
+/* the dance is made of steps that exist already */
+const habitPose=id=>id==='marco'&&habitBusy(id)?{fx:[1,0,-1,0][beat(4,4)],fy:[0,1,0,-1][beat(4,4)],f:beat(4,8),up:beat(2,4)*2*PS}:null;
+/* ---------- mornings ---------- */
+let FUN=null;/* what is odd today: {k,x,y,...}. Not saved: after a reload the morning is over */
+const FUNS={
+  crab:{t:'🦀 A crab is walking around in your spare hat!',s:'Catch it.'},
+  fish:{t:'🐟 It rained fish last night. They lie all over your doorstep.',s:''},
+  stache:{t:'🖍️ Somebody drew a moustache on you while you slept.',s:'It should be gone by noon.'},
+  castle:{t:'🏰 Somebody built your house out of sand, right in front of your house.',s:''}};
+function funDawn(slept,k){FUN=null;if(funLook.on)funLook(false);if(!slept||!k&&(S.day<4||festNow()>=0||Math.random()>0.14))return;k=k||pick(Object.keys(FUNS));const d=homeDoors()[0],b=d?{x:d.x,y:d.y+30}:spawnPoint();FUN={k,x:b.x+50,y:b.y+36,l:[]};if(k==='fish')for(let i=0;i<6;i++){const p=[[-60,20],[-26,44],[10,26],[44,50],[74,18],[-6,70]][i];if(dry(b.x+p[0],b.y+p[1]))FUN.l.push({x:b.x+p[0],y:b.y+p[1],r:i%2});}if(k==='stache')funLook(true);if(!dry(FUN.x,FUN.y)){FUN.x=b.x;FUN.y=b.y+20;}setTimeout(()=>{if(!FUN)return;const f=FUNS[FUN.k];toast(`${f.t}${f.s?' '+f.s:''}`);logIt(f.t.split(' ')[0],f.t.replace(/^\S+ /,''));},8000);}
+function funLook(on){funLook.on=on;const l=S.look;if(on)S.look={...l,beard:'handle'};try{buildPlayerSprites();}finally{S.look=l;}}
+function funTick(dt){if(funLook.on&&S.min>=720){funLook(false);toast('The moustache washed off.');}const f=FUN;if(!f||scene!=='island'||HM!==S||f.k!=='crab')return;const dx=f.x-P.x,dy=f.y-P.y,d=Math.hypot(dx,dy)||1;f.mv=0;if(d<130&&!(f.rest>0)){const s=128*dt,a=Math.atan2(dy,dx),go=[0,0.7,-0.7,1.4,-1.4].map(q=>[f.x+Math.cos(a+q)*s,f.y+Math.sin(a+q)*s*0.8]).find(q=>dry(q[0],q[1])&&coast(q[0],q[1])>20);if(go){f.x=go[0];f.y=go[1];f.mv=1;}f.run=(f.run||0)+dt;if(f.run>2.2){f.run=0;f.rest=1.6;}}else if(f.rest>0)f.rest-=dt;if(d<24){FUN=null;SFX.chest();popText(f.x,f.y-30,'Got it!','#ffd166');add('shell',3);const p=S.pal;toast(p&&!(p.hats||[]).includes('straw')?`You have your hat back. It is too small for you, but ${p.n} likes it.`:'You have your hat back, and three shells it had collected in there.');if(p&&!(p.hats||[]).includes('straw'))p.hats.push('straw');logIt('🦀','You caught the crab with the hat.');save();}}
+const FISHP=()=>pmap('flop',{K:'#2a3f57',B:'#7fb4d0',b:'#4f86a8',L:'#c9e8ee',E:'#1b2433'},['..KKKKK...K.','.KLLLLBKKKBK','KLEBBBBBBBBK','KBBBBBBBKBBK','.KbbbbbK.KBK','..KKKKK...K.']);
+const CASTP=()=>pmap('castle',{K:'#8a6236',S:'#f3dba6',s:'#d1ac6c',L:'#fff1cd',D:'#6b4a2a',F:'#e2574a'},['.........F........','.........FF.......','.........K........','........KSK.......','.......KLSsK......','......KLSSSsK.....','.....KLSSSSSsK....','....KKKKKKKKKKK...','K.K.KLSSSSSSSsKK.K','KKKKKLSKKSKKSsKKKK','KLSsKLSKKSKKSsKLsK','KLSsKLSSSSSSSsKLsK','KLSsKLSSDDDSSsKLsK','KLSsKLSSDDDSSsKLsK','KKKKKKKKKKKKKKKKKK']);
+function funEnts(ents){const f=FUN;if(!f||HM!==S||EYE===2)return;if(f.k==='crab'&&inSpot(f.x,f.y))ents.push({y:f.y,d:()=>{shadow(f.x,f.y+2,16,4);putSpr(hatCrab(f.mv?beat(2,12):beat(2,1.5),1),f.x,f.y+4);}});if(f.k==='fish')for(const q of f.l)if(inSpot(q.x,q.y))ents.push({y:q.y,d:()=>{const u=beat(8,6,q.x|0);putSpr(q.r&&u<4?flippedOf(FISHP()):FISHP(),q.x,q.y+4-(u===1||u===5?3*PS:0));}});if(f.k==='castle'&&inSpot(f.x,f.y))ents.push({y:f.y,d:()=>{shadow(f.x,f.y+2,24,5);putSpr(CASTP(),f.x,f.y+4);}});}
+const FLPC=new Map();function flippedOf(c){if(!FLPC.has(c))FLPC.set(c,flipped(c));return FLPC.get(c);}
+function funAct(){const f=FUN;if(!f||HM!==S||scene!=='island')return null;if(f.k==='fish'){const q=f.l.find(q=>dist(P,q)<40);if(q)return{l:'Pick up fish',x:q.x,y:q.y-30,f:()=>{f.l=f.l.filter(z=>z!==q);add(Math.random()<0.25?'snapper':'sardine',1);SFX.pluck();popText(q.x,q.y-24,'+1 🐟','#bfe9f5');if(!f.l.length)FUN=null;save();}};}
+  if(f.k==='castle'&&dist(P,f)<46)return{l:'Admire it',x:f.x,y:f.y-44,f:()=>{FUN=null;add('sandb',12);emit(f.x,f.y-10,24,['#f3dba6','#d9b877'],120,0.7,4,260);SFX.dig();toast('Even the flower pots were right. Then a wave of wind took it: 12 fine sand.');save();}};return null;}

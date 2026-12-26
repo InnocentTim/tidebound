@@ -5,7 +5,7 @@
      they have; everyone else runs the same monsters locally and is corrected ten times a second. Dodging is judged on your own
      screen, so it stays fair with a slow connection. If the leader leaves, the next player takes over.
    Everything that arrives from others is checked before use. */
-const BUILD='1.38.1',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
+const BUILD='1.39',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
 const EMOTES=['👋','❤️','😂','👍','❗','🍲'];
 const E36=(v,w)=>clamp(Math.round(v)||0,0,Math.pow(36,w)-1).toString(36).padStart(w,'0'),D36=(s,i,w)=>{const n=parseInt(s.substr(i,w),36);return isFinite(n)?n:0;};
 const num=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d;
@@ -33,7 +33,7 @@ function readPeers(){const list=CO.room.peers(),seen=new Set();for(const p of li
     if(o.raw===q)continue;o.raw=q;o.t=Date.now();coParse(o,q);}
   for(const id of CO.peers.keys())if(!seen.has(id)){const o=CO.peers.get(id);CO.peers.delete(id);if(started&&o.greeted)toast(`${o.nm} went offline.`);updateTopbar();}}
 function coParse(o,q){o.old=q.b!==BUILD;const I=q.i&&typeof q.i==='object'?q.i:{},k=JSON.stringify(I);
-  if(k!==o.ik){o.ik=k;o.nm=cleanName(I.n)||'Friend';o.cls=CLASSES[I.c]?I.c:'warrior';o.lv=Math.round(num(I.l,1,999,1));o.wp=WEAPONS[I.w]?I.w:null;o.look=cleanLook(I.k);o.spr=heroSprites(o.look,ARMORS[I.a]?I.a:'straw');o.pal=palParse(I.z);o.mf=Math.round(num(I.f,1,999,1));o.open=I.o!==0;o.help=I.h!==0;updateTopbar();}
+  if(k!==o.ik){o.ik=k;o.nm=cleanName(I.n)||'Friend';o.cls=CLASSES[I.c]?I.c:'warrior';o.lv=Math.round(num(I.l,1,999,1));o.wp=WEAPONS[I.w]?I.w:null;o.look=cleanLook(I.k);o.spr=heroSprites(o.look,ARMORS[I.a]?I.a:'straw');o.pal=palParse(I.z);mateParse(o,I.u);o.mf=Math.round(num(I.f,1,999,1));o.open=I.o!==0;o.help=I.h!==0;updateTopbar();}
   const v=Array.isArray(q.p)?q.p:[],sc=['island','house','dungeon'][v[5]]||'island',x=num(v[0],0,9000,0),y=num(v[1],0,9000,0),jump=sc!==o.sc||o.at!==q.at||Math.hypot(x-o.tx,y-o.ty)>150;
   o.tx=x;o.ty=y;if(jump){o.x=x;o.y=y;}const a=num(v[2],-7,7,0);o.fx=Math.cos(a);o.fy=Math.sin(a);o.mv=!!v[3];o.sc=sc;o.sh=!!v[4];o.hp=num(v[6],0,99999,1);o.mh=num(v[7],1,99999,1);
   const at=typeof q.at==='string'?q.at:'';if(started&&at!==o.at&&at===CO.id&&!CO.visit){toast(`${o.nm} came to visit your island!`);SFX.portal();o.greeted=1;}o.at=at;o.want=Array.isArray(q.w)?q.w:null;
@@ -46,7 +46,7 @@ function coParse(o,q){o.old=q.b!==BUILD;const I=q.i&&typeof q.i==='object'?q.i:{
   if(Array.isArray(q.s)&&q.s[0]!==o.skn){if(o.skn!==-1&&coSame(o)&&scene==='dungeon'&&SKK[q.s[1]])friendSkill(o,SKK[q.s[1]],num(q.s[2],-7,7,0),num(q.s[3],0,9000,o.tx),num(q.s[4],0,9000,o.ty));o.skn=q.s[0];}else if(o.skn===-1)o.skn=0;}
 const coSame=o=>scene==='dungeon'?!!CO.run&&o.inn===CO.run.id&&o.fs===CO.run.s:(scene==='island'||scene==='house')&&o.sc===scene&&o.at===homeId();
 function coSend(){const sc={island:0,house:1,dungeon:2}[scene],busy=scene==='dungeon'&&mates().length>0;CO.tick=(CO.tick+1)%1e6;
-  const d={b:BUILD,i:{n:myName(),c:S.cls||'warrior',l:S.level,w:S.weapon,a:S.armor,k:packLook(S.look),f:S.maxFloor,z:palCode(),o:CO.open?1:0,h:CO.help?1:0},p:[Math.round(P.x),Math.round(P.y),+Math.atan2(P.fy,P.fx).toFixed(2),P.moving||P.dashT>0?1:0,P.shieldT>0?1:0,sc,Math.max(0,Math.ceil(P.hp)),maxHp()],at:homeId(),w:CO.want||null,e:CO.em,s:CO.sk,
+  const d={b:BUILD,i:{n:myName(),c:S.cls||'warrior',l:S.level,w:S.weapon,a:S.armor,k:packLook(S.look),f:S.maxFloor,z:palCode(),u:mateCode(),o:CO.open?1:0,h:CO.help?1:0},p:[Math.round(P.x),Math.round(P.y),+Math.atan2(P.fy,P.fx).toFixed(2),P.moving||P.dashT>0?1:0,P.shieldT>0?1:0,sc,Math.max(0,Math.ceil(P.hp)),maxHp()],at:homeId(),w:CO.want||null,e:CO.em,s:CO.sk,
     in:CO.run?[CO.run.id,CO.run.s,CO.run.f]:null,r:CO.run&&CO.lead?CO.run:null,q:CO.rq,h:CO.log.length?{s:CO.run?CO.run.s:0,l:CO.log.slice(0,40)}:null,m:busy&&CO.lead&&D?coSnap():null,l:coChunk(),t:CO.visit&&CO.hq.length?CO.hq:null,u:Object.keys(CO.hk).length?CO.hk:null,y:CO.ml||null,g:CO.pg||null,n:CO.run?CO.tick:Math.floor(time/2)};
   const j=JSON.stringify(d);if(j===CO.last)return;if(j.length>3900)d.l=null;CO.last=j;try{const r=CO.room.presence(d);if(r&&r.catch)r.catch(()=>{});}catch(e){}}
 
@@ -128,7 +128,7 @@ function coApply(o){const q=o.mb;if(!q||q.s!==CO.run.s||q===CO.lastM)return;CO.l
     if(D.braz&&Array.isArray(B.z))D.braz.forEach((z,i)=>{const t=num(B.z[i],0,BURN,0);if(t>0&&!(z.t>0))lightBraz(i);if(t>0)z.t=t;});
     const id=num(B.i,0,1e9,0);if(id!==b.gid){b.gid=id;const a=cleanAtk(B.a);if(a&&!(b.atk&&b.atk.type===a.type&&a.again))b.atk=a;else if(!a)b.atk=null;}}}
 /* called every frame */
-function coTick(dt){if(!CO.room)return;readPeers();helpNews();for(const o of CO.peers.values()){const k=Math.min(1,dt*13),dx=o.tx-o.x,dy=o.ty-o.y;o.x+=dx*k;o.y+=dy*k;if(o.mv)o.walk+=Math.hypot(dx,dy)*k+dt*60;if(o.emT>0)o.emT-=dt;}palPeers(dt);
+function coTick(dt){if(!CO.room)return;readPeers();helpNews();for(const o of CO.peers.values()){const k=Math.min(1,dt*13),dx=o.tx-o.x,dy=o.ty-o.y;o.x+=dx*k;o.y+=dy*k;if(o.mv)o.walk+=Math.hypot(dx,dy)*k+dt*60;if(o.emT>0)o.emT-=dt;}palPeers(dt);mateTick(dt);
   if(started){
     if(CO.want){const o=CO.peers.get(CO.want[0]);if(!o||(CO.visit&&!o.open)){const n=o?`${o.nm} closed the island to visitors.`:'Your friend went offline. You sailed back home.';if(CO.visit){if(scene==='dungeon'){CO.isl=null;CO.visit=null;CO.want=null;HM=S;setHome(S);}else coLeaveVisit(n);}else{CO.want=null;CO.going=null;}}else coReceive(o,dt);}
     if(CO.run)coRun(dt);else coInvite();}
@@ -167,7 +167,7 @@ function coEnts(ents){if(!CO.room)return;for(const o of CO.peers.values())if(o.s
 function drawMate(o){const l=o.fx<0,fr=o.mv?beat(4,10):beat(2,1.6,1)?5:4,img=sprOf(o.spr,o,fr),down=scene==='dungeon'&&o.hp<=0;shadow(o.x,o.y+5,15,5);
   if(down){drawLying(o.spr.r[4],o.x,o.y,l?-1:1);label('HELP!',o.x,o.y-30,12,'#ff8fab','center',800);}
   else{const w=o.wp&&WEAPONS[o.wp],rest=w&&w.hands===2,arm=()=>{if(w&&w.look)drawClassWeapon(w,o.x+(l?-1:1)*(rest?18:14),o.y-17,l?-1:1,0);};if(rest)arm();putSpr(img,o.x,o.y+9);if(!rest)arm();if(o.sh){cx.strokeStyle='rgba(255,143,171,0.7)';cx.lineWidth=3;cx.beginPath();cx.arc(o.x,o.y-26,40,0,7);cx.stroke();}}
-  nameTag(o.nm,o.x,o.y+17,'#ffe9a8',2);if(o.emT>0){label(o.emo,o.x,o.y-88-Math.sin(time*6)*3,24,'#fff');}}
+  nameTag(heartName(o),o.x,o.y+17,'#ffe9a8',2);if(o.emT>0){label(o.emo,o.x,o.y-88-Math.sin(time*6)*3,24,'#fff');}}
 function drawSelfCo(){if(CO.emT>0){CO.emT-=0.016;label(EMOTES[CO.em[1]],P.x,P.y-88-Math.sin(time*6)*3,24,'#fff');}if(P.down>0){label(`${Math.ceil(P.down/(P.helped?3:1))}`,P.x,P.y-34,22,'#ffd166','center',900);}}
 /* health of your teammates */
 function drawParty(x,y){if(!CO.run||scene!=='dungeon')return;let i=0;for(const o of mates()){const Y=y+i*25;rrg(cx,x,Y,122,22,8);cx.fillStyle='rgba(61,36,16,0.8)';cx.fill();label(`${CLASSES[o.cls].e} ${o.nm}`,x+7,Y+10,10,'#fff','left',800);rrg(cx,x+7,Y+14,108,4,2);cx.fillStyle='rgba(0,0,0,0.5)';cx.fill();if(o.hp>0){rrg(cx,x+7,Y+14,108*clamp(o.hp/o.mh,0,1),4,2);cx.fillStyle='#ff7f9c';cx.fill();}else label('down',x+116,Y+10,10,'#ff8fab','right',800);i++;}}
@@ -175,13 +175,14 @@ function drawParty(x,y){if(!CO.run||scene!=='dungeon')return;let i=0;for(const o
 /* ---------- friends panel ---------- */
 function coEmote(i){CO.em=[++CO.emn,i];CO.emT=3.5;SFX.click();}
 function openFriends(){openPanel('Friends',b=>{
+  mateRow(b,1);
   if(GRP&&!grpPanel(b)){if(GRP.code)grpLeave(b);return;}
   if(!CO.room){note(b,CO.state==='wait'?'Connecting... this can take a moment.':'<b>Playing together works in the online version.</b> Open the game from its claude.ai link while signed in, and have your friends open the same link. In this copy you play solo, and everything else works as usual.');return;}
   const L=[...CO.peers.values()];if(CO.visit){const r=row(b,{icon:'🏝️',title:`You are visiting ${esc(homeName())}`,sub:'Your own island is safe and waits for you.',btns:[{l:'Go home',f:()=>{closePanel();coLeaveVisit('Home again!');},off:scene==='dungeon'}]});r.classList.add('hot');}
   if(L.length){const g=el('div','chips');EMOTES.forEach((e,i)=>{const q=el('button','chip',e);q.style.fontSize='22px';q.onclick=()=>{coEmote(i);closePanel();};g.appendChild(q);});b.appendChild(g);b.appendChild(el('div','sh','Online now'));}
   else note(b,GRP?'Nobody else is online right now. Friends show up here as soon as they play too.':'Nobody else is online right now. Friends show up here as soon as they open the game from the same link. The owner of the game invites them here:');if(!GRP){const r=el('div','actions');r.innerHTML='<claude-share></claude-share>';b.appendChild(r);}
   for(const o of L){const bt=[],same=CO.run&&o.inn===CO.run.id;if(o.inn&&!same&&scene!=='dungeon')bt.push({l:`Join ${flName(o.fl)}`,f:()=>{closePanel();coJoin(o.id);}});if(scene!=='dungeon'&&CO.visit!==o.id&&!o.inn)bt.push({l:'Visit',cls:'alt',off:o.open?'':'Closed now',f:()=>{closePanel();coVisit(o.id);}});
-    const w=o.inn?`Fighting, ${flName(o.fl)}`:o.at&&ISLES[o.at]&&ISLES[o.at].wild?`${o.at==='lost'?'On':'In the'} ${ISLES[o.at].n}`:o.at===o.id||!o.at?(o.sc==='house'?'At home, inside':'On their own island'):o.at===CO.id?'Visiting you':'Visiting a friend';row(b,{icon:CLASSES[o.cls].e,title:`${esc(o.nm)}${o.me?' (your other device)':''}`,sub:`${CLASSES[o.cls].n} · Level ${o.lv} · ${w}${o.open?'':' · no visitors'}${o.old?' · needs to reload the game':''}`,btns:bt});}
-  b.appendChild(el('div','sh','Your island'));row(b,{icon:CO.open?'🔓':'🔒',title:CO.open?'Friends may visit':'Closed to visitors',sub:'Visitors can look around, shop, cook and dive. They cannot move or take anything.',btns:[{l:CO.open?'Close':'Open',cls:'alt',f:()=>{CO.open=!CO.open;store.set('tb_visits',CO.open);openFriends();}}]});
+    bt.push(...vowBtn(o));const w=o.inn?`Fighting, ${flName(o.fl)}`:o.at&&ISLES[o.at]&&ISLES[o.at].wild?`${o.at==='lost'?'On':'In the'} ${ISLES[o.at].n}`:o.at===o.id||!o.at?(o.sc==='house'?'At home, inside':'On their own island'):o.at===CO.id?'Visiting you':'Visiting a friend';row(b,{icon:CLASSES[o.cls].e,title:`${esc(o.nm)}${o.mu?' ❤️':''}${o.me?' (your other device)':''}`,sub:`${CLASSES[o.cls].n} · Level ${o.lv} · ${w}${o.open?'':' · no visitors'}${o.old?' · needs to reload the game':''}`,btns:bt});}
+  mateRow(b);b.appendChild(el('div','sh','Your island'));row(b,{icon:CO.open?'🔓':'🔒',title:CO.open?'Friends may visit':'Closed to visitors',sub:'Visitors can look around, shop, cook and dive. They cannot move or take anything.',btns:[{l:CO.open?'Close':'Open',cls:'alt',f:()=>{CO.open=!CO.open;store.set('tb_visits',CO.open);openFriends();}}]});
   row(b,{icon:'🤝',title:CO.help?'Friends may help on your farm':'Only you work on your farm',sub:'A visitor can water and harvest. Everything they pick goes into your bag.',btns:[{l:CO.help?'Turn off':'Turn on',cls:'alt',f:()=>{CO.help=!CO.help;store.set('tb_help',CO.help);openFriends();}}]});
   note(b,`Go into the Grotto while a friend is on the same island and they are asked to join, up to ${MAXP} players. Cook in the kitchen while friends are on the island and everyone gets the bonus. Tap the map in the Grotto to show your group a spot. Monsters get more health and hit harder with each player. If you go down, you get back up as long as a teammate stands.`);if(GRP)grpLeave(b);},openFriends);}

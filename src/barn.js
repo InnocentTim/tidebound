@@ -61,7 +61,7 @@ const nearest=(l,r)=>{let b=null,bd=r;for(const o of l){const d=edge(o);if(d<bd)
 
 /* ---------- scarecrows and compost make beds better ---------- */
 const crowNear=(o,l)=>l.some(c=>Math.abs(c.x-o.x)<=4&&Math.abs(c.y-o.y)<=4);
-const growRate=(o,l)=>(underGlass(o)?1:seaSpeed(o.c))*(wishOn('farm')?1.1:1)*(pk('farm',6,0)?1.2:1)*(o.cp?1.3:1)*(l.length&&crowNear(o,l)?1.15:1);
+const growRate=(o,l)=>(underGlass(o)?1:seaSpeed(o.c))*(wishOn('farm')?1.1:1)*(pk('farm',6,0)?1.2:1)*(o.cp?1.3:1)*prettyGrow(o)*(l.length&&crowNear(o,l)?1.15:1);
 
 /* ---------- fruit trees and bushes ---------- */
 const fruitOf=o=>FRUIT[o.t](o.v||0),fruitLeft=o=>{const now=Date.now();if(!(o.hy<=now))o.hy=now;return Math.max(0,fruitOf(o)[2]-(now-o.hy)/1000);};

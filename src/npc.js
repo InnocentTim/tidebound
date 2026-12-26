@@ -19,7 +19,7 @@ const MARKET_OFF={teo:-30,marco:30,kiki:0,nana:58};
 const NPCLOOK={teo:{body:'m',skin:'#c68642',hair:'short',hairC:'#6b4a35',eye:'#2b1d0e',outfit:'overalls',shirt:'#f0c348',pants:'#3f7fae',hat:'beanie',hatC:'#2f5f8f',extra:'beard'},marco:{body:'m',skin:'#8d5524',hair:'short',hairC:'#3a2430',eye:'#2b1d0e',outfit:'vest',shirt:'#6b4326',pants:'#4a4f7a',hat:'bandana',hatC:'#d64533',extra:'stache'},kiki:{body:'n',skin:'#d9a066',hair:'braids',hairC:'#6b3a20',eye:'#2b1d0e',outfit:'shirt',shirt:'#ffdf3d',pants:'#2f9fe0',hat:'cap',hatC:'#f15bb5',extra:'freckles'},nana:{body:'f',lip:'#c4485c',skin:'#7a4a24',hair:'bun',hairC:'#e4e0ee',eye:'#2b1d0e',outfit:'dress',shirt:'#9b5de5',pants:'#ffd166',hat:'none',hatC:'#9b5de5',extra:'glasses'},mira:{body:'f',lip:'#c4485c',skin:'#8d5524',hair:'long',hairC:'#4a2430',eye:'#2b1d0e',outfit:'dress',shirt:'#1fa39a',pants:'#ffe08a',hat:'flowers',hatC:'#ff6fa5',extra:'earring'}};
 const NPC_SPR={};function npcSprites(id){return NPC_SPR[id]||(NPC_SPR[id]=heroSprites(NPCLOOK[id],null,id==='kiki'));}
 const npcState={};for(const id in NPCS)npcState[id]={x:NPC_SPOTS[NPCS[id].sched[0][1]].x,y:NPC_SPOTS[NPCS[id].sched[0][1]].y,vis:true,walk:0,face:1,moving:false};
-function npcTarget(id){const h=S.min/60,sc=NPCS[id].sched;{const f=festStand(id,h);if(f)return f;}let spot=sc[0][1];for(const [t,s] of sc)if(h>=t)spot=s;if(h<sc[0][0])spot='home';if(spot==='home')return null;const p=NPC_SPOTS[spot];return{x:p.x+(spot==='market'?MARKET_OFF[id]:0),y:p.y};}
+function npcTarget(id){const h=S.min/60,sc=NPCS[id].sched;{const f=festStand(id,h);if(f)return f;}if(habitOn(id)&&HABITS[id].to)return{...HABITS[id].to()};let spot=sc[0][1];for(const [t,s] of sc)if(h>=t)spot=s;if(h<sc[0][0])spot='home';if(spot==='home')return null;const p=NPC_SPOTS[spot];return{x:p.x+(spot==='market'?MARKET_OFF[id]:0),y:p.y};}
 function updateNPCs(dt){huntTick(dt);if(away()){for(const id in NPCS)npcState[id].vis=false;return;}for(const id in NPCS){const st=npcState[id],tg=npcTarget(id);if(!tg){st.vis=false;continue;}if(!st.vis){st.vis=true;st.x=tg.x;st.y=tg.y;}
   const d=Math.hypot(tg.x-st.x,tg.y-st.y);st.moving=d>4;if(st.moving){const sp=Math.min(d,60*dt);const ox=st.x,oy=st.y;walkNPC(st,tg,sp);st.walk+=sp;if(Math.hypot(st.x-ox,st.y-oy)>0.05){st.fx=st.x-ox;st.fy=st.y-oy;}}
   else{st.face=P.x<st.x?-1:1;const near=dist(P,st)<120;st.fx=near?P.x-st.x:0;st.fy=near?P.y-st.y:1;}}}
@@ -36,7 +36,7 @@ function learnSpell(id){if(!S.spells.includes(id))S.spells.push(id);if(!S.spell)
 function checkRewards(){for(const id in REWARDS)for(const r of REWARDS[id]){const k=id+r.h;if(S.rew[k])continue;if(hearts(id)>=r.h&&(r.h>0||S.talked[id])){S.rew[k]=1;r.f();setTimeout(()=>toast(`🎁 ${FOLK[id].n}: ${r.t}`),700);SFX.chest();save();}}}
 
 /* ---------- dialogue (characters remember you) ---------- */
-function npcLine(id){const w=S.mem.warden,sp=S.mem.serpent,h=hearts(id),st=S.stats,L=[];if(S.talked[id]||S.rew.teo0||id!=='teo'){const q=seaLine(id)||taleLine(id);if(q)return q;}
+function npcLine(id){{const q=habitLine(id);if(q)return q;}const w=S.mem.warden,sp=S.mem.serpent,h=hearts(id),st=S.stats,L=[];if(S.talked[id]||S.rew.teo0||id!=='teo'){const q=seaLine(id)||taleLine(id);if(q)return q;}
   const lastBoss=sp.attempts&&sp.lastDeath?'serpent':w.attempts&&w.lastDeath?'warden':null;
   if(id==='teo'){
     if(!S.talked[id]&&!S.rew.teo0)return "New farmer, eh? Name's Teo. Here, take my old rod. The pier is down by the water. Hold to reel, let go to let the fish run!";

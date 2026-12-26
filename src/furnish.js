@@ -15,7 +15,7 @@ for(const [id,n] of [['f_bed','Cottage bed'],['f_table','Cottage table'],['f_boo
 let gSub='all';
 const subHas=id=>gCat!=='room'||gSub==='all'||RSUB[gSub][1].includes(id);
 /* what the list shows: what you can make comes first, what has to be found comes last */
-function catIds(){if(gCat==='room'&&gSub!=='all')return RSUB[gSub][1];const l=Object.keys(DECO).filter(id=>DECO[id].cat===gCat);return gCat==='room'?[...l.filter(id=>!DECO[id].made),...l.filter(id=>DECO[id].made)]:l;}
+function catIds(){if(gCat==='room'&&gSub!=='all')return RSUB[gSub][1];const l=Object.keys(DECO).filter(id=>DECO[id].cat===gCat&&!DECO[id].hide);return gCat==='room'?[...l.filter(id=>!DECO[id].made),...l.filter(id=>DECO[id].made)]:l;}
 function subRow(d){if(gCat!=='room')return;const r=el('div','tabs subs');for(const k in RSUB){const b=el('button','chip'+(k===gSub?' on':''),RSUB[k][0]);b.onclick=()=>{audio();gSub=k;SFX.click();renderGarden();};r.appendChild(b);}d.appendChild(r);r.scrollLeft=subRow.x||0;r.onscroll=()=>{subRow.x=r.scrollLeft;};}
 /* the chosen tab is brought into view when it changes, and on a phone held sideways the buttons stay while the list moves */
 function tabsShow(d,top,tb){if(renderGarden.cat!==gCat||!d.dataset.seen){renderGarden.cat=gCat;d.dataset.seen=1;const b=tb.querySelector('.on');if(b){const l=b.offsetLeft-tb.offsetLeft;if(l<tb.scrollLeft+4||l+b.offsetWidth>tb.scrollLeft+tb.clientWidth-4)tb.scrollLeft=Math.max(0,l-(tb.clientWidth-b.offsetWidth)/2);}}

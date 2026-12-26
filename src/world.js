@@ -88,7 +88,7 @@ function newDay(slept){
   if(slept&&eve)growBy(600);if(slept&&S.forgeJob)S.forgeJob.ready=Math.min(S.forgeJob.ready,Date.now());/* a night is long enough for everything already growing or on the anvil */
   S.rain=Math.random()<SEAS[ownSea()].rain;if(S.rain)for(const p of S.plots)if(p.c&&!plotReady(p))p.w=true;
   sprinkleAll(S);for(const k in S.isles)if(S.isles[k]&&S.isles[k].deco)sprinkleAll(S.isles[k]);
-  S.rested=slept?comfortTier(comfort()):0;if(slept){P.buff=null;P.hp=maxHp();P.en=maxEn();}crossFlowers();const tips=slept&&!eve?0:Math.round(Math.min(gBeauty,2500)*0.5*(pk('build',6,0)?1.5:1));if(tips>4){earn(tips);logIt('🌷',`Visitors loved your garden and left ${tips}g in tips.`);setTimeout(()=>toast(`🌷 Visitors left ${tips}g in tips for your garden.`),2600);}festDawn();palDawn();save();
+  S.rested=slept?comfortTier(comfort()):0;if(slept){P.buff=null;P.hp=maxHp();P.en=maxEn();}crossFlowers();const tips=slept&&!eve?0:Math.round(Math.min(gBeauty,2500)*0.5*(pk('build',6,0)?1.5:1));if(tips>4){earn(tips);logIt('🌷',`Visitors loved your garden and left ${tips}g in tips.`);setTimeout(()=>toast(`🌷 Visitors left ${tips}g in tips for your garden.`),2600);}festDawn();palDawn();funDawn(slept);save();
   if(scene==='dungeon'){logIt('🌅',`Day ${S.day} began while you were in the Grotto.`);return;}
   if(dayNews())return;showBanner(`${SEAS[ownSea()].n.toUpperCase()} · DAY ${seaDay()}`,(S.rain?'🌧️ Rain watered your crops':'☀️ Sunny day')+(S.rested?` · ${COMFORT_TIERS[S.rested].n} rest bonus`:''),'#ffd166');
 }
@@ -358,7 +358,7 @@ function mobStep(m,dt){
 /* ---------- interactions ---------- */
 /* the main places you can use from here, the nearest one. When a loose piece stands beside one, the nearest wins, and the quest you follow wins a tie */
 function mainAct(){const I=island;let b=null;const see=(k,x,y,r)=>{const d=dist(P,{x,y});if(d<r&&(!b||d<b.d))b={k,d};};see('forge',I.forge.x+I.forge.w/2,I.forge.y+I.forge.h+10,66);see('bin',I.bin.x,I.bin.y+24,44);see('stall',I.stall.x,I.stall.y+18,58);see('cave',I.cave.x,I.cave.y+58,54);return b;}
-function getAct(){const a=getAct1()||(buildMode||dead||P.hp<=0||scene==='dungeon'||handOn()?null:palAct());return actInside(a)?a:null;}
+function getAct(){const a=getAct1()||(buildMode||dead||P.hp<=0||scene==='dungeon'||handOn()?null:duoAct()||funAct()||secretAct()||palAct());return actInside(a)?a:null;}
 function getAct1(){
   if(P.hp<=0||dead||buildMode)return null;if(handOn())return{hand:1,l:HAND.er?'Pick up':'Place',f:handAct};
   if(scene==='island'){if(away())return landAct();
@@ -415,7 +415,7 @@ let clouds=[],flies=[];
 for(let i=0;i<5;i++)clouds.push({x:Math.random()*island.w,y:Math.random()*island.h,r:70+Math.random()*60,s:10+Math.random()*10});
 for(let i=0;i<6;i++)flies.push({x:Math.random()*island.w,y:Math.random()*island.h,ph:Math.random()*9,c:pick(['#ffffff','#ffd166','#f15bb5','#4cc9f0'])});
 let chimneyT=0,saveT=0;
-function updateCommon(dt){
+function updateCommon(dt){if(!PHO){shopTick();goalTick();snapTick();}
   if(toastMsg){toastMsg.t-=dt;if(toastMsg.t<=0)toastMsg=null;}
   if(banner){banner.t-=dt;if(banner.t<=0)banner=null;}
   if(sleepFade>0)sleepFade=Math.max(0,sleepFade-dt);
@@ -433,7 +433,7 @@ function update(dt){
   clockTick(dt);if(sleepFade>0)return;
   const cc=CLASSES[S.cls]||{};if(P.down>0){P.healT=0;P.dashT=0;P.shieldT=0;}P.en=Math.min(maxEn(),P.en+8*((cc.regen||1)+gearPerk('regen'))*(P.wetT>0?0.6:1)*dt);
   P.cryT=Math.max(0,P.cryT-dt);P.windT=Math.max(0,P.windT-dt);P.swing=Math.max(0,P.swing-dt);if(P.shieldT>0)P.shieldT-=dt;if(P.healT>0){P.healT-=dt;P.hp=Math.min(maxHp(),P.hp+15*dt);if(Math.random()<0.4)emit(P.x+rnd(-14,14),P.y-30,1,['#95d5b2','#ffffff'],10,0.6,3,120);}
-  landTick(dt);if(scene==='island')updateNPCs(dt);kidTick(dt);palTick(dt);
+  landTick(dt);if(scene==='island')updateNPCs(dt);kidTick(dt);palTick(dt);habitTick();funTick(dt);secretTick(dt);
   if(FISHING){updateFishing(dt);P.moving=false;return;}
   saveT+=dt;if(saveT>20){saveT=0;save();}
   questT+=dt;if(questT>1){questT=0;checkQuests();millTick();if(scene!=='dungeon'&&deepDue())taleStart('kiki','deep');}

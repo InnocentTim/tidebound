@@ -19,7 +19,7 @@ const orderKey=(o,i)=>`order/${i}.${o.w}.${o.l.map(q=>q.join('x')).join('_')}`;
 const times=(m,n)=>{const r={};for(const k in m||{})r[k]=m[k]*n;return r;};
 const furnOwn=id=>(S.furn[id]||0)+S.placed.filter(p=>p.t===id).length;
 /* everything about a goal, or null when it is done or gone. many: it can be wanted more than once */
-function goalInfo(o){const i=o.k.indexOf('/'),kind=o.k.slice(0,i),id=o.k.slice(i+1),n=o.n||1;
+function goalInfo(o){const i=o.k.indexOf('/'),kind=o.k.slice(0,i),id=o.k.slice(i+1),n=o.n||1;if(id.split(/[@:|]/).some(q=>q in Object.prototype))return null;
   if(kind==='gear'||kind==='star'){const [q,at]=id.split('@'),[k,g]=q.split(':'),G=GEAR[k],it=G&&G.t[g];if(!it)return null;const own=S[G.own].includes(g);
     if(kind==='star'){const c=own&&starsOf(g)===+at&&starCost(k,g);return c?{n:`${it.n} ${'★'.repeat(+at+1)}`,e:ICO[q],m:c.cost,g:disc(c.gold),way:'forge'}:null;}
     if(own||S.forgeJob&&S.forgeJob.id===g)return null;const w=gearNeeds(k,g);return{n:it.n,e:ICO[q],m:it.cost||{},g:disc(it.gold),way:'forge',pre:w?`Make the ${G.t[w].n} first.`:''};}

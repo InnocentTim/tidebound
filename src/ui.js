@@ -106,7 +106,7 @@ function drawStart(){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'
 const keys=new Set(),joy={id:null,ox:0,oy:0,dx:0,dy:0};
 function startGame(){if(started)return;started=true;hbPush();helloHide();onFirstTap();audio();SFX.click();goIsland(homePoint());giveBoard();festTable();
   if(S.migrated){delete S.migrated;setTimeout(()=>toast('The Grotto Warden still remembers your old fights...'),1500);}
-  buildPlayerSprites();if(!S.cls||S.made===0)setTimeout(()=>openCharacter(true),400);else if(S.newIsles)setTimeout(openNewIsles,500);else if(S.whats||S.news13||S.new14||S.new15||S.new16||S.new17||S.new18||S.new19||S.new20||S.new21||S.new38||S.new37||S.new36||S.new35||S.new34||S.new33||S.new32||S.new31||S.new30||S.new29||S.new28||S.new27||S.new26||S.new25||S.new24||S.new23||S.new22)setTimeout(openWhats,500);else if(!S.stats.planted&&!S.trk)setTimeout(()=>scene==='island'&&toast('Your farm is the fenced field. Tap Act there to plant. The board by the market has orders.'),600);updateTopbar();}
+  buildPlayerSprites();if(!S.cls||S.made===0)setTimeout(()=>openCharacter(true),400);else if(S.newIsles)setTimeout(openNewIsles,500);else if(S.whats||S.news13||S.new14||S.new15||S.new16||S.new17||S.new18||S.new19||S.new20||S.new21||S.new39||S.new38||S.new37||S.new36||S.new35||S.new34||S.new33||S.new32||S.new31||S.new30||S.new29||S.new28||S.new27||S.new26||S.new25||S.new24||S.new23||S.new22)setTimeout(openWhats,500);else if(!S.stats.planted&&!S.trk)setTimeout(()=>scene==='island'&&toast('Your farm is the fenced field. Tap Act there to plant. The board by the market has orders.'),600);updateTopbar();}
 function endEye(){EYE=0;updateTopbar();}
 function press(id){audio();if(EYE){endEye();return;}if(!started){helloGo();return;}if(paused||dead)return;
   if(id==='act'){const a=getAct();if(a){a.f();if(a.hand)return;if(a.farm)farmHoldStart(a.farm);else if(TOOLHOLD)toolTick.on=true;}else if(UIP.merge)openEat();}else if(id==='eat')openEat();else if(id==='bomb')bombGo();else if(id==='seed')openSeedPicker();else if(id==='swap')swapSet();else if(id==='ilook')lookOut();else if(id==='build')startGarden();else if(id.startsWith('h:'))handBtn(id.slice(2));else if(id[0]==='i')useIsk(id);else useSkill(id);}
@@ -250,7 +250,7 @@ function openForge(tab){tab=tab&&tab!=='tune'?tab:'gear';
       for(const [k,t,l] of secs){A.appendChild(el('div','sh',t));const g=el('div','gtree');for(const id of l){const q=[k,id],it=GEAR[k].t[id],o=mine(q),lock=!o&&gearNeeds(k,id),x=el('button','gt'+(o?' own':can(q)?' can':lock?' lock':'')+(sel[1]===id?' on':''),`<span>${gearIcon(k,it)}</span><small>${gearEl(k,id)?ELS[gearEl(k,id)].e+' ':''}${it.n}</small><i>${o?'✓':lock?'🔒':can(q)?'🔨':''}</i>`);x.onclick=()=>{forgeSel=id;SFX.click();refresh();};g.appendChild(x);}A.appendChild(g);}
       gearCard(Z,sel[0],sel[1],busy);two.appendChild(A);two.appendChild(Z);b.appendChild(two);
       note(b,`✓ yours &nbsp; 🔨 you can make it now &nbsp; 🔒 make the one before it first${tab==='armor'?`<br>A weapon and class armor of the same tier give <b>+${Math.round(SET_BONUS*100)}% damage</b>.${setOn()?' <b>✨ Active!</b>':''}`:''}`);}
-    if(tab==='geode')geodeRows(b);
+    if(tab==='geode')geodeRows(b);if(tab==='ring')vowRow(b);
     if(tab==='tools'){toolRows(b);bagUpRow(b);const lv=S.can||0;row(b,{icon:'💧',title:CANS[lv].n+' (yours)',sub:CANS[lv].desc});const nx=CANS[lv+1];if(nx)row(b,{icon:'⬆️',title:nx.n,sub:`${nx.desc}${costText(nx.cost,disc(nx.gold))}`,btns:[goalB(upKey('can')),{l:'Upgrade',off:short(nx.cost,disc(nx.gold)),f:()=>{work('💧 Shaping the can',1.2,'hammer',0.35,()=>{pay(nx.cost,disc(nx.gold));S.can=lv+1;SFX.win();showBanner('WATERING CAN',nx.n,'#4cc9f0');checkQuests();save();refresh();});}}]});
       for(const q of SPRINKLERS)row(b,{icon:'🚿',title:q.n,sub:`${q.desc}. Put it down with 🔨 Build, 🌱 Farm. You have ${S.deco.filter(o=>o.t===q.id).length+(S.bulbs[q.id+0]||0)}${costText(q.cost,disc(q.gold))}`,btns:[goalB('spr/'+q.id),{l:'Build',off:short(q.cost,disc(q.gold)),f:()=>{work('🚿 Building the sprinkler',1.5,'hammer',0.35,()=>{pay(q.cost,disc(q.gold));S.bulbs[q.id+0]=(S.bulbs[q.id+0]||0)+1;SFX.win();showBanner(q.n.toUpperCase(),'Place it with 🔨 Build, 🌱 Farm','#4cc9f0');checkQuests();save();refresh();});}}]});}
     if(tab==='reforge'){const n=S.reforge||0;note(b,`Reforging tempers your gear with island materials. Every level adds <b>+3 damage</b> to any weapon you hold. Current: <b>+${n}</b>/5.`);
@@ -346,6 +346,7 @@ function openJournal(){openPanel('Journal',b=>{
   }
   if(jTab==='year')yearTab(b);
   if(jTab==='diary'){
+  paperRows(b);
   if(S.log.length){b.appendChild(el('div','diary',S.log.slice(0,14).map(l=>`<div><span>${l.e}</span><p>${l.s}<small>Day ${l.d}, ${fmtTime(l.m)}</small></p></div>`).join('')));}
   b.appendChild(el('div','sh','Stats'));const st=S.stats;note(b,`📅 Day ${S.day} · 🌱 ${st.planted} planted · 📦 ${st.shipped} shipped · 🍲 ${st.cooked} cooked<br>⚔️ ${st.kills} defeated · 💀 ${st.deaths} deaths · 🕳️ deepest B${S.maxFloor} · 💰 ${st.earned}g earned total<br>🏠 ${comfort()} comfort (${COMFORT_TIERS[comfortTier(comfort())].n}) · 🌷 ${gBeauty} garden beauty (${GLEVELS[gLevel()].n})`);
   }
