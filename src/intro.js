@@ -47,7 +47,7 @@ let IFLOAT=null;
 /* where there is little height, and always while building, it starts as a small button under your health: it covers nothing and takes no drag */
 const introSmall=k=>k==='build'||innerHeight<520;
 function introPut(k,d,small){if(IFLOAT)IFLOAT.d.remove();d.id='introf';d.style.cssText+=';position:fixed;z-index:30;box-sizing:border-box;color:#4a2c14;font-size:13px;line-height:1.35;box-shadow:0 4px 0 rgba(42,21,8,.35);margin:0;';
-  if(introSmall(k)){const dr=$('#drawer').getBoundingClientRect(),side=buildMode&&dr.width&&dr.left>200;d.style.left='calc(env(safe-area-inset-left,0px) + 10px)';d.style.top=(k==='build'&&!side?'calc(env(safe-area-inset-top,0px) + 112px)':'calc(env(safe-area-inset-top,0px) + 72px)');if(!small)d.style.width=`min(430px,${side?Math.max(240,Math.floor(dr.left-24))+'px':'calc(100vw - 24px)'})`;}
+  if(introSmall(k)){const dr=$('#drawer').getBoundingClientRect(),side=buildMode&&dr.width&&dr.left>200;d.style.left='calc(env(safe-area-inset-left,0px) + 10px)';d.style.top=(k==='build'&&!side?'calc(env(safe-area-inset-top,0px) + 112px)':side?'calc(env(safe-area-inset-top,0px) + 72px)':'calc(env(safe-area-inset-top,0px) + 92px)');if(!small)d.style.width=`min(430px,${side?Math.max(240,Math.floor(dr.left-24))+'px':'calc(100vw - 24px)'})`;}
   else{d.style.left='50%';d.style.transform='translateX(-50%)';d.style.top='calc(env(safe-area-inset-top,0px) + 58px)';d.style.width='min(430px,calc(100vw - 24px))';}
   for(const e of ['pointerdown','touchstart','mousedown'])d.addEventListener(e,q=>q.stopPropagation());document.body.appendChild(d);icoWalk(d);IFLOAT={k,d,t:0,sc:S.isle,small:!!small};}
 function introFloat(k){introGone();if(!introSmall(k)){introPut(k,introStrip(k,introGone));return;}
