@@ -15,7 +15,7 @@ Object.assign(CROPS,{
 /* 0 spring, 1 summer, 2 autumn, 3 winter. No entry: all year */
 const CSEA={tomato:[0,1,2],pepper:[0,1,2],corn:[0,1,2],strawberry:[0,3],papaya:[0,2,3],starfruit:[0,1,3],melon:[1],pineapple:[1,2,3],pampuna:[2,3],sorghum:[0],markusa:[1],okra:[2],batata:[3]};
 for(const c in CSEA)CROPS[c].sea=CSEA[c];
-const inSea=(c,s)=>!CROPS[c].sea||CROPS[c].sea.includes(s===undefined?ownSea():s),seaSpeed=c=>inSea(c)?1:OFFSEA,cropLeft=p=>(CROPS[p.c].secs-p.d)/(underGlass(p)?1:seaSpeed(p.c))/prettyGrow(p),seedPrice=c=>Math.round(CROPS[c].seed*(inSea(c)||projN('glassh')?1:IMPORT)*(S.miraOff?0.9:1));
+const inSea=(c,s)=>!CROPS[c].sea||CROPS[c].sea.includes(s===undefined?ownSea():s),seaSpeed=c=>inSea(c)?1:OFFSEA,cropLeft=p=>(CROPS[p.c].secs-p.d)/(underGlass(p)?1:seaSpeed(p.c))/prettyGrow(p),seedPrice=c=>Math.round(CROPS[c].seed*(inSea(c)||projN('glassh')?1:IMPORT)*(moodOf('mira')?moodP('mira'):(S.miraOff?0.9:1)*(capeOn('farm')?0.95:1)));
 const seaNames=l=>l.map(i=>SEAS[i].n).join(', '),seaTag=c=>CROPS[c].sea?CROPS[c].sea.map(i=>SEAS[i].e).join(''):'All year';
 Object.assign(WHERE,{sorghum:'Grow it in spring, farming level 2',markusa:'Grow it in summer, farming level 7',okra:'Grow it in autumn, farming level 2',batata:'Grow it in winter, farming level 1'});
 Object.assign(CROPART,{

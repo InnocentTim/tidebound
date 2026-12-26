@@ -103,7 +103,7 @@ function openTales(){openPanel('Stories',b=>{const n=FOLKS.reduce((a,id)=>a+tale
 function taleRow(b,id){if(HM!==S)return;const end=FOLKS.includes(id)&&endReady(),h=wedReady(id)?'wed':taleNext(id);if(!end&&!h)return;const e=h==='wed'?LOVEWED(id):TALES[id][h];const r=row(b,{icon:end?'🔔':'📖',title:end?TALEEND.t:e.t,sub:h==='wed'?'Everybody is here. It is time.':end?'Everybody is here. It is time.':`${FOLK[id].n} wants to tell you something`,btns:[{l:'Listen',f:()=>taleStart(id,end?'end':h)}]});r.classList.add('hot');}
 /* Mira stands behind her stall, so her part sits on top of the shop */
 function miraTalk(){if(HM===S&&S.talked.mira!==S.day){S.talked.mira=S.day;addFr('mira',20);save();}}
-function miraBar(b){if(HM!==S)return;taleRow(b,'mira');const r=el('div','actions'),g=el('button','btn sm ghost',S.gifted.mira===S.day?'🎁 Gifted today':`🎁 Give a gift${bdayOf('mira')?' 🎂':''}`);g.disabled=S.gifted.mira===S.day;g.onclick=()=>openGift('mira');r.appendChild(g);b.appendChild(r);}
+function miraBar(b){if(HM!==S)return;taleRow(b,'mira');const r=el('div','actions'),g=el('button','btn sm ghost',S.gifted.mira===S.day?'🎁 Gifted today':`🎁 Give a gift${bdayOf('mira')?' 🎂':''}`);g.disabled=S.gifted.mira===S.day;g.onclick=()=>openGift('mira');r.appendChild(g);teachBtns('mira',r);b.appendChild(r);}
 /* ---------- birthdays: season and day ---------- */
 const BDAY={mira:[0,3],nana:[0,6],teo:[1,2],marco:[2,3],kiki:[3,2]};
 const bdayOf=id=>!!BDAY[id]&&BDAY[id][0]===ownSea()&&BDAY[id][1]===seaDay(),bdayToday=()=>bdayFolk().find(bdayOf);

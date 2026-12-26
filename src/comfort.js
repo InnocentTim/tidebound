@@ -53,7 +53,7 @@ function drawToast(){const t=$('#toast'),s=toastMsg&&!INTRO&&!(FISHING&&FISHING.
   if(x1-x0<170){x0=8;x1=W-8;y=64;}
   if($('#modal').style.display==='flex'){x0=L?170:8;x1=L?W-120:W-8;x0=8;x1=W-8;
     /* below the panel if there is room, above it, or else over its title: never over a button */
-    const q=$('#modal .panel'),r=q&&q.getBoundingClientRect(),h=q&&q.querySelector('.ph'),th=t.offsetHeight||28;if(!r)y=H-th-8;else if(H-r.bottom>=th+8)y=Math.min(H-th-6,r.bottom+8);else if(r.top>=th+8)y=r.top-th-6;else{const a=h?h.getBoundingClientRect():r,c=h&&h.querySelector('.px'),e=c?c.getBoundingClientRect().left:a.right;x0=a.left+6;x1=e-6;y=Math.max(4,a.top+(a.height-th)/2);full=1;}}
+    const q=$('#modal .panel'),r=q&&q.getBoundingClientRect(),h=q&&q.querySelector('.ph'),th=t.offsetHeight||28;if(!r||q.querySelector('.mt'))y=H-th-8;else if(H-r.bottom>=th+8)y=Math.min(H-th-6,r.bottom+8);else if(r.top>=th+8)y=r.top-th-6;else{const a=h?h.getBoundingClientRect():r,c=h&&h.querySelector('.px'),e=c?c.getBoundingClientRect().left:a.right;x0=a.left+6;x1=e-6;y=Math.max(4,a.top+(a.height-th)/2);full=1;}}
   if(PBAR&&buildMode&&PSIDE==='top'&&$('#modal').style.display!=='flex')y=(L?H:H-($('#drawer').offsetHeight||190))-(t.offsetHeight||28)-10;
   else if(PBAR&&PSIDE==='top'){const r=$('#plan').getBoundingClientRect();if(y<r.bottom+4)y=r.bottom+10;}
   const k=[x0,x1,y,full].map(Math.round).join();if(k!==t.dataset.k){t.dataset.k=k;t.style.left=Math.round((x0+x1)/2)+'px';t.style.maxWidth=Math.round(x1-x0)+'px';t.style.minWidth=full?Math.round(x1-x0)+'px':'';t.style.top=Math.round(y)+'px';}}

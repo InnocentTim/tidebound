@@ -10,12 +10,12 @@ const LOVEP={
 };
 const LOVES=Object.keys(LOVEP);
 const LOVELOOK={
-  mila:{body:'f',skin:'#8d5524',hair:'wavy',hairC:'#1d1820',eye:'#2b1d0e',outfit:'jacket',shirt:'#4f86c6',pants:'#5a5568',hat:'none',hatC:'#ff7fc0',extra:'stitch',eyes:'lashes',brow:'line',mouth:'grin',mark:'none',feet:'boots'},
-  elio:{body:'m',skin:'#e0a570',hair:'curls',hairC:'#6b4a35',eye:'#4a6a3a',outfit:'shirt',shirt:'#f4ead6',pants:'#8a5a34',hat:'none',hatC:'#d64533',extra:'scarf',beard:'stubble',brow:'gentle',mouth:'smile'},
-  yara:{body:'f',skin:'#6b3e1c',hair:'locs',hairC:'#3a2430',eye:'#2b1d0e',outfit:'overalls',shirt:'#e2874a',pants:'#3f5f8f',hat:'headband',hatC:'#ffd166',extra:'none',feet:'boots',mouth:'smirk'},
-  soraya:{body:'f',skin:'#c68642',hair:'pony',hairC:'#c9a05a',eye:'#2f6f8f',outfit:'tank',shirt:'#1f6f8f',pants:'#264653',hat:'none',hatC:'#1f6f8f',extra:'earring',legs:'shorts',feet:'bare',mark:'freckles',mouth:'smile'},
-  dante:{body:'m',skin:'#8d5524',hair:'swept',hairC:'#4a2430',eye:'#6b4a2a',outfit:'jacket',shirt:'#8f3f5f',pants:'#3a3f5f',hat:'none',hatC:'#8f3f5f',extra:'chain',brow:'thick',beard:'goatee',mouth:'smirk'},
-  ines:{body:'f',skin:'#f1c27d',hair:'bob',hairC:'#b5512c',eye:'#2a9d6f',outfit:'sweater',shirt:'#7b52c4',pants:'#1f2f66',hat:'none',hatC:'#ffd166',extra:'none',wear:'round',mark:'freckles',mouth:'calm',feet:'boots'}
+  mila:{body:'f',skin:'#8d5524',hair:'wavy',hairC:'#1d1820',eye:'#2b1d0e',outfit:'jacket',shirt:'#4f86c6',pants:'#5a5568',hat:'none',hatC:'#ff7fc0',extra:'stitch',eyes:'lashes',brow:'line',mouth:'grin',mark:'none',feet:'boots',neck:'tape'},
+  elio:{body:'m',skin:'#e0a570',hair:'curls',hairC:'#6b4a35',eye:'#4a6a3a',outfit:'stripes',shirt:'#d64533',pants:'#6a4a3a',hat:'chef',hatC:'#d64533',extra:'apron',neck:'scarf',beard:'stubble',brow:'gentle',mouth:'smile',mark:'flour',feet:'shoes'},
+  yara:{body:'f',build:'broad',skin:'#6b3e1c',hair:'locpony',hairC:'#3a2430',eye:'#2b1d0e',outfit:'tank',shirt:'#e2874a',pants:'#3f5f8f',legs:'cropped',hat:'shipband',hatC:'#e8543a',accC:'#ffd166',extra:'belt',hand:'wraps',feet:'boots',mouth:'smirk',ear:'hoops'},
+  soraya:{body:'f',skin:'#c68642',hair:'pony',hairC:'#d8b060',eye:'#2f8fb0',outfit:'diver',shirt:'#1f5f8f',accC:'#3fd0c0',pants:'#264653',hat:'mask',hatC:'#1f6f8f',ear:'pearl',feet:'bare',mark:'freckles',mouth:'smile'},
+  dante:{body:'m',skin:'#8d5524',hair:'curtain',hairC:'#4a2430',eye:'#6b4a2a',outfit:'open',shirt:'#9a2f55',accC:'#e8b04a',pants:'#3a3f5f',hat:'plume',hatC:'#5a2a4a',neck:'chain',brow:'thick',beard:'goatee',mouth:'smirk',feet:'cuffed',shoe:'#4a2f3a',pack:'lute'},
+  ines:{body:'f',skin:'#f1c27d',hair:'bob',hairC:'#c4552c',eye:'#2a9d6f',outfit:'starcoat',shirt:'#3a3f9a',accC:'#b88af0',pants:'#1f2f66',hat:'starpin',hatC:'#ffd166',extra:'none',wear:'round',mark:'freckles',mouth:'calm',feet:'boots',pack:'scope'}
 };
 /* when they come. Never two in the same two days */
 const LOVECOME={mila:()=>S.day>=3&&S.level>=3,elio:()=>S.day>=4&&S.level>=5,yara:()=>S.level>=8,soraya:()=>S.mem.warden.wins>0,dante:()=>S.level>=12||(S.stats.fests||0)>0,ines:()=>S.level>=15||S.mem.mother.wins>0};

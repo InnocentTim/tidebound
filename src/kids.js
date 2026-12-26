@@ -12,7 +12,7 @@ const kidBed=k=>kidBeds()[kids().indexOf(k)]||null;
 const kidN=k=>Object.values(k.bag||{}).reduce((a,n)=>a+n,0);
 const KST={};/* where each of them is right now */
 const KIDNAMES=['Shaki','Jandi','Milu','Tico','Lina','Rafa','Yuki','Nelo','Suri','Dario','Lali','Junchi','Kenza','Pipo'];
-function kidLook(){return{body:'n',skin:pick(SKINS.slice(0,SKINN)),hair:pick(HOPT.hair.map(h=>h[0]).filter(h=>h!=='bald')),hairC:pick(HAIRC.slice(0,7)),eye:pick(EYEC),outfit:pick(['shirt','overalls','dress']),shirt:pick(CLOTHC.slice(0,9)),pants:pick(CLOTHC.slice(0,9)),hat:pick(['none','none','cap','flowers','beanie']),hatC:pick(CLOTHC.slice(0,9)),extra:pick(['none','none','freckles','bloom'])};}
+function kidLook(){return{body:'n',skin:pick(SKINS.slice(0,SKINN)),hair:pick(HOPT.hair.map(h=>h[0]).filter(h=>h!=='bald')),hairC:pick(HAIRC.slice(0,7)),eye:pick(EYEC),outfit:pick(['shirt','overalls','dress','pinafore','sailor','hoodie','sweater','tunic']),shirt:pick(CLOTHC.slice(0,9)),pants:pick(CLOTHC.slice(0,9)),hat:pick(['none','none','cap','flowers','beanie']),hatC:pick(CLOTHC.slice(0,9)),extra:pick(['none','none','freckles','bloom']),pat:pick(['none','none','dots','hoops','star','heart','fishy','sun']),accC:pick(CLOTHC.slice(0,9)),legs:pick(['long','shorts','patched']),feet:pick(['shoes','sneakers','boots']),pack:pick(['none','none','none','pack','net','fairy'])};}
 function kidSpr(k){const id='kid'+k.id+Object.values(k.look).join('');if(!NPC_SPR[id])NPC_SPR[id]=heroSprites(k.look,null,true);return id;}
 const kidDay=()=>{const h=S.min/60;return h>=6.8&&h<19.5;};
 /* what keeps somebody from working, or '' */

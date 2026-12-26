@@ -85,7 +85,7 @@ function gearPerk(k){const o=offOn();return (WEAPONS[S.weapon][k]||0)+(ARMORS[S.
 const offHp=()=>{const o=offOn();return Math.round((o?(o.hp||0)*plusK(S.off):0)+ringPerk('hp'));};
 function setOn(){const w=WEAPONS[S.weapon],a=ARMORS[S.armor];return !!a.cls&&w.cls===a.cls&&w.tier===a.tier;}
 /* strongest owned piece this class can wear; class armor wins close calls because of its perks */
-function bestGear(tbl,owned,stat,cls,plus=S.plus){let best=null,bv=-1;for(const id of owned){const it=tbl[id];if(!it||!canWear(it,cls))continue;const v=it[stat]*(1+0.04*((plus&&plus[id])||0))+(stat==='hp'&&it.cls?25:0);if(v>bv){bv=v;best=id;}}return best;}
+function bestGear(tbl,owned,stat,cls,plus=S.plus){let best=null,bv=-1;for(const id of owned){const it=tbl[id];if(!it||!canWear(it,cls))continue;const v=it[stat]*(1+0.02*((plus&&plus[id])||0))+(stat==='hp'&&it.cls?25:0);if(v>bv){bv=v;best=id;}}return best;}
 /* keeps a save valid: known ids only, every class has its starter, and never another class's gear in hand */
 function fixGear(s){
   const cls=s.cls||'warrior';s.offs=(s.offs||[]).filter(id=>OFFHANDS[id]);

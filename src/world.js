@@ -50,7 +50,7 @@ const restB=()=>COMFORT_TIERS[S.rested||0];
 const maxHp=()=>100+12*S.lost.bl[1]+(CLASSES[S.cls]?CLASSES[S.cls].hp:0)+(S.blessing||0)+Math.round(ARMORS[S.armor].hp*plusK(S.armor))+offHp()+(wishOn('grotto')?15:0)+(S.level-1)*5+((P.buff&&P.buff.hp)||0)+restB().hp;
 const dmgMul=()=>(P.cryT>0?1.3:1)*(1+ringPerk('pow'))*(1+0.02*S.lost.bl[0])*(setOn()?1+SET_BONUS:1)*(1+((P.buff&&P.buff.dmg)||0)+(pot('pstr')?0.15:0)+restB().dmg);
 const gearDmg=()=>weaponDmg()+(S.level-1)+(S.sharp||0)+3*(S.reforge||0);
-const maxEn=()=>100+(feel('fresh')?30:0)+(CLASSES[S.cls]?CLASSES[S.cls].en:0)+Math.round(gearPerk('en'))+(S.level-1)*3+restB().hp;
+const maxEn=()=>100+(feel('fresh')?30:0)+(CLASSES[S.cls]?CLASSES[S.cls].en:0)+Math.round(gearPerk('en'))+(S.level-1)*3+lifeOver()+restB().hp;
 const xpNeed=l=>Math.round(60*Math.pow(l,1.45));
 function gainXP(n){if(KIDGET&&n>4)n=Math.ceil(n/2);if(S.rew.ines4&&(S.min>=1170||S.min<330))n=Math.ceil(n*1.15);S.xp+=n;while(S.xp>=xpNeed(S.level)){S.xp-=xpNeed(S.level);S.level++;showBanner('LEVEL UP!',`Level ${S.level} · +5 HP · +1 damage${S.level%2?'':' · ⭐ skill point'}`,'#ffd166');SFX.level();P.hp=maxHp();}}
 P.hp=maxHp();P.en=maxEn();
@@ -88,7 +88,7 @@ function newDay(slept){
   if(slept&&eve)growBy(600);if(slept&&S.forgeJob)S.forgeJob.ready=Math.min(S.forgeJob.ready,Date.now());/* a night is long enough for everything already growing or on the anvil */
   S.rain=rainToday();if(S.rain)for(const p of S.plots)if(p.c&&!plotReady(p))p.w=true;
   sprinkleAll(S);for(const k in S.isles)if(S.isles[k]&&S.isles[k].deco)sprinkleAll(S.isles[k]);
-  S.rested=slept?comfortTier(comfort()):0;if(slept){P.buff=null;P.hp=maxHp();P.en=maxEn();}crossFlowers();const tips=slept&&!eve?0:Math.round(Math.min(gBeauty,2500)*0.5*(pk('build',6,0)?1.5:1));if(tips>4){earn(tips);logIt('🌷',`Visitors loved your garden and left ${tips}g in tips.`);setTimeout(()=>toast(`🌷 Visitors left ${tips}g in tips for your garden.`),2600);}festDawn();palDawn();funDawn(slept);loveDawn();save();
+  S.rested=slept?comfortTier(comfort()):0;if(slept){P.buff=null;P.hp=maxHp();P.en=maxEn();}crossFlowers();const tips=slept&&!eve?0:Math.round(Math.min(gBeauty,2500)*0.5*((pk('build',6,0)?1.5:1)+(capeOn('build')?0.2:0)));if(tips>4){earn(tips);logIt('🌷',`Visitors loved your garden and left ${tips}g in tips.`);setTimeout(()=>toast(`🌷 Visitors left ${tips}g in tips for your garden.`),2600);}festDawn();palDawn();funDawn(slept);loveDawn();save();
   if(scene==='dungeon'){logIt('🌅',`Day ${S.day} began while you were in the Grotto.`);return;}
   if(dayNews())return;showBanner(`${SEAS[ownSea()].n.toUpperCase()} · DAY ${seaDay()}`,(S.rain?'🌧️ Rain watered your crops':'☀️ Sunny day')+(S.rested?` · ${COMFORT_TIERS[S.rested].n} rest bonus`:''),'#ffd166');
 }
@@ -190,7 +190,7 @@ function hit(t,base,skill,mul){
   SFX.hit();popText(t.x+rnd(-10,10),t.y-t.r,String(Math.round(d))+(crit?'!':''),crit?'#ffd166':ek>1?'#ffe08a':ek<1?'#ced4da':'#fff',crit);
   if(t.hp<=0)mobDie(t);else{breakOff(t,skill);applyEl(t,el,d);}
 }
-function mobDie(t){if(t.died)return;t.died=true;if(D&&D.dg&&S.dg&&S.dg.k==='el'&&t.lel===S.dg.el)D.dg.k++;t.hp=Math.min(0,t.hp);const m=MOBS[t.t];if(t.t==='mender'){emit(t.x,t.y,16,['#80ed99','#ffffff'],200,0.6,4,300);SFX.gel();return;}if(!called(t))D.kc=(D.kc||0)+1;const RK1=RNK[t.rk]||{loot:1,gold:1,xp:1};let n=1+(Math.random()<0.3?1:0);if(pot('pluck')&&Math.random()<0.3)n*=2;n*=RK1.loot;if(Math.random()<ringPerk('luck'))n*=2;ringFeast();add(m.drop,n);const g=Math.round(RK1.gold*(m.gold*(1+depOf(D.floor)*0.3)*(1+(mobHpK()-1)*0.25)+rnd(0,3))*(S.lucky?1.25:1));earn(g);gainXP(Math.round(RK1.xp*m.xp*(1+0.1*depOf(D.floor))*(1+(mobHpK()-1)*0.25)));S.stats.kills++;
+function mobDie(t){if(t.died)return;t.died=true;if(D&&D.dg&&S.dg&&S.dg.k==='el'&&t.lel===S.dg.el)D.dg.k++;t.hp=Math.min(0,t.hp);const m=MOBS[t.t];if(t.t==='mender'){emit(t.x,t.y,16,['#80ed99','#ffffff'],200,0.6,4,300);SFX.gel();return;}if(!called(t))D.kc=(D.kc||0)+1;const RK1=RNK[t.rk]||{loot:1,gold:1,xp:1};let n=1+(Math.random()<0.3?1:0);if(pot('pluck')&&Math.random()<0.3)n*=2;n*=RK1.loot;if(Math.random()<ringPerk('luck'))n*=2;ringFeast();if(!RAREMAT.includes(m.drop)&&sharpEye()){n++;popText(t.x,t.y-46,'👁️','#fff');}add(m.drop,n);const g=Math.round(RK1.gold*(m.gold*(1+depOf(D.floor)*0.3)*(1+(mobHpK()-1)*0.25)+rnd(0,3))*(S.lucky?1.25:1));earn(g);gainXP(Math.round(RK1.xp*m.xp*(1+0.1*depOf(D.floor))*(1+(mobHpK()-1)*0.25)));S.stats.kills++;
   popText(t.x,t.y-12,`+${n}${ITEMS[m.drop].e} +${g}g`,'#9be564');emit(t.x,t.y,16,t.t==='slime'?['#7bd389','#b7efc5']:['#ffffff','#adb5bd',SK.slash.col],200,0.6,4,300);SFX.gel();
   foeDied(t);
   if(!D.boss&&!D.cleared&&D.kc>=D.need){D.cleared=true;toast(noDown(D.floor)?'The treasure of the mountain is open!':'The way down is open! Find the purple portal.');SFX.portal();}}
@@ -444,7 +444,7 @@ function update(dt){
   if(keys.has('w')||keys.has('arrowup'))my-=1;if(keys.has('s')||keys.has('arrowdown'))my+=1;if(keys.has('a')||keys.has('arrowleft'))mx-=1;if(keys.has('d')||keys.has('arrowright'))mx+=1;
   if(joy.id!==null){mx=joy.dx;my=joy.dy;}else if(PAD.on&&(PAD.mx||PAD.my)){mx=PAD.mx;my=PAD.my;}
   const len=Math.hypot(mx,my);P.moving=false;useTick(dt,len);
-  if(len>0.15&&P.dashT<=0&&P.hp>0){const n=Math.min(1,len);P.fx=mx/len;P.fy=my/len;const sp=175*n*((cc.move||1)+gearPerk('move')+(pot('pspeed')?0.2:0)+(P.windT>0?0.3:0))*(P.slowT>0?0.55:P.coldT>0?0.8:1)*dt;if(scene==='island')islandMove(P,P.fx*sp,P.fy*sp);else if(scene==='dungeon')slide(P,P.fx*sp,P.fy*sp);else{P.x+=P.fx*sp;P.y+=P.fy*sp;}P.walk+=sp;P.moving=true;
+  if(len>0.15&&P.dashT<=0&&P.hp>0){const n=Math.min(1,len);P.fx=mx/len;P.fy=my/len;const sp=175*n*((cc.move||1)+gearPerk('move')+(pot('pspeed')?0.2:0)+(P.windT>0?0.3:0)+(capeOn('gather')&&scene==='island'?0.06:0))*(P.slowT>0?0.55:P.coldT>0?0.8:1)*dt;if(scene==='island')islandMove(P,P.fx*sp,P.fy*sp);else if(scene==='dungeon')slide(P,P.fx*sp,P.fy*sp);else{P.x+=P.fx*sp;P.y+=P.fy*sp;}P.walk+=sp;P.moving=true;
     P.dustT-=dt;if(P.dustT<=0){P.dustT=0.18;emit(P.x,P.y+4,1,scene==='dungeon'?'rgba(120,110,140,0.6)':'rgba(200,170,110,0.6)',20,0.4,3,-10);}}
   if(P.dashT>0){P.dashT-=dt;if(scene==='dungeon')slide(P,P.fx*P.dashV*dt,P.fy*P.dashV*dt);else{P.x+=P.fx*P.dashV*dt;P.y+=P.fy*P.dashV*dt;}fx.push({type:'ghost',x:P.x,y:P.y,fl:P.fx<0,t:0.2});dashHits();}
   for(const k in P.cd)P.cd[k]=Math.max(0,P.cd[k]-dt);

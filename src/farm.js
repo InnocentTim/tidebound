@@ -10,7 +10,7 @@ DECO.scarecrow.cat='farm';
 GART.sprink=(g)=>{ell(g,0,-4,15,6,'#5c6470');box(g,'#7d8590',-9,-14,18,10);box(g,'#adb5bd',-9,-14,18,3);box(g,'#d5dbe1',-3,-24,6,12);box(g,'#adb5bd',-14,-27,28,5);box(g,'#eef2f5',-14,-27,28,2);for(const x of [-13,13])ell(g,x,-25,4,4,'#4cc9f0');ell(g,0,-29,4,4,'#4cc9f0');};
 GART.sprink2=(g)=>{ell(g,0,-4,18,7,'#5c6470');box(g,'#2a7f9e',-12,-18,24,14);box(g,'#4cc9f0',-12,-18,24,4);box(g,'#d5dbe1',-3,-32,6,15);for(const [x,y] of [[-15,-30],[15,-30],[-9,-38],[9,-38]]){strk(g,'#adb5bd',4,0,-30,x,y);ell(g,x,y,4.5,4.5,'#ff8fab');ell(g,x-1,y-1,2,2,'#ffe0e8');}ell(g,0,-34,6,6,'#ffd166');};
 let BEDAT=new Map(),farBeds=[];
-const bedMax=()=>30+lifeLv('farm')*6;
+const bedMax=()=>30+Math.min(10,lifeLv('farm'))*6;
 /* the beds of a home, in a fixed order. S.plots and PLOT_POS always follow the pieces on the ground */
 function bindBeds(h,early){const l=h.deco.filter(o=>o.t==='soil');Object.defineProperty(h,'plots',{value:l,enumerable:false,writable:true,configurable:true});Object.defineProperty(h,'plotCount',{value:l.length,enumerable:false,writable:true,configurable:true});
   if(early||h!==HM)return;PLOT_POS.length=0;BEDAT=new Map();l.forEach((o,i)=>{PLOT_POS.push({x:(o.x+0.5)*T,y:(o.y+0.5)*T});BEDAT.set(gk(o.x,o.y),i);});
