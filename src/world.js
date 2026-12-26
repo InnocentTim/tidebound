@@ -98,9 +98,9 @@ function checkSpells(){for(const id in UNLOCKS){if(S.spells.includes(id))continu
 
 /* ---------- farming ---------- */
 function selSeed(){if(avail('seed_'+S.seedSel)>0)return S.seedSel;for(const c in CROPS)if(avail('seed_'+c)>0){S.seedSel=c;return c;}return null;}
-function plant(i,crop){const p=S.plots[i];spend('seed_'+crop,1);p.c=crop;p.d=0;p.seen=0;delete p.rl;p.w=autoWater(i)||(pk('farm',6,1)&&Math.random()<0.4);S.stats.planted++;lifeXP('farm',1);S.seedSel=crop;SFX.dig();const q=PLOT_POS[i];emit(q.x,q.y,8,['#6b4226','#8b5e3c'],80,0.4,3,200);checkQuests();save();}
-function canTargets(i){const lv=S.can||0,o=S.plots[i],a=[[0,0],[1,0],[2,1],[2,2]][lv]||[0,0],out=[];for(let y=-a[1];y<=a[1];y++)for(let x=(lv===1?-1:-a[0]);x<=(lv===1?1:a[0]);x++){const k=BEDAT.get(gk(o.x+x,o.y+y));if(k!==undefined)out.push(k);}return out;}
-function water(i){let n=0;for(const k of canTargets(i)){if(wet(k))n++;}lifeXP('farm',n);
+function plant(i,crop){const p=S.plots[i];spend('seed_'+crop,1);p.c=crop;p.d=0;p.seen=0;delete p.rl;p.w=autoWater(i)||!!p.fk||(pk('farm',6,1)&&Math.random()<0.4);delete p.fk;S.stats.planted++;lifeXP('farm',1);S.seedSel=crop;SFX.dig();const q=PLOT_POS[i];emit(q.x,q.y,8,['#6b4226','#8b5e3c'],80,0.4,3,200);checkQuests();save();}
+function canTargets(i){if(rareOn('flask'))return pourList(i);const lv=S.can||0,o=S.plots[i],a=[[0,0],[1,0],[2,1],[2,2]][lv]||[0,0],out=[];for(let y=-a[1];y<=a[1];y++)for(let x=(lv===1?-1:-a[0]);x<=(lv===1?1:a[0]);x++){const k=BEDAT.get(gk(o.x+x,o.y+y));if(k!==undefined)out.push(k);}return out;}
+function water(i){let n=0;const l=canTargets(i);for(const k of l){if(wet(k))n++;}if(rareOn('flask'))pourFx(l);lifeXP('farm',n);
   S.stats.watered+=Math.max(1,n);SFX.drip();checkQuests();save();}
 function harvest(i){reap(i);save();}
 function shipAll(){let g=0,n=0,fish=0;for(const k in S.inv){if(ITEMS[k]&&(ITEMS[k].k==='crop'||ITEMS[k].k==='fish')){if(S.lock[k])continue;const q=S.inv[k]-keepOf(k);if(q<=0)continue;g+=sellSum(k,q);mktSold(k,q);n+=q;if(ITEMS[k].k==='fish')fish+=q;S.inv[k]-=q;if(!S.inv[k])delete S.inv[k];}}
@@ -130,7 +130,7 @@ function elevatorFloors(){const f=[1];for(let k=6;k<=S.maxFloor;k+=5)f.push(k);r
 
 /* ---------- boss memory ---------- */
 function bossSay(b,s){if(b)b.speech={s,t:3.8};}
-function startFight(b){fighting=true;const m=S.mem[b.kind];m.attempts++;fightUse={};fightDmg={};fightCounters=0;
+function startFight(b){fighting=true;FT0=performance.now();const m=S.mem[b.kind];m.attempts++;fightUse={};fightDmg={};fightCounters=0;
   b.learned=Object.keys(m.use).filter(s=>m.use[s]>=6&&classDmgSkills().includes(s)).sort((a,c)=>m.use[c]-m.use[a]).slice(0,2);
   bossSay(b,introLine(b));if(twistOf())toast(`${twistOf().e} ${twistOf().n} boss: ${twistOf().d.toLowerCase()}.`);if(b.kind==='warden')SFX.roar();else if(b.kind==='keeper')tollSound(1);else SFX.hiss();addShake(8);save();}
 function introLine(b){const m=S.mem[b.kind],L=BOSSLINES[b.kind],a=m.attempts,fav=b.learned[0],o=[];
@@ -154,7 +154,7 @@ function bossDefeated(b){
   else if(b.kind==='keeper'){const nb=5+cyc;add('bronze',nb);add('scale',5+cyc);add('heart',1);earn(pg);sub=`+${nb} ${ITEMS.bronze.e} · +${5+cyc} 🐉 · +1 💙 · +${pg}g`;if(first){S.furn.trophy_bell=(S.furn.trophy_bell||0)+1;sub+=' · Drowned Bell Trophy';}}
   else if(b.kind==='mother'){add('lantern',5);add('ink',5);add('scale',4+cyc);earn(pg);sub=`+5 🏮 · +5 🫧 · +${4+cyc} 🐉 · +${pg}g`;if(first){S.furn.trophy_mother=(S.furn.trophy_mother||0)+1;sub+=' · Lantern Trophy';}}
   else{add('heart',1);add('pearl',4);add('scale',3+cyc);earn(pg);sub=`+1 💙 · +4 🔮 · +${3+cyc} 🐉 · +${pg}g`;if(first){S.furn.trophy_serpent=(S.furn.trophy_serpent||0)+1;sub+=' · Serpent Trophy';}}
-  if(!again)bossThanks(b.kind);if(!again)gainXP({warden:200,serpent:500,mother:700,keeper:900,titan:1100}[b.kind]);S.stats.kills++;
+  if(!again)bossThanks(b.kind);if(!again)rareRoll(b);if(!again)gainXP({warden:200,serpent:500,mother:700,keeper:900,titan:1100}[b.kind]);S.stats.kills++;
   bossSay(b,BOSSLINES[b.kind].defeat);showBanner(b.kind==='keeper'?'THE BELL IS QUIET':BOSSLINES[b.kind].name.toUpperCase()+' DEFEATED',sub,'#e0aaff');
   emit(b.x,b.y,70,['#c77dff','#e0aaff','#ffd60a','#ffffff','#4cc9f0'],340,1.3,5);addShake(14);SFX.win();
   proj=proj.filter(p=>p.from!=='b');D.cleared=true;for(const m of D.mobs)m.died=true;D.mobs=[];

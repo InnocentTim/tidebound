@@ -1,6 +1,6 @@
 /* 1.41: two presents from newcomers, the cactus with lights, and a box of fireworks. Behind all others in the list, see late.js */
 addDeco({
-  quilt:{n:'Blanket of ten families',cat:'fun',w:2,h:1,p:0,b:60,block:1,aw:100,ah:92,made:'A gift from Mila, at 6 hearts'},
+  quilt:{n:'Blanket of ten families',cat:'fun',w:2,h:1,p:0,b:60,block:1,aw:100,ah:92,made:'A gift from Lali, at 6 hearts'},
   scope:{n:'Telescope',cat:'fun',w:1,h:1,p:0,b:50,block:1,aw:64,ah:84,made:'A gift from Inés, at 6 hearts'},
   xtree:{n:'Cactus Christmas tree',cat:'fest',w:2,h:1,p:0,b:60,block:1,aw:96,ah:136,made:'Lay under the big tree at Christmas',glow:['255,210,120',95,-60]},
   fwbox:{n:'Box of fireworks',cat:'fest',w:1,h:1,p:0,b:40,block:1,aw:56,ah:60,made:'Everybody gets one on New Year\'s Eve'}

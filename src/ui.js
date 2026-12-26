@@ -106,10 +106,10 @@ function drawStart(){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'
 const keys=new Set(),joy={id:null,ox:0,oy:0,dx:0,dy:0};
 function startGame(){if(started)return;started=true;hbPush();helloHide();onFirstTap();audio();SFX.click();goIsland(homePoint());giveBoard();festTable();
   if(S.migrated){delete S.migrated;setTimeout(()=>toast('The Grotto Warden still remembers your old fights...'),1500);}
-  buildPlayerSprites();if(!S.cls||S.made===0)setTimeout(()=>openCharacter(true),400);else if(S.newIsles)setTimeout(openNewIsles,500);else if(S.whats||S.news13||S.new14||S.new15||S.new16||S.new17||S.new18||S.new19||S.new20||S.new21||S.new41||S.new40||S.new39||S.new38||S.new37||S.new36||S.new35||S.new34||S.new33||S.new32||S.new31||S.new30||S.new29||S.new28||S.new27||S.new26||S.new25||S.new24||S.new23||S.new22)setTimeout(openWhats,500);else if(!S.stats.planted&&!S.trk)setTimeout(()=>scene==='island'&&toast('Your farm is the fenced field. Tap Act there to plant. The board by the market has orders.'),600);updateTopbar();}
+  buildPlayerSprites();if(!S.cls||S.made===0)setTimeout(()=>openCharacter(true),400);else if(S.newIsles)setTimeout(openNewIsles,500);else if(S.whats||S.news13||S.new14||S.new15||S.new16||S.new17||S.new18||S.new19||S.new20||S.new21||S.new42||S.new41||S.new40||S.new39||S.new38||S.new37||S.new36||S.new35||S.new34||S.new33||S.new32||S.new31||S.new30||S.new29||S.new28||S.new27||S.new26||S.new25||S.new24||S.new23||S.new22)setTimeout(openWhats,500);else if(!S.stats.planted&&!S.trk)setTimeout(()=>scene==='island'&&toast('Your farm is the fenced field. Tap Act there to plant. The board by the market has orders.'),600);updateTopbar();}
 function endEye(){EYE=0;updateTopbar();}
 function press(id){audio();if(EYE){endEye();return;}if(!started){helloGo();return;}if(paused||dead)return;
-  if(id==='act'){const a=getAct();if(a){a.f();if(a.hand)return;if(a.farm)farmHoldStart(a.farm);else if(TOOLHOLD)toolTick.on=true;}else if(UIP.merge)openEat();}else if(id==='eat')openEat();else if(id==='bomb')bombGo();else if(id==='seed')openSeedPicker();else if(id==='swap')swapSet();else if(id==='ilook')lookOut();else if(id==='build')startGarden();else if(id.startsWith('h:'))handBtn(id.slice(2));else if(id[0]==='i')useIsk(id);else useSkill(id);}
+  if(id==='act'){const a=getAct();if(a){a.f();if(a.hand)return;if(a.farm)farmHoldStart(a.farm);else if(TOOLHOLD||a.spin)toolTick.on=true;}else if(UIP.merge)openEat();}else if(id==='eat')openEat();else if(id==='bomb')bombGo();else if(id==='seed')openSeedPicker();else if(id==='swap')swapSet();else if(id==='ilook')lookOut();else if(id==='build')startGarden();else if(id.startsWith('h:'))handBtn(id.slice(2));else if(id[0]==='i')useIsk(id);else useSkill(id);}
 addEventListener('keydown',e=>{if(e.target&&(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'))return;if(padKey(e,true))return;audio();const k=e.key.toLowerCase();if(menuKey(e,k))return;keys.add(k);if(e.repeat)return;
   if(!started){if(k==='enter'||k===' '||k==='e')helloGo();return;}if(FISHING&&k==='escape'){fishStop();return;}if(FISHING&&(k===' '||k==='e')){fishPress(true);return;}if(!paused&&pendN()){if(k==='enter'){e.preventDefault();planGo();return;}if(k==='escape'){planNo();return;}}if(!paused&&handOn()&&handKey(k))return;if(!paused&&buildMode){if(ARW[k])e.preventDefault();if(buildKey(k,e))return;}if(k==='escape'){closePanel();if(buildMode){if(scene==='island'&&(gPick||gTool==='area')&&!HOLDIN){gPick=null;selClear();gTool='pan';renderGarden();}else endBuild();}return;}if(paused)return;if(k==='+'||k==='='||k==='-'){zoomStep(k==='-'?-1:1);return;}
   const map={e:'act',' ':'act',enter:'act',j:'prim',k:'mob',l:'sec',q:'eat',f:'spell',x:'swap',g:'bomb'};if(map[k])press(map[k]);else if(k==='b')openBag();else if(k==='/'){e.preventDefault();openFind('');}else if(k==='v')VIN?lookOut():0;else if(k>='1'&&k<='8')barPick(BAR.l[+k-1]);else if(k==='m'){muted=!muted;store.set('tb_mute',muted);}});
@@ -338,6 +338,7 @@ function openJournal(){openPanel('Journal',b=>{
   findBody(b);
   }
   if(jTab==='boss'){
+  rareBook(b);
   b.appendChild(el('div','sh','The bosses remember'));
   for(const k of deepK()){const m=S.mem[k],L=BOSSLINES[k];if(!m.attempts){row(b,{icon:'❔',title:{warden:'Something waits on B5',serpent:'Something sleeps on B10',mother:'A light shines on B15',keeper:'Something rings on B20',titan:'Something sleeps in the temple beside the Grotto'}[k],sub:'Not met yet'});continue;}
     const fav=Object.keys(m.use).sort((a,c)=>m.use[c]-m.use[a])[0];row(b,{icon:{warden:'👹',serpent:'🐍',mother:'🏮',keeper:ITEMS.bronze.e,titan:'🗿'}[k],title:L.name,sub:`${m.attempts} attempt${m.attempts===1?'':'s'} · ${m.wins} win${m.wins===1?'':'s'}${m.use[fav]?` · thinks you love ${SK[fav].name}`:''}${m.feared?` · fears your ${SK[m.feared].name}`:''}${m.lastDeath?` · last got you with ${m.lastDeath}`:''}`});}
@@ -441,7 +442,7 @@ function openFullHelp(){openPanel('Full screen',b=>{note(b,'This app keeps its o
 /* ---------- loop ---------- */
 setHome(S);coInit();clInit();
 let last=performance.now();
-function loop(now){const dt=clamp((now-last)/1000,0,0.05);last=now;time+=dt;
+function loop(now){const dt=clamp((now-last)/1000,0,0.05);last=now;time+=dt;xMid();
   if(paused&&toastMsg&&!INTRO&&!coBusy()){toastMsg.t-=dt;if(toastMsg.t<=0)toastMsg=null;}
   try{padTick(dt);holdTick(dt);houseTick(dt);farmHoldTick(dt);toolTick(dt);handTick();planTick();finTick();if(started)barnTick(dt);if(started)tickTimers(dt);coTick(dt);if(started&&(!paused||coBusy())&&!buildMode&&!sleepFade){if(freezeT>0&&!coBusy())freezeT-=dt;else{let k=1;if(SLOWMO>0){SLOWMO-=dt;if(!coBusy())k=0.35;}update(dt*k);}}else if(!paused){updateCommon(dt);buildWalk(dt);}
     cx.setTransform(DPR,0,0,DPR,0,0);const dn=drawWorld();drawHUD(dn);drawHold();updateMusic(dt);}catch(err){console.error(err);}

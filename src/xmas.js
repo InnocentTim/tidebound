@@ -12,7 +12,9 @@ const xOn=()=>ALLIN&&!away()&&!!xDay();
 function xHat(id){const k=ALLIN&&xDay();if(!k)return id;const i=id+(k==='nye'?'_n':'_x');if(!NPCLOOK[i]&&NPCLOOK[id])NPCLOOK[i]={...NPCLOOK[id],hat:k==='nye'?'party':'santa',hatC:k==='nye'?XCOL[id.length%5]:'#d62839'};return NPCLOOK[i]?i:id;}
 /* ---------- where the big tree stands: a free place beside the market ---------- */
 let XP={k:'',p:null};
-function xTree(){const k=[HM.isle||HM.id||'',island.type,navV,Math.round(island.stall.x),FESTAT?1:0].join();if(XP.k!==k){const r=festRoom(1)||festRoom(0);XP={k,p:r?{x:(r[0]+1.5)*T,y:(r[1]+1.2)*T}:null};}return XP.p;}
+/* no room left at the market: any free tile will do, the closer to the pier the better */
+function xCorner(){const I=island.pier,a=Math.floor(I.x/T),b=Math.floor(I.y/T)-3,f=navTo(I.x,I.y-34);let q=null,m=1e9;for(let y=1;y<gRows()-1;y++)for(let x=1;x<gCols()-1;x++){const k=gk(x,y),d=Math.hypot(x-a,y-b);if(d<m&&freeTile(x,y)&&!gObj.has(k)&&!BEDAT.has(k)&&!ROOMAT.has(k)&&f[y*IW+x]>=0){m=d;q={x:(x+0.5)*T,y:(y+0.6)*T};}}return q;}
+function xTree(){const k=[HM.isle||HM.id||'',island.type,navV,Math.round(island.stall.x),FESTAT?1:0].join();if(XP.k!==k){const r=festRoom(1)||festRoom(0);XP={k,p:r?{x:(r[0]+1.5)*T,y:(r[1]+1.2)*T}:xCorner()};}return XP.p;}
 /* ---------- darker on New Year's Eve, so that you see something ---------- */
 function xNight(h){if(!ALLIN||!started||scene!=='island'||xDay()!=='nye'||away())return 0;const l=xLeft();if(XSHOW>0||l>0&&l<240e3)return 0.85;return clamp(h-15,0,0.8);}
 /* ---------- fireworks ---------- */
@@ -61,7 +63,7 @@ function xTick(dt){fwTick(dt);if(!xDay()||away()){XE=null;return;}const k=xDay()
   if(XHIC>0&&!paused){const b=Math.floor(XHIC/2.6);XHIC-=dt;if(Math.floor(XHIC/2.6)!==b&&scene==='island'){xPop(P.x,P.y-60,pick(['hic!','hic!','HIC!','...hic']));tone(620,0.07,'sine',0.05,320);}}
   if(k==='nye')nyeTick(dt);if(!xFree())return;
   if(k==='xmas'&&!XE&&S.x.e!==S.day&&S.day>1&&festNow()<0){const q=XEV[(S.x.n||0)%4];if((q!=='santa'||S.min>=1020)&&S.min<1500&&(S.x.n?S.min>=440:1)){S.x.e=S.day;S.x.n=(S.x.n||0)+1;if(!xStart(q))XE=null;save();}}
-  const e=XE;if(!e)return;
+  const e=XE;if(!e)return;/* nothing silly lasts longer than its day */if(e.d===undefined)e.d=S.day;if(e.d!==S.day||festNow()>=0){XE=null;return;}
   if(e.k==='star'){const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy)||1;e.mv=0;if(d<140&&!(e.rest>0)){const s=128*dt,a=Math.atan2(dy,dx),go=[0,0.7,-0.7,1.4,-1.4].map(q=>[e.x+Math.cos(a+q)*s,e.y+Math.sin(a+q)*s*0.8]).find(q=>dry(q[0],q[1])&&coast(q[0],q[1])>20);if(go){e.x=go[0];e.y=go[1];e.mv=1;}e.run=(e.run||0)+dt;if(e.run>1.8){e.run=0;e.rest=1.7;if(++e.n<4)xPop(e.x,e.y-34,pick(['*clack clack*','MINE!','*looks festive*']));}}else if(e.rest>0)e.rest-=dt;
     if(d<26){SFX.win();emit(e.x,e.y-20,26,['#ffe066','#fff3b8'],150,1,4,-20);add('pearl',1);earn(150);toast('⭐ You have the star! The crab gives you a pearl for it. It thinks this was a sale. (+150g)');xEnd();}}
   if(e.k==='santa'){e.t+=dt;const x=xSled();if(e.n>0&&e.t>1.6+(6-e.n)*0.62){e.n--;e.l.push({x:x.x-30,y:x.y,gy:clamp(P.y+rnd(-70,90),40,island.h-40),c:e.n%3,h:0});if(e.n===3)xPop(x.x,x.y+44,'HO HO... ay! My back!');}
@@ -72,10 +74,12 @@ const xSled=()=>({x:P.x-W/zoom/2-160+XE.t*150,y:P.y-Math.min(H/zoom*0.3,170)+Mat
 const xHappy=()=>{banner={s:`HAPPY NEW YEAR ${xYear()}!`,sub:'From everybody on the island: 1000g and three blue gems',col:'#ffd166',t:2.5,z:1.5};};
 /* near the tree, and at the chimney, the view leans up a little */
 function xLean(vh){if(!xOn()||VIN||scene!=='island'||EVE)return 0;const t=xTree();return t&&Math.hypot(P.x-t.x,P.y-t.y)<130||XE&&XE.k==='marco'&&Math.hypot(P.x-XE.x,P.y-XE.y)<110?-vh*0.24:0;}
+/* midnight comes to everybody: also while you build, read a menu or dig in the Quarry. Who comes later gets it until six in the morning, only the show is over then */
+function xMid(){if(!ALLIN||!started||xDay()!=='nye')return;const l=xLeft();if(l>0){if(l<10500&&scene==='island'&&!VIN)toastMsg=null;return;}if(XSHOW>53&&scene==='island')toastMsg=null;if(S.x.m===xYear())return;S.x.m=xYear();const live=l>-60e3;if(live)XSHOW=60+l/1000;add('gem',3);earn(1000);save();SFX.level();if(live&&scene!=='dungeon')xHappy();else toast(`🎆 Happy New Year ${xYear()}! From everybody on the island: 1000g and three blue gems.`);
+  logIt('🎆',`${xYear()} began. Everybody shouted at once, and Kiki was one second early.`);if(live)for(const id in NPCS)if(npcState[id].vis)xPop(npcState[id].x,npcState[id].y-90,pick(['Bon Aña!','Happy New Year!','HOORAY!','Bon Aña Nobo!']));}
 function nyeTick(dt){const l=xLeft(),s=Math.ceil(l/1000),here=started&&scene==='island'&&!VIN&&!INTRO;
   if(here&&S.x.y!==xYear()&&xFree()){S.x.y=xYear();S.bulbs.fwbox0=(S.bulbs.fwbox0||0)+1;save();showBanner("NEW YEAR'S EVE",'Fireworks at the tree. A box for your own island waits under 📦 Put away','#ffd166');}
   if(here&&s!==xSec&&s>0&&s<=10){xSec=s;banner={s:String(s),sub:'',col:'#ffd166',t:1.05,z:3};tone(s>3?660:880,0.12,'square',0.06);}
-  if(l<=0&&l>-60e3&&started&&S.x.m!==xYear()){S.x.m=xYear();XSHOW=60;add('gem',3);earn(1000);save();SFX.level();xHappy();logIt('🎆',`${xYear()} began. Everybody shouted at once, and Kiki was one second early.`);for(const id in NPCS)if(npcState[id].vis)xPop(npcState[id].x,npcState[id].y-90,pick(['Bon Aña!','Happy New Year!','HOORAY!','Bon Aña Nobo!']));}
   if(XSHOW>0){XSHOW-=dt;if(XSHOW>52&&here&&!(banner&&banner.t>1.2))xHappy();}if(!here)return;
   xFwT-=dt;if(xFwT<=0){const n=dayInfo().night;xFwT=XSHOW>0?rnd(0.18,0.5):n>0.3?rnd(1.6,4):rnd(9,16);fwLaunch(P.x+rnd(-0.5,0.5)*W/zoom*0.9,P.y+rnd(60,130),null,1);}
   if(XPAG){XPAG.t+=dt;if(XPAG.t<7){XPAG.a=(XPAG.a||0)-dt;if(XPAG.a<=0){XPAG.a=0.07;const q=xPagAt(XPAG.t/7);emit(q.x,q.y-4,5,['#ff5a3c','#ffd94a','#fff3d8','#d62839'],150,0.4,4,120);noise(0.05,0.09,1600,'bandpass');if(Math.random()<0.2)parts.push({x:q.x,y:q.y-10,vx:rnd(-8,8),vy:-22,life:1.6,max:1.6,col:'rgba(200,190,190,0.4)',size:7,grav:-4,smoke:1});}}else{noise(0.5,0.16,200,'lowpass');shake=Math.max(shake,5);XPAG=null;toast('🧨 The bad luck of the whole year has run away. So have two chickens.');}}
@@ -109,7 +113,7 @@ const XGIFT=[
   ['A drawing','You, fighting a lobster. The lobster is winning. On the back Kiki has glued all her pocket money.',()=>earn(400)],
   ['Something that smells good','Three pastechi. There were four. The card says: sorry.',()=>add('pastechi',3)]];
 function xGift(){const n=S.x.c||0,d=xNow(),big=d.getMonth()===11&&(d.getDate()===25||d.getDate()===24),q=XGIFT[n%XGIFT.length],i=n>=XGIFT.length&&n%XGIFT.length===0?XGIFT[1]:q;S.x.g=xDate();S.x.c=n+1;i[2]();if(big){add('pearl',2);earn(500);}SFX.level();emit(P.x,P.y-40,30,XCOL,150,1.2,4,-40);save();
-  openPanel(xDay()==='nye'?'🎁 The last one of the year':'🎁 For you',b=>{note(b,`<div style="text-align:center"><b style="font-size:20px">${i[0]}</b><br><br>${i[1]}${big?'<br><br>And because it is Christmas: two pearls and 500g.':''}</div>`);note(b,'There is a new one under the tree tomorrow.');const r=el('div','actions'),g=el('button','btn big','Thank you!');g.onclick=()=>{SFX.click();closePanel();};r.appendChild(g);b.appendChild(r);});}
+  openPanel(xDay()==='nye'?'🎁 The last one of the year':'🎁 For you',b=>{note(b,`<div style="text-align:center"><b style="font-size:20px">${i[0]}</b><br><br>${i[1]}${big?'<br><br>And because it is Christmas: two pearls and 500g.':''}</div>`);note(b,xDay()==='nye'?'That was the last one. Until next Christmas!':'There is a new one under the tree tomorrow.');const r=el('div','actions'),g=el('button','btn big','Thank you!');g.onclick=()=>{SFX.click();closePanel();};r.appendChild(g);b.appendChild(r);});}
 /* ---------- drawing ---------- */
 const XCHIM=[-28,-118];/* where the chimney of the forge ends, from the place in front of it */
 function xLegs(){if(xLegs.c)return xLegs.c;const s=npcSprites('marco').d[4],c=makeCanvas(16,15),g=c.getContext('2d');g.translate(0,15);g.scale(1,-1);g.drawImage(s,0,17,16,15,Math.round((16-s.width)/2),0,16,15);return xLegs.c=c;}
