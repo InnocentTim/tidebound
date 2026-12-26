@@ -45,7 +45,7 @@ const RK=Object.keys(REACT),COMBOS=RK.map(r=>REACT[r].n.toUpperCase()+'!'),COMBO
 const WEAKR={warden:'steam',serpent:'shock',mother:'shatter',keeper:'freeze'},WEAKR2={warden:'blaze',serpent:'magnet',mother:'eclipse',keeper:'toxic'};
 const reactTag=r=>`${REACT[r].e} ${REACT[r].n}`,reactHow=r=>`${elTag(REACT[r].a)} + ${elTag(REACT[r].b)}`;
 const knowsR=k=>k!=='titan'&&(!!((S.dex||{})[k]&4)||(!!S.mem[k]&&!!(S.secrets||S.mem[k].lastDeath||S.mem[k].wins)));
-function reaction(t,r,d){const boss=t===D.boss,good=boss&&t.kind!=='titan'&&(WEAKR[t.kind]===r||WEAKR2[t.kind]===r);if(boss&&t.kind==='titan')shieldHit(t,r);t.cmbT=time+1.4;coCombo(t,RK.indexOf(r));
+function reaction(t,r,d){deedReact(r);const boss=t===D.boss,good=boss&&t.kind!=='titan'&&(WEAKR[t.kind]===r||WEAKR2[t.kind]===r);if(boss&&t.kind==='titan')shieldHit(t,r);t.cmbT=time+1.4;coCombo(t,RK.indexOf(r));
   if(r==='steam'){t.soak=t.burn=0;emit(t.x,t.y,18,['#ffffff','#dfe7ee'],170,0.7,5,-60);SFX.sizzle();for(const q of near(t.x,t.y,80))rawHit(q,d*0.5,'#ffffff');}
   else if(r==='freeze'){t.soak=0;SFX.counter();emit(t.x,t.y,16,['#bfe9ff','#ffffff'],150,0.6,4);if(boss)t.chill=5;else t.stun=Math.max(t.stun||0,1.6);}
   else if(r==='shock'){t.soak=t.zap=0;tone(900,0.12,'sawtooth',0.04,-500);const l=near(t.x,t.y,180,t).slice(0,3);for(const q of l){fx.push({type:'arcline',x:t.x,y:t.y-8,x2:q.x,y2:q.y-8,t:0.22});rawHit(q,d*0.6,'#ffe066');}if(!l.length)rawHit(t,d*0.35,'#ffe066');}
@@ -87,13 +87,13 @@ function threatAt(x,y){for(const p of proj)if(p.from==='b'&&Math.hypot(p.x-x,p.y
     if(['charge','lunge','bite','walk'].includes(a.type)&&(a.phase==='go'&&d<150||a.phase==='tele'&&a.t<0.16&&d<230))return true;
     if(a.type==='beam'&&(a.phase==='go'||a.t<0.3)){const l=lureOf(b);if(beamAngles(a).some(g=>Math.abs(angDiff(Math.atan2(y-l.y,x-l.x),g))<0.25))return true;}}
   if(ringNear(x,y))return true;return !!D&&D.mobs.some(m=>m.hp>0&&(m.st==='charge'||m.st==='lunge')&&Math.hypot(m.x-x,m.y-y)<72);}
-function perfect(){if(perfCd>time)return;perfCd=time+2;PERF={end:time+3,s:null};SLOWMO=0.28;P.en=Math.min(maxEn(),P.en+16);popText(P.x,P.y-44,'PERFECT DODGE!','#80ed99',1);fx.push({type:'ring',x:P.x,y:P.y,t:0.35,col:'128,237,153'});tone(1250,0.16,'triangle',0.05,350);rumble(0.3,60);S.stats.perfect=(S.stats.perfect||0)+1;if(D&&D.boss&&D.boss.alive)guardHit(D.boss,11);}
+function perfect(){if(perfCd>time)return;perfCd=time+2;PERF={end:time+3,s:null};SLOWMO=0.28;P.en=Math.min(maxEn(),P.en+16);popText(P.x,P.y-44,'PERFECT DODGE!','#80ed99',1);fx.push({type:'ring',x:P.x,y:P.y,t:0.35,col:'128,237,153'});tone(1250,0.16,'triangle',0.05,350);rumble(0.3,60);if(inHall())hallPerfect();else S.stats.perfect=(S.stats.perfect||0)+1;if(D&&D.boss&&D.boss.alive)guardHit(D.boss,11);}
 
 /* ---------- two setups, each with its own weapon. Swap them in the middle of a fight ---------- */
 function gearSets(){const L=loadout();if(!Array.isArray(L.gear))L.gear=[null,null];const g=L.gear[L.on];if(!g||g[0]!==S.weapon||g[1]!==S.off)L.gear[L.on]=[S.weapon,S.off];return L;}
 function swapSet(){if(swapCd>time||P.hp<=0||dead)return false;const L=gearSets(),j=L.on?0:1,g=L.gear[j];L.on=j;
   if(g&&WEAPONS[g[0]]&&S.weapons.includes(g[0])&&canWear(WEAPONS[g[0]],curCls())){S.weapon=g[0];S.off=g[1]&&S.offs.includes(g[1])?g[1]:g[1]?S.off:null;}
-  slotKey='';swapCd=time+1.5;buildPlayerSprites();gearSets();P.hp=Math.min(P.hp,maxHp());P.en=Math.min(P.en,maxEn());SFX.click();SFX.magic();const e=ELS[weaponEl()],c=e?e.col:'#ffffff';popText(P.x,P.y-42,`${j?'B':'A'} · ${WEAPONS[S.weapon].n}`,c,1);emit(P.x,P.y-12,14,[c,'#ffffff'],150,0.5,3);save();return true;}
+  slotKey='';swapCd=time+(capeOn('warrior')?0.5:1.5);buildPlayerSprites();gearSets();P.hp=Math.min(P.hp,maxHp());P.en=Math.min(P.en,maxEn());SFX.click();SFX.magic();const e=ELS[weaponEl()],c=e?e.col:'#ffffff';popText(P.x,P.y-42,`${j?'B':'A'} · ${WEAPONS[S.weapon].n}`,c,1);emit(P.x,P.y-12,14,[c,'#ffffff'],150,0.5,3);save();return true;}
 /* the chain counter under the status bar */
 function drawChain(x,y){if(scene!=='dungeon'||CHAIN.n<2||time>CHAIN.t)return;const u=(CHAIN.t-time)/CHAIN_T;olabel(`CHAIN ×${CHAIN.n}`,x,y,15,CHAIN.n>=CHAIN_MAX?'#ffd166':'#ffffff','rgba(0,0,0,0.75)','left');rrg(cx,x,y+5,74,4,2);cx.fillStyle='rgba(0,0,0,0.5)';cx.fill();rrg(cx,x,y+5,Math.max(2,74*u),4,2);cx.fillStyle='#ffd166';cx.fill();}
 /* ---------- in the menus ---------- */

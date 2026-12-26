@@ -21,7 +21,7 @@ function loveGift(t){S.bulbs[t+'0']=(S.bulbs[t+'0']||0)+1;setTimeout(()=>toast(`
 /* everybody with a birthday: the five, and whoever has come since */
 const bdayFolk=()=>[...FOLKS,...LOVES.filter(loveHere)];
 /* ---------- the mail boat ---------- */
-function loveDawn(){wedDawn();capeDawn();const l=Object.values(S.came);if(l.length&&S.day-Math.max(...l)<1||festNow()>=0)return;const id=LOVES.find(k=>!loveHere(k)&&LOVECOME[k]());if(!id)return;S.came[id]=S.day;logIt('⛵',LOVEIN[id]);const tell=()=>{if(!started||S.day!==S.came[id])return;if(paused||scene==='dungeon'){setTimeout(tell,4000);return;}showBanner('SOMEBODY NEW',`${FOLK[id].n} came with the mail boat and waits at the pier`,'#ffd1ea');};setTimeout(tell,5200);}
+function loveDawn(){wedDawn();capeDawn();hallDawn();const l=Object.values(S.came);if(l.length&&S.day-Math.max(...l)<1||festNow()>=0)return;const id=LOVES.find(k=>!loveHere(k)&&LOVECOME[k]());if(!id)return;S.came[id]=S.day;logIt('⛵',LOVEIN[id]);const tell=()=>{if(!started||S.day!==S.came[id])return;if(paused||scene==='dungeon'){setTimeout(tell,4000);return;}showBanner('SOMEBODY NEW',`${FOLK[id].n} came with the mail boat and waits at the pier`,'#ffd1ea');};setTimeout(tell,5200);}
 /* ---------- where they stand ---------- */
 const LSPOT={};
 const LFEST={mila:[-3.4,1.7],ines:[3.4,1.7],elio:[-4.3,0.8],yara:[4.3,0.8],soraya:[-5.2,-0.2],dante:[5.2,-0.2]};

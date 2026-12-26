@@ -2,9 +2,9 @@
 const LV0=900,VF=n=>n>=LV0&&n<LV0+30,vLvl=n=>(n-LV0)%10+1,vHeat=n=>Math.floor((n-LV0)/10);
 const HEATS=[{n:'Calm',e:'🌋',d:'The mountain only smokes a little.',b:6,k:0.7,g:1500},{n:'Rumbling',e:'🌋🌋',d:'More lava, and what lives in it is awake.',b:14,k:0.7,g:4000},{n:'Burning',e:'🌋🌋🌋',d:'For those who know the Abyss.',b:23,k:0.8,g:7000}];
 /* how deep in the Grotto a floor of the mountain would be */
-const depOf=n=>VF(n)?Math.round(HEATS[vHeat(n)].b+HEATS[vHeat(n)].k*vLvl(n)):n;
+const HALLF=994,depOf=n=>n===HALLF?1:VF(n)?Math.round(HEATS[vHeat(n)].b+HEATS[vHeat(n)].k*vLvl(n)):n;
 /* the end of a way: nothing leads further down from here */
-const noDown=n=>n===RAIDF||VF(n)&&vLvl(n)===10;
+const noDown=n=>n===HALLF||n===RAIDF||VF(n)&&vLvl(n)===10;
 const LOSTTOUGH=[[0,2.4,1.8,1.25],[0,2.5,1.85,1.25],[0,2.4,1.8,1.25]];
 Object.assign(MOBS,{
   cinder:{hp:92,spd:60,dmg:16,xp:26,r:15,drop:'coal',gold:10},

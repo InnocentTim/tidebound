@@ -22,7 +22,7 @@ function reelStep(q,hold,dt){if(q.end)return'';const R=q.R,o=q.o,D=q.f.diff;let 
   return q.d<=0?q.end='caught':ev;}
 const reelPerfect=q=>q.end==='caught'&&!q.red&&!q.o.safe;
 /* length, and a star: 0 normal, 1 big, 2 huge */
-function sizeOf(f,o,r=Math.random){const k=Math.min(1,(0.36+0.11*o.zone+0.012*o.skill+(o.perfect?0.1:0))*(0.35+1.15*r()));return{cm:Math.round((f.cm[0]+(f.cm[1]-f.cm[0])*k)*10)/10,star:k>0.8?2:k>0.55?1:0};}
+function sizeOf(f,o,r=Math.random){const k=Math.min(1,(0.36+0.11*o.zone+0.012*o.skill+(o.perfect?0.1:0))*(0.35+1.15*r()));return{cm:Math.round((f.cm[0]+(f.cm[1]-f.cm[0])*k)*10)/10,star:k>0.92?2:k>0.55?1:0};}
 
 /* ---------- the fish book: how many, the longest in millimetres, the best star, the day of the record ---------- */
 function fixFish(s){const b=s.fishb&&typeof s.fishb==='object'&&!Array.isArray(s.fishb)?s.fishb:{},o={},N=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v)||0));for(const k in FISH)if(Array.isArray(b[k])){const q=b[k],n=N(q[0],1e6);if(n)o[k]=[n,N(q[1],FISH[k].cm[1]*10),N(q[2],2),N(q[3],1e6)];}s.fishb=o;}

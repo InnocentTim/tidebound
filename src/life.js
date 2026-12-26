@@ -6,8 +6,11 @@ const LIFE={
   cook:{n:'Cooking',e:'🍲',how:'Cook meals in the kitchen',perks:{3:[['🥘 Big pot','35% chance of two meals from one'],['🕯️ Slow simmer','Meal bonuses last 50% longer']],6:[['🧺 Thrifty','25% chance to keep the ingredients'],['❤️ Hearty','Meals give 40% more health and energy']],9:[['👨🏾‍🍳 Chef\'s touch','Meal bonuses are 25% stronger'],['🍽️ Second helping','30% chance that a meal is not used up']]}},
   build:{n:'Building',e:'🔨',how:'Make your garden bigger than it ever was',perks:{3:[['🖼️ Collector','Garden sets give 50% more beauty'],['🪵 Handy','Big pieces take 10% less material']],6:[['🌷 Good host','Visitors leave 50% more in tips'],['⚒️ Friend of the forge','Marco works 30% faster']],9:[['🐝 Beekeeper','Hives fill twice as fast'],['🌈 Grand plan','Your whole garden counts 10% more beauty']]}}
 };
-const lifeNeed=l=>l<=10?Math.round(25*Math.pow(l,1.7)):Math.round(1253*Math.pow(l/10,3)),LIFEMAX=20,LIFE2={12:3,15:6,18:9};/* at 12, 15 and 18 the perk you did not take joins the one you took *//* total experience for a level */
-const lifeLv=k=>{const x=S.life[k].x;let l=0;while(l<LIFEMAX&&x>=lifeNeed(l+1))l++;return l;};
+const LIFEK={farm:3,cook:3,gather:0.5,mine:0.5};/* above level 10: what you do all day asks for more, what is slow asks for less */
+const lifeNeed=(l,k)=>l<=10?Math.round(25*Math.pow(l,1.7)):Math.round(1253+(1253*Math.pow(l/10,3)-1253)*(LIFEK[k]||1)),LIFEMAX=20,LIFE2={12:3,15:6,18:9};/* at 12, 15 and 18 the perk you did not take joins the one you took *//* total experience for a level */
+const lifeLv=k=>{const x=S.life[k].x;let l=0;while(l<LIFEMAX&&x>=lifeNeed(l+1,k))l++;return l;};
+/* once, for saves from 1.51: nobody loses a level, or the way they had made to the next one */
+function fixLifeK(s){if(s.lk)return;s.lk=1;for(const k of ['farm','cook']){const q=s.life&&s.life[k];if(!q||!(q.x>1253))continue;let l=10;while(l<LIFEMAX&&q.x>=lifeNeed(l+1))l++;if(l>=LIFEMAX){q.x=Math.max(q.x,lifeNeed(LIFEMAX,k));continue;}const a=lifeNeed(l),z=lifeNeed(l+1),a2=lifeNeed(l,k),z2=lifeNeed(l+1,k);q.x=Math.ceil(a2+(z2-a2)*(q.x-a)/(z-a));}}
 const lifeBoth=(k,l)=>lifeLv(k)>=(l===3?12:l===6?15:18),pk=(k,l,i)=>S.life[k].p[l]!==undefined&&(S.life[k].p[l]===i&&lifeLv(k)>=l||lifeBoth(k,l));
 const lifeOver=()=>{let n=0;for(const k in LIFE)n+=Math.max(0,lifeLv(k)-10);return n;};
 const openPerks=()=>{let n=0;for(const k in LIFE){const l=lifeLv(k);for(const q of [3,6,9])if(l>=q&&S.life[k].p[q]===undefined)n++;}return n;};
@@ -118,7 +121,7 @@ function openMuseum(){const own=S.deco.some(o=>o.t==='museum');openPanel(own?'Sh
 
 /* ---------- the panel ---------- */
 let lifeTab='farm';
-function openLife(){openPanel('Island life',b=>{tabs(b,Object.keys(LIFE).map(k=>[k,`${LIFE[k].e} ${LIFE[k].n} ${lifeLv(k)}`]),lifeTab,t=>{lifeTab=t;openLife();});const k=lifeTab,L=LIFE[k],l=lifeLv(k),x=S.life[k].x,a=l?lifeNeed(l):0,z=lifeNeed(l+1);
+function openLife(){openPanel('Island life',b=>{tabs(b,Object.keys(LIFE).map(k=>[k,`${LIFE[k].e} ${LIFE[k].n} ${lifeLv(k)}`]),lifeTab,t=>{lifeTab=t;openLife();});const k=lifeTab,L=LIFE[k],l=lifeLv(k),x=S.life[k].x,a=l?lifeNeed(l,k):0,z=lifeNeed(l+1,k);
   b.appendChild(el('div','note',`<b>Level ${l}</b>${l<LIFEMAX?` · ${Math.floor(x-a)} / ${z-a} to the next · ${L.how}`:' · the highest level'}<div class="lbar"><i style="width:${l<LIFEMAX?Math.round((x-a)/(z-a)*100):100}%"></i></div>`));
   {const w=masterOf(k);row(b,{face:w,title:`${FOLK[w].n}, Master of ${L.n}`,sub:S.capes&&S.capes[k]?'The cape is yours.':l>=LIFEMAX?'The last lesson waits for you.':l>=10?`Next: ${lifeNext(k,l+1)}`:'How it works, a first lesson, and a cape for those who learn it all',btns:[{l:'🎓 Teach me',f:()=>openTeach(k)}]});}
   for(const q of [3,6,9]){const on=l>=q;b.appendChild(el('div','sh',`Level ${q}${on?S.life[k].p[q]===undefined?' · pick one':'':' · 🔒'}`));const g=el('div','perks');L.perks[q].forEach(([n,d],i)=>{const c=el('button','perk'+(on&&S.life[k].p[q]===i?' on':''),`<b>${n}</b><small>${d}</small>`);const got=S.life[k].p[q];c.disabled=!on||got!==undefined;if(got!==undefined&&got!==i)c.classList.add(lifeBoth(k,q)?'on':'lost');c.onclick=()=>{if(!c.sure){SFX.click();g.querySelectorAll('.perk').forEach(z=>{z.sure=0;z.classList.remove('ask');const s=z.querySelector('u');if(s)s.remove();});c.sure=1;c.classList.add('ask');c.appendChild(el('u','','Tap again to choose. It stays.'));return;}lifePick(k,q,i);refresh();};g.appendChild(c);});b.appendChild(g);

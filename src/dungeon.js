@@ -16,7 +16,7 @@ const BIOMES={
 {const up=(c,k)=>'#'+[1,3,5].map(i=>{const v=parseInt(c.substr(i,2),16);return Math.round(v+(255-v)*k).toString(16).padStart(2,'0');}).join('');
   for(const k in BIOMES){const b=BIOMES[k],n=parseInt(b.floor.slice(1),16),l=((n>>16)*3+(n>>8&255)*6+(n&255))/2550,q=l<0.25?0.2:l<0.36?0.13:0.05;for(const f of ['floor','alt','face','lip'])b[f]=up(b[f],q);b.top=up(b.top,0.05);}}
 for(const k in BIOMES)BIOMES[k].id=k;
-function themeFor(n){if(VF(n))return lostTheme(n);const b=bossKind(n);if(b)return BIOMES[{warden:'hall',serpent:'maw',mother:'lair',keeper:'belfry',titan:'temple'}[b]];
+function themeFor(n){if(n===HALLF)return BIOMES.prac;if(VF(n))return lostTheme(n);const b=bossKind(n);if(b)return BIOMES[{warden:'hall',serpent:'maw',mother:'lair',keeper:'belfry',titan:'temple'}[b]];
   if(n<=2)return BIOMES.moss;if(n<=4)return BIOMES.shallows;if(n<=7)return BIOMES.works;if(n<=9)return BIOMES.gardens;
   return n<16?BIOMES[n<13?'bloom':'trench']:deepTheme(n);}
 /* ---------- map ---------- */
@@ -143,7 +143,7 @@ function buildFloorBG(D0,R){
   const th=D.th,c=makeCanvas(D.w+M*2,D.h+M*2),g=c.getContext('2d');g.translate(M,M);g.lineCap='round';g.lineJoin='round';g.fillStyle=th.top;g.fillRect(-M,-M,D.w+M*2,D.h+M*2);D.lights=[];
   for(let i=0;i<D.cols*D.rows/2;i++){const x=R()*D.w,y=R()*D.h;g.fillStyle=R()<0.5?shade(th.top,0.05):shade(th.top,0.09);g.beginPath();g.ellipse(x,y,8+R()*16,5+R()*8,0,0,7);g.fill();}
   const F=(i,j)=>tileFloor(i,j);
-  for(let j=0;j<D.rows;j++)for(let i=0;i<D.cols;i++)if(F(i,j))paintFloorTile(g,R,th,i*T,j*T,i,j);
+  for(let j=0;j<D.rows;j++)for(let i=0;i<D.cols;i++)if(F(i,j))if(D.hall)hallPlank(g,R,i,j);else paintFloorTile(g,R,th,i*T,j*T,i,j);
   if(D.boss){const ax=D.w*0.62,ay=D.h/2;g.strokeStyle=`rgba(${th.acc},0.35)`;for(const [r,w] of [[82,3],[140,5],[205,3]]){g.lineWidth=w;g.beginPath();g.arc(ax,ay,r,0,7);g.stroke();}for(let i=0;i<16;i++){const a=i/16*6.283;g.save();g.translate(ax+Math.cos(a)*172,ay+Math.sin(a)*172);g.rotate(a);g.strokeStyle=`rgba(${th.acc},0.5)`;g.lineWidth=3;g.beginPath();g.moveTo(-8,-8);g.lineTo(8,0);g.lineTo(-8,8);g.moveTo(-3,0);g.arc(-3,0,3,0,7);g.stroke();g.restore();}}
   /* small scenery */
   const tiles=[];for(let j=0;j<D.rows;j++)for(let i=0;i<D.cols;i++)if(F(i,j))tiles.push([i,j]);
@@ -175,5 +175,5 @@ function drawMinimap(){MAPR.w=0;if(scene!=='dungeon'||!D||!D.walls||(!UIP.map&&!
   if(time>mapT){mapT=time+0.3;const g=mapCv.getContext('2d');g.clearRect(0,0,D.cols,D.rows);for(let j=0;j<D.rows;j++)for(let i=0;i<D.cols;i++)if(D.seen[j*D.cols+i]){g.fillStyle=`rgba(${D.th.acc},0.62)`;g.fillRect(i,j,1,1);}}
   cx.save();rrg(cx,x-5,y-5,w+10,h+10,8);if(!land())cx.globalAlpha=0.8;cx.fillStyle='rgba(10,8,20,0.55)';cx.fill();cx.strokeStyle='rgba(201,143,79,0.8)';cx.lineWidth=2;cx.stroke();cx.imageSmoothingEnabled=false;cx.drawImage(mapCv,x,y,w,h);
   const scout=withCls('ranger'),dot=(p,c,r,far)=>{const i=Math.floor(p.x/T),j=Math.floor(p.y/T);if(p!==P&&!far&&!D.seen[j*D.cols+i])return;circle(x+p.x/T*s,y+p.y/T*s,r,c);};
-  dot(D.exit,'#4cc9f0',3);dot(D.down,D.cleared?'#ff9ef5':'#7a5a96',3.5);if(D.chest&&!D.chest.open)dot(D.chest,'#ffd166',2.5);for(const m of D.mobs)if(m.hp>0&&(scout&&m.rk||!hid(m)&&(m.aggro||los(P,m)&&dist(P,m)<260)))dot(m,m.rk?RNK[m.rk].col:'#ff5d73',m.rk?3.4:2,scout&&m.rk);if(CO.run)for(const o of mates())circle(x+o.x/T*s,y+o.y/T*s,2.6,'#ffe066');dot(P,'#ffffff',2.8);for(const p of livePings())if(Math.sin(time*10)>-0.5)circle(x+p.x/T*s,y+p.y/T*s,3.6,'#ff5d73');cx.restore();
+  dot(D.exit,'#4cc9f0',3);dot(D.down,D.cleared?'#ff9ef5':capeOn('ranger')&&(D.kc||0)*2>=D.need?'#ffd166':'#7a5a96',capeOn('ranger')&&(D.kc||0)*2>=D.need?5:3.5);if(D.chest&&!D.chest.open)dot(D.chest,'#ffd166',2.5);for(const m of D.mobs)if(m.hp>0&&(scout&&m.rk||!hid(m)&&(m.aggro||los(P,m)&&dist(P,m)<260)))dot(m,m.rk?RNK[m.rk].col:'#ff5d73',m.rk?3.4:2,scout&&m.rk);if(CO.run)for(const o of mates())circle(x+o.x/T*s,y+o.y/T*s,2.6,'#ffe066');dot(P,'#ffffff',2.8);for(const p of livePings())if(Math.sin(time*10)>-0.5)circle(x+p.x/T*s,y+p.y/T*s,3.6,'#ff5d73');cx.restore();
   }

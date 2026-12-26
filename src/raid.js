@@ -1,7 +1,7 @@
 /* ---------- the Reef Titan: a boss for a group. It is no floor on the way down, you go to it from the Grotto entrance ----------
    It wears a shield that only one reaction can break: Steam, Freeze, Shock or Shatter. When it breaks, the Titan is open for a while, then it puts on another one.
    If nobody makes the right reaction for a while, it heals. Four wells in the hall lend their element to your weapon, so every path can take part, also alone. */
-const RAIDF=995,flName=n=>n===RAIDF?'Sunken Temple':VF(n)?`Fire Mountain, level ${vLvl(n)}`:'B'+n;
+const RAIDF=995,flName=n=>n===HALLF?'Practice hall':n===RAIDF?'Sunken Temple':VF(n)?`Fire Mountain, level ${vLvl(n)}`:'B'+n;
 /* every few seconds one of two blows that nearly kill. Each has its own sign and its own answer, and nothing else helps: no dash, no shield.
    0 fists up: get out of the circle. 1 chest open: get into the circle. T = seconds from the sign to the blow, per third of its health.
    At half health menders come and heal it. A hit pulls one away, then it comes for you */
@@ -19,6 +19,7 @@ BOSSLINES.titan={name:'Reef Titan',
   learn:s=>`I KNOW THE ${s.toUpperCase()} NOW.`,stance:s=>'COME.',counter:s=>'NO.',afraid:"THAT HURTS THE STONE!",rent:n=>`${n} TIMES. THERE IS A CORAL WITH YOUR NAME.`};
 WEAK.titan=['none','none'];
 BIOMES.temple=Object.assign({},BIOMES.belfry,{name:'Sunken Temple',floor:'#4a7f7c',alt:'#427370',top:'#07161c',face:'#8a7a58',lip:'#d8c08a',acc:'72,202,228',dark:0.55,props:['column'],id:'temple'});
+BIOMES.prac={name:'Practice hall',mobs:[],shape:'rooms',floor:'#a37a4c',alt:'#967044',top:'#2a1a12',face:'#7a5232',lip:'#d6a765',acc:'255,209,102',dark:0.16,props:['pillar'],fine:[],part:'#ffe9a8',mode:'float',id:'prac'};
 const shNow=b=>b&&b.shk>=0?RK[b.shk]:null;
 /* how many right reactions a shield takes */
 const shNeed=()=>1+Math.max(1,Math.min(4,(D&&D.party)||1));

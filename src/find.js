@@ -68,8 +68,8 @@ function floorList(b){note(b,`${S.maxFloor?`Deepest floor reached: <b>B${S.maxFl
   const nb=Math.ceil((S.maxFloor+0.1)/5)*5,bk=bossKind(nb);if(knowsR(bk))note(b,`Next boss, B${nb}: <b>${MOBN[bk]}</b>. ${reactTag(WEAKR[bk])} (${reactHow(WEAKR[bk])}) breaks its guard.`);note(b,'Clear a floor to open the way down. Blue portals take you home.');}
 /* something to do today: an order you can fill, or a goal still open */
 const todayN=()=>{const o=dayOrder(),g=dayGoal();return(o&&!o.done&&!orderLeft()&&canPay(o.w,0)?1:0)+(g&&!g.done?1:0);};
-function openElevator(t){if(typeof t==='string')eTab=t;openPanel('The Grotto',b=>{const n=todayN();tabs(b,[['floor','🕳️ Floors'],['boss','👑 Bosses'],['raid','🗿 Reef Titan'],['day',`📅 Today${n?` (${n})`:''}`]],eTab,openElevator);
-  if(eTab==='boss')bossLadder(b);else if(eTab==='raid')raidRow(b);else if(eTab==='day'){orderRow(b);dgRow(b);if(!dayOrder()&&!dayGoal())note(b,'Reach B3 for a goal every day, and B4 for an order.');}else floorList(b);},openElevator);}
+function openElevator(t){if(typeof t==='string')eTab=t;openPanel('The Grotto',b=>{const n=todayN();tabs(b,[['floor','🕳️ Floors'],['boss','👑 Bosses'],['raid','🗿 Reef Titan'],['prac','🎯 Practice'],['day',`📅 Today${n?` (${n})`:''}`]],eTab,openElevator);
+  if(eTab==='boss')bossLadder(b);else if(eTab==='raid')raidRow(b);else if(eTab==='prac')hallPage(b);else if(eTab==='day'){orderRow(b);dgRow(b);if(!dayOrder()&&!dayGoal())note(b,'Reach B3 for a goal every day, and B4 for an order.');}else floorList(b);},openElevator);}
 /* ---------- groups for the shops ---------- */
 let mealF='all',furnR='all';
 const MEALG={all:['All',()=>true],can:['✅ Can cook now',(m)=>canPay(m.need)],dmg:['🗡️ Damage',m=>m.buff&&m.buff.dmg],hp:['❤️ Health',m=>m.heal||m.buff&&m.buff.hp],en:['⚡ Energy',m=>m.en]};

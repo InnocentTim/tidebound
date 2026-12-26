@@ -8,7 +8,7 @@ const EL_UP=1.35,EL_DOWN=0.75,MOBN={slime:'Slime',crab:'Crab',bat:'Bat',golem:'G
 const kindOf=t=>t.node?null:t.kind||t.t;
 /* what the journal knows: S.dex[kind] bit 1 = weakness seen, bit 2 = resistance seen */
 const knows=(k,b)=>!!((S.dex||{})[k]&b)||(!!S.mem[k]&&(S.secrets||(b===1||b===8)&&!!(S.mem[k].lastDeath||S.mem[k].wins)));
-function learnDex(k,b){S.dex=S.dex||{};if(!(S.dex[k]&b))S.dex[k]=(S.dex[k]||0)|b;}
+function learnDex(k,b){if(D&&D.hall)return;S.dex=S.dex||{};if(!(S.dex[k]&b))S.dex[k]=(S.dex[k]||0)|b;}
 const elMul=(t,el)=>{const w=WEAK[kindOf(t)];if(!w||!el)return 1;const k=t.rk&&rankMulEl(t,el);return k||(w[0]===el||w[2]===el?EL_UP:w[1]===el||w[3]===el?EL_DOWN:1);};
 const elBit=(t,el)=>[1,2,8,16][(WEAK[kindOf(t)]||[]).indexOf(el)]||0;
 
@@ -87,7 +87,7 @@ const weaponTag=id=>{const w=WEAPONS[id],t=tuneOf(id);return w.cls==='mage'?`${S
 
 /* ---------- which skills you know, and the three free buttons ---------- */
 const ranksOf=c=>{S.ranks=S.ranks||{};return S.ranks[c]=S.ranks[c]||{};};
-const ptsSpent=c=>Object.values(ranksOf(c)).reduce((a,b)=>a+b,0),skillPts=()=>Math.max(0,Math.floor(S.level/2)+(S.scroll||0)-ptsSpent(curCls()));
+const ptsSpent=c=>Object.values(ranksOf(c)).reduce((a,b)=>a+b,0),skillPts=()=>Math.max(0,Math.floor(S.level/2)+(S.scroll||0)+hallPt()-ptsSpent(curCls()));
 const canLearn=s=>LEARN[curCls()].includes(s),rankMax=s=>canLearn(s)?3:2;
 const rankUps=s=>{const r=ranksOf(curCls())[s]||0;return canLearn(s)?Math.max(0,r-1):r;};
 const rankMul=s=>1+0.15*rankUps(s);
@@ -103,7 +103,7 @@ function setSlot(i,s){const L=loadout(),now=slotNow().slice(),j=now.indexOf(s);i
 function learnRank(s){if(skillPts()<1)return false;const r=ranksOf(curCls());if((r[s]||0)>=rankMax(s))return false;r[s]=(r[s]||0)+1;slotKey='';SFX.level();save();return true;}
 
 /* ---------- elements on a target. The leader (or a solo player) decides, others see the result ---------- */
-function rawHit(t,d,col){if(t.node||!(t.hp>0))return;const b=t===D.boss;if(b&&!fighting)return;t.hp-=d;t.hurtT=0.08;popText(t.x+rnd(-10,10),t.y-t.r,String(Math.max(1,Math.round(d))),col);if(b){if(t.hp<=0)bossDefeated(t);}else if(t.hp<=0)mobDie(t);}
+function rawHit(t,d,col){if(t.node||!(t.hp>0))return;if(D&&D.hall){hallHit(t,d,null,null,false,true,col);return;}const b=t===D.boss;if(b&&!fighting)return;t.hp-=d;t.hurtT=0.08;popText(t.x+rnd(-10,10),t.y-t.r,String(Math.max(1,Math.round(d))),col);if(b){if(t.hp<=0)bossDefeated(t);}else if(t.hp<=0)mobDie(t);}
 function near(x,y,r,skip){return targets().filter(t=>!t.node&&t!==skip&&Math.hypot(t.x-x,t.y-y)<r+t.r&&los({x,y},t));}
 let HITBY=null;/* the friend whose hit the leader is counting right now */
 /* two people made it: both names */
@@ -117,7 +117,7 @@ function applyEl(t,el,d){if(!el||t.node||coGuest())return;const boss=t===D.boss;
   if(el==='fire'){t.burnD=Math.max(t.burn>0?t.burnD:0,d*0.09);t.burn=3;}else if(el==='water')t.soak=5;else if(el==='frost')t.chill=Math.max(t.chill||0,3);else if(el==='storm')t.zap=4;
   else if(el==='wind')t.wnd=4;else if(el==='earth')t.grit=5;else if(el==='poison'){t.toxD=Math.max(t.tox>0?t.toxD:0,d*0.055);t.tox=6;}else if(el==='shadow')t.hex=4;}
 /* enough hits with the right element break a boss's guard: the attack stops and it stands open */
-function stagger(b){b.brk=0;b.stag=3.8;b.stance=null;b.atk=null;b.dark=0;b.atkT=0.9;if(coGuest())return;comboTxt(b,'GUARD BROKEN!','#ffd166');addShake(8);SFX.breakit();SFX.slam();emit(b.x,b.y,30,[ELS[WEAK[b.kind][0]].col,'#ffffff','#ffd166'],260,0.8,5);}
+function stagger(b){dUp('g');b.brk=0;b.stag=3.8;b.stance=null;b.atk=null;b.dark=0;b.atkT=0.9;if(coGuest())return;comboTxt(b,'GUARD BROKEN!','#ffd166');addShake(8);SFX.breakit();SFX.slam();emit(b.x,b.y,30,[ELS[WEAK[b.kind][0]].col,'#ffffff','#ffd166'],260,0.8,5);}
 /* burning, soaked and chilled run down. Returns how fast the target may move */
 function statusTick(t,dt){if(t.soak>0){t.soak-=dt;if(Math.random()<dt*5)emit(t.x+rnd(-t.r,t.r),t.y,1,'#48cae4',10,0.5,3,160);}if(t.zap>0){t.zap-=dt;if(Math.random()<dt*6)emit(t.x+rnd(-t.r,t.r),t.y-6,1,'#ffe066',60,0.25,3);}if(t.chill>0){t.chill-=dt;if(Math.random()<dt*5)emit(t.x+rnd(-t.r,t.r),t.y-8,1,'#e8f7ff',12,0.6,3);}
   for(const k of ['wnd','grit','hex'])if(t[k]>0){t[k]-=dt;if(Math.random()<dt*4)emit(t.x+rnd(-t.r,t.r),t.y-6,1,ELS[k==='wnd'?'wind':k==='grit'?'earth':'shadow'].col,24,0.5,3,k==='grit'?120:-20);}
@@ -143,15 +143,15 @@ function useArt(s,fa,w){
   else if(s==='miasma'||s==='vial'){const q=aheadOf(s==='vial'?200:140);zone({type:'mias',sk:s,x:q.x,y:q.y,r:s==='vial'?82:92,t:5});SFX.gel();if(s==='vial')SFX.breakit();}
   else if(s==='reap'){const r=slashReach()*1.55;fx.push({type:'spin',x:P.x,y:P.y-8,r,t:0.36,col:'#a883f0'});SFX.slash();tone(120,0.4,'sine',0.07,-40);const n=near(P.x,P.y,r).length;areaHit(P.x,P.y,r,34,'reap');if(n&&P.hp>0){const h=Math.round(maxHp()*0.04*Math.min(n,4)*rankMul('reap'));P.hp=Math.min(maxHp(),P.hp+h);popText(P.x,P.y-36,'+'+h,'#c9b0ff');}}
   else if(s==='rock'){shoot({a:fa,v:470,r:12,dmg:36,skill:'rock',life:0.85,look:'rock',col:'#d9a066',boom:74,stun:0.8});SFX.arrow();noise(0.12,0.1,300,'lowpass');}
-  else if(s==='pool'){const q=aheadOf(170);zone({type:'pool',x:q.x,y:q.y,r:130,t:1.7});SFX.splash();}
+  else if(s==='pool'){const q=aheadOf(170);zone({type:'pool',x:q.x,y:q.y,r:tqp(s,165,125,130),t:tqp(s,1.7,2.1,1.7),fo:tq(s)===1?1:0});SFX.splash();}
   else if(s==='geyser'){const q=aheadOf(150);zone({type:'geyser',x:q.x,y:q.y,r:74,t:0.55});SFX.water();}
   else if(s==='boil'){const q=aheadOf(130);zone({type:'boil',x:q.x,y:q.y,r:84,t:4});SFX.sizzle();}
-  else if(s==='fring'){boom(P.x,P.y,140,'191,233,255');emit(P.x,P.y,30,['#bfe9ff','#ffffff'],260,0.6,4);tone(1400,0.3,'triangle',0.05,-700);areaHit(P.x,P.y,140,24,'fring');}
+  else if(s==='fring'){const q=tq(s)===1?aheadOf(170):P,r=tqp(s,175,118,140);boom(q.x,q.y,r,'191,233,255');emit(q.x,q.y,30,['#bfe9ff','#ffffff'],260,0.6,4);tone(1400,0.3,'triangle',0.05,-700);areaHit(q.x,q.y,r,24,'fring',tq(s)===0?0.93:1);}
   else if(s==='estep'){P.dashT=0.22;P.dashV=780;P.trail='fire';P.trT=0;P.inv=Math.max(P.inv,0.32);P.dashHit=new Set();P.dashS='estep';SFX.dash();SFX.sizzle();}
   else if(s==='lamp'){zone({type:'lamp',x:P.x+P.fx*30,y:P.y+P.fy*30,r:230,t:10,tick:0.4});SFX.orb();}
-  else if(s==='bubble'){P.bub=Math.round((40+S.level*2)*rankMul(s));P.bubT=12;SFX.counter();emit(P.x,P.y-10,18,['#bde0fe','#ffffff'],150,0.6,3);}
+  else if(s==='bubble'){P.bub=Math.round((40+S.level*2)*rankMul(s)*tqp(s,1.5,0.75,1));P.bubT=tqp(s,7,25,12);SFX.counter();emit(P.x,P.y-10,18,['#bde0fe','#ffffff'],150,0.6,3);}
   else if(s==='anchor'){shoot({a:fa,v:640,r:14,dmg:30,skill:s,life:0.5,look:'anchor',col:'#adb5bd',drag:1,ox:P.x,oy:P.y});noise(0.2,0.1,400,'lowpass');tone(200,0.15,'square',0.03,-60);}
-  else if(s==='parry'){P.parT=0.7;P.parMax=0.7;tone(660,0.12,'triangle',0.05,200);}
+  else if(s==='parry'){P.parT=P.parMax=tqp(s,0.45,1.05,0.7);tone(660,0.12,'triangle',0.05,200);}
   else if(s==='leap'){P.dashT=0.34;P.dashV=460;P.inv=Math.max(P.inv,0.4);P.dashHit=null;P.leap=1;SFX.dash();}
   else if(s==='edge'||s==='bane'){P.edgeEl=s==='bane'?'poison':'fire';P.edgeT=8;P.tipN=0;SFX.magic();popText(P.x,P.y-40,`${elTag(P.edgeEl)} edge`,ELS[P.edgeEl].col,1);}
   else if(s==='tipped'){P.edgeEl='frost';P.tipN=8;P.edgeT=0;SFX.magic();popText(P.x,P.y-40,`${elTag(P.edgeEl)} arrows`,ELS[P.edgeEl].col,1);}
@@ -159,8 +159,8 @@ function useArt(s,fa,w){
   else if(s==='spin'){P.spinT=1.5;P.spinK=0;SFX.slash();}
   else if(s==='hop'){for(const o of [-0.18,0,0.18])shoot({a:fa+o,v:600,r:6,dmg:primBase(),skill:'hop',life:0.8,look:'arrow',col:w.col,mul:0.75});P.fx=-Math.cos(fa);P.fy=-Math.sin(fa);P.hopBack=1;P.dashT=0.16;P.dashV=820;P.inv=Math.max(P.inv,0.28);P.dashHit=null;SFX.arrow();SFX.dash();}
   else if(s==='gull'){P.gullT=12;P.gull={x:P.x-60,y:P.y-120,k:0.3,to:null};tone(1300,0.12,'triangle',0.05,-400);tone(1100,0.16,'triangle',0.05,-300,0.14);}
-  else if(s==='buoy'){const q=spotFree({x:P.x+P.fx*50,y:P.y+P.fy*50,r:14})?{x:P.x+P.fx*50,y:P.y+P.fy*50}:P;zone({type:'buoy',x:q.x,y:q.y,r:300,t:5});SFX.splash();}
-  else if(s==='mark'){const e=foe(460);if(e){e.mark=8;e.markL=time+1.5;coHit(e,0,3);popText(e.x,e.y-e.r-12,'MARKED','#ff5d73',1);}SFX.click();}
+  else if(s==='buoy'){const q=spotFree({x:P.x+P.fx*50,y:P.y+P.fy*50,r:14})?{x:P.x+P.fx*50,y:P.y+P.fy*50}:P;zone({type:'buoy',x:q.x,y:q.y,r:300,t:tqp(s,8,4,5),bz:tq(s)===1?1:0});SFX.splash();}
+  else if(s==='mark'){const e=foe(460);if(e){e.mark=8;e.mkm=tqp(s,1.28,1.14,1.2);if(tq(s)===1){e.chill=Math.max(e.chill||0,8);coHit(e,0,0,'frost');}e.markL=time+1.5;coHit(e,0,3);popText(e.x,e.y-e.r-12,'MARKED','#ff5d73',1);}SFX.click();}
   else if(s==='net'){shoot({a:fa,v:420,r:12,dmg:14,skill:'net',life:0.8,look:'net',col:'#52b788',boom:92,slow:4.5});SFX.arrow();}
   else if(s==='bash'){fx.push({type:'arc',x:P.x,y:P.y-8,a:fa,t:0.16,col:'#e9c46a',k:1.25});SFX.slam();for(const t of targets())if(dist(P,t)<t.r+86&&los(P,t)&&(Math.abs(angDiff(Math.atan2(t.y-P.y,t.x-P.x),fa))<1.1||dist(P,t)<t.r+P.r+6)){hit(t,22,'bash');if(!t.node&&t!==D.boss){t.stun=1;coHit(t,0,1);if(t.t!=='golem')shove(t,Math.cos(fa)*46,Math.sin(fa)*46);}}}
   else if(s==='heavy'){const r=slashReach()*1.7;fx.push({type:'spin',x:P.x,y:P.y-8,r,t:0.36,col:w.col});SFX.slash();SFX.slam();addShake(7);areaHit(P.x,P.y,r,45,'heavy');}
@@ -184,9 +184,10 @@ function artsTick(dt){
 const HELD={};
 function artsReset(){fightReset();for(const k of ['edgeT','parT','holdT','bubT','bub','tipN','spinT','aimT','gullT','leap','hopBack'])P[k]=0;touchOff();P.trail=null;for(const k in HELD)delete HELD[k];}
 /* zones of the learnable skills; called for every zone that is not a trap or arrow rain */
-function artZone(z,dt){z.tick-=dt;if(z.type==='haz'){hazZone(z,dt);return;}
+function artZone(z,dt){z.tick-=dt;if(z.type==='buoy'&&z.bz&&z.t<=0&&!z.fr){z.bz=0;boom(z.x,z.y,105,'255,93,115');SFX.slam();addShake(5);areaHit(z.x,z.y,105,38,'buoy');}
+  if(z.type==='slowg'){for(const m of near(z.x,z.y,z.r))m.chill=Math.max(m.chill||0,0.4);return;}if(z.type==='haz'){hazZone(z,dt);return;}
   if(z.fr&&z.type!=='pool'&&z.type!=='cyc')return;
-  if(z.type==='pool'){for(const m of D.mobs)if(m.hp>0&&!hid(m)){const d=dist(m,z);if(d<z.r&&d>12&&los(z,m)){const k=(m.t==='golem'?60:170)*dt/d;shove(m,(z.x-m.x)*k,(z.y-m.y)*k);}}if(z.tick<=0&&!z.fr){z.tick=0.5;areaHit(z.x,z.y,z.r,14,z.sk||'pool',0.4);}}
+  if(z.type==='pool'){if(z.fo){const d=dist(P,z);if(d>40){z.x+=(P.x-z.x)/d*95*dt;z.y+=(P.y-z.y)/d*95*dt;}}for(const m of D.mobs)if(m.hp>0&&!hid(m)){const d=dist(m,z);if(d<z.r&&d>12&&los(z,m)){const k=(m.t==='golem'?60:170)*dt/d;shove(m,(z.x-m.x)*k,(z.y-m.y)*k);}}if(z.tick<=0&&!z.fr){z.tick=0.5;areaHit(z.x,z.y,z.r,14,z.sk||'pool',0.4);}}
   else if(z.type==='cyc'){z.x+=z.vx*dt;z.y+=z.vy*dt;if(solidAt(z.x,z.y,10)){z.x-=z.vx*dt;z.y-=z.vy*dt;z.vx=z.vy=0;}if(z.fr)return;for(const m of D.mobs)if(m.hp>0&&!hid(m)){const d=dist(m,z);if(d<z.r&&d>10&&los(z,m)){const k=(m.t==='golem'||m.rk===2?80:210)*dt/d;shove(m,(z.x-m.x)*k,(z.y-m.y)*k);}}if(z.tick<=0){z.tick=0.45;areaHit(z.x,z.y,z.r,14,'cyclone',0.36);}}
   else if(z.type==='mias'){if(z.tick<=0){z.tick=0.6;areaHit(z.x,z.y,z.r,9,z.sk||'miasma',0.36);}}
   else if(z.type==='spike'){if(z.t<=0&&!z.on){z.on=1;SFX.slam();addShake(3);emit(z.x,z.y,14,['#d9a066','#8d6a44','#ffffff'],210,0.5,4,420);fx.push({type:'boom',x:z.x,y:z.y,r:z.r,t:0.3,col:'217,160,102'});zone({type:'rockup',x:z.x,y:z.y,r:20,t:0.45,fr:1});areaHit(z.x,z.y,z.r,34,'spikes',0.75,null,0.9);}}
@@ -195,7 +196,7 @@ function artZone(z,dt){z.tick-=dt;if(z.type==='haz'){hazZone(z,dt);return;}
   else if(z.type==='lamp'){if(z.tick<=0){z.tick=0.9;const e=near(z.x,z.y,z.r).sort((a,b)=>dist(z,a)-dist(z,b))[0];if(e){fx.push({type:'arcline',x:z.x,y:z.y-26,x2:e.x,y2:e.y-8,t:0.18});tone(1100,0.05,'sawtooth',0.025,-600);hit(e,15,'lamp',0.5);}}}}
 const decoy=m=>{const z=D.zones&&D.zones.find(z=>z.type==='buoy'&&z.t>0&&dist(z,m)<z.r);return z?{x:z.x,y:z.y,r:12}:null;};
 /* a blow that was turned */
-function parried(){P.parT=0;P.inv=0.6;P.cd.parry=1.2;popText(P.x,P.y-40,'TURNED!','#4cc9f0',1);SFX.counter();SFX.slam();addShake(9);boom(P.x,P.y,130,'76,201,240');areaHit(P.x,P.y,130,70,'parry',1.3,null,1);}
+function parried(){P.parT=0;P.inv=0.6;P.cd.parry=1.2;popText(P.x,P.y-40,'TURNED!','#4cc9f0',1);SFX.counter();SFX.slam();addShake(9);boom(P.x,P.y,130,'76,201,240');if(tq('parry')===1){P.en=Math.min(maxEn(),P.en+45);popText(P.x,P.y-56,'+45 ⚡','#ffd166');return;}areaHit(P.x,P.y,130,70,'parry',tq('parry')===0?1.85:1.3,null,1);}
 
 /* ---------- drawing ---------- */
 function drawArtZone(z){if(z.type==='haz'){drawHaz(z);return;}

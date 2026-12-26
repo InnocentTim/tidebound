@@ -18,7 +18,7 @@ const LOVELOOK={
   ines:{body:'f',skin:'#f1c27d',hair:'bob',hairC:'#c4552c',eye:'#2a9d6f',outfit:'starcoat',shirt:'#3a3f9a',accC:'#b88af0',pants:'#1f2f66',hat:'starpin',hatC:'#ffd166',extra:'none',wear:'round',mark:'freckles',mouth:'calm',feet:'boots',pack:'scope'}
 };
 /* when they come. Never two in the same two days */
-const LOVECOME={mila:()=>S.day>=3&&S.level>=3,elio:()=>S.day>=4&&S.level>=5,yara:()=>S.level>=8,soraya:()=>S.mem.warden.wins>0,dante:()=>S.level>=12||(S.stats.fests||0)>0,ines:()=>S.level>=15||S.mem.mother.wins>0};
+const LOVECOME={mila:()=>S.day>=3&&S.level>=3,elio:()=>S.day>=4&&S.level>=5,yara:()=>S.level>=8,soraya:()=>S.cls==='ranger'&&S.level>=4||S.mem.warden.wins>0,dante:()=>S.cls==='warrior'&&S.level>=4||S.level>=12||(S.stats.fests||0)>0,ines:()=>S.cls==='mage'&&S.level>=4||S.level>=15||S.mem.mother.wins>0};
 const LOVEIN={
   mila:'A woman in a denim jacket full of flowers waved from the mail boat before anybody else could see who it was.',
   elio:'A man with flour on his sleeves stepped off the mail boat. He asks where he can build an oven.',
