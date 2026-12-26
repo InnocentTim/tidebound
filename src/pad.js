@@ -40,7 +40,7 @@ function padFocus(e,l){padMark(e);PAD.fi=l.indexOf(e);PAD.fk=padName(e);const b=
 /* a panel is rebuilt after every tap, so find the same button again */
 function padKeep(box){const l=padList(box);if(!l.length){padMark(null);return l;}const t=box.querySelector('.pt'),nm=t?t.textContent:'';if(PAD.f&&l.includes(PAD.f)&&PAD.f.isConnected){PAD.f.classList.add('pf');return l;}
   let e=null;if(PAD.fk&&nm===PAD.ft){const same=l.filter(q=>padName(q)===PAD.fk);e=same.sort((p,q)=>Math.abs(l.indexOf(p)-PAD.fi)-Math.abs(l.indexOf(q)-PAD.fi))[0]||l[Math.min(PAD.fi,l.length-1)];}
-  if(!e)e=l.find(q=>!q.classList.contains('tab')&&!/^(TEXTAREA|INPUT)$/.test(q.tagName))||l[0];padFocus(e,l);return l;}
+  if(!e)e=l.find(q=>!q.classList.contains('tab')&&!q.classList.contains('mt')&&!/^(TEXTAREA|INPUT)$/.test(q.tagName))||l[0];padFocus(e,l);return l;}
 function padNav(d,box){const l=padKeep(box);if(!l.length)return;const a=PAD.f.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bs=1e9;
   for(const e of l){if(e===PAD.f||e.contains(PAD.f)&&d!=='up'&&d!=='left'||PAD.f.contains(e)&&(d==='up'||d==='left'))continue;const r=e.getBoundingClientRect();let m,o;
     if(d==='up'){m=(PAD.f.contains(e)?-1:a.top-r.bottom);if(e.contains(PAD.f))m=0;}else if(d==='down')m=PAD.f.contains(e)?0:r.top-a.bottom;else if(d==='left')m=e.contains(PAD.f)?0:a.left-r.right;else m=PAD.f.contains(e)?0:r.left-a.right;if(m<-6)continue;
@@ -100,7 +100,7 @@ function padTick(dt){const fresh=padRead();const N=PAD.now;let any=Math.hypot(PA
   const box=padBoxAll(),ctx=box?'menu':buildMode||ARR?'build':FISHING?'fish':EYE?'eye':dead?'dead':'world';
   if(ctx!==PAD.ctx){PAD.mx=PAD.my=0;delete HELD.pad;if(PAD.ctx==='menu'){padMark(null);}if(ctx==='build'){PAD.zone=ARR?'field':'list';PAD.cur={x:W*0.35,y:H*0.45};PAD.fk='';}if(ctx==='menu')PAD.navT=0.36;PAD.ctx=ctx;padHint();}
   if(ctx==='menu'){if(DANCE&&DANCE.on){for(const [k,i] of [['left',0],['down',1],['up',2],['right',3],['x',0],['a',1],['y',2],['b',3]])if(pdn(k))danceHit(i);return;}const l=padKeep(box),d=padDir(dt,true);if(d)padNav(d,box);const pb=box.querySelector('.pb');if(pb&&PAD.ry)pb.scrollTop+=PAD.ry*620*dt;
-    if(pdn('a')){tipHide();padClick();}else if(pdn('y'))tipPad();else if(pdn('b')||pdn('start')){if(TIP.id)tipHide();else padBack();}else if(pdn('lb'))padTabs(-1,box);else if(pdn('rb'))padTabs(1,box);}
+    if(pdn('a')){tipHide();padClick();}else if(pdn('y'))tipPad();else if(pdn('b')||pdn('start')){if(TIP.id)tipHide();else padBack();}else if(pdn('lb'))padTabs(-1,box);else if(pdn('rb'))padTabs(1,box);else if(pdn('lt'))menuTurn(-1);else if(pdn('rt'))menuTurn(1);}
   else if(ctx==='build')padBuild(dt);
   else if(ctx==='fish'){if(pdn('b')){fishStop();return;}for(const k of ['a','x','rt']){if(pdn(k))fishPress(true);if(pup(k))fishPress(false);}}
   else if(ctx==='eye'){if(['a','b','x','y','start'].some(pdn))endEye();}
@@ -111,7 +111,7 @@ function padSoundTip(){setTimeout(()=>{if((AC&&AC.state!=='running')||(UIP.full!
 
 /* ---------- drawing ---------- */
 function padHint(){const h=$('#padhint');if(!h)return;const c=PAD.on?PAD.ctx:'';const G=(k,t)=>`<b>${pg(k)}</b> ${t}`;
-  h.innerHTML=c==='menu'&&!vis('#death')?[G('a','Choose'),G('b','Back'),G('y','What is it'),$('#modal .tabs')?`<b>${pg('lb')}</b><b>${pg('rb')}</b> Tabs`:'','<b>R</b> Scroll'].filter(Boolean).join(' &nbsp; '):c==='build'?(ARR?[G('a','Hold and drag'),'<b>✚</b> Buttons',G('b','Done')]:scene==='island'?['<b>✚</b> List',G('a','Place, hold to drag'),G('x','Turn'),G('l3','Colour'),G('y','Pick up'),G('back','Undo'),'<b>R</b> View',G('b','Back')]:['<b>✚</b> List',G('a','Place or lift'),G('x','Turn'),G('b','Back')]).join(' &nbsp; '):'';h.style.display=h.innerHTML?'block':'none';}
+  h.innerHTML=c==='menu'&&!vis('#death')?[G('a','Choose'),G('b','Back'),G('y','What is it'),$('#modal .tabs')?`<b>${pg('lb')}</b><b>${pg('rb')}</b> Tabs`:'',$('#modal .mst')?`<b>${pg('lt')}</b><b>${pg('rt')}</b> Pages`:'','<b>R</b> Scroll'].filter(Boolean).join(' &nbsp; '):c==='build'?(ARR?[G('a','Hold and drag'),'<b>✚</b> Buttons',G('b','Done')]:scene==='island'?['<b>✚</b> List',G('a','Place, hold to drag'),G('x','Turn'),G('l3','Colour'),G('y','Pick up'),G('back','Undo'),'<b>R</b> View',G('b','Back')]:['<b>✚</b> List',G('a','Place or lift'),G('x','Turn'),G('b','Back')]).join(' &nbsp; '):'';h.style.display=h.innerHTML?'block':'none';}
 function padGlyph(x,y,t,r){cx.font=`900 ${Math.round(r*1.05)}px system-ui`;const w=Math.max(r*2,cx.measureText(t).width+r*0.9);rrg(cx,x-w/2,y-r,w,r*2,r);cx.fillStyle='rgba(20,14,8,0.92)';cx.fill();cx.strokeStyle='#ffe9a8';cx.lineWidth=1.5;cx.stroke();label(t,x,y+r*0.38,Math.round(r*1.05),'#ffe9a8','center',900);}
 function drawPad(){if(!PAD.on||!started||dead)return;
   if(!paused&&!buildMode&&!FISHING&&!EYE){const m=padKeys();for(const b of buttons())if(m[b.id])padGlyph(b.x,b.y-b.r-3,pg(m[b.id]),8.5);}

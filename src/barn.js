@@ -1,7 +1,7 @@
 /* ================= FARM LIFE: more crops, fruit trees, animals, machines, compost, scarecrows and the order board =================
    Everything here runs on the clock, also while you are away or in the Grotto, and nothing ever dies or spoils. */
 Object.assign(ITEMS,{
-  tomato:{n:'Tomato',e:'🍅',sell:32,k:'crop'},corn:{n:'Corn',e:'🌽',sell:80,k:'crop'},strawberry:{n:'Strawberry',e:'🍓',sell:45,k:'crop'},melon:{n:'Watermelon',e:'🍉',sell:235,k:'crop'},pineapple:{n:'Pineapple',e:'🍍',sell:155,k:'crop'},pampuna:{n:'Pampuna',e:'🎃',sell:430,k:'crop'},
+  tomato:{n:'Tomato',e:'🍅',sell:32,k:'crop'},corn:{n:'Corn',e:'🌽',sell:95,k:'crop'},strawberry:{n:'Strawberry',e:'🍓',sell:50,k:'crop'},melon:{n:'Watermelon',e:'🍉',sell:235,k:'crop'},pineapple:{n:'Pineapple',e:'🍍',sell:155,k:'crop'},pampuna:{n:'Pampuna',e:'🎃',sell:430,k:'crop'},
   coconut:{n:'Coconut',e:'🥥',sell:26,k:'crop'},banana:{n:'Banana',e:'🍌',sell:30,k:'crop'},orange:{n:'Orange',e:'🍊',sell:24,k:'crop'},cherry:{n:'Shimaruku',e:'🍒',sell:28,k:'crop'},lemon:{n:'Lemon',e:'🍋',sell:26,k:'crop'},blueberry:{n:'Wild Berry',e:'🫐',sell:15,k:'crop'},
   egg:{n:'Egg',e:'🥚',sell:26,k:'crop'},gegg:{n:'Golden Egg',e:'🪺',sell:220,k:'crop'},milk:{n:'Goat Milk',e:'🥛',sell:58,k:'crop'},wool:{n:'Wool',e:'🧶',sell:92,k:'crop'},
   jam:{n:'Island Jam',e:'🫙',sell:95,k:'crop'},juice:{n:'Fresh Juice',e:'🧃',sell:60,k:'crop'},cheese:{n:'Goat Cheese',e:'🧀',sell:185,k:'crop'},cloth:{n:'Woven Cloth',e:'🧣',sell:300,k:'crop'},
@@ -12,7 +12,7 @@ Object.assign(WHERE,{tomato:'Grow it, farming level 1',corn:'Grow it, farming le
   egg:'Hens. Mira sells them, under Animals',gegg:'A hen that loves you',milk:'Goats. Mira sells them, under Animals',wool:'Sheep. Mira sells them, under Animals',jam:'Jam pot, from fruit',juice:'Juice press, from fruit',cheese:'Cheese vat, from milk',cloth:'Loom, from wool',feed:'Mira sells it, or grind corn in a feed mill',compost:'Compost bin, from any crop'});
 const fl=n=>()=>lifeLv('farm')>=n;
 Object.assign(CROPS,{
-  tomato:{secs:60,seed:16,col:'#e63946',give:2,ok:fl(1),ul:'Farming level 1'},corn:{secs:110,seed:28,col:'#ffd166',ok:fl(2),ul:'Farming level 2'},strawberry:{secs:150,seed:45,col:'#ff4d6d',give:3,ok:fl(3),ul:'Farming level 3'},
+  tomato:{secs:60,seed:16,col:'#e63946',give:2,ok:fl(1),ul:'Farming level 1'},corn:{secs:110,seed:24,col:'#ffd166',ok:fl(2),ul:'Farming level 2'},strawberry:{secs:150,seed:45,col:'#ff4d6d',give:3,ok:fl(3),ul:'Farming level 3'},
   melon:{secs:210,seed:75,col:'#5fbf5a',ok:fl(5),ul:'Farming level 5'},pineapple:{secs:260,seed:90,col:'#ffb703',give:2,ok:fl(6),ul:'Farming level 6'},pampuna:{secs:360,seed:120,col:'#ff8c1a',ok:fl(8),ul:'Farming level 8'}
 });
 const CROPART={
@@ -61,7 +61,7 @@ const nearest=(l,r)=>{let b=null,bd=r;for(const o of l){const d=edge(o);if(d<bd)
 
 /* ---------- scarecrows and compost make beds better ---------- */
 const crowNear=(o,l)=>l.some(c=>Math.abs(c.x-o.x)<=4&&Math.abs(c.y-o.y)<=4);
-const growRate=(o,l)=>(underGlass(o)?1:seaSpeed(o.c))*(wishOn('farm')?1.1:1)*(pk('farm',6,0)?1.2:1)*(o.cp?1.3:1)*prettyGrow(o)*(l.length&&crowNear(o,l)?1.15:1);
+const growRate=(o,l)=>(underGlass(o)?1:seaSpeed(o.c))*(wishOn('farm')?1.1:1)*(pk('farm',6,0)?1.2:1)*(o.cp?1.3:1)*(o.ti?1.15:1)*prettyGrow(o)*(l.length&&crowNear(o,l)?1.15:1);
 
 /* ---------- fruit trees and bushes ---------- */
 const fruitOf=o=>FRUIT[o.t](o.v||0),fruitLeft=o=>{const now=Date.now();if(!(o.hy<=now))o.hy=now;return Math.max(0,fruitOf(o)[2]-(now-o.hy)/1000);};
@@ -71,8 +71,8 @@ function pickFruit(o){const [id,n]=fruitOf(o);if(bagStop(id))return;const m=mc(o
 /* ---------- animals ---------- */
 const PETS={
   hen:{n:'Hen',e:'🐔',p:220,keep:'hen',secs:150,out:'egg',vars:3,say:['Tok tok!','Tok?'],col:'#ffffff'},
-  goat:{n:'Goat',e:'🐐',p:750,keep:'big',secs:240,out:'milk',vars:3,say:['Mèèè!','Mè?'],col:'#f0e6d2'},
-  sheep:{n:'Sheep',e:'🐑',p:1300,keep:'big',secs:330,out:'wool',vars:3,say:['Bèèè!','Bè?'],col:'#ffffff'}
+  goat:{n:'Goat',e:'🐐',p:500,keep:'big',secs:240,out:'milk',vars:3,say:['Mèèè!','Mè?'],col:'#f0e6d2'},
+  sheep:{n:'Sheep',e:'🐑',p:900,keep:'big',secs:330,out:'wool',vars:3,say:['Bèèè!','Bè?'],col:'#ffffff'}
 };
 const PETNAMES=['Pika','Dushi','Bolo','Kokolishi','Suku','Chichi','Barbulètè','Mansa','Lola','Piska','Pampuna','Kenepa','Warawara','Solo','Luna','Funchi','Batata','Koko','Yuana','Shon'];
 const petCap=k=>yardOf(S).filter(o=>DECO[o.t].keep===k).reduce((a,o)=>a+DECO[o.t].cap,0);
@@ -194,7 +194,7 @@ function boardSpot(clear){const I=island.stall,cx0=Math.floor(I.x/T),cy0=Math.fl
 /* ---------- more to cook ---------- */
 Object.assign(MEALS,{
   yambo:{n:'Tomato Soup',e:'🍅',need:{tomato:2},heal:60,en:40,desc:'Heals 60 HP and 40 energy'},
-  omelet:{n:'Farmer\'s Omelette',e:'🍳',need:{egg:2,tomato:1},buff:{dmg:0.25,hp:20,t:240},heal:80,en:50,desc:'+25% damage and +20 max HP for 4 min, heals 80'},
+  omelet:{n:'Farmer\'s Omelette',e:'🍳',need:{egg:2,tomato:1},buff:{dmg:0.35,hp:30,t:300},heal:80,en:50,desc:'+35% damage and +30 max HP for 5 min, heals 80'},
   funchi:{n:'Funchi with Fish',e:'🍽️',need:{corn:2,sardine:1},buff:{hp:50,t:300},heal:999,en:60,desc:'+50 max HP for 5 min, full heal, +60 energy'},
   batido:{n:'Batido',e:'🥤',need:{banana:2,milk:1},heal:120,en:90,desc:'Heals 120 HP and 90 energy instantly'},
   pastechi:{n:'Cheese Pastechi',e:'🥟',need:{cheese:1,corn:1},buff:{dmg:0.45,t:300},heal:100,en:60,desc:'+45% damage for 5 min, heals 100, +60 energy'},

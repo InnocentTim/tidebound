@@ -3,7 +3,7 @@
    S.rare = {o:{scythe:1,...}, off:{...}, w:{titan: wins that count for the luck}, t:{titan: best time in seconds}, h: day the handbell rang} */
 const BRARE={
   warden:{id:'maul',n:"Warden's Maul",w:'mining',d:'One blow breaks every rock and vein within two steps that your pickaxe is good enough for.',s:'It hums when stone is near.'},
-  serpent:{id:'flask',n:"Serpent's Flask",w:'watering',d:'One pour waters the 12 thirsty beds around you, and they stay wet for the next crop too.',s:'It is always full. Nobody knows from where.'},
+  serpent:{id:'flask',n:"Serpent's Flask",w:'watering',d:'One pour waters the 25 thirsty beds around you, and they stay wet for the next crop too.',s:'It is always full. Nobody knows from where.'},
   mother:{id:'lure',n:"Mother's Lure",w:'fishing',d:'Up to three fish on one line, and the fish of the night bite by day.',s:'It glows a little when you are sad.'},
   keeper:{id:'hbell',n:'Tide Handbell',w:'animals and machines',d:'Once a day: all animals give what they have at once, and every machine is done.',s:'The hens know what it means. They pretend not to.'},
   titan:{id:'scythe',n:"Titan's Scythe",w:'harvest and wood',d:'One swing goes all the way around you. Start on a ripe bed and it harvests, start on a tree or bush and it chops. Hold Act and walk.',s:'It was only ever a toothpick to the Titan.'}
@@ -54,8 +54,8 @@ function maulGo(){if(P.rswT>0)return;spinGo('maul');const lv=toolLv('pick'),R=2*
   else{for(const o of [...HM.deco]){const w=WILD[o.t];if(w&&w.k==='pick'&&!isCut(o)&&edgeGap(o)<=R-14&&gObj.get(gk(o.x,o.y))===o)wildDone(o,w,wildAt(o));}
     if(away()&&!atLost()&&RPL){for(const n of [...RPL.veins])if(veinUp(n)&&ORES[n.kind].lv<=lv&&inSpin(n.x,n.y,R))oreDone(n);for(const q of [...RPL.big])if(q.k!=='stump'&&bigUp(q)&&lv>=BIGLV[q.k][1]&&inSpin(q.x,q.y,R+14))bigHit(q,6);}}
   SFX.slam();TOOLHOLD=null;}
-/* ---------- the flask: the dozen thirsty beds closest to you ---------- */
-function pourList(i){const a=S.plots[i],l=[];S.plots.forEach((p,k)=>{if(!p.c||p.w||plotReady(p))return;const d=Math.hypot(p.x-a.x,p.y-a.y);if(d<=5.5)l.push([d,k]);});return l.sort((x,y)=>x[0]-y[0]).slice(0,12).map(q=>q[1]);}
+/* ---------- the flask: the 25 thirsty beds closest to you ---------- */
+function pourList(i){const a=S.plots[i],l=[];S.plots.forEach((p,k)=>{if(!p.c||p.w&&(!tideCan()||p.ti)||plotReady(p))return;const d=Math.hypot(p.x-a.x,p.y-a.y);if(d<=5.5)l.push([d,k]);});return l.sort((x,y)=>x[0]-y[0]).slice(0,25).map(q=>q[1]);}
 function pourFx(l){for(const k of l){const q=PLOT_POS[k];S.plots[k].fk=1;if(q)emit(q.x,q.y-6,6,['#4cc9f0','#ade8f4','#ffffff'],90,0.6,4,160);}SFX.splash();}
 /* ---------- the lure ---------- */
 const lureN=()=>!rareOn('lure')?0:Math.random()<0.15?2:Math.random()<0.35?1:0;

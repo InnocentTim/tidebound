@@ -1,6 +1,6 @@
 /* Keeps a copy of the game on the device, so the app opens without internet.
    With internet the newest version always comes first; the copy is only used when the network fails or is very slow. */
-const NAME='tidebound-386ec43c90dc',CORE=['/','/site.js','/supabase-2.121.0.js','/manifest.webmanifest','/icon-192.png'];
+const NAME='tidebound-c9bc97c3c882',CORE=['/','/site.js','/supabase-2.121.0.js','/manifest.webmanifest','/icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(NAME).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(l=>Promise.all(l.filter(k=>k.startsWith('tidebound-')&&k!==NAME).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin)return;

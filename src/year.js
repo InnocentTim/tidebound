@@ -26,7 +26,7 @@ Object.assign(CROPART,{
 });
 Object.assign(MEALS,{
   jambo:{n:'Okra Soup',e:'🍲',need:{okra:2,snapper:1},buff:{hp:60,t:300},heal:999,en:60,desc:'+60 max HP for 5 min, full heal, +60 energy'},
-  mashi:{n:'Sorghum Porridge',e:'🥣',need:{sorghum:2,milk:1},buff:{dmg:0.3,t:300},heal:120,en:70,desc:'+30% damage for 5 min, heals 120, +70 energy'},
+  mashi:{n:'Sorghum Porridge',e:'🥣',need:{sorghum:2,milk:1},buff:{dmg:0.4,t:360},heal:120,en:70,desc:'+40% damage for 6 min, heals 120, +70 energy'},
   mjuice:{n:'Passion Cooler',e:'🍹',need:{markusa:1,lemon:1},buff:{dmg:0.5,t:240},heal:120,en:90,desc:'+50% damage for 4 min, heals 120, +90 energy'},
   bpie:{n:'Sweet Potato Cake',e:'🍰',need:{batata:3,egg:1},buff:{dmg:0.2,hp:40,t:300},heal:999,en:60,desc:'+20% damage and +40 max HP for 5 min, full heal'}
 });

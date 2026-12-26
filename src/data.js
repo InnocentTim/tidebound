@@ -1,6 +1,6 @@
 /* ================= DATA: items, crops, meals, gear, furniture, mobs, quests ================= */
 const ITEMS={
-  sunfruit:{n:'Sunfruit',e:'🍈',sell:30,k:'crop'},aloe:{n:'Aloe',e:'🌿',sell:52,k:'crop'},pepper:{n:'Island Pepper',e:'🌶️',sell:70,k:'crop'},
+  sunfruit:{n:'Sunfruit',e:'🍈',sell:30,k:'crop'},aloe:{n:'Aloe',e:'🌿',sell:60,k:'crop'},pepper:{n:'Island Pepper',e:'🌶️',sell:90,k:'crop'},
   papaya:{n:'Papaya',e:'🥭',sell:105,k:'crop'},starfruit:{n:'Starfruit',e:'⭐',sell:210,k:'crop'},
   gel:{n:'Slime Gel',e:'🟢',sell:8,k:'mat'},shell:{n:'Crab Shell',e:'🦀',sell:13,k:'mat'},wing:{n:'Bat Wing',e:'🦇',sell:13,k:'mat'},
   coral:{n:'Coral',e:'🪸',sell:18,k:'mat'},pearl:{n:'Void Pearl',e:'🔮',sell:50,k:'mat'},core:{n:'Golem Core',e:'🪨',sell:45,k:'mat'},
@@ -12,20 +12,20 @@ const WHERE={gel:'Slimes, Grotto B1 to B4',shell:'Crabs, Grotto B3 and B4',wing:
   sardine:'Fish at the pier',snapper:'Fish at the pier'};
 const CROPS={
   sunfruit:{secs:40,seed:12,col:'#ffb703',ok:()=>true,ul:''},
-  aloe:{secs:75,seed:22,col:'#d8f3dc',ok:()=>true,ul:''},
-  pepper:{secs:100,seed:30,col:'#e63946',ok:()=>S.maxFloor>=3||gLevel()>=1,ul:'Reach B3, or 60 garden beauty'},
+  aloe:{secs:75,seed:18,col:'#d8f3dc',ok:()=>true,ul:''},
+  pepper:{secs:100,seed:24,col:'#e63946',ok:()=>S.maxFloor>=3||gLevel()>=1,ul:'Reach B3, or 60 garden beauty'},
   papaya:{secs:180,seed:55,col:'#f77f00',give:2,ok:()=>S.mem.warden.wins>0||gLevel()>=2,ul:'Defeat the Grotto Warden, or reach 180 garden beauty'},
   starfruit:{secs:300,seed:95,col:'#ffe066',give:2,ok:()=>S.maxFloor>=9||gLevel()>=3,ul:'Reach B9, or 450 garden beauty'}
 };
 const MEALS={
   stew:{n:'Island Stew',e:'🍲',need:{sunfruit:2},buff:{dmg:0.2,t:180},heal:30,desc:'+20% damage for 3 min, heals 30, +30 energy',en:30},
   tonic:{n:'Aloe Tonic',e:'🧪',need:{aloe:2},heal:70,en:60,desc:'Heals 70 HP and 60 energy instantly'},
-  pepperpot:{n:'Pepper Pot',e:'🥘',need:{pepper:1,sunfruit:1},buff:{dmg:0.35,t:180},heal:30,en:30,desc:'+35% damage for 3 min, +30 energy'},
+  pepperpot:{n:'Pepper Pot',e:'🥘',need:{pepper:1,sunfruit:1},buff:{dmg:0.3,t:180},heal:30,en:30,desc:'+30% damage for 3 min, +30 energy'},
   smoothie:{n:'Papaya Smoothie',e:'🥤',need:{papaya:1,aloe:1},buff:{hp:40,t:240},heal:999,en:50,desc:'+40 max HP for 4 min, full heal, +50 energy'},
   feast:{n:'Reef Feast',e:'🍱',need:{papaya:1,pepper:1,gel:2},buff:{dmg:0.5,hp:40,t:300},heal:999,master:1,en:60,desc:'+50% dmg, +40 max HP for 5 min, +60 energy'},
   starpie:{n:'Starfruit Pie',e:'🥧',need:{starfruit:1,papaya:1,coral:1},buff:{dmg:0.75,hp:70,t:300},heal:999,master:1,en:80,desc:'+75% dmg, +70 max HP for 5 min, +80 energy'}
   ,grill:{n:'Grilled Sardines',e:'🍢',need:{sardine:2},heal:50,en:45,desc:'Heals 50 HP and 45 energy'}
-  ,fishstew:{n:'Fisherman\'s Stew',e:'🍛',need:{snapper:1,pepper:1},buff:{dmg:0.3,hp:30,t:240},heal:999,en:50,desc:'+30% dmg, +30 max HP for 4 min, +50 energy'}
+  ,fishstew:{n:'Fisherman\'s Stew',e:'🍛',need:{snapper:1,pepper:1},buff:{dmg:0.4,hp:40,t:300},heal:999,en:50,desc:'+40% dmg, +40 max HP for 5 min, +50 energy'}
   ,coffee:{n:'Island Coffee',e:'☕',buy:40,en:60,desc:'+60 energy right away'}
 };
 const WEAPONS={
@@ -38,8 +38,8 @@ const WEAPONS={
 const ARMORS={
   straw:{n:'Straw Vest',hp:0},
   shell:{n:'Shell Armor',hp:30,cost:{shell:6,wing:4},gold:80},
-  coralmail:{n:'Coral Mail',hp:60,cost:{scale:1,coral:8,wing:6},gold:300},
-  abyssplate:{n:'Abyss Plate',hp:100,cost:{pearl:8,fang:6,scale:2},gold:900}
+  coralmail:{n:'Coral Mail',hp:60,cost:{coral:8,wing:6},gold:300},
+  abyssplate:{n:'Abyss Plate',hp:100,cost:{pearl:8,fang:6,scale:1},gold:900}
 };
 const FURN={
   bed:{n:'Bed',w:2,h:2,c:5,block:1},
@@ -182,6 +182,6 @@ const CLASSES={
 };
 
 /* ---------- Marco's forge services ---------- */
-const CANS=[{n:'Old Watering Can',desc:'Waters 1 bed'},{n:'Shell Can',desc:'Waters 3 beds in a row',cost:{shell:5,gel:4},gold:300},{n:'Reef Can',desc:'Waters 15 beds around you',cost:{pearl:3,coral:8},gold:900},{n:'Tide Can',desc:'Waters 25 beds around you',cost:{lantern:4,pearl:6},gold:2400}];
+const CANS=[{n:'Old Watering Can',desc:'Waters 1 bed'},{n:'Shell Can',desc:'Waters 9 beds around you',cost:{shell:3,gel:2},gold:120},{n:'Reef Can',desc:'Waters 25 beds around you',cost:{pearl:3,coral:8},gold:600},{n:'Tide Can',desc:'Waters 25 beds around you, and what you water with it grows 15% faster. Beds beside a sprinkler too',cost:{lantern:4,pearl:6},gold:1800}];
 const SPRINKLERS=[{id:'sprink',n:'Sprinkler',desc:'Waters the 8 beds around it',cost:{coral:4,gel:4},gold:220},{id:'sprink2',n:'Reef sprinkler',desc:'Waters 24 beds, two steps in every direction',cost:{pearl:3,core:3},gold:850}];
-const reforgeCost=n=>({cost:Object.assign({coral:3*n,shell:2*n},n>=3?{core:n-2}:{} ,n>=5?{scale:1}:{}),gold:150*n});
+const reforgeCost=n=>({cost:Object.assign({coral:3*n},n>=5?{ink:6}:n>=4?{fang:6}:{shell:2*n},n>=3?{core:n-2}:{} ,n>=5?{scale:1}:{}),gold:150*n});

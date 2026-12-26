@@ -145,6 +145,16 @@ body.pad #modal{padding-bottom:32px;box-sizing:border-box}body.pad .panel{max-he
 @media (orientation:landscape) and (max-height:600px){.fres .two .detail,.fres .two>.detail{position:sticky;top:0;align-self:flex-start;max-height:calc(100vh - 80px);overflow-y:auto}input.find{padding:6px 10px;margin-bottom:4px}}
 .showc{display:flex;gap:14px;align-items:center;background:#fff8e6;border:2px solid #c79a5a;border-radius:12px;padding:12px;margin-bottom:8px}.showp{flex:none;min-width:104px;min-height:96px;display:flex;align-items:center;justify-content:center;background:#6b3f22;border-radius:10px;padding:8px}.showt b{font-size:17px}.showt p{margin:4px 0}.slotc span canvas{display:block;margin:auto}
 .pkeys{display:flex;gap:4px;margin:4px 0 12px}.pkey{flex:1;height:84px;border:3px solid #2a1508;border-radius:0 0 8px 8px;background:#fffdf2;color:#5c3a1a;font:800 15px system-ui;display:flex;align-items:flex-end;justify-content:center;padding:0 0 8px;touch-action:none}.pkey:active{background:#ffe0a3}
+
+.ph.hst{gap:6px}.mst{display:flex;gap:3px;margin:0 auto}.mt{width:34px;height:32px;padding:0;border:2px solid #4a2a12;border-bottom:0;border-radius:8px 8px 0 0;background:linear-gradient(#d9b27a,#b98a4e);display:flex;align-items:center;justify-content:center;font-size:18px;color:#3a1f0d;--ic:24px;align-self:flex-end}.mt .ic{margin:0}.mt.on{background:linear-gradient(#ffe79a,#ffcf57);box-shadow:inset 0 2px 0 #fff8d8}
+.bgk{display:flex;flex-direction:column;gap:8px}.bgr{order:-1;min-width:0}.bgl{min-width:0}.bgk .tray{grid-template-columns:repeat(auto-fill,minmax(43px,1fr));gap:3px;padding:5px}.bgk .tray.gearg{grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}.gearg .slotc{aspect-ratio:auto;height:62px}.tray.gearg .slotc>span{position:absolute;left:0;right:0;top:3px;height:36px}#modal .bgk .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.gearg .slotc b{bottom:auto;top:2px;color:#a86400}.bgk .slotc span{--ib:30px}.bgk .tab{padding:5px 5px;font-size:11px}.bgk .grps .chip{padding:3px 3px;font-size:12px;min-width:30px}.bgk .grps{margin:3px 0;gap:3px}.bgk .bagbar{font-size:11.5px;margin:4px 0}
+.bgh{display:flex;flex-wrap:wrap;gap:5px;align-items:center;background:#f3d9a4;border:2px solid #b5835a;border-radius:10px;padding:5px}.bgc{display:flex;flex-direction:column;gap:5px}.slot.sq{width:41px;height:41px;padding:0;border-radius:8px;border-width:2px;justify-content:center}.slot.sq span{font-size:22px;line-height:1;--ib:32px}.doll{width:80px;height:88px;image-rendering:pixelated;border:3px solid #6b3f22;border-radius:6px;flex:none}.bgs{min-width:0;flex:1;font-size:11.5px;line-height:1.35;display:flex;flex-direction:column}.bgn{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:11.5px}.bgn i{font-style:normal;white-space:nowrap}.bgn b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bgs i{font-style:normal;white-space:nowrap}
+.tfb{display:flex;align-items:center;gap:6px;width:100%;margin-top:4px;padding:3px 6px;background:#6b3f22;border:2px solid #3a1f0d;border-radius:9px;color:#ffe3a8;font:inherit;min-height:34px}.tfb small{margin-left:auto;font-weight:800;font-size:11px;white-space:nowrap}.tfs{display:inline-flex;gap:3px;vertical-align:middle}.tf{width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;background:#ffe9b8;border:2px solid #b98146;border-radius:6px;overflow:hidden;font-size:16px;padding:0;--ic:20px;box-sizing:border-box}.tf .ic{margin:0}.tfs.big{display:flex;gap:5px}.tfs.big .tf{width:44px;height:44px;--ic:32px;font-size:26px}.tf.free{background:#c99658;border-color:#9c6a36}.dpic{max-width:90%;max-height:90%;object-fit:contain;image-rendering:pixelated}.gch .dpic{max-height:44px}.slotc .dpic{max-height:36px}
+.slotc.q1,.slot.q1,.tf.q1{border-color:#4f9a3c}.slotc.q2,.slot.q2,.tf.q2{border-color:#2f7fd0;background:linear-gradient(#e6f2ff,#b9d6f2)}.slotc.q3,.slot.q3,.tf.q3{border-color:#8a45d0;background:linear-gradient(#f3e6ff,#d3b2f0)}.slotc.q4,.slot.q4,.tf.q4{border-color:#e08a00;background:linear-gradient(#fff6c8,#ffcf5a);box-shadow:inset 0 0 0 1px #fff3b0}.rt0{color:#7a5a34}.rt1{color:#357a2b}.rt2{color:#2462a8}.rt3{color:#7a34bd}.rt4{color:#b56a00}.tst{display:flex;gap:10px;justify-content:space-between;font-size:12.5px}.sh.rh4{color:#b56a00}.sh.rh3{color:#7a34bd}.sh.rh2{color:#2462a8}
+@media (max-width:560px){.ph.hst{flex-wrap:wrap}.ph.hst .pt{flex:1}.ph.hst .mst{order:9;width:100%;justify-content:space-between}.mt{flex:1}}
+@media (orientation:landscape) and (max-height:600px){.bgk{display:grid;grid-template-columns:minmax(0,1fr) 262px;gap:10px;align-items:start}.bgk.one{display:block}.bgr{order:0;position:sticky;top:4px}.bgk .detail,.bgk .gc{margin:5px 0 0;position:static}.bgk .gc{padding:5px 8px;font-size:12px}.bgk .gc p{margin:2px 0}.bgk .gch b{font-size:14px}.bgk .gc .actions{margin:4px 0 0}.bgk .gc .btn{padding:6px 11px}.bgk .tabs{margin:3px 0;flex-wrap:nowrap}.ph.hst{padding-bottom:0}.ph.hst .px{margin-bottom:4px}}
+@media (min-width:800px) and (min-height:601px){.panel:has(.mst){width:min(94vw,760px)}}
+@media (orientation:landscape) and (min-height:601px){.bgk{display:grid;grid-template-columns:minmax(0,1fr) 262px;gap:12px;align-items:start}.bgk.one{display:block}.bgr{order:0}.ph.hst~.pb{min-width:0}}
 </style>
 </head>
 <body>
@@ -391,7 +401,7 @@ function openLost(){openPanel('Open in another window',b=>{note(b,'Tidebound is 
 addEventListener('storage',e=>{if(e.key==='tb_live')ownSave();});
 /* ================= DATA: items, crops, meals, gear, furniture, mobs, quests ================= */
 const ITEMS={
-  sunfruit:{n:'Sunfruit',e:'🍈',sell:30,k:'crop'},aloe:{n:'Aloe',e:'🌿',sell:52,k:'crop'},pepper:{n:'Island Pepper',e:'🌶️',sell:70,k:'crop'},
+  sunfruit:{n:'Sunfruit',e:'🍈',sell:30,k:'crop'},aloe:{n:'Aloe',e:'🌿',sell:60,k:'crop'},pepper:{n:'Island Pepper',e:'🌶️',sell:90,k:'crop'},
   papaya:{n:'Papaya',e:'🥭',sell:105,k:'crop'},starfruit:{n:'Starfruit',e:'⭐',sell:210,k:'crop'},
   gel:{n:'Slime Gel',e:'🟢',sell:8,k:'mat'},shell:{n:'Crab Shell',e:'🦀',sell:13,k:'mat'},wing:{n:'Bat Wing',e:'🦇',sell:13,k:'mat'},
   coral:{n:'Coral',e:'🪸',sell:18,k:'mat'},pearl:{n:'Void Pearl',e:'🔮',sell:50,k:'mat'},core:{n:'Golem Core',e:'🪨',sell:45,k:'mat'},
@@ -403,20 +413,20 @@ const WHERE={gel:'Slimes, Grotto B1 to B4',shell:'Crabs, Grotto B3 and B4',wing:
   sardine:'Fish at the pier',snapper:'Fish at the pier'};
 const CROPS={
   sunfruit:{secs:40,seed:12,col:'#ffb703',ok:()=>true,ul:''},
-  aloe:{secs:75,seed:22,col:'#d8f3dc',ok:()=>true,ul:''},
-  pepper:{secs:100,seed:30,col:'#e63946',ok:()=>S.maxFloor>=3||gLevel()>=1,ul:'Reach B3, or 60 garden beauty'},
+  aloe:{secs:75,seed:18,col:'#d8f3dc',ok:()=>true,ul:''},
+  pepper:{secs:100,seed:24,col:'#e63946',ok:()=>S.maxFloor>=3||gLevel()>=1,ul:'Reach B3, or 60 garden beauty'},
   papaya:{secs:180,seed:55,col:'#f77f00',give:2,ok:()=>S.mem.warden.wins>0||gLevel()>=2,ul:'Defeat the Grotto Warden, or reach 180 garden beauty'},
   starfruit:{secs:300,seed:95,col:'#ffe066',give:2,ok:()=>S.maxFloor>=9||gLevel()>=3,ul:'Reach B9, or 450 garden beauty'}
 };
 const MEALS={
   stew:{n:'Island Stew',e:'🍲',need:{sunfruit:2},buff:{dmg:0.2,t:180},heal:30,desc:'+20% damage for 3 min, heals 30, +30 energy',en:30},
   tonic:{n:'Aloe Tonic',e:'🧪',need:{aloe:2},heal:70,en:60,desc:'Heals 70 HP and 60 energy instantly'},
-  pepperpot:{n:'Pepper Pot',e:'🥘',need:{pepper:1,sunfruit:1},buff:{dmg:0.35,t:180},heal:30,en:30,desc:'+35% damage for 3 min, +30 energy'},
+  pepperpot:{n:'Pepper Pot',e:'🥘',need:{pepper:1,sunfruit:1},buff:{dmg:0.3,t:180},heal:30,en:30,desc:'+30% damage for 3 min, +30 energy'},
   smoothie:{n:'Papaya Smoothie',e:'🥤',need:{papaya:1,aloe:1},buff:{hp:40,t:240},heal:999,en:50,desc:'+40 max HP for 4 min, full heal, +50 energy'},
   feast:{n:'Reef Feast',e:'🍱',need:{papaya:1,pepper:1,gel:2},buff:{dmg:0.5,hp:40,t:300},heal:999,master:1,en:60,desc:'+50% dmg, +40 max HP for 5 min, +60 energy'},
   starpie:{n:'Starfruit Pie',e:'🥧',need:{starfruit:1,papaya:1,coral:1},buff:{dmg:0.75,hp:70,t:300},heal:999,master:1,en:80,desc:'+75% dmg, +70 max HP for 5 min, +80 energy'}
   ,grill:{n:'Grilled Sardines',e:'🍢',need:{sardine:2},heal:50,en:45,desc:'Heals 50 HP and 45 energy'}
-  ,fishstew:{n:'Fisherman\'s Stew',e:'🍛',need:{snapper:1,pepper:1},buff:{dmg:0.3,hp:30,t:240},heal:999,en:50,desc:'+30% dmg, +30 max HP for 4 min, +50 energy'}
+  ,fishstew:{n:'Fisherman\'s Stew',e:'🍛',need:{snapper:1,pepper:1},buff:{dmg:0.4,hp:40,t:300},heal:999,en:50,desc:'+40% dmg, +40 max HP for 5 min, +50 energy'}
   ,coffee:{n:'Island Coffee',e:'☕',buy:40,en:60,desc:'+60 energy right away'}
 };
 const WEAPONS={
@@ -429,8 +439,8 @@ const WEAPONS={
 const ARMORS={
   straw:{n:'Straw Vest',hp:0},
   shell:{n:'Shell Armor',hp:30,cost:{shell:6,wing:4},gold:80},
-  coralmail:{n:'Coral Mail',hp:60,cost:{scale:1,coral:8,wing:6},gold:300},
-  abyssplate:{n:'Abyss Plate',hp:100,cost:{pearl:8,fang:6,scale:2},gold:900}
+  coralmail:{n:'Coral Mail',hp:60,cost:{coral:8,wing:6},gold:300},
+  abyssplate:{n:'Abyss Plate',hp:100,cost:{pearl:8,fang:6,scale:1},gold:900}
 };
 const FURN={
   bed:{n:'Bed',w:2,h:2,c:5,block:1},
@@ -573,9 +583,9 @@ const CLASSES={
 };
 
 /* ---------- Marco's forge services ---------- */
-const CANS=[{n:'Old Watering Can',desc:'Waters 1 bed'},{n:'Shell Can',desc:'Waters 3 beds in a row',cost:{shell:5,gel:4},gold:300},{n:'Reef Can',desc:'Waters 15 beds around you',cost:{pearl:3,coral:8},gold:900},{n:'Tide Can',desc:'Waters 25 beds around you',cost:{lantern:4,pearl:6},gold:2400}];
+const CANS=[{n:'Old Watering Can',desc:'Waters 1 bed'},{n:'Shell Can',desc:'Waters 9 beds around you',cost:{shell:3,gel:2},gold:120},{n:'Reef Can',desc:'Waters 25 beds around you',cost:{pearl:3,coral:8},gold:600},{n:'Tide Can',desc:'Waters 25 beds around you, and what you water with it grows 15% faster. Beds beside a sprinkler too',cost:{lantern:4,pearl:6},gold:1800}];
 const SPRINKLERS=[{id:'sprink',n:'Sprinkler',desc:'Waters the 8 beds around it',cost:{coral:4,gel:4},gold:220},{id:'sprink2',n:'Reef sprinkler',desc:'Waters 24 beds, two steps in every direction',cost:{pearl:3,core:3},gold:850}];
-const reforgeCost=n=>({cost:Object.assign({coral:3*n,shell:2*n},n>=3?{core:n-2}:{} ,n>=5?{scale:1}:{}),gold:150*n});
+const reforgeCost=n=>({cost:Object.assign({coral:3*n},n>=5?{ink:6}:n>=4?{fang:6}:{shell:2*n},n>=3?{core:n-2}:{} ,n>=5?{scale:1}:{}),gold:150*n});
 /* ================= NEWCOMERS: six grown-ups who move to the island one after the other. Each can become your husband or wife =================
    They are in NPCS like everybody else, but not in FOLKS: the twenty old stories, the festivals and the bell belong to the five who were here first. */
 const LOVEP={
@@ -2635,7 +2645,7 @@ function cropEnts(ents){gView2((p,i)=>{if(!p.c)return;const q=PLOT_POS[i];if(p.b
     if(ready){if(Math.random()<0.02)emit(q.x+rnd(-12,12),q.y-24,1,'#fff6b0',20,0.7,3,-30);}else if(!p.w&&!buildMode){cx.globalAlpha=0.7+Math.sin(time*5)*0.3;label('💧',q.x+12,q.y-10,11);cx.globalAlpha=1;}}});});}
 /* ---------- which bed your hands are at: something useful to do comes first ---------- */
 function bedAct(guest){const x=P.x,y=P.y+4;let best=null,bs=1e9;const s=guest?null:selSeed(),a=Math.floor(x/T),b=Math.floor(y/T);
-  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const n=BEDAT.get(gk(a+i,b+j));if(n===undefined)continue;const p=HM.plots[n],q=PLOT_POS[n],d=Math.hypot(x-q.x,y-q.y);if(d>52)continue;const k=!p.c?(guest?null:s?'plant':'none'):plotReady(p)?'pick':!p.w?'water':!guest&&!p.cp&&avail('compost')>0?'comp':'wait';if(!k||d>44&&(k==='wait'||k==='none'))continue;if(FARMHOLD&&k!==FARMHOLD)continue;const v=d+(k==='wait'||k==='none'?60:k==='comp'?30:0)+(i||j?6:0);if(v<bs){bs=v;best={n,p,q,k};}}
+  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const n=BEDAT.get(gk(a+i,b+j));if(n===undefined)continue;const p=HM.plots[n],q=PLOT_POS[n],d=Math.hypot(x-q.x,y-q.y);if(d>52)continue;const k=!p.c?(guest?null:s?'plant':'none'):plotReady(p)?'pick':!p.w||!guest&&tideCan()&&!p.ti?'water':!guest&&!p.cp&&avail('compost')>0?'comp':'wait';if(!k||d>44&&(k==='wait'||k==='none'))continue;if(FARMHOLD&&k!==FARMHOLD)continue;const v=d+(k==='wait'||k==='none'?60:k==='comp'?30:0)+(i||j?6:0);if(v<bs){bs=v;best={n,p,q,k};}}
   if(!best)return null;const {n,p,q,k}=best,X=q.x,Y=q.y-44,A=(l,f)=>({l,x:X,y:Y,f,farm:k,bx:q.x,by:q.y});
   if(k==='plant')return A(`Plant ${ITEMS[s].n}`,()=>plant(n,s));if(k==='none')return A('No seeds',()=>toast(Object.keys(CROPS).some(c=>have('seed_'+c))?'Your seeds are locked. Unlock them in your bag.':'Buy seeds from Mira at the market stall.'));
   if(k==='comp')return A('Compost',()=>{spend('compost',1);p.cp=1;SFX.dig();emit(q.x,q.y,8,['#6b4226','#7cb342'],70,0.5,3,200);save();});if(k==='pick')return A('Harvest',()=>guest?coHelp('h',n):rareOn('scythe')?spinReap():bagStop(p.c)||harvest(n));if(k==='water')return A('Water',()=>guest?coHelp('w',n):water(n));
@@ -2650,7 +2660,7 @@ function bagStop(id){if(bagRoom(id)>0)return false;FARMHOLD=null;SFX.hurt();toas
 /* ================= FARM LIFE: more crops, fruit trees, animals, machines, compost, scarecrows and the order board =================
    Everything here runs on the clock, also while you are away or in the Grotto, and nothing ever dies or spoils. */
 Object.assign(ITEMS,{
-  tomato:{n:'Tomato',e:'🍅',sell:32,k:'crop'},corn:{n:'Corn',e:'🌽',sell:80,k:'crop'},strawberry:{n:'Strawberry',e:'🍓',sell:45,k:'crop'},melon:{n:'Watermelon',e:'🍉',sell:235,k:'crop'},pineapple:{n:'Pineapple',e:'🍍',sell:155,k:'crop'},pampuna:{n:'Pampuna',e:'🎃',sell:430,k:'crop'},
+  tomato:{n:'Tomato',e:'🍅',sell:32,k:'crop'},corn:{n:'Corn',e:'🌽',sell:95,k:'crop'},strawberry:{n:'Strawberry',e:'🍓',sell:50,k:'crop'},melon:{n:'Watermelon',e:'🍉',sell:235,k:'crop'},pineapple:{n:'Pineapple',e:'🍍',sell:155,k:'crop'},pampuna:{n:'Pampuna',e:'🎃',sell:430,k:'crop'},
   coconut:{n:'Coconut',e:'🥥',sell:26,k:'crop'},banana:{n:'Banana',e:'🍌',sell:30,k:'crop'},orange:{n:'Orange',e:'🍊',sell:24,k:'crop'},cherry:{n:'Shimaruku',e:'🍒',sell:28,k:'crop'},lemon:{n:'Lemon',e:'🍋',sell:26,k:'crop'},blueberry:{n:'Wild Berry',e:'🫐',sell:15,k:'crop'},
   egg:{n:'Egg',e:'🥚',sell:26,k:'crop'},gegg:{n:'Golden Egg',e:'🪺',sell:220,k:'crop'},milk:{n:'Goat Milk',e:'🥛',sell:58,k:'crop'},wool:{n:'Wool',e:'🧶',sell:92,k:'crop'},
   jam:{n:'Island Jam',e:'🫙',sell:95,k:'crop'},juice:{n:'Fresh Juice',e:'🧃',sell:60,k:'crop'},cheese:{n:'Goat Cheese',e:'🧀',sell:185,k:'crop'},cloth:{n:'Woven Cloth',e:'🧣',sell:300,k:'crop'},
@@ -2661,7 +2671,7 @@ Object.assign(WHERE,{tomato:'Grow it, farming level 1',corn:'Grow it, farming le
   egg:'Hens. Mira sells them, under Animals',gegg:'A hen that loves you',milk:'Goats. Mira sells them, under Animals',wool:'Sheep. Mira sells them, under Animals',jam:'Jam pot, from fruit',juice:'Juice press, from fruit',cheese:'Cheese vat, from milk',cloth:'Loom, from wool',feed:'Mira sells it, or grind corn in a feed mill',compost:'Compost bin, from any crop'});
 const fl=n=>()=>lifeLv('farm')>=n;
 Object.assign(CROPS,{
-  tomato:{secs:60,seed:16,col:'#e63946',give:2,ok:fl(1),ul:'Farming level 1'},corn:{secs:110,seed:28,col:'#ffd166',ok:fl(2),ul:'Farming level 2'},strawberry:{secs:150,seed:45,col:'#ff4d6d',give:3,ok:fl(3),ul:'Farming level 3'},
+  tomato:{secs:60,seed:16,col:'#e63946',give:2,ok:fl(1),ul:'Farming level 1'},corn:{secs:110,seed:24,col:'#ffd166',ok:fl(2),ul:'Farming level 2'},strawberry:{secs:150,seed:45,col:'#ff4d6d',give:3,ok:fl(3),ul:'Farming level 3'},
   melon:{secs:210,seed:75,col:'#5fbf5a',ok:fl(5),ul:'Farming level 5'},pineapple:{secs:260,seed:90,col:'#ffb703',give:2,ok:fl(6),ul:'Farming level 6'},pampuna:{secs:360,seed:120,col:'#ff8c1a',ok:fl(8),ul:'Farming level 8'}
 });
 const CROPART={
@@ -2710,7 +2720,7 @@ const nearest=(l,r)=>{let b=null,bd=r;for(const o of l){const d=edge(o);if(d<bd)
 
 /* ---------- scarecrows and compost make beds better ---------- */
 const crowNear=(o,l)=>l.some(c=>Math.abs(c.x-o.x)<=4&&Math.abs(c.y-o.y)<=4);
-const growRate=(o,l)=>(underGlass(o)?1:seaSpeed(o.c))*(wishOn('farm')?1.1:1)*(pk('farm',6,0)?1.2:1)*(o.cp?1.3:1)*prettyGrow(o)*(l.length&&crowNear(o,l)?1.15:1);
+const growRate=(o,l)=>(underGlass(o)?1:seaSpeed(o.c))*(wishOn('farm')?1.1:1)*(pk('farm',6,0)?1.2:1)*(o.cp?1.3:1)*(o.ti?1.15:1)*prettyGrow(o)*(l.length&&crowNear(o,l)?1.15:1);
 
 /* ---------- fruit trees and bushes ---------- */
 const fruitOf=o=>FRUIT[o.t](o.v||0),fruitLeft=o=>{const now=Date.now();if(!(o.hy<=now))o.hy=now;return Math.max(0,fruitOf(o)[2]-(now-o.hy)/1000);};
@@ -2720,8 +2730,8 @@ function pickFruit(o){const [id,n]=fruitOf(o);if(bagStop(id))return;const m=mc(o
 /* ---------- animals ---------- */
 const PETS={
   hen:{n:'Hen',e:'🐔',p:220,keep:'hen',secs:150,out:'egg',vars:3,say:['Tok tok!','Tok?'],col:'#ffffff'},
-  goat:{n:'Goat',e:'🐐',p:750,keep:'big',secs:240,out:'milk',vars:3,say:['Mèèè!','Mè?'],col:'#f0e6d2'},
-  sheep:{n:'Sheep',e:'🐑',p:1300,keep:'big',secs:330,out:'wool',vars:3,say:['Bèèè!','Bè?'],col:'#ffffff'}
+  goat:{n:'Goat',e:'🐐',p:500,keep:'big',secs:240,out:'milk',vars:3,say:['Mèèè!','Mè?'],col:'#f0e6d2'},
+  sheep:{n:'Sheep',e:'🐑',p:900,keep:'big',secs:330,out:'wool',vars:3,say:['Bèèè!','Bè?'],col:'#ffffff'}
 };
 const PETNAMES=['Pika','Dushi','Bolo','Kokolishi','Suku','Chichi','Barbulètè','Mansa','Lola','Piska','Pampuna','Kenepa','Warawara','Solo','Luna','Funchi','Batata','Koko','Yuana','Shon'];
 const petCap=k=>yardOf(S).filter(o=>DECO[o.t].keep===k).reduce((a,o)=>a+DECO[o.t].cap,0);
@@ -2843,7 +2853,7 @@ function boardSpot(clear){const I=island.stall,cx0=Math.floor(I.x/T),cy0=Math.fl
 /* ---------- more to cook ---------- */
 Object.assign(MEALS,{
   yambo:{n:'Tomato Soup',e:'🍅',need:{tomato:2},heal:60,en:40,desc:'Heals 60 HP and 40 energy'},
-  omelet:{n:'Farmer\'s Omelette',e:'🍳',need:{egg:2,tomato:1},buff:{dmg:0.25,hp:20,t:240},heal:80,en:50,desc:'+25% damage and +20 max HP for 4 min, heals 80'},
+  omelet:{n:'Farmer\'s Omelette',e:'🍳',need:{egg:2,tomato:1},buff:{dmg:0.35,hp:30,t:300},heal:80,en:50,desc:'+35% damage and +30 max HP for 5 min, heals 80'},
   funchi:{n:'Funchi with Fish',e:'🍽️',need:{corn:2,sardine:1},buff:{hp:50,t:300},heal:999,en:60,desc:'+50 max HP for 5 min, full heal, +60 energy'},
   batido:{n:'Batido',e:'🥤',need:{banana:2,milk:1},heal:120,en:90,desc:'Heals 120 HP and 90 energy instantly'},
   pastechi:{n:'Cheese Pastechi',e:'🥟',need:{cheese:1,corn:1},buff:{dmg:0.45,t:300},heal:100,en:60,desc:'+45% damage for 5 min, heals 100, +60 energy'},
@@ -2886,7 +2896,7 @@ Object.assign(CROPART,{
 });
 Object.assign(MEALS,{
   jambo:{n:'Okra Soup',e:'🍲',need:{okra:2,snapper:1},buff:{hp:60,t:300},heal:999,en:60,desc:'+60 max HP for 5 min, full heal, +60 energy'},
-  mashi:{n:'Sorghum Porridge',e:'🥣',need:{sorghum:2,milk:1},buff:{dmg:0.3,t:300},heal:120,en:70,desc:'+30% damage for 5 min, heals 120, +70 energy'},
+  mashi:{n:'Sorghum Porridge',e:'🥣',need:{sorghum:2,milk:1},buff:{dmg:0.4,t:360},heal:120,en:70,desc:'+40% damage for 6 min, heals 120, +70 energy'},
   mjuice:{n:'Passion Cooler',e:'🍹',need:{markusa:1,lemon:1},buff:{dmg:0.5,t:240},heal:120,en:90,desc:'+50% damage for 4 min, heals 120, +90 energy'},
   bpie:{n:'Sweet Potato Cake',e:'🍰',need:{batata:3,egg:1},buff:{dmg:0.2,hp:40,t:300},heal:999,en:60,desc:'+20% damage and +40 max HP for 5 min, full heal'}
 });
@@ -3416,12 +3426,13 @@ function bagBar(b,big){const u=bagUsed(),m=bagSlots(),o=u>m;b.appendChild(el('di
 function bagUpRow(b){const n=BAGS[(S.bag||0)+1];if(!n)return;row(b,{icon:'🎒',title:`${n.n}: ${n.slots} slots`,sub:`Now ${bagSlots()}. Each slot holds up to ${STACK} of one thing${costText(n.cost,disc(n.gold))}`,btns:[goalB(upKey('bag')),{l:'Sew it',off:!canPay(n.cost,disc(n.gold)),f:()=>{work('🧵 Sewing the bag',1.2,'hammer',0.35,()=>{pay(n.cost,disc(n.gold));S.bag=(S.bag||0)+1;SFX.win();showBanner(n.n.toUpperCase(),`${n.slots} slots`,'#ffd166');save();refresh();});}}]});}
 /* the bag as a tray of slots, with the free ones showing */
 /* gr: the group to show, or 'all' with a heading over each */
-function slotGrid(inv,max,sel,f,named,gr){const g=el('div','tray'+(named?' named':''));let n=0,last='';const ids=sorted(inv),heads=gr==='all'&&ids.length>=GFEW&&new Set(ids.map(grpOf)).size>1;for(const id of ids)for(let q=inv[id];q>0;q-=STACK){n++;const gk=grpOf(id);if(gr&&gr!=='all'&&gk!==gr)continue;if(heads&&gk!==last){last=gk;g.appendChild(el('div','trh',GRPN[gk]));}const it=itemOf(id),c=el('button','slotc k-'+it.k+(sel===id?' pick':'')+(n>max?' extra':''),`<span>${it.e}</span>${it.k==='seed'?'<em>🌱</em>':''}<b>${Math.min(STACK,q)}</b>${S.lock[id]?'<i>🔒</i>':''}${named?`<small>${it.k==='seed'?it.n.replace('Island ',''):it.n}</small>`:''}`);c.setAttribute('aria-label',`${it.n}, ${Math.min(STACK,q)}`);c.onclick=()=>f(id);g.appendChild(c);}
+function slotGrid(inv,max,sel,f,named,gr){const g=el('div','tray'+(named?' named':''));let n=0,last='';const ids=sorted(inv),heads=gr==='all'&&named&&ids.length>=GFEW&&new Set(ids.map(grpOf)).size>1;for(const id of ids)for(let q=inv[id];q>0;q-=STACK){n++;const gk=grpOf(id);if(gr&&gr!=='all'&&gk!==gr)continue;if(heads&&gk!==last){last=gk;g.appendChild(el('div','trh',GRPN[gk]));}const it=itemOf(id),c=el('button','slotc k-'+it.k+' q'+rarOf(id)+(sel===id?' pick':'')+(n>max?' extra':''),`<span>${it.e}</span>${it.k==='seed'?'<em>🌱</em>':''}<b>${Math.min(STACK,q)}</b>${S.lock[id]?'<i>🔒</i>':''}${named?`<small>${it.k==='seed'?it.n.replace('Island ',''):it.n}</small>`:''}`);c.setAttribute('aria-label',`${it.n}, ${Math.min(STACK,q)}`);c.onclick=()=>f(id);g.appendChild(c);}
   if(gr&&gr!=='all')return g;if(heads&&n<max)g.appendChild(el('div','trh','Free'));for(;n<max;n++)g.appendChild(el('div','slotc free'));return g;}
 /* older saves: a bigger bag to start with, and thanks for bosses already beaten under the old rules */
 function fixBag(s,fresh){s.bag=clamp(Math.floor(+s.bag||0),0,BAGS.length-1);const w={};for(const id in s.wash||{})if(itemOf(id)&&s.wash[id]>0)w[id]=Math.floor(s.wash[id]);s.wash=w;
   if(s.bal)return;s.bal=1;if(fresh||!s.cls)return;s.bag=Math.max(1,s.bag);const g=Math.min(10,2*((s.mem.serpent||{}).wins||0)+3*((s.mem.mother||{}).wins||0));if(g)s.inv.scale=(s.inv.scale||0)+g;const t=Object.keys(s.tune||{}).length*25;s.gold+=t;delete s.tune;s.whats={scale:g,gold:t};}
 function openWhats(){const w=S.whats||{},n=S.news13,g=S.newLand;delete S.whats;delete S.news13;delete S.newLand;save();openPanel('What is new',b=>{const L=(i,t,s,f)=>row(b,{icon:i,title:t,sub:s,btns:f?[f]:[]});
+  if(S.new47){delete S.new47;save();b.appendChild(el('div','sh','A new bag, and something to show off'));L('🎒','Everything in one look','You and what you wear stand beside your things. The picture tabs at the top bring you to every page: Skills, Journal, My plan and more.');L('🏆','Your best treasures','Colors tell what is uncommon, rare, epic or legendary. In Collection you choose five treasures that friends can see. Some of them nobody will tell you about.');L('⌨️','Keys and buttons','With a keyboard each button shows its key. In the Grotto the mouse attacks where you point. LT and RT turn the pages on a controller.');L('💧','Better value','The watering cans water more and cost less, old gear folds away at the forge, and peppers, corn, aloe, strawberries and pampunas sell for more. Goats and sheep are cheaper.');}
   if(S.new46){delete S.new46;save();b.appendChild(el('div','sh','Easier to see, easier to eat'));L('🍲','Eat has its own button','Even with one tap it never becomes the Act button again. One tap eats your last meal, holding it shows the list. Q does the same on a keyboard. The choice is in Settings.');L('📋','Your plan goes with you','While you gather somewhere else, your building plan stays under your health bar. Tap it for the whole list.');L('📅','The year, one season at a time','The Journal shows the season of today, with every fish and when it bites.');}
   if(S.new45){delete S.new45;save();b.appendChild(el('div','sh','Your furniture works now'));L('🛁','Take a bath','Stand at a bathtub and press Act. You come out Fresh: more energy for six hours. A fire makes you Warm, a tune on the piano leaves you Inspired. A meal is still stronger.');L('🛋️','Sit, read, play','Chairs, couches, benches and hammocks can be used. So can bookcases, the television, clocks, mirrors, wardrobes, lamps, radios and aquariums.');}
   if(S.new44){delete S.new44;save();b.appendChild(el('div','sh','Build a whole village'));L('🏘️','Ready designs','A design is a file with a house or a village in steps. Load it in ☰ Menu, My plan, Building. Nothing on your island changes until you build, and what stands in the way is shown first.');}
@@ -3530,7 +3541,7 @@ function reap(i){const p=S.plots[i];if(!p||!plotReady(p))return 0;const c=CROPS[
   add(id,n);if(pk('farm',9,1)&&Math.random()<0.3){add('seed_'+id,1);if(show)popText(q.x,q.y-44,'+1 seed','#b5e48c');}if(show){popText(q.x,q.y-24,`+${n} ${ITEMS[id].e}`,'#ffd166',big);emit(q.x,q.y-10,big?50:14,[c.col,'#52b788','#ffd166'],big?280:160,big?0.9:0.6,big?6:4,300);SFX.pluck();if(big){SFX.breakit();addShake(6);}}
   gainXP(Math.max(2,Math.round(ITEMS[id].sell*n/14)));lifeXP('farm',Math.round(4+ITEMS[id].sell/14)*(big?4:1));
   for(const j of all)clearBed(S.plots[j]);return n;}
-const clearBed=o=>{for(const k of ['c','d','w','seen','rl','big','cp'])delete o[k];};
+const clearBed=o=>{for(const k of ['ti','c','d','w','seen','rl','big','cp'])delete o[k];};
 
 /* ---------- honey: a hive fills on the real clock, better with more flowers close by ---------- */
 Object.assign(ITEMS,{honey:{n:'Island Honey',e:'🍯',sell:40,k:'crop'},fhoney:{n:'Flower Honey',e:'🌼',sell:85,k:'crop'},ghoney:{n:'Golden Honey',e:'👑',sell:160,k:'crop'}});
@@ -3586,7 +3597,7 @@ GART.museum=(g)=>{wallBoards(g,-54,-58,108,58,'#f3e3c3');box(g,'#8a6f4d',-58,-8,
 const SHELVES=[{id:'fish',n:'Fish',e:'🐟',g:400,l:()=>Object.keys(FISH)},{id:'crop',n:'Harvest',e:'🥭',g:400,l:()=>[...Object.keys(CROPS),'giant']},{id:'barn',n:'Orchard and barn',e:'🐔',g:600,l:()=>['coconut','banana','orange','cherry','lemon','blueberry','egg','gegg','milk','wool','jam','juice','cheese','cloth']},{id:'honey',n:'Honey and rare flowers',e:'🍯',g:500,l:()=>['honey','fhoney','ghoney','fl7','fl8','fl9']},{id:'mat',n:'From the Grotto',e:'🪸',g:800,l:()=>Object.keys(ITEMS).filter(k=>ITEMS[k].k==='mat'&&!ITEMS[k].mn)},{id:'min',n:'Minerals and shore',e:'💎',g:1500,l:()=>[...MINS,'geode','fgeode','embers','shrimp','mussel','cray']},{id:'brew',n:'Herbs and potions',e:'🧪',g:1200,l:()=>Object.keys(ITEMS).filter(k=>ITEMS[k].k==='brew')},{id:'meal',n:'Kitchen',e:'🍲',g:500,l:()=>Object.keys(MEALS).filter(k=>!MEALS[k].buy)}];
 const foundName=id=>id==='giant'?['🎃','A giant crop','Plant the same crop on four beds in a square']:id.startsWith('fl')?['🌷',`${RARE[id.slice(2)]} flower`,{7:'Yellow and blue tulips or daisies side by side',8:'Purple and blue tulips or daisies side by side',9:'Orange and yellow tulips or daisies side by side'}[id.slice(2)]]:MEALS[id]?[MEALS[id].e,MEALS[id].n,'Cook it in the kitchen']:[ITEMS[id].e,ITEMS[id].n,FISH[id]?FISH[id].sea>=0?`Pier, in ${SEAS[FISH[id].sea].n.toLowerCase()}`:FISH[id].legend?'Pier, early morning, after Teo tells you about it':FISH[id].night?'Pier, at night':FISH[id].rain?'Pier, in the rain':'Pier, by day':WHERE[id]||''];
 let shelfPick=null;
-function openMuseum(){const own=S.deco.some(o=>o.t==='museum');openPanel(own?'Shell House':'Collection',b=>{let tot=0,have=0;for(const s of SHELVES)for(const id of s.l()){tot++;if(S.found[id])have++;}
+function openMuseum(){const own=S.deco.some(o=>o.t==='museum');openPanel(own?'Shell House':'Collection',b=>{colTabs(b);if(colTab==='best'){treasurePage(b);return;}let tot=0,have=0;for(const s of SHELVES)for(const id of s.l()){tot++;if(S.found[id])have++;}
   note(b,`<b>${have} of ${tot}</b> found. Everything you hold for the first time gets a place here by itself. ${own?'A full shelf earns a reward.':'Build the 🐚 <b>Shell House</b> (🔨 Build, Buildings) to get a reward for every full shelf.'}`);
   if(shelfPick){const f=foundName(shelfPick);note(b,`${S.found[shelfPick]?f[0]:'❔'} <b>${S.found[shelfPick]?f[1]:'Not found yet'}</b> · ${f[2]}`,'warn');}
   for(const s of SHELVES){const l=s.l(),n=l.filter(id=>S.found[id]).length;b.appendChild(el('div','sh',`${s.e} ${s.n} · ${n}/${l.length}${S.shelf[s.id]?' · ✅':''}`));const g=el('div','grid');for(const id of l){const f=foundName(id),ok=S.found[id],c=el('button','cell'+(ok?'':' miss')+(shelfPick===id?' pick':''),`<span>${ok?f[0]:'❔'}</span><small>${ok?f[1]:'?'}</small>`);c.onclick=()=>{shelfPick=id;SFX.click();refresh();};g.appendChild(c);}b.appendChild(g);
@@ -5542,8 +5553,8 @@ function orderRow(b){const o=dayOrder();if(!o)return;const w=o.done?0:orderLeft(
 function starUses(id){const l=[];for(const k in GEAR){const g=S[GEAR[k].eq];if(!g||!S[GEAR[k].own].includes(g))continue;const c=starCost(k,g);if(c&&c.cost[id])l.push(`${GEAR[k].t[g].n} (${c.cost[id]})`);}const s=scrollCost();if(s&&s.cost[id])l.push(`Skill Scroll (${s.cost[id]})`);const o=S.go;if(o&&o.d===S.day&&!o.done&&o.w[id])l.push(`Order of the day (${o.w[id]})`);return l;}
 /* a save from before, or a broken one */
 /* the first save is read while the page is still being put together. What needs lists from later files is checked at the very end (ui.js), and right away from then on */
-let ALLIN=false;function fixLate(s){fixGoals(s);fixPal(s);fixMate(s);fixSec(s);fixSnap(s);fixLove(s);fixX(s);fixRare(s);fixDsg(s);fixUse(s);fixIntro(s,s.new43||(s.stats||{}).planted>3);}
-function fixHoard(s,fresh){if(ALLIN)fixLate(s);fixShow(s);const N=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v)||0));s.rings=[...new Set(Array.isArray(s.rings)?s.rings:[])].filter(id=>RINGS[id]);if(!s.rings.includes(s.ring))s.ring=s.rings[0]||null;const p=s.plus&&typeof s.plus==='object'?s.plus:{};s.plus={};for(const k in GEAR)for(const id in GEAR[k].t)if(N(p[id],STARS))s.plus[id]=N(p[id],STARS);s.scroll=N(s.scroll,SCROLLS);{const o=s.go,ok=q=>q&&typeof q==='object'&&Object.keys(q).length&&Object.keys(q).every(k=>k==='ch'?ELS[q[k]]:ITEMS[k]&&q[k]>0);if(!o||typeof o!=='object'||!ok(o.w)||!ok(o.r))delete s.go;s.goN=N(s.goN,1e6);s.goT=N(s.goT,9e15);}if(!s.n35){s.n35=1;if(!fresh)s.new35=1;}if(!s.n46){s.n46=1;if(!fresh)s.new46=1;}if(!s.n45){s.n45=1;if(!fresh)s.new45=1;}if(!s.n44){s.n44=1;if(!fresh)s.new44=1;}if(!s.n43){s.n43=1;if(!fresh)s.new43=1;}if(!s.n42){s.n42=1;if(!fresh)s.new42=1;}if(!s.n41){s.n41=1;if(!fresh)s.new41=1;}if(!s.n40){s.n40=1;if(!fresh)s.new40=1;}if(!s.n39){s.n39=1;if(!fresh)s.new39=1;}if(!s.n38){s.n38=1;if(!fresh)s.new38=1;}if(!s.n37){s.n37=1;if(!fresh)s.new37=1;}if(!s.n36){s.n36=1;if(!fresh)s.new36=1;}}
+let ALLIN=false;function fixLate(s){fixGoals(s);fixPal(s);fixMate(s);fixSec(s);fixSnap(s);fixLove(s);fixX(s);fixRare(s);fixDsg(s);fixUse(s);fixTres(s);fixIntro(s,s.new43||(s.stats||{}).planted>3);}
+function fixHoard(s,fresh){if(ALLIN)fixLate(s);fixShow(s);const N=(v,m)=>Math.max(0,Math.min(m,Math.floor(+v)||0));s.rings=[...new Set(Array.isArray(s.rings)?s.rings:[])].filter(id=>RINGS[id]);if(!s.rings.includes(s.ring))s.ring=s.rings[0]||null;const p=s.plus&&typeof s.plus==='object'?s.plus:{};s.plus={};for(const k in GEAR)for(const id in GEAR[k].t)if(N(p[id],STARS))s.plus[id]=N(p[id],STARS);s.scroll=N(s.scroll,SCROLLS);{const o=s.go,ok=q=>q&&typeof q==='object'&&Object.keys(q).length&&Object.keys(q).every(k=>k==='ch'?ELS[q[k]]:ITEMS[k]&&q[k]>0);if(!o||typeof o!=='object'||!ok(o.w)||!ok(o.r))delete s.go;s.goN=N(s.goN,1e6);s.goT=N(s.goT,9e15);}if(!s.n35){s.n35=1;if(!fresh)s.new35=1;}if(!s.n46){s.n46=1;if(!fresh)s.new46=1;}if(!s.n47){s.n47=1;if(!fresh)s.new47=1;}if(!s.n45){s.n45=1;if(!fresh)s.new45=1;}if(!s.n44){s.n44=1;if(!fresh)s.new44=1;}if(!s.n43){s.n43=1;if(!fresh)s.new43=1;}if(!s.n42){s.n42=1;if(!fresh)s.new42=1;}if(!s.n41){s.n41=1;if(!fresh)s.new41=1;}if(!s.n40){s.n40=1;if(!fresh)s.new40=1;}if(!s.n39){s.n39=1;if(!fresh)s.new39=1;}if(!s.n38){s.n38=1;if(!fresh)s.new38=1;}if(!s.n37){s.n37=1;if(!fresh)s.new37=1;}if(!s.n36){s.n36=1;if(!fresh)s.new36=1;}}
 /* ---------- what a boss pays in gold: more the deeper it lives. Straight to a boss 20 or more floors above your deepest one is no risk any more: half the gold, all the materials ---------- */
 const BPAY={warden:[1200,2000],serpent:[3000,600],mother:[5000,800],keeper:[6500,800]};
 const bossTop=()=>Math.max(0,...Object.keys(S.bossAt||{}).map(Number).filter(f=>f<200)),bossEasy=f=>bossTop()-f>=20;
@@ -5557,7 +5568,7 @@ function grpOf(id){if(id[0]==='#')return'piece';if(id.includes(':'))return'gear'
 const grpRank=id=>GRPAT[grpOf(id)];
 /* the row of groups: only those there is something of */
 let bagGrp='all';const GFEW=9;/* fewer things than this need no groups */
-function grpRow(b,ids,cur,set){const gs=[...new Set(ids.map(grpOf))].sort((x,y)=>GRPAT[x]-GRPAT[y]);if(gs.length<2||new Set(ids).size<GFEW)return;const r=el('div','tabs subs grps');for(const k of ['all',...gs]){const c=el('button','chip'+(k===cur?' on':''),k==='all'?'All':GRPN[k]);c.dataset.g=k;c.onclick=()=>{SFX.click();set(k);};r.appendChild(c);}
+function grpRow(b,ids,cur,set){const gs=[...new Set(ids.map(grpOf))].sort((x,y)=>GRPAT[x]-GRPAT[y]);if(gs.length<2||new Set(ids).size<GFEW)return;const r=el('div','tabs subs grps');for(const k of ['all',...gs]){const c=el('button','chip'+(k===cur?' on':''),k==='all'?'All':grpRow.ic&&k!==cur?GRPN[k].split(' ')[0]:GRPN[k]);c.setAttribute('aria-label',k==='all'?'All':GRPN[k].replace(/^\S+ /,''));c.dataset.g=k;c.onclick=()=>{SFX.click();set(k);};r.appendChild(c);}
   r.scrollLeft=grpRow.x||0;r.onscroll=()=>{grpRow.x=r.scrollLeft;};b.appendChild(r);r.scrollLeft=grpRow.x||0;}
 const grpNow=ids=>new Set(ids).size>=GFEW&&ids.some(id=>grpOf(id)===bagGrp)?bagGrp:'all';
 /* ---------- the search ---------- */
@@ -5809,7 +5820,7 @@ function pianoKey(f,d){tone(f,d,'triangle',0.13);tone(f*2,d*0.5,'sine',0.035);to
 function pianoStop(){clearTimeout(PIA.h);PIA.l=null;}
 function pianoPlay(k){pianoStop();PIA.l=PSONG[k][1].split(' ').map(q=>q.split(':'));PIA.i=0;PIA.k=k;const step=()=>{if(!PIA.open||!PIA.l)return;const q=PIA.l[PIA.i++];if(!q){PIA.l=null;pianoDone();refresh();return;}const d=(+q[1]||2)*(k==='elise'?0.2:0.17);pianoKey(nf(q[0]),d*1.5);PIA.h=setTimeout(step,d*1000);};step();}
 function pianoDone(){feelSet('insp');S.stats.piano=(S.stats.piano||0)+1;}
-function openPiano(){if(!PIA.open){PIA.open=true;musT=9;}openPanel('Piano',b=>{b.appendChild(el('div','sh','Your own tune'));const g=el('div','pkeys');PKEYS.forEach((n,i)=>{const k=el('button','pkey',n[0]);k.onpointerdown=e=>{e.preventDefault();audio();pianoStop();pianoKey(nf(n),0.5);if(++PIA.n===16)pianoDone();};g.appendChild(k);});b.appendChild(g);b.appendChild(el('div','sh','Or one you know'));for(const k in PSONG){const on=PIA.l&&PIA.k===k;row(b,{icon:'🎹',title:PSONG[k][0],btns:[{l:on?'Stop':'Play',cls:on?'ghost':'',f:()=>{if(on)pianoStop();else pianoPlay(k);refresh();}}]});}note(b,`A whole tune, or sixteen notes of your own, leaves you <b>Inspired</b>: ${FEEL.insp.d.toLowerCase()} for six hours.`);},openPiano);}
+function openPiano(){if(!PIA.open){PIA.open=true;musT=9;}openPanel('Piano',b=>{b.appendChild(el('div','sh','Your own tune'));const g=el('div','pkeys');PKEYS.forEach((n,i)=>{const k=el('button','pkey',n[0]);k.onpointerdown=e=>{e.preventDefault();audio();pianoStop();pianoKey(nf(n),0.5);if(++PIA.n===16)pianoDone();};k.onclick=e=>{if(!e.detail)k.onpointerdown(e);};g.appendChild(k);});b.appendChild(g);b.appendChild(el('div','sh','Or one you know'));for(const k in PSONG){const on=PIA.l&&PIA.k===k;row(b,{icon:'🎹',title:PSONG[k][0],btns:[{l:on?'Stop':'Play',cls:on?'ghost':'',f:()=>{if(on)pianoStop();else pianoPlay(k);refresh();}}]});}note(b,`A whole tune, or sixteen notes of your own, leaves you <b>Inspired</b>: ${FEEL.insp.d.toLowerCase()} for six hours.`);},openPiano);}
 function pianoOff(){if(!PIA.open)return;pianoStop();PIA.open=false;PIA.n=0;musT=9;}
 /* ---------- books ---------- */
 const PAGES=['"Aloe wants to be forgotten for a day. Then it grows."','"A fish that looks at you has already decided."','"The best stew is made by somebody who is not hungry yet."','"Measure the door before you build the bed."','"Whoever rings the bell below must also hear the answer."','"The tide takes nothing. It only borrows for a long time."','"Three flowers make a bee happy. Ten make honey."','"Old wood burns slowly. So do old friends."','"If the lantern moves, it is not a lantern."','"Write down where the chest is. Then hide the note."'];
@@ -5859,6 +5870,104 @@ function quickSet(id){if(UIP.qf!==id){UIP.qf=id;saveUI();}}
 function eatBtn(){if(!UIP.merge||!quickFood())openEat();else EATH=performance.now();}
 function eatQuick(){const f=quickFood();if(!f){openEat();return;}if(POTIONS[f]){drink(f);return;}const m=MEALS[f],B=P.buff;if(B&&B.n===m.n&&B.t>45&&!(m.heal&&P.hp<maxHp()*0.8)){toast(`${m.n} still works for ${Math.ceil(B.t)} s.`);return;}eatMeal(f);}
 function eatTick(){if(!EATH)return;if(paused||dead||!started){EATH=0;return;}if(!eatHeld()){EATH=0;eatQuick();}else if(performance.now()-EATH>420){EATH=0;openEat();}}
+/* ================= PACK: the bag on one page, with you and what you wear beside it, and the treasures you can show =================
+   S.show: up to five treasures beside your picture, friends see them too. Without it the best ones stand there by themselves. */
+/* ---------- how rare a thing is: 0 common, 1 fine, 2 rare, 3 epic, 4 legendary ---------- */
+const RARN=['Common','Fine','Rare','Epic','Legendary'],RARC=['#7a5a34','#3f8a34','#2f6fb8','#7d3fc0','#c97a00'],RAREX={goldsh:4,vow:4,bronze:3,embers:1,cloth:2,pampuna:2,scale:3};
+function rarOf(id){if(RAREX[id]!==undefined)return RAREX[id];const it=ITEMS[id];if(!it||it.k==='seed')return 0;const v=it.sell||0;return v>=500?4:v>=240?3:v>=110?2:v>=45?1:0;}
+function rarGear(kind,id){const it=GEAR[kind].t[id];if(!it||!it.cost)return 0;const t=it.tier||(it.gold>=600?2:1),c=it.cost;return t>=3?(c.heart||c.bronze?4:3):t===2||c.scale?(c.scale&&it.gold>=600?3:2):1;}
+const rarTag=r=>`<b class="rt${r}">${RARN[r]}</b>`;
+/* ---------- treasures. A key says what it is, so a friend's game can draw it from its own tables ---------- */
+const decoPic=(t,v)=>`<img class="fpic dpic" alt="" src="${picOf('deco|'+t+v,()=>decoArt(t,v,0).c)}">`;
+const SECT={t:['turtlen','A night with the old turtle'],s:['','The ship without a crew'],f:['','A star that fell on your island']};
+function treasureInfo(key){const [a,b,c]=String(key).split(':'),H=(o,k)=>Object.hasOwn(o,k);
+  if(a==='g'&&H(GEAR,b)&&H(GEAR[b].t,c||''))return{e:gearIcon(b,GEAR[b].t[c]),n:GEAR[b].t[c].n,r:rarGear(b,c),d:gearLine(b,GEAR[b].t[c])};
+  if(a==='t'&&H(RAREBY,b)){const q=BRARE[RAREBY[b]];return{e:ICO[b]||'⭐',n:q.n,r:4,d:q.s};}
+  if(a==='i'&&H(ITEMS,b))return{e:itemOf(b).e,n:itemOf(b).n,r:rarOf(b),d:''};
+  if(a==='f'&&FESTS[+b]&&RIBBON[+c])return{e:FESTS[b].e,n:`${FESTS[b].n}: ${RIBBON[c]}`,r:Math.min(4,1+ +c),d:'Won at the festival'};
+  if(a==='c'&&H(ELS,b)&&c>0&&c<=CHMAX)return{e:ELS[b].e,n:`${ELS[b].n} charm ×${+c}`,r:c>=5?4:c>=3?3:2,d:'From rare and epic monsters'};
+  if(a==='o'&&['giant','fl7','fl8','fl9'].includes(b)){const f=foundName(b);return{e:f[0],n:f[1],r:3,d:'You grew it'};}
+  if(a==='d'&&SECL[b]&&H(ISLES,SECL[b]))return{e:decoPic('idol',+b),n:'Old sea idol',r:4,d:'It slept under the ground of '+ISLES[SECL[b]].n,x:1};
+  if(a==='s'&&H(SECT,b))return{e:SECT[b][0]?decoPic(SECT[b][0],0):b==='s'?'⛵':'🌠',n:SECT[b][1],r:4,d:'Few people have seen this',x:1};
+  return null;}
+function treasures(){const l=[],P0=k=>{const q=treasureInfo(k);if(q&&(q.r>1||q.x))l.push({k,...q});};
+  for(const kind in GEAR)for(const id of S[GEAR[kind].own])P0(`g:${kind}:${id}`);for(const b of RAREK)if(rareHas(BRARE[b].id))P0('t:'+BRARE[b].id);
+  for(const id in ITEMS)if(rarOf(id)>2&&(S.found[id]||have(id)>0))P0('i:'+id);for(const i in S.ribb||{})if(S.ribb[i]>0)P0(`f:${i}:${S.ribb[i]}`);for(const e in S.charm||{})if(S.charm[e]>0)P0(`c:${e}:${S.charm[e]}`);
+  for(const k of ['giant','fl7','fl8','fl9'])if(S.found[k])P0('o:'+k);SECL.forEach((k,i)=>{if(S.sec.i[k])P0('d:'+i);});for(const k of ['t','s','f'])if(S.sec[k]>0)P0('s:'+k);
+  return l.sort((a,b)=>b.r-a.r||(b.x||0)-(a.x||0));}
+function fixTres(s){if(s.show===undefined)return;const l=(Array.isArray(s.show)?s.show:[]).filter(k=>typeof k==='string'&&k.length<40&&/^[\w:]+$/.test(k));s.show=[...new Set(l)].slice(0,5);}
+/* what stands beside your picture: what you chose and still have, or the best by itself */
+function tresNow(l){l=l||treasures();if(!S.show)return l.slice(0,5);const kd=k=>k.replace(/^([cf]:\w+):\d+$/,'$1');return S.show.map(k=>l.find(q=>q.k===k)||l.find(q=>kd(q.k)===kd(k))).filter(Boolean);}
+let SHC={t:-9,c:''};
+function tresCode(){if(time-SHC.t<5&&time>=SHC.t)return SHC.c;const l=treasures(),n=r=>l.filter(q=>q.r===r).length;SHC={t:time,c:[n(4),n(3),...tresNow(l).map(q=>q.k)].join(',')};return SHC.c;}
+function tresParse(v){if(typeof v!=='string'||v.length>260)return null;const [a,b,...k]=v.split(','),N=x=>clamp(Math.floor(+x)||0,0,999);return{l:N(a),e:N(b),k:k.slice(0,5).filter(q=>treasureInfo(q))};}
+const showFrames=l=>l.map(q=>`<span class="tf q${q.r}" title="${q.n}">${q.e}</span>`).join('');
+function tresLine(w){if(!w||!w.k.length&&!w.l&&!w.e)return'';return`<br><span class="tfs">${showFrames(w.k.map(treasureInfo))}</span> 🏆 ${w.l} legendary · ${w.e} epic`;}
+/* ---------- the pages one tap away, along the top of every one of them ---------- */
+const MAINP=[['Bag','🎒','Bag',()=>openBag()],['Skills','📖','Skills',()=>openSpellbook()],['Journal','📜','Journal',()=>openJournal()],['My plan','🎯','My plan',()=>openPlan()],['Island life','🌴','Island life',()=>openLife()],['Collection','🏆','Collection',()=>openMuseum()],['Friends','👥','Friends',()=>openFriends()],['Menu','☰','Everything else',()=>openMenu()]];
+function mainStrip(h,title){const t=title==='Shell House'?'Collection':title;if(!started||!MAINP.some(q=>q[0]===t))return;const s=el('div','mst');for(const [k,e,l,f] of MAINP){const b=el('button','mt'+(k===t?' on':''),e);b.setAttribute('aria-label',l);b.title=l;b.onclick=()=>{SFX.click();if(k===t)return;NAV=[];NOWP=null;f();};s.appendChild(b);}h.appendChild(s);h.classList.add('hst');}
+/* ---------- you, with what you wear on both sides ---------- */
+let bagTab='items',bagKind='weapon',bagItem=null,bagGear=null;
+function dollPic(){const c=el('canvas','doll');c.width=40;c.height=44;const g=c.getContext('2d');let t=0;const draw=()=>{if(!c.isConnected&&t)return;const s=['#a9dff0','#7cc8ec','#e8c088','#cfe0f0'][ownSea()],f=['#7cc653','#5db14a','#c98a4c','#eef4fa'][ownSea()],q=PSET.d[t%8<4?4:5];t++;g.fillStyle=s;g.fillRect(0,0,40,44);g.fillStyle='rgba(255,255,255,.5)';g.fillRect(4,6,9,2);g.fillRect(6,5,5,1);g.fillRect(27,10,8,2);g.fillStyle=f;g.fillRect(0,33,40,11);g.fillStyle='rgba(40,30,60,.25)';g.fillRect(12,38,16,3);g.drawImage(q,20-Math.round(q.width/2),40-q.height+1);setTimeout(draw,180);};draw();return c;}
+function heroCard(R){const c=el('div','bgh'),two=(WEAPONS[S.weapon]||{}).hands===2,slot=k=>{const G=GEAR[k],id=S[G.eq],it=k==='off'&&!offOn()?null:G.t[id],b=el('button','slot sq'+(bagTab==='gear'&&bagKind===k?' on':'')+(it?' q'+rarGear(k,id):''),`<span>${it?gearIcon(k,it):k==='off'&&two?'✋':'➕'}</span>`);b.setAttribute('aria-label',{weapon:'Weapon',off:'Other hand',armor:'Armor',ring:'Ring'}[k]+': '+(it?it.n:k==='off'&&two?'both hands full':'empty'));b.onclick=()=>{bagKind=k;bagTab='gear';bagGear=it?id:null;SFX.click();openBag();};return b;},col=(...k)=>{const d=el('div','bgc');for(const q of k)d.appendChild(slot(q));return d;};
+  c.appendChild(el('div','bgn',`<b>${esc(myName())}</b><i>${setOn()?`✨ Set +${Math.round(SET_BONUS*100)}% · `:''}${CLASSES[curCls()].e} Level ${S.level}</i>`));c.appendChild(col('weapon','off'));c.appendChild(dollPic());c.appendChild(col('armor','ring'));
+  c.appendChild(el('div','bgs',`<i>💰 ${S.gold}</i><i>❤ ${maxHp()}</i><i>⚡ ${maxEn()}</i><i>🗡️ +${gearDmg()}</i><i>${SEAS[ownSea()].e} Day ${seaDay()}</i>`));R.appendChild(c);
+  const l=treasures(),b=el('button','tfb',l.length?`<span class="tfs">${showFrames(tresNow(l))}</span><small>🏆 ${l.length} treasure${l.length>1?'s':''}</small>`:'<small>🏆 Your treasures will stand here</small>');b.onclick=()=>{SFX.click();colTab='best';openMuseum();};R.appendChild(b);}
+/* ---------- the bag ---------- */
+function openBag(){openPanel('Bag',b=>{const full=!['items','gear'].includes(bagTab),k=el('div','bgk'+(full?' one':'')),L=el('div','bgl'),R=el('div','bgr');k.appendChild(L);k.appendChild(R);b.appendChild(k);
+  tabs(L,[['items','🎒 Items'],['gear','🛡️ Gear'],['boxes','📦 Chests'],['furn','🛋️ Furniture'],['find','🔎 Find']],bagTab,t=>{bagTab=t;openBag();});
+  if(!full)heroCard(R);
+  if(bagTab==='items')packItems(L,R);if(bagTab==='gear')packGear(L,R);if(bagTab==='find')findBody(L);if(bagTab==='boxes')boxTab(L);
+  if(bagTab==='furn'){const f=Object.keys(S.furn).filter(k=>S.furn[k]>0);if(f.length){const g=el('div','grid');for(const id of f)g.appendChild(el('div','cell',`<span class="fps">${furnImg(id)}</span><b>${S.furn[id]}</b><small>${FURN[id].n}</small>`));L.appendChild(g);note(L,'Place it inside your house with 🛋️.');}else note(L,'No furniture waiting. Mira sells some, and Marco crafts glowing pieces.');}
+},openBag);}
+function packItems(L,R){const all=sorted(S.inv),gr=grpNow(all),l=gr==='all'?all:all.filter(id=>grpOf(id)===gr);grpRow.ic=1;grpRow(L,all,gr,k=>{bagGrp=k;refresh();});grpRow.ic=0;if(l.length&&!l.includes(bagItem))bagItem=l[0];
+  L.appendChild(slotGrid(S.inv,bagSlots(),l.length?bagItem:null,id=>{bagItem=id;SFX.click();refresh();},false,gr));bagBar(L);
+  if(l.length){const id=bagItem,it=itemOf(id),r0=rarOf(id),c=el('div','gc',`<div class="gch"><span>${it.e}</span><b>${it.n}</b></div><p>${r0?rarTag(r0)+' · ':''}In your bag: <b>${S.inv[id]}</b>${stored(id)?` · in chests: <b>${stored(id)}</b>`:''}${it.sell?` · sells for ${sellOf(id)}g`:''}</p>${MEALS[id]?`<p>${MEALS[id].desc}</p>`:''}${POTIONS[id]?`<p>${POTIONS[id].d}</p>`:''}${WHERE[id]?`<p>📍 ${WHERE[id]}</p>`:''}`),r=el('div','actions');
+    const B=(t,f,cl)=>{const k=el('button','btn'+(cl||''),t);k.onclick=()=>{f();};r.appendChild(k);};if(it.k==='seed'){const s=id.slice(5);B(S.seedSel===s?'✓ You plant this':'🌱 Plant this one',()=>{S.seedSel=s;SFX.click();save();refresh();});}if(MEALS[id])B('Eat',()=>{eatMeal(id);refresh();});if(POTIONS[id])B('Drink',()=>{drink(id);refresh();});if(BOMBR[id])B(S.brew.bs===id?'✓ On the 💣 button':'Put on the 💣 button',()=>{S.brew.bs=id;SFX.click();save();refresh();});
+    B(S.lock[id]?'🔓 Unlock':'🔒 Lock',()=>{if(S.lock[id])delete S.lock[id];else S.lock[id]=1;SFX.click();toast(S.lock[id]?`${it.n} is locked: never used, sold or put away.`:`${it.n} can be used again.`);save();refresh();},' ghost');c.insertBefore(r,c.children[1]);const Z=el('div','detail');Z.appendChild(c);R.appendChild(Z);}
+  bagUpRow(L);const n=awayN();row(L,{icon:'📦',title:`Building pieces put away: ${n}`,sub:'They have their own place and take no room in your bag.',btns:n?[{l:'Show',f:openAway}]:[]});}
+/* gear as pictures. A tap tells what it does, the button puts it on */
+function packGear(L,R){const G=GEAR[bagKind],cl=curCls(),c0=el('div','chips tight kinds');for(const [k,t] of [['weapon','🗡️ Weapon'],['off','🛡️ Other hand'],['armor','👕 Armor'],['ring','💍 Ring']]){const q=el('button','chip'+(k===bagKind?' on':''),t);q.onclick=()=>{bagKind=k;bagGear=null;SFX.click();refresh();};c0.appendChild(q);}L.appendChild(c0);
+  const on=id=>S[G.eq]===id&&(bagKind!=='off'||!!offOn()),own=S[G.own].filter(id=>canWear(G.t[id],cl)).sort((x,y)=>on(y)-on(x)||(G.t[y][G.stat]||0)-(G.t[x][G.stat]||0)),oth=S[G.own].filter(id=>!canWear(G.t[id],cl));if(!S[G.own].includes(bagGear))bagGear=own[0]||null;
+  const g=el('div','tray gearg');for(const id of [...own,...oth]){const it=G.t[id],c=el('button','slotc q'+rarGear(bagKind,id)+(bagGear===id?' pick':'')+(oth.includes(id)?' none':''),`<span>${gearIcon(bagKind,it)}</span>${on(id)?'<i>✅</i>':''}${starsOf(id)?`<b>★${starsOf(id)}</b>`:''}<small>${it.n}</small>`);c.setAttribute('aria-label',it.n);c.onclick=()=>{bagGear=id;SFX.click();refresh();};g.appendChild(c);}
+  if(!own.length&&!oth.length)note(L,'Nothing for this slot yet. Marco makes it at his forge.');else L.appendChild(g);if(oth.length)note(L,`Grey pieces are for other paths. Mira buys what you do not need, under 💱 Sell.`);
+  if(bagGear){const id=bagGear,it=G.t[id],x=gearExtra(bagKind,id),d=gearDiff(bagKind,id),r0=rarGear(bagKind,id),can=!oth.includes(id),c=el('div','gc',`<div class="gch"><span>${gearIcon(bagKind,it)}</span><b>${it.n}</b></div><p>${r0?rarTag(r0)+' · ':''}${gearLine(bagKind,it)}</p>${x?`<p>${x.replace(/<br>/g,' · ')}</p>`:''}${!on(id)&&can&&d?`<p>${d}</p>`:''}`),r=el('div','actions'),k=el('button','btn',on(id)?'✓ On':can?'Put on':`Only for the ${CLASSES[it.cls]?CLASSES[it.cls].n:'other path'}`);k.disabled=on(id)||!can;k.onclick=()=>{equipGear(bagKind,id);SFX.click();save();refresh();};r.appendChild(k);c.insertBefore(r,c.children[1]);const Z=el('div','detail');Z.appendChild(c);R.appendChild(Z);}}
+/* ---------- treasures, a page of the collection ---------- */
+let colTab='shelf',colPick=null;
+function colTabs(b){tabs(b,[['best','🏆 Treasures'],['shelf','🐚 Shelves']],colTab,t=>{colTab=t;openMuseum();});}
+function treasurePage(b){const l=treasures(),now=tresNow(l),k=el('div','bgk'),L=el('div','bgl'),R=el('div','bgr');k.appendChild(L);k.appendChild(R);b.appendChild(k);if(!l.some(q=>q.k===colPick))colPick=l.length?l[0].k:null;
+  const n=r=>l.filter(q=>q.r===r).length,grid=q=>{const g=el('div','tray');for(const o of q){const c=el('button','slotc q'+o.r+(o.k===colPick?' pick':''),`<span>${o.e}</span>${now.some(z=>z.k===o.k)?'<i>⭐</i>':''}`);c.setAttribute('aria-label',o.n);c.onclick=()=>{colPick=o.k;SFX.click();refresh();};g.appendChild(c);}L.appendChild(g);};
+  for(const r of [4,3,2]){const q=l.filter(o=>o.r===r&&!o.x);if(q.length){L.appendChild(el('div','sh rh'+r,`${RARN[r]} · ${q.length}`));grid(q);}}
+  const x=l.filter(o=>o.x);L.appendChild(el('div','sh rh4','Secret finds'+(x.length?` · ${x.length}`:'')));if(x.length)grid(x);else note(L,'Nothing yet. This world hides things that no list tells you about.');
+  R.appendChild(el('div','tst',`<b class="rt4">${n(4)} legendary</b><b class="rt3">${n(3)} epic</b><b class="rt2">${n(2)} rare</b>`));R.appendChild(el('div','sh','Your showcase'));const f=el('div','tfs big');for(let i=0;i<5;i++){const q=now[i],s=el('button','tf'+(q?' q'+q.r:' free'),q?q.e:'');s.setAttribute('aria-label',q?q.n:'Free place');if(q)s.onclick=()=>{colPick=q.k;SFX.click();refresh();};f.appendChild(s);}R.appendChild(f);
+  const o=l.find(q=>q.k===colPick);if(o){const at=now.some(q=>q.k===o.k),c=el('div','gc',`<div class="gch"><span>${o.e}</span><b>${o.n}</b></div><p>${rarTag(o.r)}${o.d?' · '+o.d:''}</p>`),r=el('div','actions'),y=el('button','btn'+(at?' ghost':''),at?'Take it away':'⭐ Show it');if(!at&&now.length>4)y.disabled=true;y.onclick=()=>{const c=now.map(q=>q.k);S.show=at?c.filter(q=>q!==o.k):[...c,o.k];SHC.t=-9;SFX.click();save();refresh();};r.appendChild(y);c.appendChild(r);if(y.disabled)c.appendChild(el('small','','Five places are full. Take one away first.'));R.appendChild(c);}
+  note(R,'Friends see your showcase in their 👥 Friends list.');}
+/* ================= KEYS: everything by keyboard and mouse, and the same for a controller ================= */
+const KBD={on:false,x:0,y:0,aim:-9},ISKEY=['r','z','c'];
+const KEYOF={act:'E',eat:'Q',prim:'J',sec:'L',mob:'K',spell:'F',swap:'X',bomb:'G',build:'H',seed:'T',ilook:'V','h:off':'Esc','h:turn':'R','h:col':'C','h:undo':'Z'};
+const keyOf=id=>KEYOF[id]||(i=>i<0?'':(ISKEY[i]||'').toUpperCase())(iskIds().indexOf(id));
+const iskIds=()=>scene==='island'?iskButtons(()=>({x:0,y:0}),1).map(b=>b.id).filter(i=>i!=='ilook'):[];
+addEventListener('keydown',()=>{KBD.on=true;},true);addEventListener('touchstart',()=>{KBD.on=false;},{capture:true,passive:true});
+addEventListener('mousemove',e=>{KBD.x=e.clientX;KBD.y=e.clientY;},true);
+/* the letter of each round button, while you play with a keyboard */
+function drawKeys(){if(!KBD.on||PAD.on||!started||dead||paused||buildMode||FISHING||EYE||ARR)return;for(const b of buttons()){const k=keyOf(b.id);if(k)padGlyph(b.x,b.y-b.r-3,k,8.5);}}
+/* keys outside of menus that had no key yet */
+function worldKey(k){const has=id=>rawButtons().some(b=>b.id===id);
+  if(k==='shift'){if(scene==='dungeon')press('mob');return true;}if(k==='i'){openBag();return true;}if(k==='o'){SFX.click();openJournal();return true;}if(k==='p'){SFX.click();openPlan();return true;}
+  if(k==='h'){if(scene==='house')startBuild();else if(has('build'))press('build');return true;}if(k==='t'&&has('seed')){press('seed');return true;}if(k==='9'){barPick(BAR.l[8]);return true;}
+  const i=ISKEY.indexOf(k),l=i<0?[]:iskIds();if(l[i]){press(l[i]);return true;}return false;}
+function menuPage(n){const l=[...document.querySelectorAll('#modal .mt')];if(!l[n])return false;padMark(null);PAD.fk='';l[n].click();return true;}
+function menuTurn(d){const l=[...document.querySelectorAll('#modal .mt')],i=l.findIndex(q=>q.classList.contains('on'));return l.length?menuPage((i+d+l.length)%l.length):false;}
+/* keys inside of menus: 1 to 8 for the pages, Q and E for the tabs, B closes the bag */
+function pageKey(e,k,box){if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||DANCE&&DANCE.on||!vis('#modal'))return false;
+  if(PIA.open&&k>='1'&&k<='8'){const q=box.querySelectorAll('.pkey')[+k-1];if(q)q.click();return true;}
+  if(k>='1'&&k<='8')return menuPage(+k-1);if(k==='q'||k==='e'){padTabs(k==='q'?-1:1,box);return true;}
+  if(k==='backspace'){e.preventDefault();padBack();return true;}if((k==='b'||k==='i')&&NOWP&&NOWP.key==='Bag'){SFX.click();closePanel();return true;}return false;}
+/* the mouse in a fight: left attacks, right is the second attack, and you look where the mouse is */
+function mouseFight(e){if(scene!=='dungeon'||paused||dead||P.hp<=0||handOn())return false;KBD.x=e.clientX;KBD.y=e.clientY;const id=e.button===2?'sec':e.button===1?'mob':'prim';if(!slotSkill(id))return true;KBD.aim=time;HELD.mouse=id;press(id);return true;}
+function mouseFace(){if(!HELD.mouse&&time-KBD.aim>0.15||PAD.on||!(KBD.aim>-9))return false;const w=screenToWorld(KBD.x,KBD.y),a=Math.atan2(w.y-(P.y-8),w.x-P.x);let best=null,bd=0.32;
+  for(const t of targets()){if(t.node||dist(P,t)>420||!los(P,t))continue;const d=Math.abs(Math.atan2(Math.sin(Math.atan2(t.y-(P.y-8),t.x-P.x)-a),Math.cos(Math.atan2(t.y-(P.y-8),t.x-P.x)-a)));if(d<bd){bd=d;best=t;}}
+  const b=best?Math.atan2(best.y-P.y,best.x-P.x):a;P.fx=Math.cos(b);P.fy=Math.sin(b);return true;}
 /* ================= WORLD: save state, scenes, farming, combat, bosses ================= */
 const freshMem=()=>({attempts:0,wins:0,use:{},lastDeath:null,feared:null});
 function newSave(){return{v:6,day:1,name:'',isle:'meadow',isles:{},st:null,min:360,gold:150,inv:{seed_sunfruit:6},furn:{},placed:[{t:'bed',x:1,y:1}],house:0,
@@ -5959,9 +6068,10 @@ function checkSpells(){for(const id in UNLOCKS){if(S.spells.includes(id))continu
 
 /* ---------- farming ---------- */
 function selSeed(){if(avail('seed_'+S.seedSel)>0)return S.seedSel;for(const c in CROPS)if(avail('seed_'+c)>0){S.seedSel=c;return c;}return null;}
-function plant(i,crop){const p=S.plots[i];spend('seed_'+crop,1);p.c=crop;p.d=0;p.seen=0;delete p.rl;p.w=autoWater(i)||!!p.fk||(pk('farm',6,1)&&Math.random()<0.4);delete p.fk;S.stats.planted++;lifeXP('farm',1);S.seedSel=crop;SFX.dig();const q=PLOT_POS[i];emit(q.x,q.y,8,['#6b4226','#8b5e3c'],80,0.4,3,200);checkQuests();save();}
-function canTargets(i){if(rareOn('flask'))return pourList(i);const lv=S.can||0,o=S.plots[i],a=[[0,0],[1,0],[2,1],[2,2]][lv]||[0,0],out=[];for(let y=-a[1];y<=a[1];y++)for(let x=(lv===1?-1:-a[0]);x<=(lv===1?1:a[0]);x++){const k=BEDAT.get(gk(o.x+x,o.y+y));if(k!==undefined)out.push(k);}return out;}
-function water(i){let n=0;const l=canTargets(i);for(const k of l){if(wet(k))n++;}if(rareOn('flask'))pourFx(l);lifeXP('farm',n);
+function plant(i,crop){const p=S.plots[i];spend('seed_'+crop,1);p.c=crop;p.d=0;p.seen=0;delete p.rl;delete p.ti;p.w=autoWater(i)||!!p.fk||(pk('farm',6,1)&&Math.random()<0.4);delete p.fk;S.stats.planted++;lifeXP('farm',1);S.seedSel=crop;SFX.dig();const q=PLOT_POS[i];emit(q.x,q.y,8,['#6b4226','#8b5e3c'],80,0.4,3,200);checkQuests();save();}
+const tideCan=()=>(S.can||0)>=3;
+function canTargets(i){if(rareOn('flask'))return pourList(i);const lv=S.can||0,o=S.plots[i],a=[[0,0],[1,1],[2,2],[2,2]][lv]||[0,0],out=[];for(let y=-a[1];y<=a[1];y++)for(let x=-a[0];x<=a[0];x++){const k=BEDAT.get(gk(o.x+x,o.y+y));if(k!==undefined)out.push(k);}return out;}
+function water(i){let n=0;const l=canTargets(i);for(const k of l){const p=S.plots[k];let t=0;if(tideCan()&&p.c&&!p.ti&&!plotReady(p)){p.ti=t=1;const q=PLOT_POS[k];emit(q.x,q.y-10,5,['#ffd166','#ade8f4'],60,0.7,3,-30);}if(wet(k)||t)n++;}if(rareOn('flask'))pourFx(l);lifeXP('farm',n);
   S.stats.watered+=Math.max(1,n);SFX.drip();checkQuests();save();}
 function harvest(i){reap(i);save();}
 function shipAll(){let g=0,n=0,fish=0;for(const k in S.inv){if(ITEMS[k]&&(ITEMS[k].k==='crop'||ITEMS[k].k==='fish')){if(S.lock[k])continue;const q=S.inv[k]-keepOf(k);if(q<=0)continue;g+=sellSum(k,q);mktSold(k,q);n+=q;if(ITEMS[k].k==='fish')fish+=q;S.inv[k]-=q;if(!S.inv[k])delete S.inv[k];}}
@@ -6026,7 +6136,7 @@ function bossDefeated(b){
 /* ---------- combat ---------- */
 
 function targets(){if(scene!=='dungeon'||!D)return[];const t=D.mobs.filter(m=>m.hp>0&&!hid(m));for(const n of D.nodes)if(n.hp>0&&!n.ore)t.push(n);if(D.boss&&D.boss.alive&&!D.bossIntro)t.push(D.boss);return t;}
-function autoFace(){let best=null,bd=380;for(const t of targets()){if(t.node)continue;const d=dist(P,t);if(d<bd&&los(P,t)){bd=d;best=t;}}
+function autoFace(){if(mouseFace())return;let best=null,bd=380;for(const t of targets()){if(t.node)continue;const d=dist(P,t);if(d<bd&&los(P,t)){bd=d;best=t;}}
   if(!best){bd=110;for(const t of targets()){const d=dist(P,t);if(d<bd&&los(P,t)){bd=d;best=t;}}}
   if(best){const d=Math.max(1,bd);P.fx=(best.x-P.x)/d;P.fy=(best.y-P.y)/d;}}
 function leech(){const n=gearPerk('leech');if(n&&P.hp>0&&P.hp<maxHp()){P.hp=Math.min(maxHp(),P.hp+n);popText(P.x,P.y-34,'+'+n,'#95d5b2');}}
@@ -6467,7 +6577,7 @@ function npcLine(id){{const q=habitLine(id);if(q)return q;}{const q=(LOVEP[id]?S
     L.push(`That ${WEAPONS[S.weapon].n} of yours... ${WEAPONS[S.weapon].dmg<10?'it needs work. Bring me coral and I\'ll show you something better.':'fine work. Keep it oiled.'}`);
     if(have('core')<4&&S.maxFloor>=6)L.push('Golem cores, farmer! The rock golems on B6 and deeper drop them. I need them for Abyss steel.');
     if(w.attempts>2&&!w.wins)L.push(`${w.attempts} tries on the Warden? Your blade isn't the problem. It's your pattern. Mix up your moves.`);
-    if(w.wins)L.push('A Warden Scale! Hard as diamond. Every rank 2 weapon needs one. Coral Mail too.');
+    if(w.wins)L.push('A Warden Scale! Hard as diamond. Every rank 2 weapon needs one.');
     if(sp.attempts&&!sp.wins)L.push('The Serpent\'s coils hurt more than its bite. Hit the head, stay off the body.');
     L.push('Iron, fire, patience. That\'s smithing. Same as farming, really.');if(h>=6)L.push('Want me to look at that weapon again? For you, always.');
   }
@@ -7250,7 +7360,7 @@ function xHud(a){const k=xDay();if(HM!==S||scene!=='island'||k!=='nye')return;co
    S.rare = {o:{scythe:1,...}, off:{...}, w:{titan: wins that count for the luck}, t:{titan: best time in seconds}, h: day the handbell rang} */
 const BRARE={
   warden:{id:'maul',n:"Warden's Maul",w:'mining',d:'One blow breaks every rock and vein within two steps that your pickaxe is good enough for.',s:'It hums when stone is near.'},
-  serpent:{id:'flask',n:"Serpent's Flask",w:'watering',d:'One pour waters the 12 thirsty beds around you, and they stay wet for the next crop too.',s:'It is always full. Nobody knows from where.'},
+  serpent:{id:'flask',n:"Serpent's Flask",w:'watering',d:'One pour waters the 25 thirsty beds around you, and they stay wet for the next crop too.',s:'It is always full. Nobody knows from where.'},
   mother:{id:'lure',n:"Mother's Lure",w:'fishing',d:'Up to three fish on one line, and the fish of the night bite by day.',s:'It glows a little when you are sad.'},
   keeper:{id:'hbell',n:'Tide Handbell',w:'animals and machines',d:'Once a day: all animals give what they have at once, and every machine is done.',s:'The hens know what it means. They pretend not to.'},
   titan:{id:'scythe',n:"Titan's Scythe",w:'harvest and wood',d:'One swing goes all the way around you. Start on a ripe bed and it harvests, start on a tree or bush and it chops. Hold Act and walk.',s:'It was only ever a toothpick to the Titan.'}
@@ -7301,8 +7411,8 @@ function maulGo(){if(P.rswT>0)return;spinGo('maul');const lv=toolLv('pick'),R=2*
   else{for(const o of [...HM.deco]){const w=WILD[o.t];if(w&&w.k==='pick'&&!isCut(o)&&edgeGap(o)<=R-14&&gObj.get(gk(o.x,o.y))===o)wildDone(o,w,wildAt(o));}
     if(away()&&!atLost()&&RPL){for(const n of [...RPL.veins])if(veinUp(n)&&ORES[n.kind].lv<=lv&&inSpin(n.x,n.y,R))oreDone(n);for(const q of [...RPL.big])if(q.k!=='stump'&&bigUp(q)&&lv>=BIGLV[q.k][1]&&inSpin(q.x,q.y,R+14))bigHit(q,6);}}
   SFX.slam();TOOLHOLD=null;}
-/* ---------- the flask: the dozen thirsty beds closest to you ---------- */
-function pourList(i){const a=S.plots[i],l=[];S.plots.forEach((p,k)=>{if(!p.c||p.w||plotReady(p))return;const d=Math.hypot(p.x-a.x,p.y-a.y);if(d<=5.5)l.push([d,k]);});return l.sort((x,y)=>x[0]-y[0]).slice(0,12).map(q=>q[1]);}
+/* ---------- the flask: the 25 thirsty beds closest to you ---------- */
+function pourList(i){const a=S.plots[i],l=[];S.plots.forEach((p,k)=>{if(!p.c||p.w&&(!tideCan()||p.ti)||plotReady(p))return;const d=Math.hypot(p.x-a.x,p.y-a.y);if(d<=5.5)l.push([d,k]);});return l.sort((x,y)=>x[0]-y[0]).slice(0,25).map(q=>q[1]);}
 function pourFx(l){for(const k of l){const q=PLOT_POS[k];S.plots[k].fk=1;if(q)emit(q.x,q.y-6,6,['#4cc9f0','#ade8f4','#ffffff'],90,0.6,4,160);}SFX.splash();}
 /* ---------- the lure ---------- */
 const lureN=()=>!rareOn('lure')?0:Math.random()<0.15?2:Math.random()<0.35?1:0;
@@ -8550,7 +8660,7 @@ function drawNanaBench(){const b=island.nbench;shadow(b.x,b.y+9,42,7);drawArt(de
      they have; everyone else runs the same monsters locally and is corrected ten times a second. Dodging is judged on your own
      screen, so it stays fair with a slow connection. If the leader leaves, the next player takes over.
    Everything that arrives from others is checked before use. */
-const BUILD='1.46',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
+const BUILD='1.47',MAXP=4,CO={room:null,state:'wait',id:'',peers:new Map(),run:null,lead:false,leader:null,visit:null,isl:null,parts:{},seq:0,log:[],ack:{},rq:null,sk:null,em:null,skn:0,emn:0,sendT:0,tick:0,noLead:0,invited:{},hq:[],hk:{},help:store.get('tb_help',true),open:store.get('tb_visits',true)};
 const EMOTES=['👋','❤️','😂','👍','❗','🍲'];
 const E36=(v,w)=>clamp(Math.round(v)||0,0,Math.pow(36,w)-1).toString(36).padStart(w,'0'),D36=(s,i,w)=>{const n=parseInt(s.substr(i,w),36);return isFinite(n)?n:0;};
 const num=(v,a,b,d)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d;
@@ -8580,7 +8690,7 @@ function readPeers(){const list=CO.room.peers(),seen=new Set();for(const p of li
 function coParse(o,q){o.old=q.b!==BUILD;const I=q.i&&typeof q.i==='object'?q.i:{},k=JSON.stringify(I);
   if(k!==o.ik){o.ik=k;o.nm=cleanName(I.n)||'Friend';o.cls=CLASSES[I.c]?I.c:'warrior';o.lv=Math.round(num(I.l,1,999,1));o.wp=WEAPONS[I.w]?I.w:null;o.look=cleanLook(I.k);o.spr=heroSprites(o.look,ARMORS[I.a]?I.a:'straw');o.pal=palParse(I.z);mateParse(o,I.u);rareParse(o,I.r);o.mf=Math.round(num(I.f,1,999,1));o.open=I.o!==0;o.help=I.h!==0;updateTopbar();}
   const v=Array.isArray(q.p)?q.p:[],sc=['island','house','dungeon'][v[5]]||'island',x=num(v[0],0,9000,0),y=num(v[1],0,9000,0),jump=sc!==o.sc||o.at!==q.at||Math.hypot(x-o.tx,y-o.ty)>150;
-  o.tx=x;o.ty=y;sitParse(o,q.j);if(jump){o.x=x;o.y=y;}const a=num(v[2],-7,7,0);o.fx=Math.cos(a);o.fy=Math.sin(a);o.mv=!!v[3];o.sc=sc;o.sh=!!v[4];o.hp=num(v[6],0,99999,1);o.mh=num(v[7],1,99999,1);
+  o.tx=x;o.ty=y;sitParse(o,q.j);if(q.tr!==o.w0){o.w0=q.tr;o.w=tresParse(q.tr);}if(jump){o.x=x;o.y=y;}const a=num(v[2],-7,7,0);o.fx=Math.cos(a);o.fy=Math.sin(a);o.mv=!!v[3];o.sc=sc;o.sh=!!v[4];o.hp=num(v[6],0,99999,1);o.mh=num(v[7],1,99999,1);
   const at=typeof q.at==='string'?q.at:'';if(started&&at!==o.at&&at===CO.id&&!CO.visit){toast(`${o.nm} came to visit your island!`);SFX.portal();o.greeted=1;}o.at=at;o.want=Array.isArray(q.w)?q.w:null;
   const r=q.r;o.run=r&&typeof r==='object'&&typeof r.id==='string'?{id:r.id.slice(0,20),e:num(r.e,0,1e6,0),f:Math.round(num(r.f,1,999,1)),s:Math.round(num(r.s,1,2e9,1)),k:Math.round(num(r.k,1,MAXP,1))}:null;
   o.inn=Array.isArray(q.in)?String(q.in[0]).slice(0,20):null;o.fs=o.inn?q.in[1]:0;o.fl=o.inn?Math.round(num(q.in[2],1,999,1)):0;
@@ -8592,7 +8702,7 @@ function coParse(o,q){o.old=q.b!==BUILD;const I=q.i&&typeof q.i==='object'?q.i:{
 const coSame=o=>scene==='dungeon'?!!CO.run&&o.inn===CO.run.id&&o.fs===CO.run.s:(scene==='island'||scene==='house')&&o.sc===scene&&o.at===homeId();
 function coSend(){const sc={island:0,house:1,dungeon:2}[scene],busy=scene==='dungeon'&&mates().length>0;CO.tick=(CO.tick+1)%1e6;
   const d={b:BUILD,i:{n:myName(),c:S.cls||'warrior',l:S.level,w:S.weapon,a:S.armor,k:packLook(S.look),f:S.maxFloor,z:palCode(),u:mateCode(),r:rareCode(),o:CO.open?1:0,h:CO.help?1:0},p:[Math.round(P.x),Math.round(P.y),+Math.atan2(P.fy,P.fx).toFixed(2),P.moving||P.dashT>0?1:0,P.shieldT>0?1:0,sc,Math.max(0,Math.ceil(P.hp)),maxHp()],at:homeId(),w:CO.want||null,e:CO.em,s:CO.sk,
-    in:CO.run?[CO.run.id,CO.run.s,CO.run.f]:null,r:CO.run&&CO.lead?CO.run:null,q:CO.rq,h:CO.log.length?{s:CO.run?CO.run.s:0,l:CO.log.slice(0,40)}:null,m:busy&&CO.lead&&D?coSnap():null,l:coChunk(),t:CO.visit&&CO.hq.length?CO.hq:null,u:Object.keys(CO.hk).length?CO.hk:null,y:CO.ml||null,j:sitCode(),g:CO.pg||null,n:CO.run?CO.tick:Math.floor(time/2)};
+    in:CO.run?[CO.run.id,CO.run.s,CO.run.f]:null,r:CO.run&&CO.lead?CO.run:null,q:CO.rq,h:CO.log.length?{s:CO.run?CO.run.s:0,l:CO.log.slice(0,40)}:null,m:busy&&CO.lead&&D?coSnap():null,l:coChunk(),t:CO.visit&&CO.hq.length?CO.hq:null,u:Object.keys(CO.hk).length?CO.hk:null,y:CO.ml||null,j:sitCode(),tr:tresCode(),g:CO.pg||null,n:CO.run?CO.tick:Math.floor(time/2)};
   const j=JSON.stringify(d);if(j===CO.last)return;if(j.length>3900)d.l=null;CO.last=j;try{const r=CO.room.presence(d);if(r&&r.catch)r.catch(()=>{});}catch(e){}}
 
 /* ---------- visiting an island ---------- */
@@ -8727,7 +8837,7 @@ function openFriends(){openPanel('Friends',b=>{
   if(L.length){const g=el('div','chips');EMOTES.forEach((e,i)=>{const q=el('button','chip',e);q.style.fontSize='22px';q.onclick=()=>{coEmote(i);closePanel();};g.appendChild(q);});b.appendChild(g);b.appendChild(el('div','sh','Online now'));}
   else note(b,GRP?'Nobody else is online right now. Friends show up here as soon as they play too.':'Nobody else is online right now. Friends show up here as soon as they open the game from the same link. The owner of the game invites them here:');if(!GRP){const r=el('div','actions');r.innerHTML='<claude-share></claude-share>';b.appendChild(r);}
   for(const o of L){const bt=[],same=CO.run&&o.inn===CO.run.id;if(o.inn&&!same&&scene!=='dungeon')bt.push({l:`Join ${flName(o.fl)}`,f:()=>{closePanel();coJoin(o.id);}});if(scene!=='dungeon'&&CO.visit!==o.id&&!o.inn)bt.push({l:'Visit',cls:'alt',off:o.open?'':'Closed now',f:()=>{closePanel();coVisit(o.id);}});
-    bt.push(...vowBtn(o));const w=o.inn?`Fighting, ${flName(o.fl)}`:o.at&&ISLES[o.at]&&ISLES[o.at].wild?`${o.at==='lost'?'On':'In the'} ${ISLES[o.at].n}`:o.at===o.id||!o.at?(o.sc==='house'?'At home, inside':'On their own island'):o.at===CO.id?'Visiting you':'Visiting a friend';row(b,{icon:CLASSES[o.cls].e,title:`${esc(o.nm)}${o.mu?' ❤️':''}${o.me?' (your other device)':''}`,sub:`${CLASSES[o.cls].n} · Level ${o.lv} · ${w}${o.open?'':' · no visitors'}${o.old?' · needs to reload the game':''}`,btns:bt});}
+    bt.push(...vowBtn(o));const w=o.inn?`Fighting, ${flName(o.fl)}`:o.at&&ISLES[o.at]&&ISLES[o.at].wild?`${o.at==='lost'?'On':'In the'} ${ISLES[o.at].n}`:o.at===o.id||!o.at?(o.sc==='house'?'At home, inside':'On their own island'):o.at===CO.id?'Visiting you':'Visiting a friend';row(b,{icon:CLASSES[o.cls].e,title:`${esc(o.nm)}${o.mu?' ❤️':''}${o.me?' (your other device)':''}`,sub:`${CLASSES[o.cls].n} · Level ${o.lv} · ${w}${o.open?'':' · no visitors'}${o.old?' · needs to reload the game':''}${tresLine(o.w)}`,btns:bt});}
   mateRow(b);b.appendChild(el('div','sh','Your island'));row(b,{icon:CO.open?'🔓':'🔒',title:CO.open?'Friends may visit':'Closed to visitors',sub:'Visitors can look around, shop, cook and dive. They cannot move or take anything.',btns:[{l:CO.open?'Close':'Open',cls:'alt',f:()=>{CO.open=!CO.open;store.set('tb_visits',CO.open);openFriends();}}]});
   row(b,{icon:'🤝',title:CO.help?'Friends may help on your farm':'Only you work on your farm',sub:'A visitor can water and harvest. Everything they pick goes into your bag.',btns:[{l:CO.help?'Turn off':'Turn on',cls:'alt',f:()=>{CO.help=!CO.help;store.set('tb_help',CO.help);openFriends();}}]});
   note(b,`Go into the Grotto while a friend is on the same island and they are asked to join, up to ${MAXP} players. Cook in the kitchen while friends are on the island and everyone gets the bonus. Tap the map in the Grotto to show your group a spot. Monsters get more health and hit harder with each player. If you go down, you get back up as long as a teammate stands.`);if(GRP)grpLeave(b);},openFriends);}
@@ -8997,7 +9107,7 @@ function dgRow(b){const g=dayGoal();if(!g)return;row(b,{icon:'🎯',title:`Goal 
 const PROJ=[
   {id:'glassh',e:'🌿',n:'Greenhouse',g:60000,many:3,d:'6 by 5 tiles. Beds inside water themselves and grow at full speed all year, and Mira asks the normal price for all seeds. Put it over the beds you have, or lay beds in it.'},
   {id:'mill',e:'⚙️',n:'Mill works',g:40000,d:'As long as a windmill stands on your island, jam pots, presses, vats, looms and mills work 40% faster. They can also keep going by themselves: out of your chests, and back into them.'},
-  {id:'tpost',e:'⚓',n:'Trading post',g:100000,d:'Every day a trader from overseas asks for 4 good things and pays 90% of their full worth, for up to 15 of each. The market pays 75% at most.'},
+  {id:'tpost',e:'⚓',n:'Trading post',g:60000,d:'Every day a trader from overseas asks for 4 good things and pays 90% of their full worth, for up to 30 of each. The market pays 75% at most.'},
   {id:'gstat',e:'🏆',n:'Golden statue of you',g:250000,d:'It looks like you and wears what you wear. The most beautiful piece there is: +400 beauty.'}];
 const projN=id=>(S.proj&&S.proj[id])||0;
 function projRows(b){b.appendChild(el('div','sh','Big projects'));for(const q of PROJ){const n=projN(q.id),mx=q.many||1,full=n>=mx;row(b,{icon:q.e,title:`${q.n}${full?' <small>built</small>':mx>1&&n?` <small>${n} of ${mx}</small>`:''}`,sub:`${q.d}${full?'':costText({},q.g)}`,dim:full,btns:full?[]:[goalB('proj/'+q.id+'@'+n),{l:'Build',sure:1,off:short({},q.g),f:()=>projBuy(q)}]});}}
@@ -9026,7 +9136,7 @@ function millTick(){if(!projN('mill')||!millWorks())return;let ch=0;for(const o 
     if(S.lock[f]||stored(f)<q)continue;let r=q;const B=boxes();for(const k in B){const v=B[k].inv,t=Math.min(v[f]||0,r);if(!t)continue;v[f]-=t;if(!v[f])delete v[f];r-=t;if(!r)break;}
     const [a]=machRec(M,f);o.m={i:[f,q],o:id,n,end:Date.now()+machSecs(machKey(o),Math.max(1,Math.round(q/a)))*1000};}
   if(ch)save();}
-const PORTN=15,PORTK=0.9;
+const PORTN=30,PORTK=0.9;
 function portDay(){if(S.port&&S.port.d===S.day)return S.port;const R=rand(S.day*3571+5),l=Object.keys(ITEMS).filter(k=>['crop','fish'].includes(ITEMS[k].k)&&!ITEMS[k].nt&&ITEMS[k].sell>=90&&k!=='grouper'&&(!CROPS[k]||inSea(k))&&(!FISH[k]||!(FISH[k].sea>=0)||FISH[k].sea===ownSea())),out=[];const have0=l.filter(k=>S.found&&S.found[k]);while(out.length<4&&l.length){const src=out.length<3&&have0.length?have0:l,k=src[Math.floor(R()*src.length)];for(const a of [have0,l]){const i=a.indexOf(k);if(i>=0)a.splice(i,1);}out.push([k,PORTN]);}
   return S.port={d:S.day,l:out};}
 function portSell(i,n){const q=portDay().l[i];n=Math.min(n,q[1],avail(q[0]));if(!(n>0))return;const g=Math.round(ITEMS[q[0]].sell*PORTK*n);spend(q[0],n);q[1]-=n;earn(g);S.stats.shipped+=n;SFX.coin();popText(P.x,P.y-50,`+${g}g`,'#ffd166',1);checkQuests();save();}
@@ -9880,7 +9990,7 @@ function padFocus(e,l){padMark(e);PAD.fi=l.indexOf(e);PAD.fk=padName(e);const b=
 /* a panel is rebuilt after every tap, so find the same button again */
 function padKeep(box){const l=padList(box);if(!l.length){padMark(null);return l;}const t=box.querySelector('.pt'),nm=t?t.textContent:'';if(PAD.f&&l.includes(PAD.f)&&PAD.f.isConnected){PAD.f.classList.add('pf');return l;}
   let e=null;if(PAD.fk&&nm===PAD.ft){const same=l.filter(q=>padName(q)===PAD.fk);e=same.sort((p,q)=>Math.abs(l.indexOf(p)-PAD.fi)-Math.abs(l.indexOf(q)-PAD.fi))[0]||l[Math.min(PAD.fi,l.length-1)];}
-  if(!e)e=l.find(q=>!q.classList.contains('tab')&&!/^(TEXTAREA|INPUT)$/.test(q.tagName))||l[0];padFocus(e,l);return l;}
+  if(!e)e=l.find(q=>!q.classList.contains('tab')&&!q.classList.contains('mt')&&!/^(TEXTAREA|INPUT)$/.test(q.tagName))||l[0];padFocus(e,l);return l;}
 function padNav(d,box){const l=padKeep(box);if(!l.length)return;const a=PAD.f.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bs=1e9;
   for(const e of l){if(e===PAD.f||e.contains(PAD.f)&&d!=='up'&&d!=='left'||PAD.f.contains(e)&&(d==='up'||d==='left'))continue;const r=e.getBoundingClientRect();let m,o;
     if(d==='up'){m=(PAD.f.contains(e)?-1:a.top-r.bottom);if(e.contains(PAD.f))m=0;}else if(d==='down')m=PAD.f.contains(e)?0:r.top-a.bottom;else if(d==='left')m=e.contains(PAD.f)?0:a.left-r.right;else m=PAD.f.contains(e)?0:r.left-a.right;if(m<-6)continue;
@@ -9940,7 +10050,7 @@ function padTick(dt){const fresh=padRead();const N=PAD.now;let any=Math.hypot(PA
   const box=padBoxAll(),ctx=box?'menu':buildMode||ARR?'build':FISHING?'fish':EYE?'eye':dead?'dead':'world';
   if(ctx!==PAD.ctx){PAD.mx=PAD.my=0;delete HELD.pad;if(PAD.ctx==='menu'){padMark(null);}if(ctx==='build'){PAD.zone=ARR?'field':'list';PAD.cur={x:W*0.35,y:H*0.45};PAD.fk='';}if(ctx==='menu')PAD.navT=0.36;PAD.ctx=ctx;padHint();}
   if(ctx==='menu'){if(DANCE&&DANCE.on){for(const [k,i] of [['left',0],['down',1],['up',2],['right',3],['x',0],['a',1],['y',2],['b',3]])if(pdn(k))danceHit(i);return;}const l=padKeep(box),d=padDir(dt,true);if(d)padNav(d,box);const pb=box.querySelector('.pb');if(pb&&PAD.ry)pb.scrollTop+=PAD.ry*620*dt;
-    if(pdn('a')){tipHide();padClick();}else if(pdn('y'))tipPad();else if(pdn('b')||pdn('start')){if(TIP.id)tipHide();else padBack();}else if(pdn('lb'))padTabs(-1,box);else if(pdn('rb'))padTabs(1,box);}
+    if(pdn('a')){tipHide();padClick();}else if(pdn('y'))tipPad();else if(pdn('b')||pdn('start')){if(TIP.id)tipHide();else padBack();}else if(pdn('lb'))padTabs(-1,box);else if(pdn('rb'))padTabs(1,box);else if(pdn('lt'))menuTurn(-1);else if(pdn('rt'))menuTurn(1);}
   else if(ctx==='build')padBuild(dt);
   else if(ctx==='fish'){if(pdn('b')){fishStop();return;}for(const k of ['a','x','rt']){if(pdn(k))fishPress(true);if(pup(k))fishPress(false);}}
   else if(ctx==='eye'){if(['a','b','x','y','start'].some(pdn))endEye();}
@@ -9951,7 +10061,7 @@ function padSoundTip(){setTimeout(()=>{if((AC&&AC.state!=='running')||(UIP.full!
 
 /* ---------- drawing ---------- */
 function padHint(){const h=$('#padhint');if(!h)return;const c=PAD.on?PAD.ctx:'';const G=(k,t)=>`<b>${pg(k)}</b> ${t}`;
-  h.innerHTML=c==='menu'&&!vis('#death')?[G('a','Choose'),G('b','Back'),G('y','What is it'),$('#modal .tabs')?`<b>${pg('lb')}</b><b>${pg('rb')}</b> Tabs`:'','<b>R</b> Scroll'].filter(Boolean).join(' &nbsp; '):c==='build'?(ARR?[G('a','Hold and drag'),'<b>✚</b> Buttons',G('b','Done')]:scene==='island'?['<b>✚</b> List',G('a','Place, hold to drag'),G('x','Turn'),G('l3','Colour'),G('y','Pick up'),G('back','Undo'),'<b>R</b> View',G('b','Back')]:['<b>✚</b> List',G('a','Place or lift'),G('x','Turn'),G('b','Back')]).join(' &nbsp; '):'';h.style.display=h.innerHTML?'block':'none';}
+  h.innerHTML=c==='menu'&&!vis('#death')?[G('a','Choose'),G('b','Back'),G('y','What is it'),$('#modal .tabs')?`<b>${pg('lb')}</b><b>${pg('rb')}</b> Tabs`:'',$('#modal .mst')?`<b>${pg('lt')}</b><b>${pg('rt')}</b> Pages`:'','<b>R</b> Scroll'].filter(Boolean).join(' &nbsp; '):c==='build'?(ARR?[G('a','Hold and drag'),'<b>✚</b> Buttons',G('b','Done')]:scene==='island'?['<b>✚</b> List',G('a','Place, hold to drag'),G('x','Turn'),G('l3','Colour'),G('y','Pick up'),G('back','Undo'),'<b>R</b> View',G('b','Back')]:['<b>✚</b> List',G('a','Place or lift'),G('x','Turn'),G('b','Back')]).join(' &nbsp; '):'';h.style.display=h.innerHTML?'block':'none';}
 function padGlyph(x,y,t,r){cx.font=`900 ${Math.round(r*1.05)}px system-ui`;const w=Math.max(r*2,cx.measureText(t).width+r*0.9);rrg(cx,x-w/2,y-r,w,r*2,r);cx.fillStyle='rgba(20,14,8,0.92)';cx.fill();cx.strokeStyle='#ffe9a8';cx.lineWidth=1.5;cx.stroke();label(t,x,y+r*0.38,Math.round(r*1.05),'#ffe9a8','center',900);}
 function drawPad(){if(!PAD.on||!started||dead)return;
   if(!paused&&!buildMode&&!FISHING&&!EYE){const m=padKeys();for(const b of buttons())if(m[b.id])padGlyph(b.x,b.y-b.r-3,pg(m[b.id]),8.5);}
@@ -10067,7 +10177,7 @@ function helloDraw(){const h=$('#hello');if(!HELLO.on||!h||started)return;h.inne
   if(now){const q=plInfo(now),b=el('button','hgo');b.appendChild(facePic(q));b.appendChild(el('span','',`<b>${now.cf?'Choose a version':'Continue'}</b><small>${esc(q.n||'Farmer')} · ${q.c?CLASSES[q.c].n+' · ':''}level ${q.l} · day ${q.d}</small>`));b.onclick=()=>{audio();helloGo();};card.appendChild(b);
     const r=el('div','actions');r.appendChild(B(PLIST.length>1?`👥 Characters (${PLIST.length})`:'👥 Characters','ghost',openPlayers));r.appendChild(B('🌱 New character','ghost',openSignIn));card.appendChild(r);}
   else{const tr=trashOf();if(tr)card.appendChild(B(`↩ Bring back ${esc(tr.sum.n||'Farmer')}`,'ghost',()=>{trashBack();helloDraw();}));card.appendChild(el('p','','An island of your own, a sea full of secrets, and something old waking up below.'));card.appendChild(B('🌱 Start your island','big',openSignIn));card.appendChild(B('I already have an island','ghost',openBring));}
-  card.appendChild(el('div','where',plWhere()));if(ON&&CL.st!=='wait'){const r=el('div','actions');r.appendChild(B(ON.btn(),'ghost',ON.open));if(ON.ask&&ON.canInst())r.appendChild(B('📲 Install app','ghost',ON.inst));card.appendChild(r);}h.appendChild(card);h.appendChild(el('div','ver','v1.46 alpha'));if(typeof PAD!=='undefined'&&PAD.on&&!vis('#modal'))padKeep(h);}
+  card.appendChild(el('div','where',plWhere()));if(ON&&CL.st!=='wait'){const r=el('div','actions');r.appendChild(B(ON.btn(),'ghost',ON.open));if(ON.ask&&ON.canInst())r.appendChild(B('📲 Install app','ghost',ON.inst));card.appendChild(r);}h.appendChild(card);h.appendChild(el('div','ver','v1.47 alpha'));if(typeof PAD!=='undefined'&&PAD.on&&!vis('#modal'))padKeep(h);}
 /* go on with the player on screen. An island that also lives in the account waits a moment for news from there */
 function helloGo(n){const e=plNow();if(!e){openSignIn();return;}if(CL.st==='wait'&&e.sync&&!(n>12)){const t=$('.hgo b');if(t)t.textContent='Looking for your newest day…';clearTimeout(HELLO.t);HELLO.t=setTimeout(()=>{if(!started)helloGo((n||0)+1);},400);return;}if(e.cf){clAsk(startGame);return;}startGame();}
 /* step one of a new island: where it is kept. The account is the one of Claude itself, so there is no password to make up or lose */
@@ -10251,7 +10361,7 @@ function drawHUD(dn){if(!started){drawStart();drawToast();return;}
   if(!banner&&BWAIT.length&&!bossUp())banner=BWAIT.shift();
   if(banner&&!(bossUp()&&D.boss.speech)){const k=banner.t,a=Math.min(1,k*2,(2.8-k)*4),sc=1+Math.max(0,(k-2.5))*1.5;cx.globalAlpha=clamp(a,0,1);const bh=land()?(fighting?92:58):H*0.22;olabel(banner.s,W/2,bh,Math.min(land()?18:27,W*0.07)*sc*(banner.z||1),banner.col,'#10002b');olabel(banner.sub,W/2,bh+(banner.z>1?22:16),11.5,'#fff','rgba(0,0,0,0.6)');cx.globalAlpha=1;}
   if(joy.id!==null){circle(joy.ox,joy.oy,55,'rgba(255,255,255,0.10)');cx.strokeStyle='rgba(255,255,255,0.25)';cx.lineWidth=2;cx.beginPath();cx.arc(joy.ox,joy.oy,55,0,7);cx.stroke();circle(joy.ox+joy.dx*55,joy.oy+joy.dy*55,24,'rgba(255,255,255,0.4)');}
-  else if(started&&!INTRO&&!buildMode&&!dead&&!UIP.moved&&!PAD.on&&!FISHING){const jx=land()?88:80,jy=land()?H-86:H-92-barLift();circle(jx,jy,46,'rgba(255,255,255,0.06)');label('drag to move',jx,jy+4,11,'rgba(255,255,255,0.45)');}
+  else if(started&&!INTRO&&!buildMode&&!dead&&!UIP.moved&&!PAD.on&&!KBD.on&&!FISHING){const jx=land()?88:80,jy=land()?H-86:H-92-barLift();circle(jx,jy,46,'rgba(255,255,255,0.06)');label('drag to move',jx,jy+4,11,'rgba(255,255,255,0.45)');}
   if(ARR)drawArrange();
   const act=getAct();cx.globalAlpha=1;const BS=buttons();drawBar(BS);
   for(const b of BS){const A0=UIP.see;cx.globalAlpha=A0;const sk=['prim','sec','mob','spell'].includes(b.id)?slotSkill(b.id):null;const cdMax=sk?skillCd(sk):b.cdm||0,cd=sk?(P.cd[sk]||0):b.cdn||0,poor=!!sk&&P.en<skillCost(sk),dim=b.off||(b.id==='act'&&!act)||(b.id==='spell'&&!sk&&!skillPts())||poor;
@@ -10261,7 +10371,7 @@ function drawHUD(dn){if(!started){drawStart();drawToast();return;}
     else if(b.ic){cx.globalAlpha=poor?0.45*A0:A0;drawIcon(b.ic,b.x,b.y-b.r*0.12,b.r,b.col);label(b.l,b.x,b.y+b.r*0.62,fitSize(b.l,10,b.r*1.42),b.col,'center',800);cx.globalAlpha=1;}
     else{const t=act?act.l:b.l,sz=t.length>9?10:t.length>7?11:13;if(t.length>9&&t.includes(' ')){const ws=t.split(' '),h=Math.ceil(ws.length/2);label(ws.slice(0,h).join(' '),b.x,b.y-2,sz,dim?'rgba(255,255,255,0.4)':b.col,'center',800);label(ws.slice(h).join(' '),b.x,b.y+11,sz,b.col,'center',800);}
       else label(t,b.x,b.y+4,sz,dim?'rgba(255,255,255,0.4)':b.col,'center',800);}}
-  cx.globalAlpha=1;drawStick();drawFishing();drawPad();if(!paused)guideHud(BS);
+  cx.globalAlpha=1;drawStick();drawFishing();drawPad();drawKeys();if(!paused)guideHud(BS);
   if(sleepFade>0){cx.fillStyle=`rgba(5,5,20,${Math.min(1,sleepFade)})`;cx.fillRect(0,0,W,H);if(sleepFade>0.6)olabel('Z z z',W/2,H/2,28,'#cdb4db');}
 }
 /* behind the welcome screen: the island itself, a little darker at the edges */
@@ -10271,17 +10381,17 @@ function drawStart(){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'
 const keys=new Set(),joy={id:null,ox:0,oy:0,dx:0,dy:0};
 function startGame(){if(started)return;started=true;hbPush();helloHide();onFirstTap();audio();SFX.click();goIsland(homePoint());giveBoard();festTable();
   if(S.migrated){delete S.migrated;setTimeout(()=>toast('The Grotto Warden still remembers your old fights...'),1500);}
-  buildPlayerSprites();if(!S.cls||S.made===0)setTimeout(()=>openCharacter(true),400);else if(S.newIsles)setTimeout(openNewIsles,500);else if(S.whats||S.news13||S.new14||S.new15||S.new16||S.new17||S.new18||S.new19||S.new20||S.new21||S.new46||S.new45||S.new44||S.new43||S.new42||S.new41||S.new40||S.new39||S.new38||S.new37||S.new36||S.new35||S.new34||S.new33||S.new32||S.new31||S.new30||S.new29||S.new28||S.new27||S.new26||S.new25||S.new24||S.new23||S.new22)setTimeout(openWhats,500);else if(!S.stats.planted&&!S.trk)setTimeout(()=>scene==='island'&&toast('Your farm is the fenced field. Tap Act there to plant. The board by the market has orders.'),600);updateTopbar();}
+  buildPlayerSprites();if(!S.cls||S.made===0)setTimeout(()=>openCharacter(true),400);else if(S.newIsles)setTimeout(openNewIsles,500);else if(S.whats||S.news13||S.new14||S.new15||S.new16||S.new17||S.new18||S.new19||S.new20||S.new21||S.new46||S.new47||S.new45||S.new44||S.new43||S.new42||S.new41||S.new40||S.new39||S.new38||S.new37||S.new36||S.new35||S.new34||S.new33||S.new32||S.new31||S.new30||S.new29||S.new28||S.new27||S.new26||S.new25||S.new24||S.new23||S.new22)setTimeout(openWhats,500);else if(!S.stats.planted&&!S.trk)setTimeout(()=>scene==='island'&&toast('Your farm is the fenced field. Tap Act there to plant. The board by the market has orders.'),600);updateTopbar();}
 function endEye(){EYE=0;updateTopbar();}
 function press(id){audio();if(EYE){endEye();return;}if(!started){helloGo();return;}if(paused||dead)return;
   if(id==='act'){const a=getAct();if(a){a.f();if(a.hand)return;if(a.farm)farmHoldStart(a.farm);else if(TOOLHOLD||a.spin)toolTick.on=true;}}else if(id==='eat')eatBtn();else if(id==='bomb')bombGo();else if(id==='seed')openSeedPicker();else if(id==='swap')swapSet();else if(id==='ilook')lookOut();else if(id==='build')startGarden();else if(id.startsWith('h:'))handBtn(id.slice(2));else if(id[0]==='i')useIsk(id);else useSkill(id);}
 addEventListener('keydown',e=>{if(e.target&&(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT'))return;if(padKey(e,true))return;audio();const k=e.key.toLowerCase();if(menuKey(e,k))return;keys.add(k);if(e.repeat)return;
-  if(!started){if(k==='enter'||k===' '||k==='e')helloGo();return;}if(FISHING&&k==='escape'){fishStop();return;}if(FISHING&&(k===' '||k==='e')){fishPress(true);return;}if(!paused&&pendN()){if(k==='enter'){e.preventDefault();planGo();return;}if(k==='escape'){planNo();return;}}if(!paused&&handOn()&&handKey(k))return;if(!paused&&buildMode){if(ARW[k])e.preventDefault();if(buildKey(k,e))return;}if(k==='escape'){closePanel();if(buildMode){if(scene==='island'&&(gPick||gTool==='area')&&!HOLDIN){gPick=null;selClear();gTool='pan';renderGarden();}else endBuild();}return;}if(paused)return;if(k==='+'||k==='='||k==='-'){zoomStep(k==='-'?-1:1);return;}
-  const map={e:'act',' ':'act',enter:'act',j:'prim',k:'mob',l:'sec',q:'eat',f:'spell',x:'swap',g:'bomb'};if(map[k])press(map[k]);else if(k==='b')openBag();else if(k==='/'){e.preventDefault();openFind('');}else if(k==='v')VIN?lookOut():0;else if(k>='1'&&k<='8')barPick(BAR.l[+k-1]);else if(k==='m'){muted=!muted;store.set('tb_mute',muted);}});
+  if(!started){if(k==='enter'||k===' '||k==='e')helloGo();return;}if(FISHING&&k==='escape'){fishStop();return;}if(FISHING&&(k===' '||k==='e')){fishPress(true);return;}if(!paused&&pendN()){if(k==='enter'){e.preventDefault();planGo();return;}if(k==='escape'){planNo();return;}}if(!paused&&handOn()&&handKey(k))return;if(!paused&&buildMode){if(ARW[k])e.preventDefault();if(buildKey(k,e))return;}if(k==='escape'){if(!paused&&!buildMode&&!dead&&!EYE&&!INTRO&&!sleepFade){SFX.click();openMenu();return;}closePanel();if(buildMode){if(scene==='island'&&(gPick||gTool==='area')&&!HOLDIN){gPick=null;selClear();gTool='pan';renderGarden();}else endBuild();}return;}if(paused)return;if(k==='+'||k==='='||k==='-'){zoomStep(k==='-'?-1:1);return;}
+  const map={e:'act',' ':'act',enter:'act',j:'prim',k:'mob',l:'sec',q:'eat',f:'spell',x:'swap',g:'bomb'};if(map[k])press(map[k]);else if(worldKey(k)){}else if(k==='b')openBag();else if(k==='/'){e.preventDefault();openFind('');}else if(k==='v')VIN?lookOut():0;else if(k>='1'&&k<='8')barPick(BAR.l[+k-1]);else if(k==='m'){muted=!muted;store.set('tb_mute',muted);}});
 addEventListener('keyup',e=>{if(padKey(e,false))return;const k=e.key.toLowerCase();keys.delete(k);if(FISHING&&(k===' '||k==='e'))fishPress(false);});
 /* arrows and Enter work in every menu, for keyboards and for controllers that act like one */
 const ARW={arrowup:'up',arrowdown:'down',arrowleft:'left',arrowright:'right'};
-function menuKey(e,k){const box=padBoxAll();if(!box||PAD.cap)return false;if(PAD.gp&&time-PAD.inT<0.25&&(ARW[k]||k==='enter'))return true;if(ARW[k]){e.preventDefault();padKeep(box);padNav(ARW[k],box);return true;}if(k==='enter'&&PAD.f&&PAD.f.isConnected&&!e.repeat){e.preventDefault();padClick();return true;}return false;}
+function menuKey(e,k){const box=padBoxAll();if(!box||PAD.cap)return false;if(pageKey(e,k,box))return true;if(PAD.gp&&time-PAD.inT<0.25&&(ARW[k]||k==='enter'))return true;if(ARW[k]){e.preventDefault();padKeep(box);padNav(ARW[k],box);return true;}if(k==='enter'&&PAD.f&&PAD.f.isConnected&&!e.repeat){e.preventDefault();padClick();return true;}return false;}
 function screenToWorld(sx,sy){return{x:(sx-shX)/zoom+camX,y:(sy-shY)/zoom+camY};}
 function tileAt(sx,sy){const w=screenToWorld(sx,sy);return{x:Math.floor(w.x/T),y:Math.floor(w.y/T)-2};}
 function furnAt(tx,ty){let rugHit=null;for(let i=S.placed.length-1;i>=0;i--){const p=S.placed[i],f=FURN[p.t],e=fdim(p.t,p.r);if(tx>=p.x&&tx<p.x+e.w&&ty>=p.y&&ty<p.y+e.h){if(!fLay(f))return p;if(!rugHit||FURN[rugHit.t].flo&&f.rug)rugHit=p;}}return rugHit;}
@@ -10300,7 +10410,7 @@ cv.addEventListener('touchend',endTouch,{passive:false});cv.addEventListener('to
 let mouseDown=false;
 /* a press that began on the map stays with the map, also when the mouse runs over a button or a list or leaves the window */
 let MDN=false;
-cv.addEventListener('mousedown',e=>{MDN=true;audio();if(!started){if(plNow())helloGo();return;}if(EYE){endEye();return;}if(ARR){arrDown(e.clientX,e.clientY);return;}if(FISHING){fishPress(true,e.clientX,e.clientY);return;}if(buildMode){mouseDown=true;if(scene==='island'&&e.button){gTouch={x:e.clientX,y:e.clientY,cx:gCam.x,cy:gCam.y,two:true};return;}if(scene==='island'&&e.shiftKey&&gTool==='pan'){boxFrom(e.clientX,e.clientY);return;}scene==='island'?gDown(e.clientX,e.clientY):buildDown(e.clientX,e.clientY);return;}const b=btnAt(e.clientX,e.clientY);if(b){HELD.mouse=b.id;press(b.id);}else if(mapTap(e.clientX,e.clientY)||barTap(e.clientX,e.clientY,'mouse')){}else if(inTracker(e.clientX,e.clientY)){trackGo(e.clientY);}else if(handOn()&&e.button===2){const w=screenToWorld(e.clientX,e.clientY),t=gTile(e.clientX,e.clientY);handErase(t.x,t.y,false,w.x,w.y);HAND.n=0;handEnd();}else if(!handDown('mouse',e.clientX,e.clientY,true))holdStart('mouse',e.clientX,e.clientY);});
+cv.addEventListener('mousedown',e=>{MDN=true;audio();if(!started){if(plNow())helloGo();return;}if(EYE){endEye();return;}if(ARR){arrDown(e.clientX,e.clientY);return;}if(FISHING){fishPress(true,e.clientX,e.clientY);return;}if(buildMode){mouseDown=true;if(scene==='island'&&e.button){gTouch={x:e.clientX,y:e.clientY,cx:gCam.x,cy:gCam.y,two:true};return;}if(scene==='island'&&e.shiftKey&&gTool==='pan'){boxFrom(e.clientX,e.clientY);return;}scene==='island'?gDown(e.clientX,e.clientY):buildDown(e.clientX,e.clientY);return;}const b=btnAt(e.clientX,e.clientY);if(b){HELD.mouse=b.id;press(b.id);}else if(mapTap(e.clientX,e.clientY)||barTap(e.clientX,e.clientY,'mouse')){}else if(inTracker(e.clientX,e.clientY)){trackGo(e.clientY);}else if(mouseFight(e)){}else if(handOn()&&e.button===2){const w=screenToWorld(e.clientX,e.clientY),t=gTile(e.clientX,e.clientY);handErase(t.x,t.y,false,w.x,w.y);HAND.n=0;handEnd();}else if(!handDown('mouse',e.clientX,e.clientY,true))holdStart('mouse',e.clientX,e.clientY);});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 function inTracker(x,y){const r=trackRect;return !!r&&!paused&&!dead&&x>=r.x&&x<r.x+r.w&&y>r.y&&y<r.y+r.h;}
 addEventListener('mousemove',e=>{if(MDN&&!e.buttons)mouseEnd(e);if(MDN||e.target===cv)mouseGo(e);});
@@ -10316,7 +10426,7 @@ let NAV=[],NOWP=null;
 const tabOn=()=>{const t=$('#modal .tabs .tab.on');return t?t.textContent:'';};
 function openPanel(title,build,fn){swGone();if(title!=='Piano')pianoOff();for(const k in HELD)delete HELD[k];const m=$('#modal'),was=vis('#modal')&&NOWP,key=title.replace(/[\d()]+/g,''),old=was?{key:NOWP.key,tab:tabOn(),y:($('#modal .pb')||{}).scrollTop||0,x:($('#modal .tabs')||{}).scrollLeft||0}:null;
   if(!was)NAV=[];else if(key!==NOWP.key){const i=NAV.findIndex(n=>n.key===key);if(i>=0)NAV.length=i;else if(NOWP.fn)NAV.push({key:NOWP.key,fn:NOWP.fn,y:old.y});}NOWP={key,fn:fn||null};hbPush();m.innerHTML='';m.style.display='flex';paused=true;panelFn=fn||null;joy.id=null;joy.dx=joy.dy=0;
-  const p=el('div','panel'),h=el('div','ph');if(NAV.length&&!HELLO.making){const k=el('button','px pbk','‹');k.setAttribute('aria-label','Back');k.onclick=()=>{SFX.click();goBack();};h.appendChild(k);}h.appendChild(el('div','pt',title));const x=el('button','px','✕');x.setAttribute('aria-label','Close');x.onclick=()=>{SFX.click();if(HELLO.making&&!started){if(!x.sure){x.sure=1;x.textContent='Stop?';x.classList.add('sure');setTimeout(()=>{x.sure=0;x.textContent='✕';x.classList.remove('sure');},3000);return;}}closePanel();};h.appendChild(x);p.appendChild(h);
+  const p=el('div','panel'),h=el('div','ph');if(NAV.length&&!HELLO.making){const k=el('button','px pbk','‹');k.setAttribute('aria-label','Back');k.onclick=()=>{SFX.click();goBack();};h.appendChild(k);}h.appendChild(el('div','pt',title));mainStrip(h,title);const x=el('button','px','✕');x.setAttribute('aria-label','Close');x.onclick=()=>{SFX.click();if(HELLO.making&&!started){if(!x.sure){x.sure=1;x.textContent='Stop?';x.classList.add('sure');setTimeout(()=>{x.sure=0;x.textContent='✕';x.classList.remove('sure');},3000);return;}}closePanel();};h.appendChild(x);p.appendChild(h);
   const body=el('div','pb');p.appendChild(body);m.appendChild(p);build(body);introPanel(title,body);if(old&&old.key===key&&old.tab===tabOn())body.scrollTop=old.y;if(old&&old.key===key&&$('#modal .tabs'))$('#modal .tabs').scrollLeft=old.x;m.onclick=e=>{if(e.target===m&&!(HELLO.making&&!started))closePanel();};}
 function goBack(){const n=NAV.pop();if(!n)return closePanel();NOWP=null;saidLine=null;n.fn();const b=$('#modal .pb');if(b)b.scrollTop=n.y;}
 function closePanel(){yrSea=-1;pianoOff();introClose();saidLine=null;NAV=[];NOWP=null;$('#modal').style.display='none';paused=false;panelFn=null;if(!started){leaveMaking();leaveEdit();}}
@@ -10393,7 +10503,8 @@ function forgeCollect(){const j=S.forgeJob;if(!j)return;const G=GEAR[j.kind],it=
 function gearRow(b,kind,id,busy){const G=GEAR[kind],it=G.t[id],own=S[G.own].includes(id),eq=S[G.eq]===id&&(kind!=='off'||!!offOn()),need=own?null:gearNeeds(kind,id);
   return row(b,{icon:gearIcon(kind,it),title:it.n+(eq?' (equipped)':''),dim:!!need,sub:gearLine(kind,it)+(it.hands===2&&busy===undefined?' · two hands':'')+(own?'':(everOwned(id)?'<br>You sold this one. You can order it again.':'')+(need?`<br>🔒 First forge the ${G.t[need].n}. Then this needs:`:` · takes ${clock(forgeSecs(kind,it))}`)+costText(it.cost,disc(it.gold))),
     btns:own?[{l:eq?'✓':'Equip',off:eq,f:()=>{equipGear(kind,id);SFX.click();save();refresh();}}]:busy===undefined||need?[]:[{l:'Order',off:busy?'Marco is busy':short(it.cost,disc(it.gold)),f:()=>{forgeStart(kind,id);refresh();}}]});}
-let forgeSel=null;
+let forgeSel=null,forgeOld=false;
+const outgrown=(k,l)=>{if(k==='ring')return[];let top=-1;l.forEach((id,i)=>{if(S[GEAR[k].own].includes(id))top=i;});return l.filter((id,i)=>i<top&&S[GEAR[k].eq]!==id);};
 const elNote=o=>({plain:'Full damage to everything',fire:'Sets enemies on fire',water:'Soaks them: sets up many reactions',frost:'Slows them down',storm:'Jumps on from soaked enemies',wind:'Pushes back, and carries fire, ice and poison on',earth:'Cracks armor: 8% more damage from everything',poison:'Hurts for 6 seconds',shadow:'Gives you a little health back'})[o];
 /* difference to what you wear, in one line */
 function gearDiff(kind,id){const G=GEAR[kind],it=G.t[id],c=G.t[S[G.eq]];if(!c||S[G.eq]===id)return'';const k=kind==='weapon'?'dmg':'hp',V=q=>Math.round((G.t[q].hp||0)*plusK(q)),d=kind==='weapon'?weaponDmg(id)-weaponDmg():V(id)-V(S[G.eq]);return (kind==='off'||kind==='ring')&&!d?'':`<b class="${d>0?'up':d<0?'dn':''}">${d>0?'+':''}${d} ${k==='dmg'?'damage':'HP'} compared to what you wear</b>`.replace(/0 (damage|HP) compared to/,(m,q)=>d?m:`Same ${q} as`);}
@@ -10411,9 +10522,9 @@ function openForge(tab){tab=tab&&tab!=='tune'?tab:'gear';
     const busy=!!j;
     if(tab==='gear'||tab==='armor'||tab==='ring'){const cl=curCls(),c=CLASSES[cl],L=LINES[cl],secs=tab==='ring'?[['ring','From the first floors',Object.keys(RINGS).filter(i=>RINGS[i].tier===1)],['ring','From the middle',Object.keys(RINGS).filter(i=>RINGS[i].tier===2)],['ring','From the deep',Object.keys(RINGS).filter(i=>RINGS[i].tier===3)]]:tab==='gear'?[['weapon',L.one[0]+' · one hand',L.one[1]],['weapon',L.two[0],L.two[1]],['off',L.off[0]+' · other hand',L.off[1]]]:[['armor',`${c.n} armor`,gearFor(ARMORS,cl)],['armor','For everyone',Object.keys(ARMORS).filter(id=>!ARMORS[id].cls)]];
       const all=secs.flatMap(([k,,l])=>l.map(id=>[k,id])),mine=([k,id])=>S[GEAR[k].own].includes(id),can=([k,id])=>!mine([k,id])&&!gearNeeds(k,id)&&canPay(GEAR[k].t[id].cost,disc(GEAR[k].t[id].gold));
-      let sel=all.find(q=>q[1]===forgeSel)||all.find(can)||all.find(q=>!mine(q)&&!gearNeeds(...q))||all[0];
+      let sel=all.find(q=>q[1]===forgeSel)||all.find(q=>can(q)&&!outgrown(q[0],secs.find(s=>s[2].includes(q[1]))[2]).includes(q[1]))||all.find(q=>!mine(q)&&!gearNeeds(...q))||all[0];
       const two=el('div','two forge'),A=el('div'),Z=el('div','detail');
-      for(const [k,t,l] of secs){A.appendChild(el('div','sh',t));const g=el('div','gtree');for(const id of l){const q=[k,id],it=GEAR[k].t[id],o=mine(q),lock=!o&&gearNeeds(k,id),x=el('button','gt'+(o?' own':can(q)?' can':lock?' lock':'')+(sel[1]===id?' on':''),`<span>${gearIcon(k,it)}</span><small>${gearEl(k,id)?ELS[gearEl(k,id)].e+' ':''}${it.n}</small><i>${o?'✓':lock?'🔒':can(q)?'🔨':''}</i>`);x.onclick=()=>{forgeSel=id;SFX.click();refresh();};g.appendChild(x);}A.appendChild(g);}
+      let old=0;for(const [k,t,l] of secs){const O=outgrown(k,l);old+=O.length;A.appendChild(el('div','sh',t));const g=el('div','gtree');for(const id of l){if(!forgeOld&&O.includes(id))continue;const q=[k,id],it=GEAR[k].t[id],o=mine(q),lock=!o&&gearNeeds(k,id),x=el('button','gt'+(o?' own':can(q)?' can':lock?' lock':'')+(sel[1]===id?' on':''),`<span>${gearIcon(k,it)}</span><small>${gearEl(k,id)?ELS[gearEl(k,id)].e+' ':''}${it.n}</small><i>${o?'✓':lock?'🔒':can(q)?'🔨':''}</i>`);x.onclick=()=>{forgeSel=id;SFX.click();refresh();};g.appendChild(x);}A.appendChild(g);}if(old){const f=el('button','btn ghost',forgeOld?'Hide older pieces':`Older pieces (${old})`);f.onclick=()=>{forgeOld=!forgeOld;SFX.click();refresh();};A.appendChild(f);}
       gearCard(Z,sel[0],sel[1],busy);two.appendChild(A);two.appendChild(Z);b.appendChild(two);
       note(b,`✓ yours &nbsp; 🔨 you can make it now &nbsp; 🔒 make the one before it first${tab==='armor'?`<br>A weapon and class armor of the same tier give <b>+${Math.round(SET_BONUS*100)}% damage</b>.${setOn()?' <b>✨ Active!</b>':''}`:''}`);}
     if(tab==='geode')geodeRows(b);if(tab==='ring')vowRow(b);
@@ -10460,28 +10571,6 @@ function openSpellbook(){openPanel('Skills',b=>{const cl=curCls(),L=gearSets(),n
   if(!fighting&&pts>0)scrollRow(b);comboList(b);reactList(b);note(b,'Each setup keeps its own weapon and other hand. In the Grotto the ⇄ button swaps them, also during a fight, so you can soak with one wand and burn with the other.');
   note(b,'Some gear lends you a skill while you hold it: shields, greatswords, spell books, staffs, quivers and longbows. Every path keeps its own points.');
 },openSpellbook);}
-let bagTab='gear',bagKind='weapon',bagItem=null;
-function openBag(){openPanel('Bag',b=>{
-  note(b,`<b>${esc(myName())}</b> · ${CLASSES[curCls()].e} Level <b>${S.level}</b> · 💰 <b>${S.gold}g</b> · ❤ ${maxHp()} · ⚡ ${maxEn()} · 🗡️ +${gearDmg()}`);
-  tabs(b,[['gear','🛡️ Gear'],['items','🎒 Items'],['boxes','📦 Chests'],['furn','🛋️ Furniture'],['find',innerWidth<520?'🔎':'🔎 Find']],bagTab,t=>{bagTab=t;openBag();});
-  if(bagTab==='gear'){const two=hands=>WEAPONS[S.weapon].hands===2,top=el('div','slots'),K=[['weapon','Weapon'],['off','Other hand'],['armor','Armor'],['ring','Ring']];
-    for(const [k,l] of K){const G=GEAR[k],id=S[G.eq],it=k==='off'&&!offOn()?null:G.t[id],c=el('button','slot'+(bagKind===k?' on':''),`<small>${l}</small><span>${it?gearIcon(k,it):k==='off'&&two()?'✋':'➕'}</span><b>${it?it.n:k==='off'&&two()?'Both hands full':'Empty'}</b>`);c.onclick=()=>{bagKind=k;SFX.click();refresh();};top.appendChild(c);}b.appendChild(top);
-    if(setOn())note(b,`✨ Matching set: <b>+${Math.round(SET_BONUS*100)}% damage</b>`);
-    const G=GEAR[bagKind],own=S[G.own].filter(id=>canWear(G.t[id],curCls())).sort((x,y)=>(S[G.eq]===y)-(S[G.eq]===x)||(G.t[y][G.stat]||0)-(G.t[x][G.stat]||0));
-    for(const id of own){const it=G.t[id],eq=S[G.eq]===id&&(bagKind!=='off'||!!offOn());const x=gearExtra(bagKind,id).replace(/<br>/g,' · ');row(b,{icon:gearIcon(bagKind,it),title:it.n,sub:gearLine(bagKind,it)+(x?`<br>${x}`:'')+(eq?'':`<br>${gearDiff(bagKind,id)}`),btns:[{l:eq?'✓ On':'Put on',off:eq,f:()=>{equipGear(bagKind,id);SFX.click();save();refresh();}}]}).classList.toggle('worn',eq);}
-    if(!own.length)note(b,'Nothing for this slot yet. Marco makes it at his forge.');
-    const other=Object.keys(GEAR).flatMap(k=>S[GEAR[k].own].filter(id=>GEAR[k].t[id].cost&&!canWear(GEAR[k].t[id],curCls()))).length;if(other)note(b,`${other} piece${other>1?'s':''} for other paths. Mira buys what you do not need, under 💱 Sell.`);}
-  if(bagTab==='find')findBody(b);
-  if(bagTab==='items'){const all=sorted(S.inv),gr=grpNow(all),l=gr==='all'?all:all.filter(id=>grpOf(id)===gr);bagBar(b);grpRow(b,all,gr,k=>{bagGrp=k;refresh();});if(l.length&&!l.includes(bagItem))bagItem=l[0];
-    const two=el('div','two forge'),A=el('div'),Z=el('div','detail');A.appendChild(slotGrid(S.inv,bagSlots(),bagItem,id=>{bagItem=id;SFX.click();refresh();},false,gr));if(!l.length)b.appendChild(A);
-    if(l.length){const id=bagItem,it=itemOf(id),c=el('div','gc',`<div class="gch"><span>${it.e}</span><b>${it.n}</b></div><p>In your bag: <b>${S.inv[id]}</b>${stored(id)?` · in chests: <b>${stored(id)}</b>`:''}</p>${MEALS[id]?`<p>${MEALS[id].desc}</p>`:''}${POTIONS[id]?`<p>${POTIONS[id].d}</p>`:''}${WHERE[id]?`<p>📍 ${WHERE[id]}</p>`:''}${it.sell?`<p>Sells for ${sellOf(id)}g</p>`:''}`);const r=el('div','actions');
-      const B=(t,f,cl)=>{const k=el('button','btn'+(cl||''),t);k.onclick=()=>{f();};r.appendChild(k);};if(it.k==='seed'){const s=id.slice(5);B(S.seedSel===s?'✓ You plant this':'🌱 Plant this one',()=>{S.seedSel=s;SFX.click();save();refresh();});}if(MEALS[id])B('Eat',()=>{eatMeal(id);refresh();});if(POTIONS[id])B('Drink',()=>{drink(id);refresh();});if(BOMBR[id])B(S.brew.bs===id?'✓ On the 💣 button':'Put on the 💣 button',()=>{S.brew.bs=id;SFX.click();save();refresh();});
-      B(S.lock[id]?'🔓 Unlock':'🔒 Lock',()=>{if(S.lock[id])delete S.lock[id];else S.lock[id]=1;SFX.click();toast(S.lock[id]?`${it.n} is locked: never used, sold or put away.`:`${it.n} can be used again.`);save();refresh();},' ghost');c.appendChild(r);Z.appendChild(c);two.appendChild(A);two.appendChild(Z);b.appendChild(two);}
-    if(l.length)bagUpRow(b);}
-  if(bagTab==='items'){const n=awayN();row(b,{icon:'📦',title:`Building pieces put away: ${n}`,sub:'They have their own place and take no room in your bag.',btns:n?[{l:'Show',f:openAway}]:[]});}
-  if(bagTab==='boxes')boxTab(b);
-  if(bagTab==='furn'){const f=Object.keys(S.furn).filter(k=>S.furn[k]>0);if(f.length){const g=el('div','grid');for(const id of f)g.appendChild(el('div','cell',`<span class="fps">${furnImg(id)}</span><b>${S.furn[id]}</b><small>${FURN[id].n}</small>`));b.appendChild(g);note(b,'Place it inside your house with 🛋️.');}else note(b,'No furniture waiting. Mira sells some, and Marco crafts glowing pieces.');}
-},openBag);}
 let jTab=store.get('tb_jtab','quests'),sTab=store.get('tb_stab','screen');
 function openJournal(){openPanel('Journal',b=>{
   tabs(b,[['quests','📜 Quests'],['people','❤️ Islanders'],['mats','🔎 Find'],['boss','👹 Bosses'],['year','📅 Year'],['diary','📖 Diary']],jTab,t=>{jTab=t;store.set('tb_jtab',t);openJournal();});
@@ -10549,7 +10638,7 @@ function openSettings(t){if(typeof t==='string')sTab=t;openPanel('Settings',b=>{
   pickRow('🍲','Eat button','One tap eats what you ate or drank last. Hold the button for the list. On a keyboard it is Q.',[[0,'Opens the list'],[1,'One tap eats']],UIP.merge?1:0,v=>UIP.merge=v);
   pickRow('🎒','Item bar','Seeds and meals at the bottom of the screen, one tap away.',[[1,'Show'],[0,'Hide']],UIP.bar===0?0:1,v=>UIP.bar=v);
   row(b,{icon:'🎮',title:'Controller',sub:padState(),btns:[{l:'Open',f:openPad}]});
-  b.appendChild(el('div','sh','Controls'));note(b,'Drag the left side to move · <b>Act</b> to interact · your class skills on the right in the Grotto · 🍲 Eat for buffs.<br><b>Hold</b> any object, furniture or building at home to move and turn it. While building you can walk too, with the small stick or WASD. Drag to slide the map, two fingers or the mouse wheel zoom, a tap places. <b>⬚ Select</b> chooses many pieces at once.<br><b>Keep Act pressed</b> and walk to plant, water or harvest a whole row.<br><b>Item bar:</b> tap a seed to choose it, tap a meal twice to eat it (once in the Grotto).<br><b>⇄ Set</b> swaps between your two setups in a fight, weapon and skills together.<br>Mouse wheel: nearer and farther. Shift and the wheel: next piece while you build on foot.<br>Keyboard: WASD move, X swap setup, 1 to 8 item bar, E act, J attack, L second attack, K dash or teleport, F special, Q eat, B bag, + and - view. While building: R turn, C colour, Z undo, X put away, G select many. Arrows and Enter work in menus.<br>Controller: see 🎮 Controller in the menu.');
+  b.appendChild(el('div','sh','Controls'));note(b,'Drag the left side to move · <b>Act</b> to interact · your class skills on the right in the Grotto · 🍲 Eat for buffs.<br><b>Hold</b> any object, furniture or building at home to move and turn it. While building you can walk too, with the small stick or WASD. Drag to slide the map, two fingers or the mouse wheel zoom, a tap places. <b>⬚ Select</b> chooses many pieces at once.<br><b>Keep Act pressed</b> and walk to plant, water or harvest a whole row.<br><b>Item bar:</b> tap a seed to choose it, tap a meal twice to eat it (once in the Grotto).<br><b>⇄ Set</b> swaps between your two setups in a fight, weapon and skills together.<br>Mouse wheel: nearer and farther. Shift and the wheel: next piece while you build on foot.<br>Keyboard: WASD move, E act, Q eat, X swap setup, 1 to 9 item bar, H build, T seeds, + and - view. In a fight: J attack, L second attack, K or Shift dash or teleport, F special, G bomb. Or use the mouse: left button attack, right button second attack, both towards the pointer. Esc menu, B or I bag, O journal, P my plan. While building: R turn, C colour, Z undo, X put away, G select many. In menus: 1 to 8 change the page, Q and E the tab, arrows and Enter choose, Backspace goes back.<br>Controller: see 🎮 Controller in the menu.');
   }
   if(sTab==='sound'){
   pickRow(VOL.s&&!muted?'🔊':'🔇','Sounds','',VOLS,muted?0:VOL.s,v=>setVol('s',v));

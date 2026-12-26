@@ -54,7 +54,7 @@ function npcLine(id){{const q=habitLine(id);if(q)return q;}{const q=(LOVEP[id]?S
     L.push(`That ${WEAPONS[S.weapon].n} of yours... ${WEAPONS[S.weapon].dmg<10?'it needs work. Bring me coral and I\'ll show you something better.':'fine work. Keep it oiled.'}`);
     if(have('core')<4&&S.maxFloor>=6)L.push('Golem cores, farmer! The rock golems on B6 and deeper drop them. I need them for Abyss steel.');
     if(w.attempts>2&&!w.wins)L.push(`${w.attempts} tries on the Warden? Your blade isn't the problem. It's your pattern. Mix up your moves.`);
-    if(w.wins)L.push('A Warden Scale! Hard as diamond. Every rank 2 weapon needs one. Coral Mail too.');
+    if(w.wins)L.push('A Warden Scale! Hard as diamond. Every rank 2 weapon needs one.');
     if(sp.attempts&&!sp.wins)L.push('The Serpent\'s coils hurt more than its bite. Hit the head, stay off the body.');
     L.push('Iron, fire, patience. That\'s smithing. Same as farming, really.');if(h>=6)L.push('Want me to look at that weapon again? For you, always.');
   }

@@ -98,9 +98,10 @@ function checkSpells(){for(const id in UNLOCKS){if(S.spells.includes(id))continu
 
 /* ---------- farming ---------- */
 function selSeed(){if(avail('seed_'+S.seedSel)>0)return S.seedSel;for(const c in CROPS)if(avail('seed_'+c)>0){S.seedSel=c;return c;}return null;}
-function plant(i,crop){const p=S.plots[i];spend('seed_'+crop,1);p.c=crop;p.d=0;p.seen=0;delete p.rl;p.w=autoWater(i)||!!p.fk||(pk('farm',6,1)&&Math.random()<0.4);delete p.fk;S.stats.planted++;lifeXP('farm',1);S.seedSel=crop;SFX.dig();const q=PLOT_POS[i];emit(q.x,q.y,8,['#6b4226','#8b5e3c'],80,0.4,3,200);checkQuests();save();}
-function canTargets(i){if(rareOn('flask'))return pourList(i);const lv=S.can||0,o=S.plots[i],a=[[0,0],[1,0],[2,1],[2,2]][lv]||[0,0],out=[];for(let y=-a[1];y<=a[1];y++)for(let x=(lv===1?-1:-a[0]);x<=(lv===1?1:a[0]);x++){const k=BEDAT.get(gk(o.x+x,o.y+y));if(k!==undefined)out.push(k);}return out;}
-function water(i){let n=0;const l=canTargets(i);for(const k of l){if(wet(k))n++;}if(rareOn('flask'))pourFx(l);lifeXP('farm',n);
+function plant(i,crop){const p=S.plots[i];spend('seed_'+crop,1);p.c=crop;p.d=0;p.seen=0;delete p.rl;delete p.ti;p.w=autoWater(i)||!!p.fk||(pk('farm',6,1)&&Math.random()<0.4);delete p.fk;S.stats.planted++;lifeXP('farm',1);S.seedSel=crop;SFX.dig();const q=PLOT_POS[i];emit(q.x,q.y,8,['#6b4226','#8b5e3c'],80,0.4,3,200);checkQuests();save();}
+const tideCan=()=>(S.can||0)>=3;
+function canTargets(i){if(rareOn('flask'))return pourList(i);const lv=S.can||0,o=S.plots[i],a=[[0,0],[1,1],[2,2],[2,2]][lv]||[0,0],out=[];for(let y=-a[1];y<=a[1];y++)for(let x=-a[0];x<=a[0];x++){const k=BEDAT.get(gk(o.x+x,o.y+y));if(k!==undefined)out.push(k);}return out;}
+function water(i){let n=0;const l=canTargets(i);for(const k of l){const p=S.plots[k];let t=0;if(tideCan()&&p.c&&!p.ti&&!plotReady(p)){p.ti=t=1;const q=PLOT_POS[k];emit(q.x,q.y-10,5,['#ffd166','#ade8f4'],60,0.7,3,-30);}if(wet(k)||t)n++;}if(rareOn('flask'))pourFx(l);lifeXP('farm',n);
   S.stats.watered+=Math.max(1,n);SFX.drip();checkQuests();save();}
 function harvest(i){reap(i);save();}
 function shipAll(){let g=0,n=0,fish=0;for(const k in S.inv){if(ITEMS[k]&&(ITEMS[k].k==='crop'||ITEMS[k].k==='fish')){if(S.lock[k])continue;const q=S.inv[k]-keepOf(k);if(q<=0)continue;g+=sellSum(k,q);mktSold(k,q);n+=q;if(ITEMS[k].k==='fish')fish+=q;S.inv[k]-=q;if(!S.inv[k])delete S.inv[k];}}
@@ -165,7 +166,7 @@ function bossDefeated(b){
 /* ---------- combat ---------- */
 
 function targets(){if(scene!=='dungeon'||!D)return[];const t=D.mobs.filter(m=>m.hp>0&&!hid(m));for(const n of D.nodes)if(n.hp>0&&!n.ore)t.push(n);if(D.boss&&D.boss.alive&&!D.bossIntro)t.push(D.boss);return t;}
-function autoFace(){let best=null,bd=380;for(const t of targets()){if(t.node)continue;const d=dist(P,t);if(d<bd&&los(P,t)){bd=d;best=t;}}
+function autoFace(){if(mouseFace())return;let best=null,bd=380;for(const t of targets()){if(t.node)continue;const d=dist(P,t);if(d<bd&&los(P,t)){bd=d;best=t;}}
   if(!best){bd=110;for(const t of targets()){const d=dist(P,t);if(d<bd&&los(P,t)){bd=d;best=t;}}}
   if(best){const d=Math.max(1,bd);P.fx=(best.x-P.x)/d;P.fy=(best.y-P.y)/d;}}
 function leech(){const n=gearPerk('leech');if(n&&P.hp>0&&P.hp<maxHp()){P.hp=Math.min(maxHp(),P.hp+n);popText(P.x,P.y-34,'+'+n,'#95d5b2');}}

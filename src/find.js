@@ -7,7 +7,7 @@ function grpOf(id){if(id[0]==='#')return'piece';if(id.includes(':'))return'gear'
 const grpRank=id=>GRPAT[grpOf(id)];
 /* the row of groups: only those there is something of */
 let bagGrp='all';const GFEW=9;/* fewer things than this need no groups */
-function grpRow(b,ids,cur,set){const gs=[...new Set(ids.map(grpOf))].sort((x,y)=>GRPAT[x]-GRPAT[y]);if(gs.length<2||new Set(ids).size<GFEW)return;const r=el('div','tabs subs grps');for(const k of ['all',...gs]){const c=el('button','chip'+(k===cur?' on':''),k==='all'?'All':GRPN[k]);c.dataset.g=k;c.onclick=()=>{SFX.click();set(k);};r.appendChild(c);}
+function grpRow(b,ids,cur,set){const gs=[...new Set(ids.map(grpOf))].sort((x,y)=>GRPAT[x]-GRPAT[y]);if(gs.length<2||new Set(ids).size<GFEW)return;const r=el('div','tabs subs grps');for(const k of ['all',...gs]){const c=el('button','chip'+(k===cur?' on':''),k==='all'?'All':grpRow.ic&&k!==cur?GRPN[k].split(' ')[0]:GRPN[k]);c.setAttribute('aria-label',k==='all'?'All':GRPN[k].replace(/^\S+ /,''));c.dataset.g=k;c.onclick=()=>{SFX.click();set(k);};r.appendChild(c);}
   r.scrollLeft=grpRow.x||0;r.onscroll=()=>{grpRow.x=r.scrollLeft;};b.appendChild(r);r.scrollLeft=grpRow.x||0;}
 const grpNow=ids=>new Set(ids).size>=GFEW&&ids.some(id=>grpOf(id)===bagGrp)?bagGrp:'all';
 /* ---------- the search ---------- */

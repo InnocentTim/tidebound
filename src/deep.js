@@ -111,7 +111,7 @@ function dgRow(b){const g=dayGoal();if(!g)return;row(b,{icon:'🎯',title:`Goal 
 const PROJ=[
   {id:'glassh',e:'🌿',n:'Greenhouse',g:60000,many:3,d:'6 by 5 tiles. Beds inside water themselves and grow at full speed all year, and Mira asks the normal price for all seeds. Put it over the beds you have, or lay beds in it.'},
   {id:'mill',e:'⚙️',n:'Mill works',g:40000,d:'As long as a windmill stands on your island, jam pots, presses, vats, looms and mills work 40% faster. They can also keep going by themselves: out of your chests, and back into them.'},
-  {id:'tpost',e:'⚓',n:'Trading post',g:100000,d:'Every day a trader from overseas asks for 4 good things and pays 90% of their full worth, for up to 15 of each. The market pays 75% at most.'},
+  {id:'tpost',e:'⚓',n:'Trading post',g:60000,d:'Every day a trader from overseas asks for 4 good things and pays 90% of their full worth, for up to 30 of each. The market pays 75% at most.'},
   {id:'gstat',e:'🏆',n:'Golden statue of you',g:250000,d:'It looks like you and wears what you wear. The most beautiful piece there is: +400 beauty.'}];
 const projN=id=>(S.proj&&S.proj[id])||0;
 function projRows(b){b.appendChild(el('div','sh','Big projects'));for(const q of PROJ){const n=projN(q.id),mx=q.many||1,full=n>=mx;row(b,{icon:q.e,title:`${q.n}${full?' <small>built</small>':mx>1&&n?` <small>${n} of ${mx}</small>`:''}`,sub:`${q.d}${full?'':costText({},q.g)}`,dim:full,btns:full?[]:[goalB('proj/'+q.id+'@'+n),{l:'Build',sure:1,off:short({},q.g),f:()=>projBuy(q)}]});}}
@@ -140,7 +140,7 @@ function millTick(){if(!projN('mill')||!millWorks())return;let ch=0;for(const o 
     if(S.lock[f]||stored(f)<q)continue;let r=q;const B=boxes();for(const k in B){const v=B[k].inv,t=Math.min(v[f]||0,r);if(!t)continue;v[f]-=t;if(!v[f])delete v[f];r-=t;if(!r)break;}
     const [a]=machRec(M,f);o.m={i:[f,q],o:id,n,end:Date.now()+machSecs(machKey(o),Math.max(1,Math.round(q/a)))*1000};}
   if(ch)save();}
-const PORTN=15,PORTK=0.9;
+const PORTN=30,PORTK=0.9;
 function portDay(){if(S.port&&S.port.d===S.day)return S.port;const R=rand(S.day*3571+5),l=Object.keys(ITEMS).filter(k=>['crop','fish'].includes(ITEMS[k].k)&&!ITEMS[k].nt&&ITEMS[k].sell>=90&&k!=='grouper'&&(!CROPS[k]||inSea(k))&&(!FISH[k]||!(FISH[k].sea>=0)||FISH[k].sea===ownSea())),out=[];const have0=l.filter(k=>S.found&&S.found[k]);while(out.length<4&&l.length){const src=out.length<3&&have0.length?have0:l,k=src[Math.floor(R()*src.length)];for(const a of [have0,l]){const i=a.indexOf(k);if(i>=0)a.splice(i,1);}out.push([k,PORTN]);}
   return S.port={d:S.day,l:out};}
 function portSell(i,n){const q=portDay().l[i];n=Math.min(n,q[1],avail(q[0]));if(!(n>0))return;const g=Math.round(ITEMS[q[0]].sell*PORTK*n);spend(q[0],n);q[1]-=n;earn(g);S.stats.shipped+=n;SFX.coin();popText(P.x,P.y-50,`+${g}g`,'#ffd166',1);checkQuests();save();}
