@@ -41,8 +41,10 @@ function tickTimers(dt){
 function work(label,secs,snd,every,fn){if($('.work'))return;const w=el('div','work',`<div class="wbox"><b>${label}</b><div class="wbar"><i></i></div></div>`);$('#modal .panel').appendChild(w);const bar=w.querySelector('i');bar.style.transitionDuration=secs+'s';requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.width='100%';}));
   SFX[snd]();const iv=setInterval(()=>SFX[snd](),every*1000);setTimeout(()=>{clearInterval(iv);w.remove();fn();},secs*1000);}
 /* small tracker under the status box; tap it to open the journal */
-function trackerLines(){const a=[];festLines(a);xHud(a);const r=readyPlots().length,t=thirstyPlots().length,g=S.plots.filter(p=>p.c&&p.w&&!plotReady(p));
+let planR=null;
+function trackerLines(){const p=planLines();return p.length?[...p,...trackLines().slice(0,2)]:trackLines();}
+function trackLines(){const a=[];festLines(a);xHud(a);const r=readyPlots().length,t=thirstyPlots().length,g=S.plots.filter(p=>p.c&&p.w&&!plotReady(p));
   if(r)a.push([`🌱 ${r} ready to harvest`,'#ffe066']);else if(t)a.push([`💧 ${t} need${t>1?'':'s'} water`,'#90e0ef']);else if(g.length)a.push([`🌱 next in ${clock(Math.min(...g.map(cropLeft)))}`,'#d8f3dc']);
   if(S.forgeJob)a.push(jobReady()?[`🔨 forge ready`,'#ffe066']:[`🔨 ${clock(jobLeft())}`,'#ffddb0']);barnLines(a);const q=goalNow();if(q)return[[`📜 ${q.t.length>(land()?44:34)?q.t.slice(0,land()?42:32)+'…':q.t}`,'#fff3b0'],...a.slice(0,2)];return a.slice(0,3);}
 let trackRect=null,trackPulse=0;
-function drawTracker(y,x){trackRect=null;if(scene==='dungeon'||FISHING||buildMode)return;if(trackPulse>0)trackPulse-=0.016;const a=trackerLines();if(!a.length)return;cx.font='800 11px system-ui';const y0=y;for(const [s,c] of a){const w=cx.measureText(s).width+18;woodRect(x+2,y,w,21,trackPulse>0&&Math.sin(time*9)>0?'#96601c':'#4a2812',5);label(s,x+11,y+14.5,11,c,'left',800);y+=26;trackRect={x:x-8,y:y0-4,w:Math.max(w+20,trackRect?trackRect.w:0),h:y-y0+6};}}
+function drawTracker(y,x){trackRect=null;if(scene==='dungeon'||FISHING||buildMode)return;if(trackPulse>0)trackPulse-=0.016;const a=trackerLines();if(!a.length)return;cx.font='800 11px system-ui';const y0=y;planR=null;const own=planLines().length;for(const [s,c] of a){const w=cx.measureText(s).width+18;woodRect(x+2,y,w,21,trackPulse>0&&Math.sin(time*9)>0?'#96601c':'#4a2812',5);label(s,x+11,y+14.5,11,c,'left',800);if(own&&y===y0)planR=[y0-3,y0+24];y+=26;trackRect={x:x-8,y:y0-4,w:Math.max(w+20,trackRect?trackRect.w:0),h:y-y0+6};}}

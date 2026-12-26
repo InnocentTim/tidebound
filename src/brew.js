@@ -27,7 +27,7 @@ const pot=id=>!!(P.pots&&P.pots.some(q=>q.id===id)),potKnown=id=>S.brew.k.includ
 let sipAt=0;const SIPCD=45;
 const tooLate=()=>dead||P.hp<=0||P.down>0;/* nobody eats or drinks lying on the ground */
 function sipWhy(id){const q=POTIONS[id];if(tooLate())return'Too late for that.';if(!q.secs&&!q.once&&sipAt>time)return`Your stomach needs ${Math.ceil(sipAt-time)} more seconds.`;if(q.once&&noPhx())return'It has no power in the Sunken Temple.';if(q.once&&(S.brew.px||S.brew.ld===S.day))return S.brew.px?'It already watches over you.':'You had one today. Tomorrow again.';if(id==='pheal'&&P.hp>=maxHp())return'You are not hurt.';if(id==='penergy'&&P.en>=maxEn())return'You are full of energy.';return null;}
-function drink(id){const q=POTIONS[id],w=sipWhy(id);if(w){SFX.hurt();toast(w);return false;}spend(id,1);SFX.eat();SFX.magic();const h=pk('brew',6,0)?1.2:1;emit(P.x,P.y-24,20,['#c9b0ff','#ffffff','#9af0e4'],140,0.8,3,-60);
+function drink(id){const q=POTIONS[id],w=sipWhy(id);if(w){SFX.hurt();toast(w);return false;}quickSet(id);spend(id,1);SFX.eat();SFX.magic();const h=pk('brew',6,0)?1.2:1;emit(P.x,P.y-24,20,['#c9b0ff','#ffffff','#9af0e4'],140,0.8,3,-60);
   if(id==='pheal'){const n=Math.round(maxHp()*0.5*h);P.hp=Math.min(maxHp(),P.hp+n);popText(P.x,P.y-46,`+${n} ❤`,'#9be564');}else if(id==='penergy'){const n=Math.round(maxEn()*0.6*h);P.en=Math.min(maxEn(),P.en+n);popText(P.x,P.y-46,`+${n} ⚡`,'#ffe066');}
   else if(q.once){S.brew.ld=S.day;S.brew.px=1;}else{P.pots=(P.pots||[]).filter(z=>z.id!==id);P.pots.push({id,t:q.secs*(pk('brew',6,0)?1.3:1)});while(P.pots.length>(pk('brew',9,0)?2:1))P.pots.shift();}
   if(!q.secs&&!q.once)sipAt=time+SIPCD*(pk('brew',9,1)?0.5:1);S.stats.sip=(S.stats.sip||0)+1;toast(`${ITEMS[id].e} ${q.n}: ${q.d}`);save();return true;}

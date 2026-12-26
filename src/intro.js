@@ -5,7 +5,7 @@ const INTROS={
   island:{w:'teo',t:'Your island',x:'Everything around here is yours: the beds, the trees, even the rocks. Not sure what a thing is for? Hold your finger on it in your bag or a chest. And ☰ Menu, Journal, Find tells you where things come from.'},
   forge:{w:'marco',t:"Marco's forge",m:"Marco's Forge",x:'Bring me what the monsters drop and I make you weapons and armor. Tools, rings and geodes have their own page up here. Yes, geodes. The stones that rattle. I open them.'},
   kitchen:{w:'nana',t:'The kitchen',m:'Kitchen',x:'Cook what you grow, child. A meal makes you stronger for a while, so eat it right before a fight and not after.'},
-  stall:{w:'mira',t:'Market stall',m:'Market Stall',x:'Seeds, animals and furniture are here, and more land when you are ready. I buy minerals and old gear too. Your harvest goes in the bin over there.'},
+  stall:{w:'mira',t:'Market stall',m:'Market Stall',x:'Seeds, animals and furniture are here, and more land when you are ready. I buy minerals and old gear too. Your harvest goes in the bin over there.'+(MKT?' Want more for it? I also sell it to other players, at your own price.':'')},
   bin:{w:'mira',t:'Shipping bin',m:'Shipping Bin',x:'Whatever you put in here is paid right away. I pay less for a lot of the same, so mix it up. The order board pays much more.'},
   grotto:{w:'teo',t:'The Grotto',m:'The Grotto',x:'Beat enough of them and the way down opens. Every fifth floor has a boss, and it remembers how you fight. Take food. And go home whenever you like, nobody counts.'},
   build:{w:'teo',t:'Building',x:'Pick a piece, then tap where it goes. What you put away is never lost, it waits under 📦 Put away.'},

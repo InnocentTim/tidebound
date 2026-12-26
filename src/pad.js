@@ -85,7 +85,7 @@ function padBuild(dt){const isl=scene==='island',arr=!!ARR,box=arr?vis('#arr'):v
 function padKeys(){const m={act:'a',eat:'lb'};if(ARR)return m;if(scene==='dungeon')Object.assign(m,{prim:'x',mob:'b',sec:'y',spell:'rb',swap:'lt'});else if(handOn())return{act:'a','h:off':'b','h:turn':'y','h:col':'x','h:undo':'lt'};else if(scene==='island'){Object.assign(m,{build:'y',seed:'x'});iskButtons(()=>({x:0,y:0}),1).forEach((b,i)=>m[b.id]=['rb','rt','lt'][i]);}return m;}
 function padWorld(dt){const N=PAD.now,dx=(N.right?1:0)-(N.left?1:0),dy=(N.down?1:0)-(N.up?1:0);PAD.mx=dx||dy?dx/Math.hypot(dx,dy):PAD.lx;PAD.my=dx||dy?dy/Math.hypot(dx,dy):PAD.ly;
   if(PAD.rx||PAD.ry){if(!(PAD.curT>time))PAD.cur={x:W/2,y:H/2};PAD.curT=time+2.5;padPointer(dt,PAD.rx,PAD.ry);}
-  if(pdn('r3')&&PAD.curT>time){const c=PAD.cur,b=btnAt(c.x,c.y);if(b)press(b.id);else if(!mapTap(c.x,c.y)&&inTracker(c.x,c.y)){SFX.click();openJournal();}return;}
+  if(pdn('r3')&&PAD.curT>time){const c=PAD.cur,b=btnAt(c.x,c.y);if(b)press(b.id);else if(!mapTap(c.x,c.y)&&inTracker(c.x,c.y)){trackGo(c.y);}return;}
   if(pendN()){if(pdn('start')){planGo();return;}if(pdn('b')){planNo();return;}}
   if(pdn('start')){SFX.click();openMenu();return;}if(pdn('back')){SFX.click();openBag();return;}if(pdn('l3')){if(bombHere()&&bombId()){press('bomb');return;}SFX.click();openJournal();return;}
   if(scene==='house'&&pdn('y')){startBuild();return;}

@@ -22,7 +22,7 @@ function save(){if(noSave||!started||!ownSave())return;plCreate();store.set(SKEY
 for(const [t,ev] of [[document,'visibilitychange'],[window,'pagehide']])t.addEventListener(ev,()=>{if(started&&(ev==='pagehide'||document.hidden))save();});
 const cnt=id=>S.inv[id]||0;
 var KIDGET=null;/* set while a child works: what they pick goes into their basket, and you get half the experience */
-function add(id,n){if(KIDGET){KIDGET[id]=(KIDGET[id]||0)+n;S.found[id]=1;return;}if(n>0){if(id==='lantern'&&scene==='dungeon')S.gotLamp=1;if(!id.startsWith('seed_'))S.found[id]=1;const r=bagRoom(id);if(n>r){overflow(id,n-r);n=r;}if(!n)return;}S.inv[id]=(S.inv[id]||0)+n;if(S.inv[id]<=0)delete S.inv[id];if(started){const f=bagFull();if(f!==add.f){add.f=f;updateTopbar();}}}
+function add(id,n){if(KIDGET){KIDGET[id]=(KIDGET[id]||0)+n;S.found[id]=1;return;}if(n>0){if(id==='lantern'&&scene==='dungeon')S.gotLamp=1;if(!id.startsWith('seed_'))S.found[id]=1;const r=bagRoom(id);if(n>r){overflow(id,n-r);n=r;}if(!n)return;}S.inv[id]=(S.inv[id]||0)+n;if(S.inv[id]<=0)delete S.inv[id];if(started){const f=bagFull();if(f!==add.f){add.f=f;updateTopbar();}if(n>0)planGain(id);}}
 function canPay(cost,gold){if((gold||0)>S.gold)return false;for(const k in (cost||{}))if(avail(k)<cost[k])return false;return true;}
 function pay(cost,gold){S.gold-=gold||0;for(const k in (cost||{}))spend(k,cost[k]);}
 function earn(g){S.gold+=g;S.stats.earned+=g;}
