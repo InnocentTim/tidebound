@@ -13,6 +13,9 @@ on:
       - "android/**"
       - ".github/workflows/android-apk.yml"
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -70,3 +73,19 @@ jobs:
           name: Tidebound-Android-APK
           path: Tidebound.apk
           retention-days: 90
+
+      - name: Publish APK to GitHub Release (tap-to-install)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="apk-v${{ github.run_number }}"
+          cat > notes.md <<'EOF'
+          ## Tidebound for Android
+          **On your phone:** tap **Tidebound.apk** below → Open → allow "Install unknown apps" if asked → Install.
+
+          This app always loads the live game, so game updates arrive automatically — you only need a new APK if the Android wrapper itself changes.
+          EOF
+          sed -i 's/^          //' notes.md
+          gh release create "$TAG" Tidebound.apk \
+            --title "Tidebound Android APK (build ${{ github.run_number }})" \
+            --notes-file notes.md --latest --target "${{ github.sha }}"
