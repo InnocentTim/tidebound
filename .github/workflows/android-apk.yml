@@ -32,12 +32,13 @@ jobs:
           gradle-version: "8.8"
 
       - name: Decode signing keystore (optional)
-        if: ${{ secrets.ANDROID_KEYSTORE_B64 != '' }}
         env:
           ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
         run: |
-          echo "$ANDROID_KEYSTORE_B64" | base64 --decode > android/release.jks
-          echo "ANDROID_KEYSTORE_PATH=$PWD/android/release.jks" >> "$GITHUB_ENV"
+          if [ -n "$ANDROID_KEYSTORE_B64" ]; then
+            echo "$ANDROID_KEYSTORE_B64" | base64 --decode > android/release.jks
+            echo "ANDROID_KEYSTORE_PATH=$PWD/android/release.jks" >> "$GITHUB_ENV"
+          fi
 
       - name: Build TWA APK
         working-directory: android
@@ -54,7 +55,14 @@ jobs:
           APK="android/app/build/outputs/apk/release/app-release.apk"
           [ -f "$APK" ] || APK="android/app/build/outputs/apk/release/app-release-unsigned.apk"
           cp "$APK" Tidebound.apk
-          keytool -printcert -jarfile Tidebound.apk | grep SHA256 || true
+          SHA=$(keytool -printcert -jarfile Tidebound.apk | grep -m1 "SHA256:" | awk '{print $2}' || true)
+          echo "APK SHA-256: $SHA"
+          {
+            echo "### Tidebound Android APK (TWA)"
+            echo "- Download the **Tidebound-Android-APK** artifact below."
+            echo "- Certificate SHA-256: \`$SHA\`"
+            echo "- Make sure this SHA-256 is listed in \`tools/assetlinks.json\` (then run \`sh build-site.sh\` and push) so Chrome hides the address bar in fullscreen."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Tidebound.apk artifact
         uses: actions/upload-artifact@v4
