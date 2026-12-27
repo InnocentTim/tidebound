@@ -11,7 +11,7 @@ def ksKeyPass = System.getenv("ANDROID_KEY_PASSWORD") ?: project.findProperty("K
 
 android {
     namespace 'dev.prikichi.tidebound'
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         applicationId "dev.prikichi.tidebound"
