@@ -8,17 +8,7 @@ const lost=()=>S.lost;
 function fixLost(s,fresh){const l=s.lost&&typeof s.lost==='object'?s.lost:{},A=v=>Array.isArray(v)?v:[],N=v=>+v>0&&isFinite(+v)?Math.floor(+v):0;s.lost={b:l.b?1:0,g:[...new Set(A(l.g))].filter(k=>GSH[k]),p:[...new Set(A(l.p))].filter(k=>PARROTS[k]),cut:l.cut&&typeof l.cut==='object'?l.cut:{},mx:[0,1,2].map(i=>Math.min(10,N(A(l.mx)[i]))),hw:Math.min(3,N(l.hw)),hd:[0,1,2].map(i=>N(A(l.hd)[i])),bl:[0,1].map(i=>Math.min(5,N(A(l.bl)[i]))),fr:N(l.fr),n:N(l.n)};
   s.pots=A(s.pots).filter(q=>q&&(ISLES[q.i])&&isFinite(q.x)&&isFinite(q.y)).slice(0,40).map(q=>({i:q.i,x:+q.x,y:+q.y,r:+q.r>0?+q.r:0,g:q.g?1:0}));if(!s.n32){s.n32=1;if(!fresh)s.new32=1;}}
 
-/* ---------- golden shells: 24 of them ---------- */
-const GSH={};for(let i=0;i<9;i++)GSH['d'+i]=1;for(let i=0;i<6;i++)GSH['s'+i]=1;for(const k of ['v2','v4','v6','v8','v10','pot','fish','song','spring'])GSH[k]=1;
-const GSN=Object.keys(GSH).length;
-const PARROTS={
-  gate:{n:'Rocky',c:3,col:'#e8493a',t:'the rocks',ask:'Rocks! Big rocks! Rocky knows how to roll them. The other side of the island for three golden shells!',done:'All gone! Rocky is strong. Go look at the other side!',d:'Opens the way to the east side'},
-  spring:{n:'Bubbles',c:3,col:'#2f9fe0',t:'the hot spring',ask:'Dirty! Dirty spring! Three golden shells and Bubbles cleans it. Warm water, warm feet!',done:'Warm! Warm! Sit in it, you are pale.',d:'A hot spring that gives back health and energy'},
-  fruit:{n:'Mango',c:4,col:'#ffb52e',t:'the fruit garden',ask:'Fruit? Fruit! Four golden shells and Mango shares his garden. One basket a day!',done:'One basket a day! Not two! Mango counts!',d:'A basket of fruit every day'},
-  stair:{n:'Ember',c:5,col:'#ff7043',t:'the stairs',ask:'Hot down there. Ember knows stairs. Old stairs, to level 5. Five golden shells!',done:'Stairs are open. Mind your feathers.',d:'Start at level 5 of Fire Mountain'},
-  trade:{n:'Peso',c:4,col:'#3fb45a',t:'the trade',ask:'Peso has things! Shiny things for your home. Four golden shells and Peso opens the shop!',done:'Buy! Buy! Shards for shiny things!',d:'Pieces for your own island, paid with Ember Shards'},
-  gold:{n:'Old Gold',c:5,col:'#f0c040',t:'the last wish',ask:'I am the oldest here. Bring me the last five golden shells, and nobody will forget you.',done:'Now there are two of us in gold.',d:'The Golden Parrot, a statue for your own island'}
-};
+/* ---------- golden shells (GSH, GSN, PARROTS live in landdata.js so fixLost can use them at boot) ---------- */
 const gsHave=()=>lost().g.length-lost().p.reduce((n,k)=>n+PARROTS[k].c,0),paid=k=>lost().p.includes(k);
 function gsGive(k,x,y){if(lost().g.includes(k))return false;lost().g.push(k);SFX.win();emit(x,y-14,26,['#ffd166','#fff3b0','#ffffff'],190,0.9,4,60);popText(x,y-46,'+1 GOLDEN SHELL','#ffd166',1);showBanner('GOLDEN SHELL',`${lost().g.length} of ${GSN} found · you hold ${gsHave()}`,'#ffd166');checkQuests();save();return true;}
 
@@ -60,11 +50,11 @@ const BOATC=[{plank:15,resin:8,fiber:50,febar:3},2000];
 function openBoat(){openPanel("Teo's old boat",b=>{note(b,sayBox('teo','<b>Teo</b><br>“My grandfather sailed her to an island nobody finds on a map. A mountain that burns, he said, and birds that talk. Mend her, and she is yours to use.”'));
   row(b,{icon:'⛵',title:'Mend the boat',sub:'New planks, a new sail and tar for the seams. After that you can sail to Lost Isle and back as often as you like.'+costText(...BOATC),btns:[{l:'Mend it',off:!canPay(...BOATC),f:()=>{work('⛵ Mending the boat',1.6,'hammer',0.3,()=>{pay(...BOATC);lost().b=1;SFX.win();showBanner('SHE FLOATS!','Walk onto the pier to sail to Lost Isle','#90e0ef');logIt('⛵',"Teo's old boat is mended.");checkQuests();save();closePanel();});}}]});},openBoat);}
 const boatAt=()=>({x:island.pier.x+66,y:island.pier.y+84});
-function boatAct(){const I=island;if(VIN||Math.abs(P.x-I.pier.x)>0.75*T||P.y<I.pier.y-26||P.y>I.pier.y+16)return null;if(!atLost()&&HM!==S)return null;return{l:atLost()?'Sail home':lost().b?'Sail to Lost Isle':'Old boat',x:I.pier.x+40,y:I.pier.y-30,f:atLost()||lost().b?sail:openBoat};}
+function boatAct(){const I=island;if(VIN||Math.abs(P.x-I.pier.x)>0.85*T)return null;const byBoat=(P.y>=I.pier.y+14&&P.y<=I.pier.y+58)||(P.x>I.pier.x+4&&P.y>=I.pier.y+10&&P.y<=I.pier.y+90);if(!byBoat)return null;if(!atLost()&&HM!==S)return null;const b=boatAt();return{l:atLost()?'Sail home':lost().b?'Sail to Lost Isle':'Old boat',x:b.x,y:b.y-54,f:atLost()||lost().b?sail:openBoat};}
 
 /* ---------- what you can do there ---------- */
 function landAct(){if(!atLost())return railAct();const L=LPL,I=island;{const z=boatAct();if(z)return z;}
-  if(P.y>I.pier.y+16&&Math.abs(P.x-I.pier.x)<0.7*T)return{l:'Fish',x:I.pier.x,y:I.pier.y+20,f:()=>{FISHAT=null;startFishing();}};
+  if(P.y>I.pier.y+58&&Math.abs(P.x-I.pier.x)<0.75*T)return{l:'Fish',x:I.pier.x,y:I.pier.y+60,f:()=>{FISHAT=null;startFishing();}};
   for(const k in L.birds){const q=L.birds[k];if(q&&dist(P,q)<52)return{l:PARROTS[k].n,x:q.x,y:q.y-74,f:()=>openParrot(k)};}
   for(const q of L.dig)if(!lost().g.includes('d'+q.i)&&dist(P,q)<40)return{l:'Dig',x:q.x,y:q.y-34,f:()=>{SFX.dig();P.toolT=P.toolM=0.36;P.toolK='pick';emit(q.x,q.y,20,['#f3dba6','#d9b877','#ffffff'],170,0.5,4,260);gsGive('d'+q.i,q.x,q.y);}};
   for(const o of L.seek)if(o&&!lost().g.includes('s'+o.i)&&Math.abs(P.x-o.x)<o.r+26&&Math.abs(P.y-o.y)<44)return{l:'Search',x:o.x,y:o.y-70,f:()=>{SFX.pluck();emit(o.x,o.y-20,14,['#c9b48a','#ffffff'],120,0.5,3,100);gsGive('s'+o.i,o.x,o.y);}};

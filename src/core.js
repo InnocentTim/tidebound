@@ -6,7 +6,7 @@ const light=document.createElement('canvas'),lx=light.getContext('2d');
 let W=0,H=0,DPR=1;
 /* the screen is drawn at its real sharpness, and one pixel of the game is exactly 2, 4 or 8 of its dots (1 only for the view from the sky) */
 let PN=2,PX=2;
-function resize(){DPR=Math.min(window.devicePixelRatio||1,4);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=cv.width/DPR+'px';cv.style.height=cv.height/DPR+'px';{const q=document.documentElement.style;q.setProperty('--ic',picSize(16,18,1)+'px');q.setProperty('--is',picSize(16,11,1)+'px');q.setProperty('--ib',picSize(16,38)+'px');}light.width=Math.ceil(W/4);light.height=Math.ceil(H/4);pixSize(PN);}
+function resize(){DPR=Math.min(window.devicePixelRatio||1,3);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=cv.width/DPR+'px';cv.style.height=cv.height/DPR+'px';{const q=document.documentElement.style;q.setProperty('--ic',picSize(16,18,1)+'px');q.setProperty('--is',picSize(16,11,1)+'px');q.setProperty('--ib',picSize(16,38)+'px');}light.width=Math.ceil(W/4);light.height=Math.ceil(H/4);pixSize(PN);}
 function pixSize(n){PN=n;PX=n/DPR;const w=Math.ceil(cv.width/n)+1,h=Math.ceil(cv.height/n)+1;if(pix.width!==w||pix.height!==h){pix.width=w;pix.height=h;}}
 /* the enlargement that comes closest to the size asked for */
 function sizeFor(z,all){const want=z*PS*DPR;let b=2;for(const n of all?[1,2,4,8]:[2,4,8])if(Math.abs(Math.log(n/want))<Math.abs(Math.log(b/want)))b=n;return b;}
@@ -30,7 +30,7 @@ function rrg(g,x,y,w,h,r){g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);el
 function ordinal(n){const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0]);}
 function fmtTime(min){const h=Math.floor(min/60)%24,m=Math.floor((min%60)/10)*10,ap=h<12?'am':'pm',hh=h%12===0?12:h%12;return `${hh}:${String(m).padStart(2,'0')}${ap}`;}
 
-const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}},set(k,v){const s=JSON.stringify(v);try{localStorage.setItem(k,s);}catch(e){for(const old of ['tb2_before118','tb2_other','tb_trash'])if(old!==k)try{localStorage.removeItem(old);}catch(q){}try{localStorage.setItem(k,s);}catch(q){}}}};
 
 /* ---------- synthesized sound ---------- */
 let AC=null,muted=store.get('tb_mute',false),noiseBuf=null,SGAIN=null;

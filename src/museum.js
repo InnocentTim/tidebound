@@ -48,8 +48,8 @@ function showDraw(o,d,X,Y){const s=showOf(o.sh),gl=d.id==='vitrine';if(s){const 
   if(s&&!buildMode&&!paused&&showNear()===o)olabel(s.n,X,Y-(gl?74:s.a==='f'?78:74),12,'#fff3d6','rgba(43,26,16,0.85)');}
 let SHNR={t:-1,o:null};
 /* the stand next to you */
-function showNear(){if(SHNR.t===time)return SHNR.o;let b=null,bd=52;if(scene==='house'){for(const p of hPl())if((DECO[FURN[p.t].deco]||{}).show){const m=mid(p),d=Math.hypot(P.x-m.x,P.y-m.y);if(d<bd){bd=d;b=p;}}}else if(scene==='island')for(const o of HM.deco)if(DECO[o.t].show){const d=Math.hypot(P.x-(o.x+0.5)*T,P.y-(o.y+0.5)*T);if(d<bd){bd=d;b=o;}}SHNR={t:time,o:b};return b;}
-function showAct(){const o=showNear();if(!o||HM!==S&&!showOf(o.sh))return null;const h=scene==='house',x=(o.x+0.5)*T,y=(o.y+(h?2:0))*T-64;return{l:showOf(o.sh)?'Look':'Put on display',x,y,f:()=>openShow(o)};}
+function showNear(){if(SHNR.t===time)return SHNR.o;let b=null,bd=36;if(scene==='house'){for(const p of hPl())if((DECO[FURN[p.t].deco]||{}).show){const r=furnRect(p),d=awayFrom([r.x,r.y,r.w,r.h]);if(d<bd){bd=d;b=p;}}}else if(scene==='island')for(const o of HM.deco)if(DECO[o.t].show&&(!VIN||inPiece(o,dd(o)))){const d=edge(o);if(d<bd){bd=d;b=o;}}SHNR={t:time,o:b};return b;}
+function showAct(){const o=showNear();if(!o||HM!==S&&!showOf(o.sh))return null;const h=scene==='house',x=(o.x+0.5)*T,y=(o.y+(h?2:0))*T-64;return{l:showOf(o.sh)?'Look':'Put on display',x,y,in:1,f:()=>openShow(o)};}
 const showHere=o=>HM===S&&(S.deco.includes(o)||S.placed.includes(o));
 /* back to where it came from */
 function showBack(o){const s=showOf(o.sh);delete o.sh;if(!s)return;if(s.a==='f')S.furn[s.id]=(S.furn[s.id]||0)+1;else if(s.a==='i')add(s.id,1);}

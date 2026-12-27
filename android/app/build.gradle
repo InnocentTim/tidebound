@@ -1,0 +1,69 @@
+plugins {
+    id 'com.android.application'
+}
+
+def twaHost = project.findProperty("APP_HOST") ?: "tidebound.prikichi.workers.dev"
+def twaLaunchUrl = "https://${twaHost}/"
+def ksPath = System.getenv("ANDROID_KEYSTORE_PATH") ?: project.findProperty("KEYSTORE_PATH")
+def ksPass = System.getenv("ANDROID_KEYSTORE_PASSWORD") ?: project.findProperty("KEYSTORE_PASSWORD") ?: ""
+def ksAlias = System.getenv("ANDROID_KEY_ALIAS") ?: project.findProperty("KEY_ALIAS") ?: "tidebound"
+def ksKeyPass = System.getenv("ANDROID_KEY_PASSWORD") ?: project.findProperty("KEY_PASSWORD") ?: ksPass
+
+android {
+    namespace 'dev.prikichi.tidebound'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "dev.prikichi.tidebound"
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName "1.0.0"
+
+        resValue "string", "appName", "Tidebound"
+        resValue "string", "launcherName", "Tidebound"
+        resValue "string", "hostName", twaHost
+        resValue "string", "launchUrl", twaLaunchUrl
+        resValue "string", "assetStatements", """[{
+            "relation": ["delegate_permission/common.handle_all_urls"],
+            "target": {
+                "namespace": "web",
+                "site": "https://${twaHost}"
+            }
+        }]"""
+        resValue "string", "providerAuthority", "dev.prikichi.tidebound.fileprovider"
+        resValue "string", "fallbackType", "webview"
+        resValue "string", "orientation", "any"
+    }
+
+    signingConfigs {
+        if (ksPath && file(ksPath).exists()) {
+            release {
+                storeFile file(ksPath)
+                storePassword ksPass
+                keyAlias ksAlias
+                keyPassword ksKeyPass
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (signingConfigs.findByName("release") != null) {
+                signingConfig signingConfigs.release
+            } else {
+                signingConfig signingConfigs.debug
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2'
+}

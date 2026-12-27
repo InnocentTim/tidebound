@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "dev.prikichi.tidebound",
+      "sha256_cert_fingerprints": [
+        "8D:AE:D7:5E:FF:1B:AA:8B:7A:74:D4:C6:41:EE:24:B9:E0:88:FA:61:6D:78:82:85:E4:6C:EE:F6:67:C0:E8:82"
+      ]
+    }
+  }
+]

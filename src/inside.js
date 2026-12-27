@@ -36,10 +36,10 @@ function drawPlaced(p,x,y,w,h){const f=FURN[p.t];if(!f.deco){drawFurnR(p.t,x,y,w
   if(FIND&&p.bx&&FIND.ids.includes(p.bx)){if(FIND.end<time)FIND=null;else label('👇',X,Y-d.ah-8+Math.sin(time*6)*6,24,'#fff');}}
 /* ---------- things you use inside ---------- */
 const mid=p=>{const r=furnRect(p);return{x:r.x+r.w/2,y:r.y+r.h/2,t:r.y,w:r.w};};
-function insideAct(){{const z=showAct();if(z)return z;}const gu=hGuest();let b=null,bd=64;for(const p of hPl()){const d=DECO[FURN[p.t].deco];if(!d||gu&&!d.cook||!(d.box||d.cook||d.sleep||d.mach||d.brew))continue;const m=mid(p),q=Math.hypot(Math.max(0,Math.abs(P.x-m.x)-m.w/2+20),P.y-m.y);if(q<bd){bd=q;b={p,d,m};}}
+function insideAct(){{const z=showAct();if(z)return z;}const gu=hGuest();let b=null,bd=38;for(const p of hPl()){const d=DECO[FURN[p.t].deco];if(!d||gu&&!d.cook||!(d.box||d.cook||d.sleep||d.mach||d.brew))continue;const r=furnRect(p),q=awayFrom([r.x,r.y,r.w,r.h]);if(q<bd){bd=q;b={p,d,m:mid(p)};}}
   if(!b)return null;const {p,d,m}=b,y=m.t-d.ah+40;return d.brew?{l:'Cauldron',x:m.x,y,f:openBrew}:d.mach?machAct(p,{x:m.x,y:m.t+20}):d.box?{l:boxWord(p),x:m.x,y,f:()=>openBox(p)}:d.cook?{l:'Kitchen',x:m.x,y,f:openKitchen}:{l:'Sleep',x:m.x,y,f:openSleep};}
 /* a stove you built in anywhere cooks just like the old one */
-function cookAct(){const o=HM.deco.find(o=>DECO[o.t].cook&&dist(P,{x:(o.x+dd(o).w/2)*T,y:(o.y+dd(o).h/2)*T})<58);return o?{l:'Kitchen',x:(o.x+dd(o).w/2)*T,y:o.y*T-34,f:openKitchen}:null;}
+function cookAct(){let best=null,bd=36;for(const o of HM.deco)if(DECO[o.t].cook&&(!VIN||inPiece(o,dd(o)))){const d=edge(o);if(d<bd){bd=d;best=o;}}return best?{l:'Kitchen',x:(best.x+dd(best).w/2)*T,y:best.y*T-34,in:1,f:openKitchen}:null;}
 /* ---------- decorating the cottage: you stand still, the room slides ---------- */
 /* the cottage uses the same recipes as the island */
 const fNeed=(id,v)=>!FURN[id].deco&&!DECO['f_'+id]?{m:{},g:FURN[id].price||0,mk:[],miss:null}/* rugs are bought */:needOf([{t:FURN[id].deco||'f_'+id,v:v||0}]);
@@ -53,7 +53,7 @@ function buildMove(sx,sy){const u=buildTouch;if(!u)return;if(u.run){if(RUNP)runM
 let HBACK=null,LIFTU=null;/* what a lifted piece plays, holds or shines */
 /* lifts a piece off the floor. A chest keeps what is in it while you carry it */
 function liftPiece(p){showLift(p);S.placed.splice(S.placed.indexOf(p),1);fAdd(p.t,p.v,1);if(p.bx&&boxes()[p.bx]){boxes()[p.bx].off=Date.now();PACK=p.bx;}buildSel=p.t;buildV=p.v||0;buildRot=p.r||0;buildHover={x:p.x,y:p.y};LIFTU={t:p.t,of:p.of,tn:p.tn,fi:p.fi,mm:p.mm};HBACK={t:p.t,x:p.x,y:p.y,r:p.r||0,v:p.v||0};}
-function setPiece(t,x,y,r,v){const p={t,x,y,r};if(v)p.v=v;if(LIFTU&&LIFTU.t===t){for(const k of ['of','tn','fi','mm'])if(LIFTU[k])p[k]=LIFTU[k];LIFTU=null;}if(FURN[t].deco&&DECO[FURN[t].deco].box){const k=packFor(FURN[t].deco,v);if(k)p.bx=k;}S.placed.push(p);showLand(p);fAdd(t,v,-1);return p;}
+function setPiece(t,x,y,r,v){const p={t,x,y,r};if(v)p.v=v;if(LIFTU&&LIFTU.t===t){for(const k of ['of','tn','fi','mm'])if(LIFTU[k])p[k]=LIFTU[k];LIFTU=null;}if(FURN[t].deco&&DECO[FURN[t].deco].box){const k=packFor(FURN[t].deco,v);if(k){p.bx=k;if(boxes()[k])delete boxes()[k].off;}}S.placed.push(p);showLand(p);fAdd(t,v,-1);return p;}
 function inPlace(){if(RUNP){runPlace();buildHover=null;return;}const f=FURN[buildSel];if(!fStock(buildSel,buildV)){const w=f.price?needWhy(fNeed(buildSel,buildV)):'You have none left.';if(w){toast(w);return;}needPay(fNeed(buildSel,buildV));}
     setPiece(buildSel,buildHover.x,buildHover.y,buildRot,buildV);HBACK=null;SFX.place();emit((buildHover.x+0.5)*T,(buildHover.y+2.5)*T,10,['#ffd166','#ffffff'],100,0.4,3);
     if(!fStock(buildSel,buildV)&&(!f.price||needWhy(fNeed(buildSel,buildV))||inCat==='mine')){buildSel=null;buildHover=null;}checkQuests();save();renderDrawer();return;}

@@ -50,3 +50,14 @@ Object.assign(GART,{
 });
 /* ---------- the minecart station ---------- */
 addDeco({cartst:{n:'Minecart station',cat:'mach',w:2,h:2,p:400,b:8,block:1,aw:120,ah:120}});
+/* ---------- golden shells and parrots (needed by fixLost during initial loadSave) ---------- */
+const GSH={};for(let i=0;i<9;i++)GSH['d'+i]=1;for(let i=0;i<6;i++)GSH['s'+i]=1;for(const k of ['v2','v4','v6','v8','v10','pot','fish','song','spring'])GSH[k]=1;
+const GSN=Object.keys(GSH).length;
+const PARROTS={
+  gate:{n:'Rocky',c:3,col:'#e8493a',t:'the rocks',ask:'Rocks! Big rocks! Rocky knows how to roll them. The other side of the island for three golden shells!',done:'All gone! Rocky is strong. Go look at the other side!',d:'Opens the way to the east side'},
+  spring:{n:'Bubbles',c:3,col:'#2f9fe0',t:'the hot spring',ask:'Dirty! Dirty spring! Three golden shells and Bubbles cleans it. Warm water, warm feet!',done:'Warm! Warm! Sit in it, you are pale.',d:'A hot spring that gives back health and energy'},
+  fruit:{n:'Mango',c:4,col:'#ffb52e',t:'the fruit garden',ask:'Fruit? Fruit! Four golden shells and Mango shares his garden. One basket a day!',done:'One basket a day! Not two! Mango counts!',d:'A basket of fruit every day'},
+  stair:{n:'Ember',c:5,col:'#ff7043',t:'the stairs',ask:'Hot down there. Ember knows stairs. Old stairs, to level 5. Five golden shells!',done:'Stairs are open. Mind your feathers.',d:'Start at level 5 of Fire Mountain'},
+  trade:{n:'Peso',c:4,col:'#3fb45a',t:'the trade',ask:'Peso has things! Shiny things for your home. Four golden shells and Peso opens the shop!',done:'Buy! Buy! Shards for shiny things!',d:'Pieces for your own island, paid with Ember Shards'},
+  gold:{n:'Old Gold',c:5,col:'#f0c040',t:'the last wish',ask:'I am the oldest here. Bring me the last five golden shells, and nobody will forget you.',done:'Now there are two of us in gold.',d:'The Golden Parrot, a statue for your own island'}
+};

@@ -71,7 +71,7 @@ function bedAct(guest){const x=P.x,y=P.y+4;let best=null,bs=1e9;const s=guest?nu
 /* keep Act pressed and walk: the same job goes on along the row */
 let FARMHOLD=null,farmHoldT=0;
 const actHeld=()=>keys.has('e')||keys.has(' ')||Object.values(HELD).includes('act')||!!PAD.actHeld;
-function farmHoldStart(k){if(['plant','pick','water','comp'].includes(k)){FARMHOLD=k;farmHoldT=0.3;}}
-function farmHoldTick(dt){if(!FARMHOLD)return;if(!actHeld()||scene!=='island'||paused||buildMode){FARMHOLD=null;return;}farmHoldT-=dt;if(farmHoldT>0)return;const a=bedAct(HM!==S);if(a&&a.farm===FARMHOLD){farmHoldT=0.11;a.f();}}
+function farmHoldStart(k){if(['plant','pick','water','comp','pet'].includes(k)){FARMHOLD=k;farmHoldT=0.3;}}
+function farmHoldTick(dt){if(!FARMHOLD)return;if(!actHeld()||scene!=='island'||paused||buildMode){FARMHOLD=null;return;}farmHoldT-=dt;if(farmHoldT>0)return;const a=FARMHOLD==='pet'?petAct():bedAct(HM!==S);if(a&&a.farm===FARMHOLD){farmHoldT=0.11;a.f();}}
 /* nothing is picked when it does not fit in the bag */
 function bagStop(id){if(bagRoom(id)>0)return false;FARMHOLD=null;SFX.hurt();toast('🎒 Your bag is full. Put things in a chest or ship them, then pick the rest.');return true;}

@@ -429,9 +429,10 @@ function openFullHelp(){openPanel('Full screen',b=>{note(b,'This app keeps its o
 /* ---------- loop ---------- */
 setHome(S);coInit();clInit();
 let last=performance.now();
-function loop(now){const dt=clamp((now-last)/1000,0,0.05);last=now;time+=dt;xMid();introTick(dt);
-  if(paused&&toastMsg&&!INTRO&&!coBusy()){toastMsg.t-=dt;if(toastMsg.t<=0)toastMsg=null;}
-  try{padTick(dt);eatTick();holdTick(dt);houseTick(dt);farmHoldTick(dt);toolTick(dt);handTick();planTick();finTick();if(started)barnTick(dt);if(started)tickTimers(dt);coTick(dt);if(started&&(!paused||coBusy())&&!buildMode&&!sleepFade){if(freezeT>0&&!coBusy())freezeT-=dt;else{let k=1;if(SLOWMO>0){SLOWMO-=dt;if(!coBusy())k=0.35;}update(dt*k);}}else if(!paused){updateCommon(dt);buildWalk(dt);}
-    cx.setTransform(DPR,0,0,DPR,0,0);const dn=drawWorld();drawHUD(dn);drawHold();updateMusic(dt);}catch(err){console.error(err);}
-  requestAnimationFrame(loop);}
+function loop(now){requestAnimationFrame(loop);if(document.hidden){last=now;return;}
+  const gap=now-last,minGap=paused&&!coBusy()?64:!started?32:14;if(gap<minGap)return;
+  const dt=clamp(gap/1000,0,0.05);last=now;time+=dt;
+  try{xMid();introTick(dt);if(paused&&toastMsg&&!INTRO&&!coBusy()){toastMsg.t-=dt;if(toastMsg.t<=0)toastMsg=null;}
+    padTick(dt);eatTick();holdTick(dt);houseTick(dt);farmHoldTick(dt);toolTick(dt);handTick();planTick();finTick();if(started)barnTick(dt);if(started)tickTimers(dt);coTick(dt);if(started&&(!paused||coBusy())&&!buildMode&&!sleepFade){if(freezeT>0&&!coBusy())freezeT-=dt;else{let k=1;if(SLOWMO>0){SLOWMO-=dt;if(!coBusy())k=0.35;}update(dt*k);}}else if(!paused){updateCommon(dt);buildWalk(dt);}
+    cx.setTransform(DPR,0,0,DPR,0,0);const dn=drawWorld();drawHUD(dn);drawHold();updateMusic(dt);}catch(err){console.error(err);}}
 ALLIN=true;fixLate(S);buildPlayerSprites();goIsland();P.hp=maxHp();P.en=maxEn();updateTopbar();helloShow();charsStart();addEventListener('resize',()=>{if(!started)helloDraw();});requestAnimationFrame(loop);

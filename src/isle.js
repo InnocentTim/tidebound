@@ -91,7 +91,7 @@ function stStore(id){if(!S.st[id]||!ST[id].store)return false;gUndo.push({st:id,
 
 /* ---------- walking on the island ---------- */
 const onBridge=(x,y)=>{const o=gObj.get(gk(Math.floor(x/T),Math.floor(y/T)));return !!o&&!!DECO[o.t].bridge;};
-const onPierAt=(x,y)=>Math.abs(x-island.pier.x)<0.55*T&&y>island.pier.y-30&&y<island.pier.y+72;
+const onPierAt=(x,y)=>Math.abs(x-island.pier.x)<0.55*T&&y>island.pier.y-30&&y<island.pier.y+92;
 const dry=(x,y)=>coast(x,y)>5||deckAt(Math.floor(x/T),Math.floor(y/T))||onPierAt(x,y)||onBridge(x,y);
 /* small steps; at the water line you slide along the shore */
 function islandMove(o,dx,dy){const n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/8));for(let i=0;i<n;i++){const ox=o.x,oy=o.y;o.x+=dx/n;o.y+=dy/n;if(!dry(o.x,o.y)){const c=coast(o.x,o.y),e=6,gx=coast(o.x+e,o.y)-coast(o.x-e,o.y),gy=coast(o.x,o.y+e)-coast(o.x,o.y-e),l=Math.hypot(gx,gy)||1,k=Math.min(12,5.5-c),nx=o.x+gx/l*k,ny=o.y+gy/l*k;

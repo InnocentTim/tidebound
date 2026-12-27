@@ -69,9 +69,9 @@ function aroundTile(x,y,r,f){for(let b=y-r;b<=y+r;b++)for(let a=x-r;a<=x+r;a++){
 function hiveInfo(o){const s=new Set(),kinds=new Set();aroundTile(o.x,o.y,3,q=>{if(isFlower(q.t)){s.add(q);kinds.add(q.t+(q.v||0));}});const n=s.size;return{n,kinds:kinds.size,id:n>=10&&kinds.size>=3?'ghoney':n>=5?'fhoney':n?'honey':null};}
 const myHives=()=>S.deco.filter(o=>o.t==='beehive').slice(0,HIVES);
 const hiveLeft=o=>{const now=Date.now();if(!(o.hy<=now))o.hy=now;return Math.max(0,hiveSecs()-(now-o.hy)/1000);};
-function hiveAct(){if(HM!==S)return null;for(const o of S.deco){if(o.t!=='beehive')continue;const x=(o.x+0.5)*T,y=(o.y+0.5)*T;if(dist(P,{x,y})>50)continue;const A=(l,f)=>({l,x,y:o.y*T-22,f});if(!myHives().includes(o))return A('Beehive',()=>toast(`The island has bees for ${HIVES} hives. This one stays empty.`));
+function hiveAct(){if(HM!==S)return null;let best=null,bd=36;for(const o of S.deco){if(o.t!=='beehive'||(VIN&&!inPiece(o,dd(o))))continue;const d=edge(o);if(d<bd){bd=d;best=o;}}if(!best)return null;const o=best,x=(o.x+0.5)*T,y=(o.y+0.5)*T,A=(l,f)=>({l,x,y:o.y*T-22,in:1,f});if(!myHives().includes(o))return A('Beehive',()=>toast(`The island has bees for ${HIVES} hives. This one stays empty.`));
     const h=hiveInfo(o),left=hiveLeft(o);if(!h.id)return A('Beehive',()=>toast('The bees need flowers. Plant some within 3 tiles of the hive.'));if(left>0)return A(clock(left),()=>toast(`${ITEMS[h.id].n} in ${clock(left)}. ${h.n} flowers of ${h.kinds} kinds nearby.${h.id==='ghoney'?'':h.n<5?' With 5 it gets better.':' With 10 of 3 kinds it turns golden.'}`));
-    return A('Take honey',()=>{o.hy=Date.now();add(h.id,2);popText(x,y-30,`+2 ${ITEMS[h.id].e}`,'#ffd166');emit(x,y-20,16,['#ffd166','#f4a261','#ffffff'],130,0.7,4);SFX.pluck();gainXP(6);lifeXP('farm',6);save();});}return null;}
+    return A('Take honey',()=>{o.hy=Date.now();add(h.id,2);popText(x,y-30,`+2 ${ITEMS[h.id].e}`,'#ffd166');emit(x,y-20,16,['#ffd166','#f4a261','#ffffff'],130,0.7,4);SFX.pluck();gainXP(6);lifeXP('farm',6);save();});}
 
 /* ---------- crossed flowers: two colours side by side sometimes grow a third, in the free grass next to them ---------- */
 GCOLS.push('#2ec4b6','#4a3aa8','#ffb000');

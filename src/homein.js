@@ -51,4 +51,4 @@ function lookCam(){const h=inHouse();if(!h){endEye();return false;}const w=(h.x1
 /* the door to take when the goal is outside */
 function insideExit(p){if(!VIN||inSpot(p.x,p.y)||inSpot(p.x,p.y+50))return null;let b=null,bd=1e9;for(const o of VIN.walls){if(o.t!=='hdoor'||doorSide(o)<0)continue;const x=(o.x+0.5)*T,y=(o.y+0.5)*T,d=Math.hypot(x-P.x,y-P.y)+Math.hypot(x-p.x,y-p.y);if(d<bd){bd=d;b={x,y:y-30,l:'door'};}}return b;}
 /* nothing outside can be used through a wall */
-const actInside=a=>!a||!VIN||a.x===undefined||[0,46,92].some(k=>inSpot(a.x,a.y+k));
+const actInside=a=>!a||!VIN||(a.in!==undefined?a.in:a.x===undefined||[0,42,84].some(k=>inSpot(a.x,a.y+k)));

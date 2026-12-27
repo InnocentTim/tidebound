@@ -150,7 +150,7 @@ function gPlace(x,y,quiet){if(gSel[0]==='@')return stMove(gSel.slice(1),x,y);if(
   if(d.g){noise(0.05,0.06,d.id==='pond'?700:1500,'bandpass');tone(260+Math.random()*90,0.05,'triangle',0.04);}else{SFX.place();tone(520+Math.random()*80,0.08,'triangle',0.04,0,0.04);}
   emit((x+d.w/2)*T,(y+d.h)*T-6,d.g?4:12,['#ffffff','#ffe066','#b5e48c'],90,0.4,3);gAfter();return true;}
 /* puts a piece down. A floor laid on a deck or on a raised floor keeps what is under it */
-function putPiece(t,x,y,v,r){const d=DECO[t],old=d.g?gGround.get(gk(x,y)):null,o={t,x,y,nw:1};if(v)o.v=v;if(r&&!d.g&&!d.join&&!d.hang&&!d.top)o.r=r;if(old){if(old.u&&t!=='pond'&&t!=='soil')o.u=old.u;if(t!=='deck'){if(old.t==='deck')o.dk=1+(old.v||0);else if(old.dk)o.dk=old.dk;}gDel(old);}const pb=d.box&&HM===S?packFor(t,v):null;gAdd(o);if(pb)o.bx=pb;return{add:o,del:old};}
+function putPiece(t,x,y,v,r){const d=DECO[t],old=d.g?gGround.get(gk(x,y)):null,o={t,x,y,nw:1};if(v)o.v=v;if(r&&!d.g&&!d.join&&!d.hang&&!d.top)o.r=r;if(old){if(old.u&&t!=='pond'&&t!=='soil')o.u=old.u;if(t!=='deck'){if(old.t==='deck')o.dk=1+(old.v||0);else if(old.dk)o.dk=old.dk;}gDel(old);}const pb=d.box&&HM===S?packFor(t,v):null;gAdd(o);if(pb){o.bx=pb;if(boxes()[pb])delete boxes()[pb].off;}return{add:o,del:old};}
 function gRemoveAt(x,y){if(planTake(x,y))return true;const o=gTop.get(gk(x,y))||gObj.get(gk(x,y))||gRug.get(gk(x,y))||gGround.get(gk(x,y));if(!o){const k=stTile.get(gk(x,y));if(!k)return false;if(ST[k].store)return stStore(k);gSay(`${ST[k].n} can be moved, not put away. See 🏠 Main places.`);return false;}return gTake(o);}
 /* picks one piece up. What grows has to be picked or moved, never lost */
 

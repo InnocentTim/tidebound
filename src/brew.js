@@ -41,7 +41,7 @@ function sipRows(b){let any=false;for(const id in POTIONS){const n=inBag(id);if(
   if((P.pots||[]).length)note(b,`Working now: ${P.pots.map(q=>`${ITEMS[q.id].e} ${POTIONS[q.id].n} (${clock(q.t)})`).join(', ')}. ${pk('brew',9,0)?'Two at a time':'A new one takes its place'}, and a meal works beside it.`);return any;}
 
 /* ---------- the cauldron ---------- */
-function brewAct(){if(HM!==S)return null;for(const o of HM.deco)if(DECO[o.t].brew&&edge(o)<30){const m=mc(o);return{l:'Cauldron',x:m.x,y:m.y-66,f:()=>openBrew()};}return null;}
+function brewAct(){if(HM!==S)return null;let b=null,bd=38;for(const o of HM.deco)if(DECO[o.t].brew&&(!VIN||inPiece(o,dd(o)))){const d=edge(o);if(d<bd){bd=d;b=o;}}if(!b)return null;const m=mc(b);return{l:'Cauldron',x:m.x,y:m.y-66,in:1,f:()=>openBrew()};}
 let bTab='try',bPick=[],bSay='';const comboKey=l=>[...l].sort().join('+');
 const potOf=l=>Object.keys(POTIONS).find(k=>comboKey(POTIONS[k].need)===comboKey(l));
 const needP=id=>Object.fromEntries(POTIONS[id].need.map(k=>[k,1]));

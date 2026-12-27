@@ -66,8 +66,9 @@ function mkGroup(objs,sts,kind,h){let x0=1e9,y0=1e9,x1=-1,y1=-1;const see=(x,y,w
   return{grp:objs,sts,kind,rc:h?h.rc:0,box:[x0,y0,x1-x0,y1-y0],set:new Set(objs)};}
 const grpName=p=>p.kind==='house'?`Whole house · ${p.grp.length+p.sts.length} pieces`:p.kind==='set'?DECO[p.grp[0].t].n:`${p.grp.length+p.sts.length} pieces`;
 /* everything lying in a rectangle of tiles. Wild plants stay unless there is nothing else */
+const isInFloor=t=>t==='hfloor'||t==='htile'||t==='carpet';
 function areaGroup(x0,y0,x1,y1){const inn=o=>{let ok=true;eachT(o,(k,x,y)=>{if(x<x0||y<y0||x>x1||y>y1)ok=false;});return ok;};let l=S.deco.filter(o=>!(o.f&&!o.nw)&&inn(o));const sts=Object.keys(ST).filter(k=>S.st[k]&&(q=>S.st[k][0]>=x0&&S.st[k][1]>=y0&&S.st[k][0]+q.w-1<=x1&&S.st[k][1]+q.h-1<=y1)(sd(k)));
-  if(!l.length&&!sts.length)l=S.deco.filter(o=>inn(o));const set=new Set(l);l=l.filter(o=>{const d=DECO[o.t];if(d.hang)return set.has(gObj.get(gk(o.x,o.y)));if(d.top)return set.has(gObj.get(gk(o.x,o.y)));return true;});return l.length||sts.length?mkGroup(l,sts,'area'):null;}
+  if(!l.length&&!sts.length)l=S.deco.filter(o=>inn(o));if(l.some(o=>!DECO[o.t].g)&&!l.some(isKit))l=l.filter(o=>!(isInFloor(o.t)&&ROOMAT.has(gk(o.x,o.y))));const set=new Set(l);l=l.filter(o=>{const d=DECO[o.t];if(d.hang)return set.has(gObj.get(gk(o.x,o.y)));if(d.top)return set.has(gObj.get(gk(o.x,o.y)));return true;});return l.length||sts.length?mkGroup(l,sts,'area'):null;}
 /* new place and turn for everything in a group */
 function grpPlan(p,dx,dy,turn){const [X,Y,,BH]=p.box,l=[],s=[],at=(x,y,w,h)=>turn?[X+BH-(y-Y+h)+dx,Y+(x-X)+dy]:[x+dx,y+dy];
   for(const o of p.grp){const d=dd(o),D0=DECO[o.t],[x,y]=at(o.x,o.y,d.w,d.h);let r=o.r||0;if(turn&&!D0.g&&!D0.join&&!D0.hang&&!D0.top)r=(r+3)&3;l.push({o,x,y,r});}
@@ -80,7 +81,7 @@ function grpCheck(p,plan){const set=p.set,clear=new Set(),bigs=p.grp.filter(o=>o
   if(p.kind==='house')for(const o of p.grp)if(o.dk)gGround.set(gk(o.x,o.y),{t:'deck',v:o.dk-1,x:o.x,y:o.y});
   const own=(d,o)=>{const m=layOf(d);return m;};
   try{for(const pass of [0,1]){for(const q of plan.l){const d=dd({t:q.o.t,r:q.r}),D0=DECO[q.o.t];if((pass===0)!==!!D0.g||D0.hang||D0.top)continue;for(let j=0;j<d.h&&!why;j++)for(let i=0;i<d.w&&!why;i++){const a=q.x+i,b=q.y+j,k=gk(a,b);if(a<1||b<1||a>=gCols()-1||b>=gRows()-1){why='That is off the map.';break;}
-        const g=gGround.get(k),o=gObj.get(k);if(D0.g){if(g&&!soft(g)&&!(g.t==='deck'&&!D0.sea&&q.o.t!=='pond'))why=g.t==='soil'||g.t==='pond'?`There is ${g.t==='soil'?'a garden bed':'water'} in the way.`:`${DECO[g.t].n} is in the way.`;else if(g&&g.t!=='deck')clear.add(g);if(o){if(soft(o))clear.add(o);else why=`${DECO[o.t].n} is in the way.`;}
+        const g=gGround.get(k),o=gObj.get(k);if(D0.g){if(g&&!soft(g)&&!(isInFloor(q.o.t)&&isInFloor(g.t))&&!(g.t==='deck'&&!D0.sea&&q.o.t!=='pond'))why=g.t==='soil'||g.t==='pond'?`There is ${g.t==='soil'?'a garden bed':'water'} in the way.`:`${DECO[g.t].n} is in the way.`;else if(g&&g.t!=='deck')clear.add(g);if(o){if(soft(o))clear.add(o);else why=`${DECO[o.t].n} is in the way.`;}
           const sb=D0.sea||(q.o.dk&&p.kind!=='house');if(!why&&!rawLand(a,b)){if(inMount((a+0.5)*T,(b+0.5)*T,12))why='The volcano is in the way.';else if(sb)deckNew.add(k);else if(!(g&&g.t==='deck'))why='That is in the sea. Lay a deck there first.';}if(sb)deckNew.add(k);
           if(!why&&stTile.has(k))why=`Too close to: ${ST[stTile.get(k)].n}.`;}
         else{const dk=deckNew.has(k)||(g&&(g.t==='deck'||g.dk));if(!D0.on&&!rawLand(a,b)&&!dk)why=inMount((a+0.5)*T,(b+0.5)*T,12)?'The volcano is in the way.':'That is in the sea. Lay a deck there first.';

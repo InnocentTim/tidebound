@@ -362,7 +362,7 @@ function mobStep(m,dt){if(D.hall){hallMob(m,dt);return;}
 
 /* ---------- interactions ---------- */
 /* the main places you can use from here, the nearest one. When a loose piece stands beside one, the nearest wins, and the quest you follow wins a tie */
-function mainAct(){const I=island;let b=null;const see=(k,x,y,r)=>{const d=dist(P,{x,y});if(d<r&&(!b||d<b.d))b={k,d};};see('forge',I.forge.x+I.forge.w/2,I.forge.y+I.forge.h+10,66);see('bin',I.bin.x,I.bin.y+24,44);see('stall',I.stall.x,I.stall.y+18,58);see('cave',I.cave.x,I.cave.y+58,54);return b;}
+function mainAct(){const I=island;let b=null;const see=(k,d,r)=>{if(d<r&&(!b||d<b.d))b={k,d};};if(!VIN||stSeen('forge'))see('forge',awayFrom([I.forge.x-4,I.forge.y-6,I.forge.w+8,I.forge.h+12]),42);if(!VIN||stSeen('bin'))see('bin',awayFrom([I.bin.x-27,I.bin.y-12,54,28]),36);if(!VIN||stSeen('stall'))see('stall',awayFrom([I.stall.x-58,I.stall.y-36,116,38]),42);if(!VIN||stSeen('cave'))see('cave',dist(P,{x:I.cave.x,y:I.cave.y+58}),54);return b;}
 function getAct(){const no=buildMode||dead||P.hp<=0||scene==='dungeon'||handOn(),a=!no&&(secretAct()||xAct()||fwAct())||getAct1()||(no?null:wedAct()||duoAct()||funAct()||useAct()||palAct());return actInside(a)?a:null;}
 function getAct1(){if(sitting())return useAct();
   if(P.hp<=0||dead||buildMode)return null;if(handOn())return{hand:1,l:HAND.er?'Pick up':'Place',f:handAct};
@@ -371,22 +371,22 @@ function getAct1(){if(sitting())return useAct();
     {const b=barnAct(guest),m=b&&b.f===openOrders&&mainAct();if(b&&!(m&&(guideWants(m.k)||m.d<Math.hypot(b.x-P.x,b.y+86-P.y))))return b;}
     const I=island;
     {const z=boatAct()||cartAct();if(z)return z;}
-    if(P.y>I.pier.y+16&&Math.abs(P.x-I.pier.x)<0.7*T)return{l:'Fish',x:I.pier.x,y:I.pier.y+20,f:()=>{FISHAT=null;startFishing();}};
+    if(!VIN&&P.y>I.pier.y+58&&Math.abs(P.x-I.pier.x)<0.75*T)return{l:'Fish',x:I.pier.x,y:I.pier.y+60,f:()=>{FISHAT=null;startFishing();}};
     {const w=washAct();if(w)return w;}
-    let bn=null,bd=46;for(const id in NPCS){const st=npcState[id];if(!st.vis)continue;const d=dist(P,st);if(d<bd){bd=d;bn=id;}}
-    if(bn){const st=npcState[bn];return{l:`Talk to ${NPCS[bn].n}`,x:st.x,y:st.y-86,f:()=>talkTo(bn)};}
+    let bn=null,bd=46;for(const id in NPCS){const st=npcState[id];if(!st.vis)continue;if(VIN&&!inSpot(st.x,st.y))continue;const d=dist(P,st);if(d<bd){bd=d;bn=id;}}
+    if(bn){const st=npcState[bn];return{l:`Talk to ${NPCS[bn].n}`,x:st.x,y:st.y-86,in:1,f:()=>talkTo(bn)};}
     {const k=!guest&&kidAct();if(k)return k;}
-    {const dr=homeDoors().find(d=>dist(P,d)<42);if(dr&&(!guest||hGuest()))return{l:guest?'Go inside':'Enter home',x:dr.x,y:dr.y-56,f:()=>goHouse(false,dr)};if(dr)return{l:'Knock knock',x:dr.x,y:dr.y-56,f:()=>toast(`${homeName()}'s house. Decorating happens inside your own.`)};}
-    {const bd=HM.deco.find(o=>DECO[o.t].sleep&&edge(o)<30);if(bd&&!guest&&!overBed(bd))return{l:'Sleep',x:(bd.x+0.5)*T,y:bd.y*T-14,f:openSleep};}
-    {const k=cookAct();if(k)return k;}if(I.stove&&dist(P,{x:I.stove.x,y:I.stove.y+28})<46)return{l:'Kitchen',x:I.stove.x,y:I.stove.y-44,f:openKitchen};
-    {const fc={x:I.forge.x+I.forge.w/2,y:I.forge.y+I.forge.h+10};if(dist(P,fc)<66)return{l:jobReady()?'Collect gear':'Forge',x:fc.x,y:I.forge.y-20,f:openForge};}
-    {const h=hiveAct()||brewAct();if(h)return h;const mu=HM.deco.find(o=>o.t==='museum'&&dist(P,{x:(o.x+1.5)*T,y:(o.y+2)*T+8})<52);if(mu)return{l:'Shell House',x:(mu.x+1.5)*T,y:mu.y*T-46,f:()=>guest?toast(`${homeName()}'s Shell House. Yours shows what you found.`):openMuseum()};}
+    {const dr=homeDoors().find(d=>dist(P,d)<42&&(!VIN||inSpot(d.x,d.y)));if(dr&&(!guest||hGuest()))return{l:guest?'Go inside':'Enter home',x:dr.x,y:dr.y-56,in:1,f:()=>goHouse(false,dr)};if(dr)return{l:'Knock knock',x:dr.x,y:dr.y-56,in:1,f:()=>toast(`${homeName()}'s house. Decorating happens inside your own.`)};}
+    {const bd=HM.deco.find(o=>DECO[o.t].sleep&&(!VIN||inPiece(o,dd(o)))&&edge(o)<36);if(bd&&!guest&&!overBed(bd))return{l:'Sleep',x:(bd.x+dd(bd).w/2)*T,y:bd.y*T-14,in:1,f:openSleep};}
+    {const k=cookAct();if(k)return k;}if(I.stove&&(!VIN||stSeen('stove'))&&awayFrom([I.stove.x-32,I.stove.y-10,64,28])<36)return{l:'Kitchen',x:I.stove.x,y:I.stove.y-44,in:1,f:openKitchen};
+    {const fc={x:I.forge.x+I.forge.w/2,y:I.forge.y+I.forge.h+10};if((!VIN||stSeen('forge'))&&awayFrom([I.forge.x-4,I.forge.y-6,I.forge.w+8,I.forge.h+12])<42)return{l:jobReady()?'Collect gear':'Forge',x:fc.x,y:I.forge.y-20,in:1,f:openForge};}
+    {const h=hiveAct()||brewAct();if(h)return h;const mu=HM.deco.find(o=>o.t==='museum'&&(!VIN||inPiece(o,dd(o)))&&edge(o)<36);if(mu)return{l:'Shell House',x:(mu.x+1.5)*T,y:mu.y*T-46,in:1,f:()=>guest?toast(`${homeName()}'s Shell House. Yours shows what you found.`):openMuseum()};}
     {const z=showAct();if(z)return z;}
-    {const bo=!guest&&boxAct();if(bo)return{l:boxWord(bo),x:(bo.x+0.5)*T,y:bo.y*T-20,f:()=>openBox(bo)};}
+    {const bo=!guest&&boxAct();if(bo)return{l:boxWord(bo),x:(bo.x+dd(bo).w/2)*T,y:bo.y*T-20,in:1,f:()=>openBox(bo)};}
 
-    if(dist(P,{x:I.bin.x,y:I.bin.y+24})<44)return{l:'Ship crops',x:I.bin.x,y:I.bin.y-38,f:openShip};
-    if(dist(P,{x:I.stall.x,y:I.stall.y+18})<58)return{l:'Shop',x:I.stall.x,y:I.stall.y-78,f:()=>openShop('seeds')};
-    if(dist(P,{x:I.cave.x,y:I.cave.y+58})<54)return{l:'Grotto',x:I.cave.x,y:I.cave.y-66,f:openElevator};
+    if((!VIN||stSeen('bin'))&&awayFrom([I.bin.x-27,I.bin.y-12,54,28])<36)return{l:'Ship crops',x:I.bin.x,y:I.bin.y-38,in:1,f:openShip};
+    if((!VIN||stSeen('stall'))&&awayFrom([I.stall.x-58,I.stall.y-36,116,38])<42)return{l:'Shop',x:I.stall.x,y:I.stall.y-78,in:1,f:()=>openShop('seeds')};
+    if((!VIN||stSeen('cave'))&&dist(P,{x:I.cave.x,y:I.cave.y+58})<54)return{l:'Grotto',x:I.cave.x,y:I.cave.y-66,in:1,f:openElevator};
     if(!guest)return deckFishAct()||digAct()||herbAct()||wildAct()||potAct();
   } else if(scene==='house'){
     const R=room();if(dist(P,R.door)<40)return{l:'Go outside',x:R.door.x,y:R.door.y-40,f:()=>{SFX.door();goIsland();}};

@@ -3,3 +3,10 @@ node_modules/
 shots/
 .wrangler/
 .env*
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/*.jks
+android/*.keystore
+*.apk
