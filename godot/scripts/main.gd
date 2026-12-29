@@ -3,24 +3,24 @@ extends Node2D
 const WATER_SHADER := preload("res://shaders/water.gdshader")
 const ATMO_SHADER := preload("res://shaders/atmosphere.gdshader")
 
-var wd := WorldData.new()
+var wd = WorldData.new()
 var map_data: Dictionary = {}
-var current_area := "home" # "home", "atoll", "dungeon"
+var current_area = "home" # "home", "atoll", "dungeon"
 
 # Player state (grid coordinates for smooth 2:1 isometric movement)
-var p_grid := Vector2(10.5, 10.5)
-var p_facing := Vector2(1.0, 0.5).normalized()
-var p_moving := false
-var p_swing := 0.0
-var p_dash_cd := 0.0
-var p_inv := 0.0
+var p_grid = Vector2(10.5, 10.5)
+var p_facing = Vector2(1.0, 0.5).normalized()
+var p_moving = false
+var p_swing = 0.0
+var p_dash_cd = 0.0
+var p_inv = 0.0
 
 # Camera & visual juice
 var cam: Camera2D
-var cam_zoom_cur := 1.45
-var shake := 0.0
-var hitstop := 0.0
-var elapsed := 0.0
+var cam_zoom_cur = 1.45
+var shake = 0.0
+var hitstop = 0.0
+var elapsed = 0.0
 
 # Shaders & layers
 var water_rect: ColorRect
@@ -32,38 +32,38 @@ var ui_layer: CanvasLayer
 var hud_draw: Control
 
 # Particles & floating popups (world iso space)
-var particles := [] # {"pos": Vector2, "vel": Vector2, "col": Color, "r": float, "life": float, "max": float}
-var popups := []    # {"pos": Vector2, "text": String, "col": Color, "life": float}
-var fireflies := [] # {"pos": Vector2, "ph": float}
-var petals := []    # {"pos": Vector2, "sp": float, "ph": float}
-var toast_text := ""
-var toast_timer := 0.0
+var particles = [] # {"pos": Vector2, "vel": Vector2, "col": Color, "r": float, "life": float, "max": float}
+var popups = []    # {"pos": Vector2, "text": String, "col": Color, "life": float}
+var fireflies = [] # {"pos": Vector2, "ph": float}
+var petals = []    # {"pos": Vector2, "sp": float, "ph": float}
+var toast_text = ""
+var toast_timer = 0.0
 
 # Dungeon combat entities
-var mobs := [] # {"gx": float, "gy": float, "hp": int, "max": int, "kind": String, "cd": float, "hurt": float, "gold": int, "boss": bool}
+var mobs = [] # {"gx": float, "gy": float, "hp": int, "max": int, "kind": String, "cd": float, "hurt": float, "gold": int, "boss": bool}
 
 # Fishing state (dedicated button + tug-of-war fight + hidden hotspots + phone vibration)
 var fishing: Dictionary = {}
-var fish_active := false
+var fish_active = false
 
 # Touch & input state
-var joy_touch_id := -1
-var joy_origin := Vector2.ZERO
-var joy_vec := Vector2.ZERO
-var act_touch_id := -1
-var dash_touch_id := -1
-var fish_touch_id := -1
+var joy_touch_id = -1
+var joy_origin = Vector2.ZERO
+var joy_vec = Vector2.ZERO
+var act_touch_id = -1
+var dash_touch_id = -1
+var fish_touch_id = -1
 
 # UI modal panels (Shop / Fish Log)
 var panel_root: Control = null
-var panel_open := ""
+var panel_open = ""
 
 # Computed HUD button rects/circles (screen space)
-var act_btn := {"pos": Vector2.ZERO, "r": 50.0}
-var dash_btn := {"pos": Vector2.ZERO, "r": 34.0}
-var fish_btn := {"pos": Vector2.ZERO, "r": 54.0}
-var fish_stop_btn := {"pos": Vector2.ZERO, "r": 26.0}
-var top_btns := [] # [{"id": String, "rect": Rect2, "label": String}]
+var act_btn = {"pos": Vector2.ZERO, "r": 50.0}
+var dash_btn = {"pos": Vector2.ZERO, "r": 34.0}
+var fish_btn = {"pos": Vector2.ZERO, "r": 54.0}
+var fish_stop_btn = {"pos": Vector2.ZERO, "r": 26.0}
+var top_btns = [] # [{"id": String, "rect": Rect2, "label": String}]
 
 func _ready() -> void:
 	wd.load_game()
@@ -73,7 +73,7 @@ func _ready() -> void:
 
 func _setup_scene_tree() -> void:
 	# Background animated ocean layer (screen-filling behind camera)
-	var bg_layer := CanvasLayer.new()
+	var bg_layer = CanvasLayer.new()
 	bg_layer.layer = -10
 	add_child(bg_layer)
 	water_rect = ColorRect.new()
@@ -95,7 +95,7 @@ func _setup_scene_tree() -> void:
 	add_child(cam)
 
 	# Witchbrook golden-hour / sunbeams / twilight atmosphere layer
-	var atmo_layer := CanvasLayer.new()
+	var atmo_layer = CanvasLayer.new()
 	atmo_layer.layer = 5
 	add_child(atmo_layer)
 	atmo_rect = ColorRect.new()
@@ -160,8 +160,8 @@ func _add_popup(world_pos: Vector2, text: String, col: Color) -> void:
 
 func _emit_burst(world_pos: Vector2, count: int, col: Color, speed: float = 75.0, life: float = 0.5, radius: float = 3.2) -> void:
 	for i in range(count):
-		var a := randf() * TAU
-		var s := randf_range(speed * 0.35, speed)
+		var a = randf() * TAU
+		var s = randf_range(speed * 0.35, speed)
 		particles.append({
 			"pos": world_pos,
 			"vel": Vector2(cos(a) * s, sin(a) * s - speed * 0.35),
@@ -196,7 +196,7 @@ func _process(delta: float) -> void:
 		var pl: Dictionary = wd.save["plots"][k]
 		if pl.get("watered", false):
 			var c_info: Dictionary = WorldData.CROPS.get(pl["crop"], {})
-			var max_t := float(c_info.get("grow", 12.0))
+			var max_t = float(c_info.get("grow", 12.0))
 			pl["t"] = min(max_t, float(pl.get("t", 0.0)) + delta)
 
 	if panel_open == "":
@@ -210,7 +210,7 @@ func _process(delta: float) -> void:
 	_update_particles(delta)
 	_update_camera(delta)
 
-	var tod := float(wd.save["time_of_day"])
+	var tod = float(wd.save["time_of_day"])
 	water_mat.set_shader_parameter("time_of_day", tod)
 	water_mat.set_shader_parameter("cam_offset", cam.position)
 	atmo_mat.set_shader_parameter("time_of_day", tod)
@@ -221,8 +221,8 @@ func _process(delta: float) -> void:
 	hud_draw.queue_redraw()
 
 func _update_movement(delta: float) -> void:
-	var mv := joy_vec
-	var kb := Vector2.ZERO
+	var mv = joy_vec
+	var kb = Vector2.ZERO
 	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP): kb.y -= 1.0
 	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN): kb.y += 1.0
 	if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT): kb.x -= 1.0
@@ -234,9 +234,9 @@ func _update_movement(delta: float) -> void:
 	if p_moving:
 		p_facing = mv.normalized()
 		# Convert screen-space move vector to isometric grid delta
-		var g_delta := Vector2(mv.x + mv.y * 1.65, mv.y * 1.65 - mv.x).normalized() * 4.4 * delta
-		var nx := p_grid.x + g_delta.x
-		var ny := p_grid.y + g_delta.y
+		var g_delta = Vector2(mv.x + mv.y * 1.65, mv.y * 1.65 - mv.x).normalized() * 4.4 * delta
+		var nx = p_grid.x + g_delta.x
+		var ny = p_grid.y + g_delta.y
 		if _walkable(nx, p_grid.y):
 			p_grid.x = nx
 		if _walkable(p_grid.x, ny):
@@ -248,7 +248,7 @@ func _tile_at(gx: int, gy: int) -> int:
 	return int(map_data["grid"][gy][gx])
 
 func _walkable(gx: float, gy: float) -> bool:
-	var t := _tile_at(int(floor(gx)), int(floor(gy)))
+	var t = _tile_at(int(floor(gx)), int(floor(gy)))
 	if current_area == "dungeon":
 		return t == WorldData.Tile.DUNGEON_FLOOR
 	return t in [WorldData.Tile.SAND, WorldData.Tile.GRASS, WorldData.Tile.PATH, WorldData.Tile.SOIL, WorldData.Tile.PIER]
@@ -256,13 +256,13 @@ func _walkable(gx: float, gy: float) -> bool:
 func _near_water_dir() -> Vector2:
 	if current_area == "dungeon":
 		return Vector2.ZERO
-	var dirs := [
+	var dirs = [
 		Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0), Vector2(0, -1),
 		Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)
 	]
 	for d in dirs:
-		var check := p_grid + d * 1.15
-		var t := _tile_at(int(floor(check.x)), int(floor(check.y)))
+		var check = p_grid + d * 1.15
+		var t = _tile_at(int(floor(check.x)), int(floor(check.y)))
 		if t == WorldData.Tile.WATER or t == WorldData.Tile.SHALLOW:
 			return d.normalized()
 	return Vector2.ZERO
@@ -292,15 +292,15 @@ func _get_context_action() -> Dictionary:
 
 	# Check farm plots
 	if current_area == "home":
-		var best_plot := Vector2i(-1, -1)
-		var best_d := 1.45
+		var best_plot = Vector2i(-1, -1)
+		var best_d = 1.45
 		for pl in map_data["plots"]:
-			var d := p_grid.distance_to(Vector2(pl.x + 0.5, pl.y + 0.5))
+			var d = p_grid.distance_to(Vector2(pl.x + 0.5, pl.y + 0.5))
 			if d < best_d:
 				best_d = d
 				best_plot = pl
 		if best_plot.x >= 0:
-			var key := "%d,%d" % [best_plot.x, best_plot.y]
+			var key = "%d,%d" % [best_plot.x, best_plot.y]
 			if not wd.save["plots"].has(key):
 				return {"id": "plant", "label": "Plant", "plot": best_plot, "col": Color("52b788")}
 			var st: Dictionary = wd.save["plots"][key]
@@ -312,7 +312,7 @@ func _get_context_action() -> Dictionary:
 			return {"id": "growing", "label": "Growing...", "plot": best_plot, "col": Color("8d99ae")}
 
 	# Fish ANYWHERE along shoreline or pier!
-	var wdir := _near_water_dir()
+	var wdir = _near_water_dir()
 	if wdir != Vector2.ZERO:
 		if int(wd.save["rod"]) <= 0:
 			return {"id": "need_rod", "label": "Need Rod", "col": Color("9a8c98")}
@@ -321,7 +321,7 @@ func _get_context_action() -> Dictionary:
 	return {"id": "slash", "label": "Swing", "col": Color("b88b5a")}
 
 func _trigger_context_action() -> void:
-	var act := _get_context_action()
+	var act = _get_context_action()
 	match act["id"]:
 		"enter_cave":
 			_enter_area("dungeon")
@@ -340,8 +340,8 @@ func _trigger_context_action() -> void:
 		"fish":
 			_start_fishing(act["wdir"])
 		"plant":
-			var key := "%d,%d" % [act["plot"].x, act["plot"].y]
-			var crop_id := ""
+			var key = "%d,%d" % [act["plot"].x, act["plot"].y]
+			var crop_id = ""
 			if int(wd.save["seeds"].get("pumpkin", 0)) > 0:
 				crop_id = "pumpkin"
 			elif int(wd.save["seeds"].get("turnip", 0)) > 0:
@@ -352,23 +352,23 @@ func _trigger_context_action() -> void:
 			wd.save["seeds"][crop_id] = int(wd.save["seeds"][crop_id]) - 1
 			wd.save["plots"][key] = {"crop": crop_id, "t": 0.0, "watered": false}
 			wd.save_game()
-			var wp := WorldData.grid_to_iso(act["plot"].x + 0.5, act["plot"].y + 0.5)
+			var wp = WorldData.grid_to_iso(act["plot"].x + 0.5, act["plot"].y + 0.5)
 			_emit_burst(wp, 8, Color("95d5b2"), 55.0, 0.45)
 			_add_popup(wp + Vector2(0, -18), "Planted %s" % WorldData.CROPS[crop_id]["name"], Color("b7e4c7"))
 		"water":
-			var key := "%d,%d" % [act["plot"].x, act["plot"].y]
+			var key = "%d,%d" % [act["plot"].x, act["plot"].y]
 			wd.save["plots"][key]["watered"] = true
 			wd.save_game()
-			var wp := WorldData.grid_to_iso(act["plot"].x + 0.5, act["plot"].y + 0.5)
+			var wp = WorldData.grid_to_iso(act["plot"].x + 0.5, act["plot"].y + 0.5)
 			_emit_burst(wp, 10, Color("90e0ef"), 60.0, 0.45)
 			_add_popup(wp + Vector2(0, -18), "Watered!", Color("90e0ef"))
 		"harvest":
-			var key := "%d,%d" % [act["plot"].x, act["plot"].y]
+			var key = "%d,%d" % [act["plot"].x, act["plot"].y]
 			var crop_id: String = wd.save["plots"][key]["crop"]
 			wd.save["plots"].erase(key)
 			wd.add_bag(crop_id, 1)
 			wd.save_game()
-			var wp := WorldData.grid_to_iso(act["plot"].x + 0.5, act["plot"].y + 0.5)
+			var wp = WorldData.grid_to_iso(act["plot"].x + 0.5, act["plot"].y + 0.5)
 			_emit_burst(wp, 14, Color("ffd166"), 85.0, 0.55)
 			_add_popup(wp + Vector2(0, -22), "+1 %s (%dg)" % [WorldData.CROPS[crop_id]["name"], WorldData.CROPS[crop_id]["sell"]], Color("ffd166"))
 			_vibe(25)
@@ -382,12 +382,12 @@ func _perform_slash() -> void:
 	if p_swing > 0.05:
 		return
 	p_swing = 0.22
-	var p_iso := WorldData.grid_to_iso(p_grid.x, p_grid.y)
+	var p_iso = WorldData.grid_to_iso(p_grid.x, p_grid.y)
 	_emit_burst(p_iso + p_facing * 24.0, 6, Color("90e0ef"), 70.0, 0.25, 2.5)
 	if current_area != "dungeon":
 		return
-	var dmg := int(wd.save["weapon_dmg"])
-	var hit_any := false
+	var dmg = int(wd.save["weapon_dmg"])
+	var hit_any = false
 	for m in mobs:
 		if int(m["hp"]) <= 0:
 			continue
@@ -395,11 +395,11 @@ func _perform_slash() -> void:
 			m["hp"] = int(m["hp"]) - dmg
 			m["hurt"] = 0.18
 			hit_any = true
-			var mp := WorldData.grid_to_iso(m["gx"], m["gy"])
+			var mp = WorldData.grid_to_iso(m["gx"], m["gy"])
 			_emit_burst(mp + Vector2(0, -14), 12, Color("c77dff") if m["boss"] else Color("ffd166"), 110.0, 0.45)
 			_add_popup(mp + Vector2(0, -34), "-%d" % dmg, Color("ffd166"))
 			if int(m["hp"]) <= 0:
-				var reward := int(m["gold"])
+				var reward = int(m["gold"])
 				wd.save["gold"] = int(wd.save["gold"]) + reward
 				wd.save["kills"] = int(wd.save["kills"]) + 1
 				if m["boss"]:
@@ -413,7 +413,7 @@ func _perform_slash() -> void:
 		hitstop = 0.035
 		shake = max(shake, 4.0)
 		_vibe(20)
-		var alive := false
+		var alive = false
 		for m in mobs:
 			if int(m["hp"]) > 0:
 				alive = true
@@ -425,10 +425,10 @@ func _perform_dash() -> void:
 		return
 	p_dash_cd = 1.0
 	p_inv = 0.35
-	var g_delta := Vector2(p_facing.x + p_facing.y * 1.65, p_facing.y * 1.65 - p_facing.x).normalized() * 1.8
+	var g_delta = Vector2(p_facing.x + p_facing.y * 1.65, p_facing.y * 1.65 - p_facing.x).normalized() * 1.8
 	for step in range(4):
-		var nx := p_grid.x + g_delta.x * 0.25
-		var ny := p_grid.y + g_delta.y * 0.25
+		var nx = p_grid.x + g_delta.x * 0.25
+		var ny = p_grid.y + g_delta.y * 0.25
 		if _walkable(nx, ny):
 			p_grid = Vector2(nx, ny)
 	_emit_burst(WorldData.grid_to_iso(p_grid.x, p_grid.y), 10, Color("72efdd"), 90.0, 0.35)
@@ -440,18 +440,18 @@ func _update_dungeon(delta: float) -> void:
 			continue
 		if float(m["hurt"]) > 0.0:
 			m["hurt"] = max(0.0, float(m["hurt"]) - delta)
-		var mv := p_grid - Vector2(m["gx"], m["gy"])
-		var d := mv.length()
-		var spd := 1.45 if m["boss"] else (2.1 if m["kind"] == "crab" else 1.75)
+		var mv = p_grid - Vector2(m["gx"], m["gy"])
+		var d = mv.length()
+		var spd = 1.45 if m["boss"] else (2.1 if m["kind"] == "crab" else 1.75)
 		if d > 1.05:
-			var step := mv.normalized() * spd * delta
+			var step = mv.normalized() * spd * delta
 			m["gx"] = float(m["gx"]) + step.x
 			m["gy"] = float(m["gy"]) + step.y
 		m["cd"] = float(m["cd"]) - delta
 		if d < (1.6 if m["boss"] else 1.25) and float(m["cd"]) <= 0.0:
 			m["cd"] = 1.45 if m["boss"] else 1.25
 			if p_inv <= 0.0:
-				var hit_dmg := 24 if m["boss"] else 12
+				var hit_dmg = 24 if m["boss"] else 12
 				wd.save["hp"] = max(0, int(wd.save["hp"]) - hit_dmg)
 				p_inv = 0.65
 				shake = 7.0
@@ -482,8 +482,8 @@ func _start_fishing(wdir: Vector2) -> void:
 	joy_touch_id = -1
 	joy_vec = Vector2.ZERO
 	p_facing = Vector2(wdir.x - wdir.y, (wdir.x + wdir.y) * 0.5).normalized()
-	var cast_g := p_grid + wdir * 2.5
-	var spot := _find_hotspot(cast_g)
+	var cast_g = p_grid + wdir * 2.5
+	var spot = _find_hotspot(cast_g)
 	fishing = {
 		"phase": "wait", # start right into cast->wait for snappy feel
 		"wdir": wdir,
@@ -572,9 +572,9 @@ func _update_fishing(delta: float) -> void:
 			_vibe(120)
 	elif ph == "reel":
 		var f_info: Dictionary = WorldData.FISH_DB[fishing["fish_id"]]
-		var diff := float(f_info["diff"])
-		var rod_bonus := 1.25 if int(wd.save["rod"]) >= 2 else 1.0
-		var hold := bool(fishing["hold"])
+		var diff = float(f_info["diff"])
+		var rod_bonus = 1.25 if int(wd.save["rod"]) >= 2 else 1.0
+		var hold = bool(fishing["hold"])
 
 		# Fish state machine (rest -> warn -> pull!)
 		fishing["st_t"] = float(fishing["st_t"]) - delta
@@ -594,7 +594,7 @@ func _update_fishing(delta: float) -> void:
 				fishing["st"] = "rest"
 				fishing["st_t"] = randf_range(1.2, 2.0)
 
-		var pulling := fishing["st"] == "pull"
+		var pulling = fishing["st"] == "pull"
 		if hold:
 			if pulling:
 				fishing["tension"] = float(fishing["tension"]) + (1.15 + diff * 0.85) / rod_bonus * delta
@@ -609,10 +609,10 @@ func _update_fishing(delta: float) -> void:
 
 		# Tug-of-war visuals: thrashing fish, splashing spray, rhythmic phone tugs!
 		fishing["thrash"] = float(fishing["thrash"]) + delta * (18.0 if pulling else 7.0)
-		var p_iso := WorldData.grid_to_iso(p_grid.x, p_grid.y)
-		var target_iso := WorldData.grid_to_iso(fishing["cast_g"].x, fishing["cast_g"].y)
-		var sway_amp := 16.0 if pulling else 6.0
-		var sway := Vector2(sin(float(fishing["thrash"])) * sway_amp, cos(float(fishing["thrash"]) * 0.7) * sway_amp * 0.4)
+		var p_iso = WorldData.grid_to_iso(p_grid.x, p_grid.y)
+		var target_iso = WorldData.grid_to_iso(fishing["cast_g"].x, fishing["cast_g"].y)
+		var sway_amp = 16.0 if pulling else 6.0
+		var sway = Vector2(sin(float(fishing["thrash"])) * sway_amp, cos(float(fishing["thrash"]) * 0.7) * sway_amp * 0.4)
 		fishing["bob_iso"] = p_iso.lerp(target_iso, clamp(float(fishing["dist"]), 0.18, 1.0)) + sway
 
 		if pulling or (hold and float(fishing["tension"]) > 0.78):
@@ -636,7 +636,7 @@ func _update_fishing(delta: float) -> void:
 func _on_fish_caught() -> void:
 	var fid: String = fishing["fish_id"]
 	var f_info: Dictionary = WorldData.FISH_DB[fid]
-	var cm := int(randf_range(float(f_info["cm"][0]), float(f_info["cm"][1])))
+	var cm = int(randf_range(float(f_info["cm"][0]), float(f_info["cm"][1])))
 	wd.add_bag(fid, 1)
 	var rec: Dictionary = wd.save["fish_log"].get(fid, {"count": 0, "best_cm": 0})
 	rec["count"] = int(rec["count"]) + 1
@@ -645,7 +645,7 @@ func _on_fish_caught() -> void:
 
 	# Discover hidden hotspot!
 	var spot: Dictionary = fishing["spot"]
-	var spot_msg := ""
+	var spot_msg = ""
 	if spot.has("id") and not wd.save["spots_found"].has(spot["id"]):
 		wd.save["spots_found"][spot["id"]] = true
 		spot_msg = "  [Hotspot Discovered: %s!]" % spot["name"]
@@ -655,7 +655,7 @@ func _on_fish_caught() -> void:
 	fishing["phase"] = "done"
 	fishing["caught_cm"] = cm
 	fishing["result"] = "Caught %s (%d cm, sells %dg)!%s" % [f_info["name"], cm, int(f_info["sell"]), spot_msg]
-	var p_iso := WorldData.grid_to_iso(p_grid.x, p_grid.y)
+	var p_iso = WorldData.grid_to_iso(p_grid.x, p_grid.y)
 	_emit_burst(p_iso + Vector2(0, -30), 20, Color("ffd166"), 130.0, 0.7, 3.8)
 	_vibe(85)
 
@@ -681,9 +681,9 @@ func _update_particles(delta: float) -> void:
 		if p["pos"].y > 640.0: p["pos"].y = -40.0
 
 func _update_camera(delta: float) -> void:
-	var p_iso := WorldData.grid_to_iso(p_grid.x, p_grid.y)
-	var target_pos := p_iso
-	var target_zoom := 1.48
+	var p_iso = WorldData.grid_to_iso(p_grid.x, p_grid.y)
+	var target_pos = p_iso
+	var target_zoom = 1.48
 	if fish_active:
 		target_pos = p_iso.lerp(fishing["bob_iso"], 0.45)
 		target_zoom = 1.98
@@ -691,40 +691,40 @@ func _update_camera(delta: float) -> void:
 		target_zoom = 1.38
 	cam_zoom_cur = lerp(cam_zoom_cur, target_zoom, delta * 5.0)
 	cam.zoom = Vector2(cam_zoom_cur, cam_zoom_cur)
-	var sh := Vector2(randf_range(-shake, shake), randf_range(-shake, shake)) if shake > 0.1 else Vector2.ZERO
+	var sh = Vector2(randf_range(-shake, shake), randf_range(-shake, shake)) if shake > 0.1 else Vector2.ZERO
 	cam.position = cam.position.lerp(target_pos, delta * 7.5) + sh
 
 # ================= WORLD RENDERING (WITCHBROOK ISOMETRIC) =================
 func _draw_world() -> void:
-	var tod := float(wd.save["time_of_day"])
-	var dusk := clamp(1.0 - abs(tod - 18.0) / 2.2, 0.0, 1.0)
-	var night := clamp((tod - 19.3) / 1.5, 0.0, 1.0) + clamp((5.4 - tod) / 1.2, 0.0, 1.0)
+	var tod = float(wd.save["time_of_day"])
+	var dusk = clamp(1.0 - abs(tod - 18.0) / 2.2, 0.0, 1.0)
+	var night = clamp((tod - 19.3) / 1.5, 0.0, 1.0) + clamp((5.4 - tod) / 1.2, 0.0, 1.0)
 	night = clamp(night, 0.0, 1.0)
-	var warm_glow := max(night, dusk * 0.85)
-	var sun_dx := clamp((tod - 12.0) * 3.2, -26.0, 26.0)
+	var warm_glow = max(night, dusk * 0.85)
+	var sun_dx = clamp((tod - 12.0) * 3.2, -26.0, 26.0)
 
 	if current_area == "dungeon":
 		world_canvas.draw_rect(Rect2(Vector2(-1200, -600), Vector2(2400, 1800)), Color("0b0718"))
 
 	# 1. Isometric tilemap (back-to-front painter's order)
-	var w := int(map_data["w"])
-	var h := int(map_data["h"])
+	var w = int(map_data["w"])
+	var h = int(map_data["h"])
 	for y in range(h):
 		for x in range(w):
-			var t := int(map_data["grid"][y][x])
+			var t = int(map_data["grid"][y][x])
 			if t == WorldData.Tile.WATER:
 				continue
-			var pos := WorldData.grid_to_iso(x + 0.5, y + 0.5)
+			var pos = WorldData.grid_to_iso(x + 0.5, y + 0.5)
 			match t:
 				WorldData.Tile.SHALLOW:
-					var foam := 0.25 + sin(elapsed * 2.5 + x * 0.8 + y * 0.6) * 0.15
+					var foam = 0.25 + sin(elapsed * 2.5 + x * 0.8 + y * 0.6) * 0.15
 					world_canvas.draw_colored_polygon(IsoArt.iso_diamond(pos, 31.0, 15.5), Color(0.28, 0.78, 0.82, 0.55 + foam * 0.3))
 				WorldData.Tile.SAND:
-					var alt := ((x * 7 + y * 13) % 3) * 0.025
+					var alt = ((x * 7 + y * 13) % 3) * 0.025
 					IsoArt.draw_iso_tile(world_canvas, pos, Color(0.93 - alt, 0.82 - alt, 0.58), Color("c4a46b"), Color("a88952"), 10.0)
 				WorldData.Tile.GRASS:
-					var alt := ((x * 11 + y * 5) % 4) * 0.022
-					var gc := Color(0.34 + alt, 0.67 + alt * 0.5, 0.35)
+					var alt = ((x * 11 + y * 5) % 4) * 0.022
+					var gc = Color(0.34 + alt, 0.67 + alt * 0.5, 0.35)
 					IsoArt.draw_iso_tile(world_canvas, pos, gc, Color("6e5234"), Color("543d25"), 12.0)
 					if (x * 17 + y * 29) % 7 == 0:
 						world_canvas.draw_circle(pos + Vector2(-6, -2), 2.2, Color("ffe066") if (x + y) % 2 == 0 else Color("ff8fab"))
@@ -732,14 +732,14 @@ func _draw_world() -> void:
 					IsoArt.draw_iso_tile(world_canvas, pos, Color("b9afa0"), Color("8f8476"), Color("786e62"), 12.0, true)
 				WorldData.Tile.SOIL:
 					IsoArt.draw_iso_tile(world_canvas, pos, Color("6f4628"), Color("52321b"), Color("3e2412"), 12.0, true)
-					var key := "%d,%d" % [x, y]
+					var key = "%d,%d" % [x, y]
 					if wd.save["plots"].has(key):
 						var pl: Dictionary = wd.save["plots"][key]
 						if pl.get("watered", false):
 							world_canvas.draw_colored_polygon(IsoArt.iso_diamond(pos, 26.0, 13.0), Color("4a2c18"))
 						var c_info: Dictionary = WorldData.CROPS[pl["crop"]]
-						var pct := clamp(float(pl["t"]) / float(c_info["grow"]), 0.0, 1.0)
-						var h_crop := 4.0 + pct * 14.0
+						var pct = clamp(float(pl["t"]) / float(c_info["grow"]), 0.0, 1.0)
+						var h_crop = 4.0 + pct * 14.0
 						world_canvas.draw_line(pos, pos + Vector2(0, -h_crop), Color("52b788"), 3.0)
 						if pct >= 1.0:
 							world_canvas.draw_circle(pos + Vector2(0, -h_crop - 3), 6.5, c_info["col"])
@@ -752,7 +752,7 @@ func _draw_world() -> void:
 				WorldData.Tile.CLIFF:
 					IsoArt.draw_iso_tile(world_canvas, pos + Vector2(0, -14), Color("6c757d"), Color("495057"), Color("343a40"), 26.0)
 				WorldData.Tile.DUNGEON_FLOOR:
-					var alt := ((x + y) % 2) * 0.03
+					var alt = ((x + y) % 2) * 0.03
 					IsoArt.draw_iso_tile(world_canvas, pos, Color(0.16 + alt, 0.14 + alt, 0.28 + alt), Color("120e21"), Color("0c0918"), 8.0, true)
 				WorldData.Tile.DUNGEON_WALL:
 					IsoArt.draw_iso_tile(world_canvas, pos + Vector2(0, -18), Color("2b2348"), Color("1d1633"), Color("150f26"), 28.0)
@@ -760,30 +760,30 @@ func _draw_world() -> void:
 	# Subtle shimmering ripples over hidden fishing hotspots (clues for players to discover!)
 	if current_area != "dungeon":
 		for hspot in WorldData.HOTSPOTS.get(current_area, []):
-			var hp := WorldData.grid_to_iso(float(hspot["gx"]), float(hspot["gy"]))
-			var found := bool(wd.save["spots_found"].has(hspot["id"]))
-			var u := fmod(elapsed * 0.65 + float(hspot["gx"]), 1.0)
-			var col := Color(0.95, 0.85, 1.0, (1.0 - u) * (0.65 if found else 0.35))
+			var hp = WorldData.grid_to_iso(float(hspot["gx"]), float(hspot["gy"]))
+			var found = bool(wd.save["spots_found"].has(hspot["id"]))
+			var u = fmod(elapsed * 0.65 + float(hspot["gx"]), 1.0)
+			var col = Color(0.95, 0.85, 1.0, (1.0 - u) * (0.65 if found else 0.35))
 			world_canvas.draw_arc(hp, 8.0 + u * 24.0, 0.0, TAU, 20, col, 2.0 if found else 1.4)
 
 	# Dungeon exit portal ring
 	if current_area == "dungeon":
-		var ep := WorldData.grid_to_iso(map_data["exit"].x, map_data["exit"].y)
+		var ep = WorldData.grid_to_iso(map_data["exit"].x, map_data["exit"].y)
 		world_canvas.draw_arc(ep, 20.0 + sin(elapsed * 4.0) * 3.0, 0.0, TAU, 24, Color("52b788"), 3.5)
 
 	# 2. Y-sorted entities (props, boat, player, dungeon mobs)
-	var ents := []
+	var ents = []
 	for pr in map_data["props"]:
-		var pp := WorldData.grid_to_iso(float(pr["gx"]), float(pr["gy"]))
+		var pp = WorldData.grid_to_iso(float(pr["gx"]), float(pr["gy"]))
 		ents.append({"y": pp.y, "kind": pr["kind"], "pos": pp})
 	if map_data.has("boat"):
-		var bp := WorldData.grid_to_iso(map_data["boat"].x, map_data["boat"].y)
+		var bp = WorldData.grid_to_iso(map_data["boat"].x, map_data["boat"].y)
 		ents.append({"y": bp.y, "kind": "boat", "pos": bp})
-	var p_iso := WorldData.grid_to_iso(p_grid.x, p_grid.y)
+	var p_iso = WorldData.grid_to_iso(p_grid.x, p_grid.y)
 	ents.append({"y": p_iso.y, "kind": "player", "pos": p_iso})
 	for m in mobs:
 		if int(m["hp"]) > 0:
-			var mp := WorldData.grid_to_iso(float(m["gx"]), float(m["gy"]))
+			var mp = WorldData.grid_to_iso(float(m["gx"]), float(m["gy"]))
 			ents.append({"y": mp.y, "kind": "mob", "pos": mp, "mob": m})
 
 	ents.sort_custom(func(a, b): return a["y"] < b["y"])
@@ -807,13 +807,13 @@ func _draw_world() -> void:
 		_draw_fishing_world(p_iso)
 
 	# 4. Warm Witchbrook light pools (lanterns, cottage windows, campfire, crystals, fireflies)
-	var gtex := IsoArt.get_glow_texture()
+	var gtex = IsoArt.get_glow_texture()
 	for L in map_data["lights"]:
-		var strength := 1.0 if bool(L["always"]) else warm_glow
+		var strength = 1.0 if bool(L["always"]) else warm_glow
 		if strength <= 0.05:
 			continue
-		var lp := WorldData.grid_to_iso(float(L["gx"]), float(L["gy"])) + Vector2(0, -18)
-		var rad := float(L["r"]) * (0.95 + sin(elapsed * 3.0 + lp.x) * 0.05)
+		var lp = WorldData.grid_to_iso(float(L["gx"]), float(L["gy"])) + Vector2(0, -18)
+		var rad = float(L["r"]) * (0.95 + sin(elapsed * 3.0 + lp.x) * 0.05)
 		var col: Color = L["col"]
 		col.a = 0.34 * strength
 		world_canvas.draw_texture_rect(gtex, Rect2(lp - Vector2(rad, rad), Vector2(rad * 2.0, rad * 2.0)), false, col)
@@ -823,7 +823,7 @@ func _draw_world() -> void:
 		if warm_glow > 0.2:
 			for f in fireflies:
 				var fp: Vector2 = f["pos"] + Vector2(sin(elapsed * 0.8 + float(f["ph"])) * 18.0, cos(elapsed * 1.1 + float(f["ph"])) * 10.0)
-				var tw := 0.5 + 0.5 * sin(elapsed * 3.5 + float(f["ph"]) * 2.0)
+				var tw = 0.5 + 0.5 * sin(elapsed * 3.5 + float(f["ph"]) * 2.0)
 				world_canvas.draw_texture_rect(gtex, Rect2(fp - Vector2(14, 14), Vector2(28, 28)), false, Color(0.85, 1.0, 0.55, 0.55 * warm_glow * tw))
 				world_canvas.draw_circle(fp, 2.0, Color(1.0, 1.0, 0.8, 0.9 * warm_glow * tw))
 		else:
@@ -832,23 +832,23 @@ func _draw_world() -> void:
 
 	# 5. Combat/harvest/splash particles & floating popups
 	for pt in particles:
-		var a := clamp(float(pt["life"]) / float(pt["max"]), 0.0, 1.0)
+		var a = clamp(float(pt["life"]) / float(pt["max"]), 0.0, 1.0)
 		var c: Color = pt["col"]
 		c.a = a
 		world_canvas.draw_circle(pt["pos"], float(pt["r"]) * a, c)
-	var font := ThemeDB.fallback_font
+	var font = ThemeDB.fallback_font
 	for pp in popups:
-		var a := clamp(float(pp["life"]), 0.0, 1.0)
+		var a = clamp(float(pp["life"]), 0.0, 1.0)
 		var c: Color = pp["col"]
 		c.a = a
 		world_canvas.draw_string(font, pp["pos"], pp["text"], HORIZONTAL_ALIGNMENT_CENTER, -1, 14, c)
 
 func _draw_mob(p: Vector2, m: Dictionary) -> void:
-	var hurt := float(m["hurt"]) > 0.0
-	var hop := abs(sin(elapsed * 5.0 + float(m["gx"]))) * 4.0
-	var is_boss := bool(m["boss"])
-	var r := 24.0 if is_boss else 13.0
-	var col := Color.WHITE if hurt else (Color("5c6b73") if is_boss else (Color("e76f51") if m["kind"] == "crab" else Color("52b788")))
+	var hurt = float(m["hurt"]) > 0.0
+	var hop = abs(sin(elapsed * 5.0 + float(m["gx"]))) * 4.0
+	var is_boss = bool(m["boss"])
+	var r = 24.0 if is_boss else 13.0
+	var col = Color.WHITE if hurt else (Color("5c6b73") if is_boss else (Color("e76f51") if m["kind"] == "crab" else Color("52b788")))
 	world_canvas.draw_circle(p + Vector2(0, 4), r * 0.9, Color(0, 0, 0, 0.3))
 	world_canvas.draw_circle(p + Vector2(0, -r * 0.7 - hop), r, col)
 	if is_boss:
@@ -861,28 +861,28 @@ func _draw_mob(p: Vector2, m: Dictionary) -> void:
 		world_canvas.draw_circle(p + Vector2(-4, -12 - hop), 2.5, Color("1d1128"))
 		world_canvas.draw_circle(p + Vector2(4, -12 - hop), 2.5, Color("1d1128"))
 	# HP bar
-	var bw := 48.0 if is_boss else 28.0
-	var pct := clamp(float(m["hp"]) / float(m["max"]), 0.0, 1.0)
-	var by := p.y - (62.0 if is_boss else 32.0)
+	var bw = 48.0 if is_boss else 28.0
+	var pct = clamp(float(m["hp"]) / float(m["max"]), 0.0, 1.0)
+	var by = p.y - (62.0 if is_boss else 32.0)
 	world_canvas.draw_rect(Rect2(p.x - bw * 0.5, by, bw, 5.0), Color(0, 0, 0, 0.65))
 	world_canvas.draw_rect(Rect2(p.x - bw * 0.5, by, bw * pct, 5.0), Color("ff5d73") if is_boss else Color("80ed99"))
 
 func _draw_fishing_world(p_iso: Vector2) -> void:
 	var ph: String = fishing["phase"]
 	var bob: Vector2 = fishing["bob_iso"]
-	var tension := float(fishing["tension"]) if ph == "reel" else 0.1
-	var pulling := ph == "reel" and fishing["st"] == "pull"
+	var tension = float(fishing["tension"]) if ph == "reel" else 0.1
+	var pulling = ph == "reel" and fishing["st"] == "pull"
 
 	# Dynamic flexing/bending fishing rod (curves harder toward the fish as tension increases!)
-	var hand := p_iso + Vector2(p_facing.x * 8.0, -18.0)
-	var dir_to_bob := (bob - hand).normalized()
-	var bend := tension * (26.0 if pulling else 14.0) + (sin(elapsed * 42.0) * 3.0 if pulling else 0.0)
-	var rod_mid := hand + Vector2(dir_to_bob.x * 16.0, -24.0 + bend * 0.35)
-	var rod_tip := hand + Vector2(dir_to_bob.x * 34.0, -32.0 + bend)
-	var rod_pts := PackedVector2Array()
+	var hand = p_iso + Vector2(p_facing.x * 8.0, -18.0)
+	var dir_to_bob = (bob - hand).normalized()
+	var bend = tension * (26.0 if pulling else 14.0) + (sin(elapsed * 42.0) * 3.0 if pulling else 0.0)
+	var rod_mid = hand + Vector2(dir_to_bob.x * 16.0, -24.0 + bend * 0.35)
+	var rod_tip = hand + Vector2(dir_to_bob.x * 34.0, -32.0 + bend)
+	var rod_pts = PackedVector2Array()
 	for i in range(9):
-		var u := i / 8.0
-		var q := (1.0 - u) * (1.0 - u) * hand + 2.0 * (1.0 - u) * u * rod_mid + u * u * rod_tip
+		var u = i / 8.0
+		var q = (1.0 - u) * (1.0 - u) * hand + 2.0 * (1.0 - u) * u * rod_mid + u * u * rod_tip
 		rod_pts.append(q)
 	world_canvas.draw_polyline(rod_pts, Color("5e3a22"), 4.2)
 	world_canvas.draw_polyline(rod_pts, Color("f0c070"), 2.0)
@@ -891,32 +891,32 @@ func _draw_fishing_world(p_iso: Vector2) -> void:
 		return
 
 	# Vibrating taut fishing line (shifts white -> gold -> red with tension)
-	var line_col := Color("ff4d5a") if tension > 0.78 else (Color("ffd34d") if tension > 0.52 else Color(0.92, 0.98, 1.0, 0.9))
-	var sag := 16.0 if ph != "reel" else max(0.0, (1.0 - tension * 1.9) * 14.0)
-	var vib := sin(elapsed * 55.0) * (3.5 if pulling else 1.0) if ph == "reel" else 0.0
-	var line_mid := (rod_tip + bob) * 0.5 + Vector2(vib, sag)
-	var line_pts := PackedVector2Array()
+	var line_col = Color("ff4d5a") if tension > 0.78 else (Color("ffd34d") if tension > 0.52 else Color(0.92, 0.98, 1.0, 0.9))
+	var sag = 16.0 if ph != "reel" else max(0.0, (1.0 - tension * 1.9) * 14.0)
+	var vib = sin(elapsed * 55.0) * (3.5 if pulling else 1.0) if ph == "reel" else 0.0
+	var line_mid = (rod_tip + bob) * 0.5 + Vector2(vib, sag)
+	var line_pts = PackedVector2Array()
 	for i in range(9):
-		var u := i / 8.0
+		var u = i / 8.0
 		line_pts.append((1.0 - u) * (1.0 - u) * rod_tip + 2.0 * (1.0 - u) * u * line_mid + u * u * bob)
 	world_canvas.draw_polyline(line_pts, line_col, 2.0 if ph == "reel" else 1.5)
 
 	# Water ripples, bobber, and thrashing/leaping fish!
-	var ru := fmod(elapsed * (2.6 if pulling or ph == "bite" else 0.8), 1.0)
+	var ru = fmod(elapsed * (2.6 if pulling or ph == "bite" else 0.8), 1.0)
 	world_canvas.draw_arc(bob, 6.0 + ru * (24.0 if pulling else 16.0), 0.0, TAU, 20, Color(0.92, 0.98, 1.0, (1.0 - ru) * 0.85), 2.2)
 
 	if ph == "reel":
-		var leap_y := -sin(float(fishing["leap"]) * PI) * 28.0
+		var leap_y = -sin(float(fishing["leap"]) * PI) * 28.0
 		var f_col: Color = WorldData.FISH_DB[fishing["fish_id"]]["col"]
-		var fp := bob + Vector2(0, leap_y)
+		var fp = bob + Vector2(0, leap_y)
 		# Thrashing fish body + tail
-		var tail_w := sin(float(fishing["thrash"])) * 6.0
+		var tail_w = sin(float(fishing["thrash"])) * 6.0
 		world_canvas.draw_circle(fp, 9.0, f_col if leap_y < -4.0 else Color(0.06, 0.22, 0.36, 0.65))
 		world_canvas.draw_colored_polygon(PackedVector2Array([
 			fp + Vector2(-7, 0), fp + Vector2(-17, -6 + tail_w), fp + Vector2(-17, 6 + tail_w)
 		]), f_col if leap_y < -4.0 else Color(0.06, 0.22, 0.36, 0.65))
 	else:
-		var dip_y := sin(float(fishing["dip"]) / 0.55 * PI) * 6.0 if float(fishing["dip"]) > 0.0 else (7.0 if ph == "bite" else sin(elapsed * 3.0) * 1.8)
+		var dip_y = sin(float(fishing["dip"]) / 0.55 * PI) * 6.0 if float(fishing["dip"]) > 0.0 else (7.0 if ph == "bite" else sin(elapsed * 3.0) * 1.8)
 		world_canvas.draw_circle(bob + Vector2(0, dip_y), 5.0, Color("2a1508"))
 		world_canvas.draw_circle(bob + Vector2(0, dip_y), 3.8, Color("ff5d73"))
 		world_canvas.draw_circle(bob + Vector2(0, dip_y - 2.0), 2.0, Color("fff6e0"))
@@ -925,19 +925,19 @@ func _draw_fishing_world(p_iso: Vector2) -> void:
 
 # ================= HUD & TOUCH CONTROLS =================
 func _draw_hud() -> void:
-	var vp := get_viewport_rect().size
-	var font := ThemeDB.fallback_font
+	var vp = get_viewport_rect().size
+	var font = ThemeDB.fallback_font
 
 	# Top-left cozy wooden status bar
-	var bar_rect := Rect2(14, 14, 290, 56)
+	var bar_rect = Rect2(14, 14, 290, 56)
 	hud_draw.draw_rect(bar_rect, Color(0.16, 0.09, 0.05, 0.86))
 	hud_draw.draw_rect(bar_rect, Color("c98d55"), false, 2.5)
-	var tod := float(wd.save["time_of_day"])
-	var hr := int(floor(tod)) % 24
-	var mn := int(floor(fmod(tod, 1.0) * 60.0))
-	var hp_txt := "HP %d/%d" % [int(wd.save["hp"]), int(wd.save["max_hp"])]
+	var tod = float(wd.save["time_of_day"])
+	var hr = int(floor(tod)) % 24
+	var mn = int(floor(fmod(tod, 1.0) * 60.0))
+	var hp_txt = "HP %d/%d" % [int(wd.save["hp"]), int(wd.save["max_hp"])]
 	hud_draw.draw_string(font, Vector2(26, 36), "%s   |   %dg   |   %s" % [map_data.get("name", ""), int(wd.save["gold"]), hp_txt], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("fff3d6"))
-	var rod_lbl := ["No Rod", "Bamboo Rod", "Tidebreaker"][clamp(int(wd.save["rod"]), 0, 2)]
+	var rod_lbl = ["No Rod", "Bamboo Rod", "Tidebreaker"][clamp(int(wd.save["rod"]), 0, 2)]
 	hud_draw.draw_string(font, Vector2(26, 58), "%02d:%02d   |   %s   |   Bag: %d" % [hr, mn, rod_lbl, _bag_count()], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("ffd166"))
 
 	# Top-right quick buttons (Sky Mood toggle, Shop, Fish Log)
@@ -953,8 +953,8 @@ func _draw_hud() -> void:
 
 	# Toast banner
 	if toast_timer > 0.0 and toast_text != "":
-		var tw := min(vp.x - 40.0, float(toast_text.length()) * 7.8 + 36.0)
-		var tr := Rect2((vp.x - tw) * 0.5, 80, tw, 34)
+		var tw = min(vp.x - 40.0, float(toast_text.length()) * 7.8 + 36.0)
+		var tr = Rect2((vp.x - tw) * 0.5, 80, tw, 34)
 		hud_draw.draw_rect(tr, Color(0.14, 0.08, 0.04, 0.88))
 		hud_draw.draw_rect(tr, Color("ffd166"), false, 2.0)
 		hud_draw.draw_string(font, tr.position + Vector2(14, 22), toast_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("fff8e6"))
@@ -973,7 +973,7 @@ func _draw_hud() -> void:
 
 		# Tactile bottom-right Act button
 		act_btn["pos"] = Vector2(vp.x - 76.0, vp.y - 76.0)
-		var act := _get_context_action()
+		var act = _get_context_action()
 		hud_draw.draw_circle(act_btn["pos"], 53.0, Color("2a1508"))
 		hud_draw.draw_circle(act_btn["pos"], 49.0, act["col"])
 		hud_draw.draw_circle(act_btn["pos"], 42.0, act["col"].lightened(0.14))
@@ -981,29 +981,29 @@ func _draw_hud() -> void:
 
 		# Dash button (useful in dungeon & exploring)
 		dash_btn["pos"] = Vector2(vp.x - 166.0, vp.y - 62.0)
-		var d_col := Color("2a9d8f") if p_dash_cd <= 0.0 else Color("5c677d")
+		var d_col = Color("2a9d8f") if p_dash_cd <= 0.0 else Color("5c677d")
 		hud_draw.draw_circle(dash_btn["pos"], 36.0, Color("2a1508"))
 		hud_draw.draw_circle(dash_btn["pos"], 32.0, d_col)
 		hud_draw.draw_string(font, dash_btn["pos"] + Vector2(-22, 5), "Dash", HORIZONTAL_ALIGNMENT_CENTER, 44, 13, Color("fff8e6"))
 
 func _draw_fishing_hud(vp: Vector2, font: Font) -> void:
 	var ph: String = fishing["phase"]
-	var pulling := ph == "reel" and fishing["st"] == "pull"
-	var bite := ph == "bite"
-	var held := bool(fishing["hold"])
+	var pulling = ph == "reel" and fishing["st"] == "pull"
+	var bite = ph == "bite"
+	var held = bool(fishing["hold"])
 
 	# Dedicated bottom-right fishing button (only this button responds to touch!)
 	fish_btn["pos"] = Vector2(vp.x - 82.0, vp.y - 82.0)
 	var fp: Vector2 = fish_btn["pos"]
-	var r := float(fish_btn["r"])
-	var col := Color("e76f51") if bite else (Color("d62828") if pulling else (Color("2a9d8f") if ph == "reel" else (Color("7f5539") if ph == "wait" else Color("c98d55"))))
+	var r = float(fish_btn["r"])
+	var col = Color("e76f51") if bite else (Color("d62828") if pulling else (Color("2a9d8f") if ph == "reel" else (Color("7f5539") if ph == "wait" else Color("c98d55"))))
 	if bite:
-		var pulse := fmod(elapsed * 3.0, 1.0)
+		var pulse = fmod(elapsed * 3.0, 1.0)
 		hud_draw.draw_arc(fp, r + 6.0 + pulse * 22.0, 0.0, TAU, 28, Color(1.0, 0.85, 0.35, 1.0 - pulse), 4.0)
 	hud_draw.draw_circle(fp, r + 4.0, Color("2a1508"))
 	hud_draw.draw_circle(fp, r, Color("ffd166") if bite else col.lightened(0.2))
 	hud_draw.draw_circle(fp, r - 6.0, col.lightened(0.12) if held else col)
-	var lbl := "HOOK!" if bite else ("LET GO!" if pulling else ("REEL" if ph == "reel" else ("WAIT" if ph == "wait" else "CAST")))
+	var lbl = "HOOK!" if bite else ("LET GO!" if pulling else ("REEL" if ph == "reel" else ("WAIT" if ph == "wait" else "CAST")))
 	hud_draw.draw_string(font, fp + Vector2(-38, 7), lbl, HORIZONTAL_ALIGNMENT_CENTER, 76, 18, Color("fff8e6"))
 
 	# Tucked Get Up button above fishing button
@@ -1015,10 +1015,10 @@ func _draw_fishing_hud(vp: Vector2, font: Font) -> void:
 
 	# Curved tension & progress bar when reeling
 	if ph == "reel":
-		var t := float(fishing["tension"])
-		var prog := clamp(1.0 - (float(fishing["dist"]) - 0.18) / 0.64, 0.0, 1.0)
-		var bar_x := (vp.x - 240.0) * 0.5
-		var bar_y := vp.y - 84.0
+		var t = float(fishing["tension"])
+		var prog = clamp(1.0 - (float(fishing["dist"]) - 0.18) / 0.64, 0.0, 1.0)
+		var bar_x = (vp.x - 240.0) * 0.5
+		var bar_y = vp.y - 84.0
 		hud_draw.draw_rect(Rect2(bar_x - 6, bar_y - 6, 252, 54), Color(0.14, 0.08, 0.04, 0.85))
 		# Tension meter
 		hud_draw.draw_string(font, Vector2(bar_x, bar_y + 10), "LINE TENSION" + (" — FISH PULLING! LET GO!" if pulling else " — HOLD REEL!"), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("ff758f") if pulling else Color("95d5b2"))
@@ -1029,14 +1029,14 @@ func _draw_fishing_hud(vp: Vector2, font: Font) -> void:
 		hud_draw.draw_rect(Rect2(bar_x, bar_y + 32, 240 * prog, 8), Color("4cc9f0"))
 	elif ph == "done":
 		var res: String = fishing["result"]
-		var rw := min(vp.x - 160.0, float(res.length()) * 7.8 + 36.0)
-		var rr := Rect2((vp.x - rw) * 0.5, vp.y - 68.0, rw, 40)
+		var rw = min(vp.x - 160.0, float(res.length()) * 7.8 + 36.0)
+		var rr = Rect2((vp.x - rw) * 0.5, vp.y - 68.0, rw, 40)
 		hud_draw.draw_rect(rr, Color(0.15, 0.09, 0.04, 0.9))
 		hud_draw.draw_rect(rr, Color("ffd166"), false, 2.0)
 		hud_draw.draw_string(font, rr.position + Vector2(14, 25), res, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("ffd166"))
 
 func _bag_count() -> int:
-	var n := 0
+	var n = 0
 	for k in wd.save["bag"].keys():
 		n += int(wd.save["bag"][k])
 	return n
@@ -1065,12 +1065,12 @@ func _input(event: InputEvent) -> void:
 		_handle_pointer(event.index, event.pressed, event.position)
 	elif event is InputEventScreenDrag:
 		if event.index == joy_touch_id:
-			var d := event.position - joy_origin
+			var d = event.position - joy_origin
 			joy_vec = d / max(48.0, d.length()) if d.length() > 6.0 else Vector2.ZERO
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		_handle_pointer(99, event.pressed, event.position)
 	elif event is InputEventMouseMotion and joy_touch_id == 99:
-		var d := event.position - joy_origin
+		var d = event.position - joy_origin
 		joy_vec = d / max(48.0, d.length()) if d.length() > 6.0 else Vector2.ZERO
 
 func _handle_pointer(id: int, pressed: bool, pos: Vector2) -> void:
@@ -1119,7 +1119,7 @@ func _on_top_button(id: String) -> void:
 	match id:
 		"sky":
 			# Cycle Dawn -> Day -> Golden Hour -> Night so player can admire Witchbrook lighting!
-			var tod := float(wd.save["time_of_day"])
+			var tod = float(wd.save["time_of_day"])
 			if tod < 9.0:
 				wd.save["time_of_day"] = 13.0
 				_toast("Time: Bright Midday")
@@ -1151,7 +1151,7 @@ func _make_modal(title: String) -> VBoxContainer:
 	panel_root.color = Color(0.05, 0.04, 0.09, 0.72)
 	ui_layer.add_child(panel_root)
 
-	var card := PanelContainer.new()
+	var card = PanelContainer.new()
 	card.set_anchors_preset(Control.PRESET_CENTER)
 	card.custom_minimum_size = Vector2(560, 420)
 	card.offset_left = -280
@@ -1160,33 +1160,33 @@ func _make_modal(title: String) -> VBoxContainer:
 	card.offset_bottom = 210
 	panel_root.add_child(card)
 
-	var margin := MarginContainer.new()
+	var margin = MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 16)
 	margin.add_theme_constant_override("margin_right", 16)
 	margin.add_theme_constant_override("margin_top", 12)
 	margin.add_theme_constant_override("margin_bottom", 12)
 	card.add_child(margin)
 
-	var vbox := VBoxContainer.new()
+	var vbox = VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 8)
 	margin.add_child(vbox)
 
-	var header := HBoxContainer.new()
+	var header = HBoxContainer.new()
 	vbox.add_child(header)
-	var lbl := Label.new()
+	var lbl = Label.new()
 	lbl.text = "%s   (Gold: %dg)" % [title, int(wd.save["gold"])]
 	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(lbl)
-	var close_btn := Button.new()
+	var close_btn = Button.new()
 	close_btn.text = "Close (X)"
 	close_btn.pressed.connect(_close_panel)
 	header.add_child(close_btn)
 
-	var scroll := ScrollContainer.new()
+	var scroll = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vbox.add_child(scroll)
 
-	var body := VBoxContainer.new()
+	var body = VBoxContainer.new()
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 8)
 	scroll.add_child(body)
@@ -1194,15 +1194,15 @@ func _make_modal(title: String) -> VBoxContainer:
 
 func _open_shop_panel() -> void:
 	panel_open = "shop"
-	var body := _make_modal("Mira & Teo's Harbor Shop")
+	var body = _make_modal("Mira & Teo's Harbor Shop")
 
 	# Sell all harvested crops & caught fish
-	var bag_n := _bag_count()
-	var sell_btn := Button.new()
+	var bag_n = _bag_count()
+	var sell_btn = Button.new()
 	sell_btn.text = "Sell All Crops & Fish in Bag (%d items)" % bag_n
 	sell_btn.disabled = bag_n == 0
 	sell_btn.pressed.connect(func():
-		var g := wd.sell_all_bag()
+		var g = wd.sell_all_bag()
 		_toast("Sold everything for +%dg!" % g)
 		_vibe(30)
 		_open_shop_panel()
@@ -1210,26 +1210,26 @@ func _open_shop_panel() -> void:
 	body.add_child(sell_btn)
 
 	for it in WorldData.SHOP_ITEMS:
-		var row := HBoxContainer.new()
+		var row = HBoxContainer.new()
 		body.add_child(row)
-		var info := Label.new()
+		var info = Label.new()
 		info.text = "%s (%dg)\n%s" % [it["name"], int(it["price"]), it["desc"]]
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(info)
 
-		var owned := false
+		var owned = false
 		if it["kind"] == "rod" and int(wd.save["rod"]) >= int(it["power"]): owned = true
 		elif it["kind"] == "boat" and bool(wd.save["boat"]): owned = true
 		elif it["kind"] == "weapon" and int(wd.save["weapon_dmg"]) >= int(it["dmg"]): owned = true
 
-		var btn := Button.new()
+		var btn = Button.new()
 		btn.text = "Owned" if owned else "Buy %dg" % int(it["price"])
 		btn.disabled = owned or int(wd.save["gold"]) < int(it["price"])
 		btn.pressed.connect(func(): _buy_item(it))
 		row.add_child(btn)
 
 func _buy_item(it: Dictionary) -> void:
-	var price := int(it["price"])
+	var price = int(it["price"])
 	if int(wd.save["gold"]) < price:
 		return
 	wd.save["gold"] = int(wd.save["gold"]) - price
@@ -1253,28 +1253,28 @@ func _buy_item(it: Dictionary) -> void:
 
 func _open_fish_log_panel() -> void:
 	panel_open = "log"
-	var body := _make_modal("Fish & Hidden Hotspots Log")
+	var body = _make_modal("Fish & Hidden Hotspots Log")
 
-	var h_title := Label.new()
+	var h_title = Label.new()
 	h_title.text = "--- Discovered Fishing Hotspots ---"
 	body.add_child(h_title)
 	for isle in ["home", "atoll"]:
 		for hs in WorldData.HOTSPOTS[isle]:
-			var found := bool(wd.save["spots_found"].has(hs["id"]))
-			var l := Label.new()
+			var found = bool(wd.save["spots_found"].has(hs["id"]))
+			var l = Label.new()
 			if found:
 				l.text = "[%s] %s — %s" % ["Saltwater Isle" if isle == "home" else "Coral Atoll", hs["name"], hs["hint"]]
 			else:
 				l.text = "[%s] ??? (Fish different waters to discover!)" % ("Saltwater Isle" if isle == "home" else "Coral Atoll")
 			body.add_child(l)
 
-	var f_title := Label.new()
+	var f_title = Label.new()
 	f_title.text = "\n--- Fish Caught ---"
 	body.add_child(f_title)
 	for fid in WorldData.FISH_DB.keys():
 		var f: Dictionary = WorldData.FISH_DB[fid]
 		var rec: Dictionary = wd.save["fish_log"].get(fid, {})
-		var l := Label.new()
+		var l = Label.new()
 		if rec.has("count"):
 			l.text = "%s — Caught %d, Best %d cm (sells %dg)" % [f["name"], int(rec["count"]), int(rec["best_cm"]), int(f["sell"])]
 		else:

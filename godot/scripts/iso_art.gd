@@ -280,14 +280,14 @@ static func draw_coop(ci: CanvasItem, p: Vector2, sun_dx: float) -> void:
 	ci.draw_rect(Rect2(p + Vector2(-4, -4), Vector2(8, 10)), Color("382012"))
 
 static func draw_chicken(ci: CanvasItem, p: Vector2, t: float) -> void:
-	var hop := abs(sin(t * 5.0 + p.x)) * 2.5
+	var hop: float = absf(sin(t * 5.0 + p.x)) * 2.5
 	ci.draw_circle(p + Vector2(0, -5 - hop), 6.0, Color("fff8eb"))
 	ci.draw_circle(p + Vector2(5, -8 - hop), 4.0, Color("fff8eb"))
 	ci.draw_circle(p + Vector2(8, -8 - hop), 1.8, Color("f77f00"))
 	ci.draw_circle(p + Vector2(5, -12 - hop), 2.0, Color("e63946"))
 
 static func draw_crystal_cluster(ci: CanvasItem, p: Vector2, t: float) -> void:
-	var pulse := 0.85 + sin(t * 3.5 + p.x) * 0.15
+	var pulse: float = 0.85 + sin(t * 3.5 + p.x) * 0.15
 	for c in [[-10, 0, 22, Color("9d4edd")], [8, 2, 18, Color("4cc9f0")], [0, 4, 28, Color("c77dff")]]:
 		var cp := p + Vector2(c[0], c[1])
 		ci.draw_colored_polygon(PackedVector2Array([
@@ -297,7 +297,7 @@ static func draw_crystal_cluster(ci: CanvasItem, p: Vector2, t: float) -> void:
 # Expressive caped player adventurer
 static func draw_player(ci: CanvasItem, p: Vector2, facing: Vector2, moving: bool, swing_t: float, t: float, sun_dx: float) -> void:
 	draw_cast_shadow(ci, p + Vector2(0, 3), 13.0, 6.0, sun_dx * 0.8, 0.28)
-	var bob := abs(sin(t * 11.0)) * 3.0 if moving else sin(t * 2.4) * 0.8
+	var bob: float = absf(sin(t * 11.0)) * 3.0 if moving else sin(t * 2.4) * 0.8
 	var fx := -1.0 if facing.x < -0.1 else 1.0
 	var bp := p + Vector2(0, -bob)
 
