@@ -78,19 +78,26 @@ jobs:
           EOF
           sed -i 's/^          //' "$HOME/.config/godot/editor_settings-4.3.tres"
 
-          # Append release keystore credentials only on the CI runner (never committed)
-          cat >> godot/export_presets.cfg <<EOF
-          keystore/release="${KS_PATH}"
-          keystore/release_user="${KS_USER}"
-          keystore/release_password="${KS_PASS}"
-          EOF
-          sed -i 's/^          //' godot/export_presets.cfg
+          {
+            echo "KS_PATH=$KS_PATH"
+            echo "KS_USER=$KS_USER"
+            echo "KS_PASS=$KS_PASS"
+            echo "BUILD_TOOLS=$SDK_PATH/build-tools/34.0.0"
+          } >> "$GITHUB_ENV"
 
-      - name: Import project & export Pure Android APK
+      - name: Import project, export & sign Pure Android APK
         run: |
           mkdir -p godot/build
           godot --headless --path godot --import --quit
-          godot --headless --verbose --path godot --export-release "Android" build/Tidebound-Iso.apk
+          godot --headless --verbose --path godot --export-release "Android" build/Tidebound-Iso-unsigned.apk
+          "$BUILD_TOOLS/zipalign" -p -f 4 godot/build/Tidebound-Iso-unsigned.apk godot/build/Tidebound-Iso-aligned.apk
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$KS_PATH" \
+            --ks-key-alias "$KS_USER" \
+            --ks-pass "pass:$KS_PASS" \
+            --out godot/build/Tidebound-Iso.apk \
+            godot/build/Tidebound-Iso-aligned.apk
+          "$BUILD_TOOLS/apksigner" verify --verbose godot/build/Tidebound-Iso.apk
           ls -lh godot/build/Tidebound-Iso.apk
 
       - name: Upload Tidebound-Iso.apk artifact
