@@ -9,10 +9,10 @@ let PN=2,PX=2;
 function resize(){DPR=Math.min(window.devicePixelRatio||1,3);W=innerWidth;H=innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=cv.width/DPR+'px';cv.style.height=cv.height/DPR+'px';{const q=document.documentElement.style;q.setProperty('--ic',picSize(16,18,1)+'px');q.setProperty('--is',picSize(16,11,1)+'px');q.setProperty('--ib',picSize(16,38)+'px');}light.width=Math.ceil(W/4);light.height=Math.ceil(H/4);pixSize(PN);}
 function pixSize(n){PN=n;PX=n/DPR;const w=Math.ceil(cv.width/n)+1,h=Math.ceil(cv.height/n)+1;if(pix.width!==w||pix.height!==h){pix.width=w;pix.height=h;}}
 /* the enlargement that comes closest to the size asked for */
-function sizeFor(z,all){const want=z*PS*DPR;let b=2;for(const n of all?[1,2,4,8]:[2,4,8])if(Math.abs(Math.log(n/want))<Math.abs(Math.log(b/want)))b=n;return b;}
+function sizeFor(z,all){const want=z*PS*DPR,L=all?[1,2,3,4,5,6,8,10,12]:[2,3,4,5,6,8,10,12];let b=L[0];for(const n of L)if(Math.abs(Math.log(n/want))<Math.abs(Math.log(b/want)))b=n;return b;}
 /* how large a picture of n pixels is shown in a panel or a line of text: whole steps only, whichever comes nearest to the wanted size */
 const picSize=(n,want,all)=>{let b=0,v=1e9;const d=window.devicePixelRatio||1;for(const k of all?[1,2,4,8]:[2,4,8]){const e=Math.abs(Math.log(n*k/d/want));if(e<v){v=e;b=k;}}return n*b/d;};
-const homeSize=()=>sizeFor(clamp(Math.min(W,H)/430,1,1.7));
+const homeSize=()=>sizeFor(clamp(Math.min(W,H)/335,1.25,2.0));
 function setZoom(n){pixSize(n);zoom=PX/PS;}
 addEventListener('resize',resize);resize();
 

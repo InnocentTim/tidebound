@@ -81,7 +81,7 @@ function goHouse(nearBed,door){if(door&&HM===S)S.lastDoor=[Math.round(door.x),Ma
 
 /* ---------- time & days ---------- */
 const EVENING=1080;/* a night only counts for crops and visitors from 6pm on, so sleeping all day is no farm */
-function dayInfo(){const h=S.min/60;const night=scene==='dungeon'||flatOn()?0:Math.max(xNight(h),clamp((h-19.2)/1.6,0,1)*clamp((30-h)/1.5,0,1));const dusk=clamp(1-Math.abs(h-18.6)/1.4,0,1);return{h,night:EVE&&scene==='island'?0.85:HUNT&&scene==='island'&&HM===S&&!flatOn()?Math.max(night,Math.min(0.95,HUNT.t*0.7)):night,dusk,isNight:h>=19.5&&h<29.5};}
+function dayInfo(){const h=S.min/60;const night=scene==='dungeon'||flatOn()?0:Math.max(xNight(h),clamp((h-19.2)/1.6,0,1)*clamp((30-h)/1.5,0,1));const dusk=clamp(1-Math.abs(h-18.3)/1.8,0,1),dawn=clamp(1-Math.abs(h-6.8)/1.3,0,1);return{h,night:EVE&&scene==='island'?0.85:HUNT&&scene==='island'&&HM===S&&!flatOn()?Math.max(night,Math.min(0.95,HUNT.t*0.7)):night,dusk,dawn,isNight:h>=19.5&&h<29.5};}
 /* a day can start in bed (slept) or simply at sunrise while you keep playing */
 function newDay(slept){
   const eve=S.min>=EVENING;S.day++;S.stats.days++;S.min=360;

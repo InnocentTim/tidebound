@@ -49,7 +49,7 @@ function seaArt(id,a){const L=LEAFY[id];if(SEAN===1||(!L&&!(SEAN===3&&EVER[id]))
 /* puts the island in the colours of its season. Returns true when they changed */
 function seaSync(){const n=seaNow();if(n===SEAN)return false;SEAN=n;for(const o of [decoArts,TARTS])for(const k in o){const id=k.split('|')[k.startsWith('bare|')?1:0];if(LEAFY[id]||EVER[id])delete o[k];}return true;}
 /* petals, leaves or snow in the air. Whole squares, two shades */
-const AIR=[[16,'#ffb3d1','#ffe0ec',34,26],null,[18,'#ea9034','#b83f36',46,38],[44,'#f6fafc','#cfe0ec',12,44]];
+const AIR=[[18,'#ffb3d1','#ffe0ec',34,26],[14,'#fff4b8','#ffe082',18,10],[20,'#ea9034','#b83f36',46,38],[44,'#f6fafc','#cfe0ec',12,44]];
 function drawAir(){const a=AIR[SEAN];if(!a||VIN||scene!=='island'||EYE||flatOn()||UIP.air===0)return;const q=Math.max(2,Math.round(PS*zoom*0.9)),mx=W+40,my=H+40;for(let i=0;i<a[0];i++){const sp=0.7+(i%5)*0.14,x=(((i*197+time*a[3]*sp+Math.sin(time*0.9+i)*14-camX*zoom)%mx)+mx)%mx-20,y=(((i*131+time*a[4]*sp-camY*zoom)%my)+my)%my-20,X=Math.round(x/q)*q,Y=Math.round(y/q)*q;cx.fillStyle=i%3?a[1]:a[2];cx.fillRect(X,Y,q,q);if(SEAN!==3&&Math.sin(time*3+i)>-0.2)cx.fillRect(X+q,Y+(i%2?q:0),q,q);}}
 /* ---------- festival pieces. They must be known before a save is read ---------- */
 addDeco({

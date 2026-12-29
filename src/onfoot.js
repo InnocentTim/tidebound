@@ -1,12 +1,13 @@
 /* ================= ON FOOT: near and far view, walking while you build, choosing many things at once ================= */
 /* ---------- how near the camera is. Whole steps only: one pixel of the game is always 2, 4 or 8 dots of the screen ---------- */
-const ZOOMS=[1,2,4,8];
+const ZOOMS=[1,2,3,4,5,6,8,10,12];
 const zoomOk=n=>n/DPR/PS>=0.5||n===homeSize();
 const playSize=()=>{const h=homeSize(),l=ZOOMS.filter(n=>n>1&&zoomOk(n)),i=clamp(l.indexOf(h)+(UIP.zm||0),0,l.length-1);/* the temple needs room: the wells must stay in sight */if(scene==='dungeon'&&D&&D.floor===RAIDF&&i>0&&l[i-1]/DPR>=1.2)return l[i-1];return l[i];};
+const fishSize=()=>{const base=playSize(),want=base*1.32,l=ZOOMS.filter(n=>n>=base&&n/DPR/PS<=Math.min(W,H)/215);if(!l.length)return base;let b=base;for(const n of l)if(Math.abs(Math.log(n/want))<Math.abs(Math.log(b/want)))b=n;return Math.max(base,b);};
 const zoomName=()=>{const h=homeSize(),n=playSize();return n>h?'Near':n<h?'Far':'Normal';};
 /* one step nearer (1) or farther (-1). sx, sy: the spot on the screen that stays where it is */
 function zoomStep(d,sx,sy){if(!started||EYE||ARR)return false;
-  if(scene==='island'&&buildMode&&gCam){const i=ZOOMS.indexOf(sizeFor(gZoom,1)),n=ZOOMS[clamp(i+d,0,3)];if(n===ZOOMS[i]||n/DPR/PS<0.3)return false;const a=sx===undefined?null:screenToWorld(sx,sy);gZoom=n/DPR/PS;setCamera();if(a){const b=screenToWorld(sx,sy);gCam.x=clamp(gCam.x+a.x-b.x,0,island.w);gCam.y=clamp(gCam.y+a.y-b.y,0,island.h);}return true;}
+  if(scene==='island'&&buildMode&&gCam){const i=ZOOMS.indexOf(sizeFor(gZoom,1)),n=ZOOMS[clamp(i+d,0,ZOOMS.length-1)];if(n===ZOOMS[i]||n/DPR/PS<0.3)return false;const a=sx===undefined?null:screenToWorld(sx,sy);gZoom=n/DPR/PS;setCamera();if(a){const b=screenToWorld(sx,sy);gCam.x=clamp(gCam.x+a.x-b.x,0,island.w);gCam.y=clamp(gCam.y+a.y-b.y,0,island.h);}return true;}
   if(scene==='house'){const z=clamp((UIP.hz||0)+d,-1,2);if(z===(UIP.hz||0))return false;UIP.hz=z;saveUI();return true;}
   const l=ZOOMS.filter(n=>n>1&&zoomOk(n)),h=l.indexOf(homeSize()),i=l.indexOf(playSize()),j=clamp(i+d,0,l.length-1);if(i===j)return false;UIP.zm=j-h;saveUI();return true;}
 let WHEEL={a:0,t:-9};
