@@ -58,3 +58,34 @@ function drawForge(){const f=island.forge,x=f.x+f.w/2,y=f.y+f.h+6;shadow(x+4,y-3
     box(g,'#6b4a2f',-42,-58,17,20);strk(g,'#c3c8cc',3,-37,-54,-37,-42);strk(g,'#c3c8cc',3,-30,-54,-30,-44);box(g,'#8a5f3b',30,-26,14,26);box(g,'#adb5bd',29,-22,16,3);box(g,'#adb5bd',29,-8,16,3);}),x,y);
   FIRE(x-7,y-7,1);FIRE(x+7,y-7,0.9);if(Math.random()<0.12)parts.push({x:x+28,y:y-142,vx:rnd(-5,5),vy:-22,life:2.2,max:2.2,col:'rgba(110,110,115,0.5)',size:6,grav:-4,smoke:1});signTag('FORGE',x,y-56);}
 function drawNanaBench(){const b=island.nbench;shadow(b.x,b.y+9,42,7);drawArt(decoArt('bench',0,0),b.x,b.y+13);}
+
+/* --- Batch 4: House Sprite Overlay (buildings_sheet.png) --- */
+(function(){
+  const _origDrawHouseOut = (typeof drawHouseOut === 'function') ? drawHouseOut : null;
+  if (!_origDrawHouseOut) return;
+  drawHouseOut = function() {
+    const im = window.TB_SHEETS && window.TB_SHEETS.buildings;
+    if (!im || !im.complete || !im.naturalWidth || typeof island === 'undefined' || !island.house) {
+      return _origDrawHouseOut();
+    }
+    const h = island.house, x = h.x + h.w / 2, y = h.y + h.h + 6;
+    if (typeof shadow === 'function') shadow(x + 6, y - 3, h.w * 0.56, 11);
+    const prevSmooth = cx.imageSmoothingEnabled;
+    cx.imageSmoothingEnabled = false;
+    cx.globalAlpha = (typeof behind === 'function' && behind(x, y, 230, 226)) ? 0.5 : 1;
+    // Top-left quadrant of 256x256 buildings_sheet.png (128x128) mapped to house footprint
+    cx.drawImage(im, 0, 0, 128, 128, Math.round(x - 115), Math.round(y - 226), 230, 226);
+    cx.globalAlpha = 1;
+    cx.imageSmoothingEnabled = prevSmooth;
+    const n = (typeof dayInfo === 'function') ? dayInfo().night : 0;
+    if (n > 0.05) {
+      for (const s of [-62, 62]) {
+        cx.fillStyle = `rgba(255,214,120,${0.75 * n})`;
+        cx.fillRect(x + s - 15, y - 66, 13, 14);
+        cx.fillRect(x + s + 2, y - 66, 13, 14);
+        cx.fillRect(x + s - 15, y - 49, 13, 13);
+        cx.fillRect(x + s + 2, y - 49, 13, 13);
+      }
+    }
+  };
+})();

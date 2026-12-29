@@ -325,10 +325,12 @@ function drawWorld(){
       if (typeof d === 'string' && d.toLowerCase() in map) row = map[d.toLowerCase()];
       else if (typeof d === 'number') row = Math.max(0, Math.min(3, d|0));
       const moving = !!(P.moving || P.walk || (Math.hypot(P.vx||0, P.vy||0) > 0.1));
-      const col = moving ? (Math.floor((typeof time === 'number' ? time : performance.now()/1000) * 8) % 4) : 0;
+      const _pt = (typeof time === 'number' ? time : performance.now()/1000);
+      const _pbob = moving ? 0 : Math.round(Math.sin(_pt * 2.8) * 1);
+      const col = moving ? (Math.floor(_pt * 8) % 4) : 0;
       const prev = cx.imageSmoothingEnabled;
       cx.imageSmoothingEnabled = false;
-      cx.drawImage(im, col * 64, row * 64, 64, 64, Math.round(P.x - 32), Math.round(P.y - 63), 64, 64);
+      cx.drawImage(im, col * 64, row * 64, 64, 64, Math.round(P.x - 32), Math.round(P.y - 63 + _pbob), 64, 64);
       cx.imageSmoothingEnabled = prev;
     };
   }
@@ -354,10 +356,11 @@ function drawWorld(){
       }
       const cols = 4, cw = Math.floor(im.naturalWidth / cols), ch = Math.floor(im.naturalHeight / 3);
       const t = (typeof time === 'number') ? time : performance.now() / 1000;
-      const col = st.moving ? (Math.floor(t * 6) % cols) : 0;
+      const bob = st.moving ? 0 : Math.round(Math.sin(t * 2.5 + (key.charCodeAt(0) || 0)) * 1);
+      const col = st.moving ? (Math.floor(t * 6) % cols) : (Math.floor(t * 1.2) % 2 === 0 ? 0 : 1);
       const prev = cx.imageSmoothingEnabled;
       cx.imageSmoothingEnabled = false;
-      cx.drawImage(im, col * cw, row * ch, cw, ch, Math.round(st.x - 32), Math.round(st.y - 63), 64, 64);
+      cx.drawImage(im, col * cw, row * ch, cw, ch, Math.round(st.x - 32), Math.round(st.y - 63 + bob), 64, 64);
       cx.imageSmoothingEnabled = prev;
     };
   }
