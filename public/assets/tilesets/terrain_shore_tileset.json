@@ -1,0 +1,26 @@
+{
+  "tileset": "public/assets/tilesets/terrain_shore_tileset.png",
+  "source_candidate": "public/assets/candidates/clean/terrain_shore_tileset.png",
+  "sheet_size": [256, 256],
+  "tile_size": 64,
+  "cols": 4,
+  "rows": 4,
+  "tiles": [
+    {"col": 0, "row": 0, "id": "grass_lush"},
+    {"col": 1, "row": 0, "id": "grass_clover"},
+    {"col": 2, "row": 0, "id": "grass_flowers"},
+    {"col": 3, "row": 0, "id": "grass_moss"},
+    {"col": 0, "row": 1, "id": "sand_plain"},
+    {"col": 1, "row": 1, "id": "sand_shells"},
+    {"col": 2, "row": 1, "id": "path_cobble"},
+    {"col": 3, "row": 1, "id": "path_plank"},
+    {"col": 0, "row": 2, "id": "water_shallow"},
+    {"col": 1, "row": 2, "id": "water_mid"},
+    {"col": 2, "row": 2, "id": "water_deep"},
+    {"col": 3, "row": 2, "id": "water_foam_crest"},
+    {"col": 0, "row": 3, "id": "edge_grass_sand"},
+    {"col": 1, "row": 3, "id": "edge_sand_water"},
+    {"col": 2, "row": 3, "id": "soil_dry"},
+    {"col": 3, "row": 3, "id": "soil_wet"}
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "sprite": "public/assets/sprites/player_walk.png",
+  "source_candidate": "public/assets/candidates/clean/player_walk.png",
+  "sheet_size": [
+    256,
+    256
+  ],
+  "frame_w": 64,
+  "frame_h": 64,
+  "cols": 4,
+  "rows": 4,
+  "rows_order": [
+    "down",
+    "left",
+    "right",
+    "up"
+  ],
+  "anchor": "bottom-center",
+  "anchor_offset_px": [
+    32,
+    63
+  ]
+}

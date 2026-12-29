@@ -23,6 +23,7 @@ jobs:
 
       - name: Verify web build (public/)
         run: |
+          python3 -m pip install -q Pillow
           sh src/build.sh
           node --check /tmp/tb_all.js
           sh build-site.sh
