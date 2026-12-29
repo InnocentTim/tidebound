@@ -9,7 +9,15 @@ url=${SB_URL:-https://pkfeqekujvqiyfqqzado.supabase.co}
 # the publishable key is meant to be public: what a player may do is decided in the database
 key=${SB_KEY:-sb_publishable_ajdm9MgvnA0zd2-Kk7Ue2Q_AyHDN9HR}
 sh src/build.sh
+mkdir -p public
+if [ -d public/assets ]; then
+  rm -rf /tmp/tb_public_assets_bak
+  mv public/assets /tmp/tb_public_assets_bak
+fi
 rm -rf public && mkdir -p public/.well-known
+if [ -d /tmp/tb_public_assets_bak ]; then
+  mv /tmp/tb_public_assets_bak public/assets
+fi
 cp tools/supabase-2.121.0.js tools/privacy.html tools/manifest.webmanifest public/
 [ -f tools/assetlinks.json ] && cp tools/assetlinks.json public/.well-known/assetlinks.json
 python3 tools/icon/make_icon.py public

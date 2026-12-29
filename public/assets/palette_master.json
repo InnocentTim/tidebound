@@ -1,0 +1,53 @@
+{
+  "master_sprite": "public/assets/sprites/player_idle_down.png",
+  "source_candidate": "public/assets/candidates/clean/player_master_v1.png",
+  "source_frame_size": [
+    128,
+    128
+  ],
+  "trimmed_sprite_size": [
+    44,
+    78
+  ],
+  "saved_sprite_size": [
+    46,
+    79
+  ],
+  "anchor": "bottom-center",
+  "anchor_px": [
+    23,
+    79
+  ],
+  "reference_scale_note": "Player sprite is 44x78 px inside a 128x128 frame \u2014 use this vertical scale as the reference proportion for all future NPCs and tiles.",
+  "color_count": 27,
+  "defringed_pixels": 2,
+  "palette": [
+    "#301A27",
+    "#392223",
+    "#471F1A",
+    "#402A2F",
+    "#512F2B",
+    "#1C4353",
+    "#622C24",
+    "#673227",
+    "#523C37",
+    "#594039",
+    "#6E382D",
+    "#763829",
+    "#7F3D2A",
+    "#855031",
+    "#745845",
+    "#247B85",
+    "#8A5A3B",
+    "#9D5833",
+    "#A26740",
+    "#B47443",
+    "#CE7756",
+    "#41B0A9",
+    "#D28857",
+    "#DA9A5E",
+    "#E7B469",
+    "#F9BC87",
+    "#FEFDF9"
+  ]
+}
