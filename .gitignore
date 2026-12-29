@@ -10,3 +10,7 @@ android/local.properties
 android/*.jks
 android/*.keystore
 *.apk
+
+# Godot 4 build & cache
+godot/.godot/
+godot/build/

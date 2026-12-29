@@ -1,0 +1,113 @@
+name: Build Godot 4 Isometric Pure APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "godot/**"
+      - ".github/workflows/godot-apk.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-godot-apk:
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: "4.3-stable"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Godot 4.3-stable & Export Templates
+        run: |
+          mkdir -p "$RUNNER_TEMP/godot" "$HOME/.local/share/godot/export_templates/4.3.stable"
+          curl -fsSL -o "$RUNNER_TEMP/godot/godot.zip" \
+            "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q "$RUNNER_TEMP/godot/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64"
+          ln -sf "$RUNNER_TEMP/godot/Godot_v${GODOT_VERSION}_linux.x86_64" /usr/local/bin/godot
+
+          curl -fsSL -o "$RUNNER_TEMP/godot/templates.tpz" \
+            "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          unzip -q "$RUNNER_TEMP/godot/templates.tpz" -d "$RUNNER_TEMP/godot/tpl_raw"
+          mv "$RUNNER_TEMP/godot/tpl_raw/templates/"* "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          ls -la "$HOME/.local/share/godot/export_templates/4.3.stable/" | head -20
+
+      - name: Configure Android SDK & Keystore
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          SDK_PATH="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "Using Android SDK at: $SDK_PATH"
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.3.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/android_sdk_path = "${SDK_PATH}"
+          export/android/java_sdk_path = "${JAVA_HOME}"
+          EOF
+          sed -i 's/^          //' "$HOME/.config/godot/editor_settings-4.3.tres"
+
+          if [ -n "$ANDROID_KEYSTORE_B64" ]; then
+            echo "$ANDROID_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+            keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" | grep -i "$ANDROID_KEY_ALIAS"
+            {
+              echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RUNNER_TEMP/release.jks"
+              echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=$ANDROID_KEY_ALIAS"
+              echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"
+            } >> "$GITHUB_ENV"
+          else
+            keytool -genkeypair -keystore "$RUNNER_TEMP/debug.jks" -alias androiddebugkey \
+              -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android \
+              -dname "CN=TideboundIso"
+            {
+              echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RUNNER_TEMP/debug.jks"
+              echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=androiddebugkey"
+              echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=android"
+            } >> "$GITHUB_ENV"
+          fi
+
+      - name: Import project & export Pure Android APK
+        run: |
+          mkdir -p godot/build
+          godot --headless --path godot --import --quit
+          godot --headless --verbose --path godot --export-release "Android" build/Tidebound-Iso.apk
+          ls -lh godot/build/Tidebound-Iso.apk
+
+      - name: Upload Tidebound-Iso.apk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tidebound-Iso-APK
+          path: godot/build/Tidebound-Iso.apk
+          retention-days: 90
+
+      - name: Publish Pure APK to GitHub Release (tap-to-install)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="iso-v${{ github.run_number }}"
+          cat > iso_notes.md <<'EOF'
+          ## Tidebound Iso — Pure Android APK (Godot 4 Isometric Vertical Slice)
+          **On your phone:** tap **Tidebound-Iso.apk** below → Open → Install.
+          Installs side-by-side with your existing Tidebound app (`dev.prikichi.tidebound.iso`).
+
+          ### What's inside:
+          - **Witchbrook-inspired isometric island** with animated ocean shader, golden-hour sunbeams, long directional shadows, glowing cottage windows/lanterns/fireflies, and a **Sky** button to preview Sunrise / Midday / Golden Hour / Lantern Night.
+          - **No free handouts:** Earn gold by **farming** (steady) or fighting in the **Crystal Sea-Cave** (higher risk, higher gold — Slimes, Crabs & Crystal Tide Golem Boss), then buy your **Bamboo Rod (120g)**, **Sailboat Rigging (200g)**, **Coral Blade (220g)**, or **Tidebreaker Rod (350g)** at Mira's Stall.
+          - **Fish anywhere + hidden hotspots + multi-island:** Fish from any shoreline or pier, discover hidden rich hotspots, sail to **Coral Reef Atoll** for rare exotic fish, fight with a dynamic bending rod & thrashing fish visuals, dedicated **HOOK/REEL** button, and native Android phone vibration!
+          EOF
+          sed -i 's/^          //' iso_notes.md
+          gh release create "$TAG" godot/build/Tidebound-Iso.apk \
+            --title "Tidebound Iso Pure APK (build ${{ github.run_number }})" \
+            --notes-file iso_notes.md --latest --target "${{ github.sha }}"
