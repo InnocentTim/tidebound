@@ -1,12 +1,12 @@
 ; Engine configuration file.
-; Tidebound Iso — Saltwater Breeze (Isometric Pure Android APK)
+; Tidebound 2D — Top-Down Pixel-Art Island RPG
 
 config_version=5
 
 [application]
 
-config/name="Tidebound Iso"
-config/description="Cozy Witchbrook-style isometric coastal farming, fishing & dungeon RPG"
+config/name="Tidebound 2D"
+config/description="Cozy top-down 2D pixel-art coastal farming RPG"
 run/main_scene="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 boot_splash/bg_color=Color(0.06, 0.10, 0.18, 1)
@@ -34,4 +34,4 @@ textures/canvas_textures/default_texture_filter=0
 textures/vram_compression/import_etc2_astc=true
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-environment/defaults/default_clear_color=Color(0.06, 0.18, 0.30, 1)
+environment/defaults/default_clear_color=Color(0.18, 0.45, 0.68, 1)

@@ -396,8 +396,8 @@ func draw_build_overlay(canvas: Node2D, layout: Dictionary, is_house: bool, hove
 	var col: Color = Color(0.25, 0.9, 0.35, 0.45) if ok else Color(0.95, 0.25, 0.25, 0.45)
 	var edge: Color = Color(0.35, 1.0, 0.45, 0.95) if ok else Color(1.0, 0.3, 0.3, 0.95)
 	if is_house:
-		var origin: Vector2 = IsoRenderer.get_house_origin(layout)
-		var ts: float = IsoRenderer.house_tile_size()
+		var origin: Vector2 = Vector2(560.0, 260.0)
+		var ts: float = 48.0
 		var rect: Rect2 = Rect2(origin + Vector2(float(hover_tile.x) * ts, float(hover_tile.y) * ts), Vector2(float(w) * ts, float(h) * ts))
 		canvas.draw_rect(rect, col, true)
 		canvas.draw_rect(rect, edge, false, 2.0)
@@ -413,8 +413,8 @@ func draw_build_overlay(canvas: Node2D, layout: Dictionary, is_house: bool, hove
 	if not remove_mode and selected_id != "":
 		var c: Color = Color(1.0, 1.0, 1.0, 0.15 + 0.2 * pulse)
 		if is_house:
-			var o2: Vector2 = IsoRenderer.get_house_origin(layout)
-			var ts2: float = IsoRenderer.house_tile_size()
+			var o2: Vector2 = Vector2(560.0, 260.0)
+			var ts2: float = 48.0
 			var r3: Rect2 = Rect2(o2 + Vector2(float(hover_tile.x) * ts2, float(hover_tile.y) * ts2), Vector2(float(w) * ts2, float(h) * ts2))
 			canvas.draw_rect(r3.grow(2.0), c, false, 2.0)
 		else:

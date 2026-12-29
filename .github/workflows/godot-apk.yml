@@ -1,4 +1,4 @@
-name: Build Godot 4 Isometric Pure APK
+name: Build Godot 4 Top-Down 2D APK
 
 on:
   workflow_dispatch:
@@ -19,6 +19,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -59,7 +61,7 @@ jobs:
           else
             keytool -genkeypair -keystore "$RUNNER_TEMP/debug.jks" -alias androiddebugkey \
               -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android \
-              -dname "CN=TideboundIso"
+              -dname "CN=Tidebound2D"
             KS_PATH="$RUNNER_TEMP/debug.jks"
             KS_USER="androiddebugkey"
             KS_PASS="android"
@@ -85,7 +87,7 @@ jobs:
             echo "BUILD_TOOLS=$SDK_PATH/build-tools/34.0.0"
           } >> "$GITHUB_ENV"
 
-      - name: Import project, export & sign Pure Android APK
+      - name: Import project, export & sign Android APK
         run: |
           mkdir -p godot/build
           godot --headless --path godot --import --quit
@@ -94,40 +96,42 @@ jobs:
             echo "FATAL: Godot headless boot smoke test detected script errors!"
             exit 1
           fi
-          godot --headless --verbose --path godot --export-release "Android" build/Tidebound-Iso-unsigned.apk
-          "$BUILD_TOOLS/zipalign" -p -f 4 godot/build/Tidebound-Iso-unsigned.apk godot/build/Tidebound-Iso-aligned.apk
+          godot --headless --verbose --path godot --export-release "Android" build/Tidebound-2D-unsigned.apk
+          "$BUILD_TOOLS/zipalign" -p -f 4 godot/build/Tidebound-2D-unsigned.apk godot/build/Tidebound-2D-aligned.apk
           "$BUILD_TOOLS/apksigner" sign \
             --ks "$KS_PATH" \
             --ks-key-alias "$KS_USER" \
             --ks-pass "pass:$KS_PASS" \
-            --out godot/build/Tidebound-Iso.apk \
-            godot/build/Tidebound-Iso-aligned.apk
-          "$BUILD_TOOLS/apksigner" verify --verbose godot/build/Tidebound-Iso.apk
-          ls -lh godot/build/Tidebound-Iso.apk
+            --out godot/build/Tidebound-2D.apk \
+            godot/build/Tidebound-2D-aligned.apk
+          "$BUILD_TOOLS/apksigner" verify --verbose godot/build/Tidebound-2D.apk
+          ls -lh godot/build/Tidebound-2D.apk
 
-      - name: Upload Tidebound-Iso.apk artifact
+      - name: Upload Tidebound-2D.apk artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Tidebound-Iso-APK
-          path: godot/build/Tidebound-Iso.apk
+          name: Tidebound-2D-APK
+          path: godot/build/Tidebound-2D.apk
           retention-days: 90
 
-      - name: Publish Pure APK to GitHub Release (tap-to-install)
+      - name: Publish APK to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="iso-v${{ github.run_number }}"
-          cat > iso_notes.md <<'EOF'
-          ## Tidebound Iso — Pure Android APK (Godot 4 Isometric Vertical Slice)
-          **On your phone:** tap **Tidebound-Iso.apk** below → Open → Install.
-          Installs side-by-side with your existing Tidebound app (`dev.prikichi.tidebound.iso`).
-
-          ### What's inside:
-          - **Witchbrook-inspired isometric island** with animated ocean shader, golden-hour sunbeams, long directional shadows, glowing cottage windows/lanterns/fireflies, and a **Sky** button to preview Sunrise / Midday / Golden Hour / Lantern Night.
-          - **No free handouts:** Earn gold by **farming** (steady) or fighting in the **Crystal Sea-Cave** (higher risk, higher gold — Slimes, Crabs & Crystal Tide Golem Boss), then buy your **Bamboo Rod (120g)**, **Sailboat Rigging (200g)**, **Coral Blade (220g)**, or **Tidebreaker Rod (350g)** at Mira's Stall.
-          - **Fish anywhere + hidden hotspots + multi-island:** Fish from any shoreline or pier, discover hidden rich hotspots, sail to **Coral Reef Atoll** for rare exotic fish, fight with a dynamic bending rod & thrashing fish visuals, dedicated **HOOK/REEL** button, and native Android phone vibration!
-          EOF
-          sed -i 's/^          //' iso_notes.md
-          gh release create "$TAG" godot/build/Tidebound-Iso.apk \
-            --title "Tidebound Iso Pure APK (build ${{ github.run_number }})" \
-            --notes-file iso_notes.md --latest --target "${{ github.sha }}"
+          TAG="v0.3.${{ github.run_number }}"
+          SHORT_SHA="${GITHUB_SHA::7}"
+          COMMIT_MSG="$(git log -1 --pretty=format:'%s%n%n%b')"
+          {
+            echo "## Tidebound 2D (build ${{ github.run_number }} — \`${SHORT_SHA}\`)"
+            echo ""
+            echo "### Commit"
+            echo "${COMMIT_MSG}"
+            echo ""
+            echo "### Changes in this commit"
+            git diff-tree --no-commit-id --name-only -r HEAD | head -n 40 | sed 's/^/- `/' | sed 's/$/`/'
+            echo ""
+            echo "Install **Tidebound-2D.apk** below on Android."
+          } > release_notes.md
+          gh release create "$TAG" godot/build/Tidebound-2D.apk \
+            --title "Tidebound 2D (build ${{ github.run_number }} — ${SHORT_SHA})" \
+            --notes-file release_notes.md --latest --target "${{ github.sha }}"
