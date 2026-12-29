@@ -357,7 +357,7 @@ function drawWorld(){
       const cols = 4, cw = Math.floor(im.naturalWidth / cols), ch = Math.floor(im.naturalHeight / 3);
       const t = (typeof time === 'number') ? time : performance.now() / 1000;
       const bob = st.moving ? 0 : Math.round(Math.sin(t * 2.5 + (key.charCodeAt(0) || 0)) * 1);
-      const col = st.moving ? (Math.floor(t * 6) % cols) : (Math.floor(t * 1.2) % 2 === 0 ? 0 : 1);
+      const col = st.moving ? (Math.floor(t * 6) % cols) : 0;
       const prev = cx.imageSmoothingEnabled;
       cx.imageSmoothingEnabled = false;
       cx.drawImage(im, col * cw, row * ch, cw, ch, Math.round(st.x - 32), Math.round(st.y - 63 + bob), 64, 64);
