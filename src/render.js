@@ -304,3 +304,32 @@ function drawWorld(){
   cx.save();worldT();if(!dead&&!paused&&!PHO&&!FISHING&&!EYE){const a=getAct();if(!a||!a.hand)drawActTag(a);}cx.restore();
   return dn;
 }
+
+/* --- HD Sprite & Sheet Overlay (256x256, 4x4 grid, 64x64 frames) --- */
+(function(){
+  const load = (p) => { const im = new Image(); im.src = p; return im; };
+  window.TB_SHEETS = {
+    playerWalk: load('assets/sprites/player_walk.png'),
+    terrain:    load('assets/tilesets/terrain_shore_tileset.png'),
+    buildings:  load('assets/tilesets/buildings_sheet.png'),
+    props:      load('assets/tilesets/props_trees_sheet.png')
+  };
+  const _origDrawArtsPlayer = (typeof drawArtsPlayer === 'function') ? drawArtsPlayer : null;
+  if (_origDrawArtsPlayer) {
+    drawArtsPlayer = function() {
+      const im = window.TB_SHEETS.playerWalk;
+      if (!im || !im.complete || !im.naturalWidth) return _origDrawArtsPlayer();
+      const d = (P.dir !== undefined ? P.dir : P.face);
+      const map = { down:0, left:1, right:2, up:3, s:0, a:1, d:2, w:3 };
+      let row = 0;
+      if (typeof d === 'string' && d.toLowerCase() in map) row = map[d.toLowerCase()];
+      else if (typeof d === 'number') row = Math.max(0, Math.min(3, d|0));
+      const moving = !!(P.moving || P.walk || (Math.hypot(P.vx||0, P.vy||0) > 0.1));
+      const col = moving ? (Math.floor((typeof time === 'number' ? time : performance.now()/1000) * 8) % 4) : 0;
+      const prev = cx.imageSmoothingEnabled;
+      cx.imageSmoothingEnabled = false;
+      cx.drawImage(im, col * 64, row * 64, 64, 64, Math.round(P.x - 32), Math.round(P.y - 63), 64, 64);
+      cx.imageSmoothingEnabled = prev;
+    };
+  }
+})();
