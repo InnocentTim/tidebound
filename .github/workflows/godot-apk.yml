@@ -89,6 +89,11 @@ jobs:
         run: |
           mkdir -p godot/build
           godot --headless --path godot --import --quit
+          godot --headless --path godot --quit-after 20 2>&1 | tee /tmp/godot_boot.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|ERROR: Failed to load script" /tmp/godot_boot.log; then
+            echo "FATAL: Godot headless boot smoke test detected script errors!"
+            exit 1
+          fi
           godot --headless --verbose --path godot --export-release "Android" build/Tidebound-Iso-unsigned.apk
           "$BUILD_TOOLS/zipalign" -p -f 4 godot/build/Tidebound-Iso-unsigned.apk godot/build/Tidebound-Iso-aligned.apk
           "$BUILD_TOOLS/apksigner" sign \

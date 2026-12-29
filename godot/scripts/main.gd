@@ -2,9 +2,13 @@ extends Node2D
 
 const SAVE_PREFIX: String = "user://tidebound_iso_save_"
 
-# Textures loaded from res://assets/
+# Textures & Audio loaded from res://assets/
 var tex_maps: Dictionary = {}
 var tex_sprites: Dictionary = {}
+var sfx_streams: Dictionary = {}
+var bgm_player: AudioStreamPlayer = null
+var sfx_player: AudioStreamPlayer = null
+var audio_muted: bool = false
 
 # Nodes
 var auth_client: AuthClient = null
@@ -14,20 +18,26 @@ var atmo_rect: ColorRect = null
 var world_canvas: Node2D = null
 var ui_layer: CanvasLayer = null
 
-# Auth & Flow State: "login" | "create" | "play"
+# Flow State: "login" | "islands" | "create" | "play"
 var flow_state: String = "login"
 var session: Dictionary = {}
+var cloud_islands: Array = []
 
-# Player Profile & Progression
+# Player Profile & Tidebound Progression
 var player_name: String = "Tidewalker"
-var player_class: String = "Warrior"
+var player_class: String = "Tide Warrior"
+var player_level: int = 1
+var player_day: int = 1
 var cape_color_id: String = "teal"
 var gold: int = 35
 var hp: float = 100.0
 var max_hp: float = 100.0
+var mp: float = 80.0
+var max_mp: float = 80.0
 var zone: String = WorldData.ZONE_HOME
 var time_of_day: float = 17.2
 var game_time: float = 0.0
+var selected_hotbar: int = 0 # 0=Weapon, 1=Plant, 2=Water, 3=Rod, 4=Sprinkler
 
 var owned_gear: Dictionary = {
 	"bamboo_rod": false,
@@ -37,6 +47,11 @@ var owned_gear: Dictionary = {
 }
 var seeds: Dictionary = {"turnip": 3, "carrot": 0, "pumpkin": 0}
 var harvested: Dictionary = {"turnip": 0, "carrot": 0, "pumpkin": 0, "egg": 0}
+var sprinkler_bag: int = 0
+var placed_sprinklers: Array = []
+var forge_timer: float = 0.0
+var forge_ready: bool = false
+var forge_active: bool = false
 var fish_bag: Array = []
 var discovered_hotspots: Dictionary = {}
 var fish_log: Dictionary = {}
@@ -66,7 +81,7 @@ var shake_amt: float = 0.0
 var hitstop_timer: float = 0.0
 
 # Fishing State
-var fish_state: String = "idle" # idle | cast | bite | fight
+var fish_state: String = "idle"
 var fish_cast_pos: Vector2 = Vector2.ZERO
 var fish_wait_timer: float = 0.0
 var fish_bite_window: float = 0.0
@@ -92,6 +107,10 @@ var login_pass_edit: LineEdit = null
 var login_status_lbl: Label = null
 var login_resume_btn: Button = null
 
+var islands_panel: Control = null
+var islands_list_box: VBoxContainer = null
+var islands_status_lbl: Label = null
+
 var create_panel: Control = null
 var create_name_edit: LineEdit = null
 var create_class_btns: Dictionary = {}
@@ -100,7 +119,11 @@ var create_cape_btns: Dictionary = {}
 var hud_root: Control = null
 var hud_top_lbl: Label = null
 var hud_hp_fill: ColorRect = null
+var hud_mp_fill: ColorRect = null
+var hud_tracker_lbl: Label = null
 var hud_toast_lbl: Label = null
+var btn_mute: Button = null
+var hotbar_btns: Array = []
 var toast_timer: float = 0.0
 
 var btn_act: Button = null
@@ -127,6 +150,7 @@ const CAPE_COLORS: Dictionary = {
 func _ready() -> void:
 	randomize()
 	_load_assets()
+	_setup_audio()
 	farm_plots = WorldData.create_farm_plots()
 	_init_fireflies()
 
@@ -134,11 +158,11 @@ func _ready() -> void:
 	add_child(auth_client)
 	auth_client.auth_succeeded.connect(_on_auth_succeeded)
 	auth_client.auth_failed.connect(_on_auth_failed)
+	auth_client.cloud_islands_loaded.connect(_on_cloud_islands_loaded)
 
 	_setup_scene_layers()
 	_build_ui()
 
-	# Check if user already has a cached session
 	var saved_sess: Dictionary = auth_client.load_saved_session()
 	if not saved_sess.is_empty() and str(saved_sess.get("user_id", "")) != "":
 		login_resume_btn.visible = true
@@ -160,6 +184,34 @@ func _load_assets() -> void:
 	for sname in sprite_names:
 		tex_sprites[sname] = load("res://assets/" + str(sname) + ".png") as Texture2D
 
+	var sfx_names: Array = ["slash", "harvest", "coin", "bite", "catch", "forge_ding"]
+	for fx in sfx_names:
+		var path: String = "res://assets/sfx/" + str(fx) + ".wav"
+		if ResourceLoader.exists(path):
+			sfx_streams[fx] = load(path) as AudioStream
+
+func _setup_audio() -> void:
+	bgm_player = AudioStreamPlayer.new()
+	bgm_player.volume_db = -12.0
+	add_child(bgm_player)
+	if ResourceLoader.exists("res://assets/sfx/island_bgm.wav"):
+		var stream: AudioStream = load("res://assets/sfx/island_bgm.wav") as AudioStream
+		if stream is AudioStreamWAV:
+			(stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
+		bgm_player.stream = stream
+		bgm_player.play()
+
+	sfx_player = AudioStreamPlayer.new()
+	sfx_player.volume_db = -6.0
+	add_child(sfx_player)
+
+func _play_sfx(name: String) -> void:
+	if audio_muted or sfx_player == null:
+		return
+	if sfx_streams.has(name):
+		sfx_player.stream = sfx_streams[name] as AudioStream
+		sfx_player.play()
+
 func _init_fireflies() -> void:
 	fireflies.clear()
 	for i in range(36):
@@ -171,7 +223,6 @@ func _init_fireflies() -> void:
 		})
 
 func _setup_scene_layers() -> void:
-	# Smooth animated ocean backdrop (no moire)
 	var bg_layer: CanvasLayer = CanvasLayer.new()
 	bg_layer.layer = -10
 	add_child(bg_layer)
@@ -183,12 +234,10 @@ func _setup_scene_layers() -> void:
 	water_bg.material = water_mat
 	bg_layer.add_child(water_bg)
 
-	# World drawing node
 	world_canvas = Node2D.new()
 	add_child(world_canvas)
 	world_canvas.draw.connect(_on_world_draw)
 
-	# Camera
 	camera = Camera2D.new()
 	camera.position = WorldData.HOME_SPAWN
 	camera.zoom = Vector2(1.18, 1.18)
@@ -201,7 +250,6 @@ func _setup_scene_layers() -> void:
 	add_child(camera)
 	camera.make_current()
 
-	# Atmosphere overlay (Witchbrook sunbeams + time-of-day tint)
 	var atmo_layer: CanvasLayer = CanvasLayer.new()
 	atmo_layer.layer = 5
 	add_child(atmo_layer)
@@ -214,7 +262,6 @@ func _setup_scene_layers() -> void:
 	atmo_rect.material = atmo_mat
 	atmo_layer.add_child(atmo_rect)
 
-	# UI Layer
 	ui_layer = CanvasLayer.new()
 	ui_layer.layer = 10
 	add_child(ui_layer)
@@ -225,10 +272,10 @@ func _make_panel_style(bg: Color, border: Color, radius: int = 14) -> StyleBoxFl
 	sb.border_color = border
 	sb.set_border_width_all(2)
 	sb.set_corner_radius_all(radius)
-	sb.content_margin_left = 16
-	sb.content_margin_right = 16
-	sb.content_margin_top = 12
-	sb.content_margin_bottom = 12
+	sb.content_margin_left = 14
+	sb.content_margin_right = 14
+	sb.content_margin_top = 10
+	sb.content_margin_bottom = 10
 	return sb
 
 func _style_button(btn: Button, bg: Color, border: Color, text_col: Color = Color(1.0, 0.97, 0.90)) -> void:
@@ -241,6 +288,7 @@ func _style_button(btn: Button, bg: Color, border: Color, text_col: Color = Colo
 
 func _build_ui() -> void:
 	_build_login_ui()
+	_build_islands_ui()
 	_build_create_ui()
 	_build_hud_ui()
 
@@ -250,8 +298,8 @@ func _build_login_ui() -> void:
 	ui_layer.add_child(login_panel)
 
 	var card: PanelContainer = PanelContainer.new()
-	card.custom_minimum_size = Vector2(440.0, 0.0)
-	card.add_theme_stylebox_override("panel", _make_panel_style(Color(0.10, 0.08, 0.14, 0.88), Color(0.92, 0.74, 0.42, 0.95), 18))
+	card.custom_minimum_size = Vector2(450.0, 0.0)
+	card.add_theme_stylebox_override("panel", _make_panel_style(Color(0.09, 0.08, 0.14, 0.90), Color(0.92, 0.74, 0.42, 0.96), 18))
 	login_panel.add_child(card)
 
 	var vb: VBoxContainer = VBoxContainer.new()
@@ -259,14 +307,14 @@ func _build_login_ui() -> void:
 	card.add_child(vb)
 
 	var title: Label = Label.new()
-	title.text = "TIDEBOUND"
+	title.text = "TIDEBOUND ISO"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 32)
 	title.add_theme_color_override("font_color", Color(1.0, 0.88, 0.56))
 	vb.add_child(title)
 
 	var sub: Label = Label.new()
-	sub.text = "Saltwater Breeze  •  Isometric Edition"
+	sub.text = "Saltwater Breeze  •  Isometric Native Edition"
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.add_theme_font_size_override("font_size", 14)
 	sub.add_theme_color_override("font_color", Color(0.76, 0.90, 0.96))
@@ -274,13 +322,13 @@ func _build_login_ui() -> void:
 
 	login_resume_btn = Button.new()
 	login_resume_btn.custom_minimum_size = Vector2(0.0, 44.0)
-	login_resume_btn.add_theme_font_size_override("font_size", 16)
-	_style_button(login_resume_btn, Color(0.16, 0.52, 0.42, 0.95), Color(0.54, 0.92, 0.76))
+	login_resume_btn.add_theme_font_size_override("font_size", 15)
+	_style_button(login_resume_btn, Color(0.16, 0.52, 0.42, 0.96), Color(0.54, 0.92, 0.76))
 	login_resume_btn.pressed.connect(_on_resume_pressed)
 	vb.add_child(login_resume_btn)
 
 	login_email_edit = LineEdit.new()
-	login_email_edit.placeholder_text = "Email address (Tidebound account)"
+	login_email_edit.placeholder_text = "Email address (your Tidebound account)"
 	login_email_edit.custom_minimum_size = Vector2(0.0, 42.0)
 	vb.add_child(login_email_edit)
 
@@ -295,7 +343,7 @@ func _build_login_ui() -> void:
 	vb.add_child(row)
 
 	var btn_in: Button = Button.new()
-	btn_in.text = "Sign In"
+	btn_in.text = "Sign In & Load Islands"
 	btn_in.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	btn_in.custom_minimum_size = Vector2(0.0, 44.0)
 	_style_button(btn_in, Color(0.76, 0.48, 0.20, 0.96), Color(1.0, 0.84, 0.46))
@@ -311,19 +359,76 @@ func _build_login_ui() -> void:
 	row.add_child(btn_up)
 
 	var btn_guest: Button = Button.new()
-	btn_guest.text = "Play Offline / New Guest Adventurer"
+	btn_guest.text = "Play Offline / New Guest Island"
 	btn_guest.custom_minimum_size = Vector2(0.0, 42.0)
 	_style_button(btn_guest, Color(0.22, 0.20, 0.28, 0.92), Color(0.68, 0.64, 0.78))
 	btn_guest.pressed.connect(_on_guest_pressed)
 	vb.add_child(btn_guest)
 
 	login_status_lbl = Label.new()
-	login_status_lbl.text = "Sign in with your Tidebound account or play offline."
+	login_status_lbl.text = "Sign in to load your cloud Tidebound islands or start fresh offline."
 	login_status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	login_status_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	login_status_lbl.add_theme_font_size_override("font_size", 13)
 	login_status_lbl.add_theme_color_override("font_color", Color(0.95, 0.84, 0.64))
 	vb.add_child(login_status_lbl)
+
+func _build_islands_ui() -> void:
+	islands_panel = CenterContainer.new()
+	islands_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ui_layer.add_child(islands_panel)
+
+	var card: PanelContainer = PanelContainer.new()
+	card.custom_minimum_size = Vector2(520.0, 380.0)
+	card.add_theme_stylebox_override("panel", _make_panel_style(Color(0.09, 0.08, 0.14, 0.93), Color(0.92, 0.74, 0.42, 0.96), 18))
+	islands_panel.add_child(card)
+
+	var vb: VBoxContainer = VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 10)
+	card.add_child(vb)
+
+	var title: Label = Label.new()
+	title.text = "YOUR TIDEBOUND ISLANDS"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 24)
+	title.add_theme_color_override("font_color", Color(1.0, 0.88, 0.56))
+	vb.add_child(title)
+
+	islands_status_lbl = Label.new()
+	islands_status_lbl.text = "Loading your cloud islands from Tidebound..."
+	islands_status_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	islands_status_lbl.add_theme_font_size_override("font_size", 13)
+	islands_status_lbl.add_theme_color_override("font_color", Color(0.76, 0.92, 0.98))
+	vb.add_child(islands_status_lbl)
+
+	var sc: ScrollContainer = ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.custom_minimum_size = Vector2(0.0, 190.0)
+	vb.add_child(sc)
+
+	islands_list_box = VBoxContainer.new()
+	islands_list_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	islands_list_box.add_theme_constant_override("separation", 8)
+	sc.add_child(islands_list_box)
+
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	vb.add_child(row)
+
+	var btn_new: Button = Button.new()
+	btn_new.text = "+ Start New Starting Island"
+	btn_new.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn_new.custom_minimum_size = Vector2(0.0, 44.0)
+	_style_button(btn_new, Color(0.18, 0.56, 0.42, 0.96), Color(0.58, 0.96, 0.76))
+	btn_new.pressed.connect(func() -> void: _set_flow_state("create"))
+	row.add_child(btn_new)
+
+	var btn_back: Button = Button.new()
+	btn_back.text = "Switch Account"
+	btn_back.custom_minimum_size = Vector2(140.0, 44.0)
+	_style_button(btn_back, Color(0.24, 0.20, 0.30, 0.92), Color(0.68, 0.64, 0.80))
+	btn_back.pressed.connect(func() -> void: _set_flow_state("login"))
+	row.add_child(btn_back)
 
 func _build_create_ui() -> void:
 	create_panel = CenterContainer.new()
@@ -331,7 +436,7 @@ func _build_create_ui() -> void:
 	ui_layer.add_child(create_panel)
 
 	var card: PanelContainer = PanelContainer.new()
-	card.custom_minimum_size = Vector2(480.0, 0.0)
+	card.custom_minimum_size = Vector2(490.0, 0.0)
 	card.add_theme_stylebox_override("panel", _make_panel_style(Color(0.10, 0.08, 0.14, 0.92), Color(0.92, 0.74, 0.42, 0.95), 18))
 	create_panel.add_child(card)
 
@@ -340,14 +445,14 @@ func _build_create_ui() -> void:
 	card.add_child(vb)
 
 	var title: Label = Label.new()
-	title.text = "NEW ADVENTURER"
+	title.text = "NEW ISLAND ADVENTURER"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 26)
 	title.add_theme_color_override("font_color", Color(1.0, 0.88, 0.56))
 	vb.add_child(title)
 
 	var desc: Label = Label.new()
-	desc.text = "Start fresh on Saltwater Isle. Earn gold by farming or braving the Crystal Sea-Cave, then buy your fishing rod & boat rigging!"
+	desc.text = "Start fresh on Saltwater Isle. Earn gold by farming or braving the Crystal Sea-Cave, then buy your fishing rod, sprinklers & boat rigging!"
 	desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc.add_theme_font_size_override("font_size", 13)
@@ -361,14 +466,14 @@ func _build_create_ui() -> void:
 	vb.add_child(create_name_edit)
 
 	var cls_lbl: Label = Label.new()
-	cls_lbl.text = "Choose Class:"
+	cls_lbl.text = "Choose Path:"
 	cls_lbl.add_theme_font_size_override("font_size", 14)
 	vb.add_child(cls_lbl)
 
 	var cls_row: HBoxContainer = HBoxContainer.new()
 	cls_row.add_theme_constant_override("separation", 8)
 	vb.add_child(cls_row)
-	for cls_name in ["Warrior", "Mage", "Ranger"]:
+	for cls_name in ["Tide Warrior", "Tide Mage", "Reef Ranger"]:
 		var b: Button = Button.new()
 		b.text = str(cls_name)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -410,70 +515,104 @@ func _build_hud_ui() -> void:
 	hud_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui_layer.add_child(hud_root)
 
-	# Top Bar
+	# Top Bar (HP, MP, Name/Class/Level/Day/Gold, Buttons)
 	var top_bar: PanelContainer = PanelContainer.new()
 	top_bar.anchor_left = 0.0
 	top_bar.anchor_right = 1.0
 	top_bar.anchor_top = 0.0
 	top_bar.anchor_bottom = 0.0
-	top_bar.offset_left = 14.0
-	top_bar.offset_right = -14.0
-	top_bar.offset_top = 10.0
-	top_bar.offset_bottom = 66.0
-	top_bar.add_theme_stylebox_override("panel", _make_panel_style(Color(0.10, 0.08, 0.14, 0.80), Color(0.90, 0.72, 0.42, 0.85), 14))
+	top_bar.offset_left = 12.0
+	top_bar.offset_right = -12.0
+	top_bar.offset_top = 8.0
+	top_bar.offset_bottom = 64.0
+	top_bar.add_theme_stylebox_override("panel", _make_panel_style(Color(0.09, 0.08, 0.14, 0.84), Color(0.90, 0.72, 0.42, 0.88), 14))
 	hud_root.add_child(top_bar)
 
 	var top_hb: HBoxContainer = HBoxContainer.new()
-	top_hb.add_theme_constant_override("separation", 12)
+	top_hb.add_theme_constant_override("separation", 10)
 	top_bar.add_child(top_hb)
 
-	var hp_bg: ColorRect = ColorRect.new()
-	hp_bg.custom_minimum_size = Vector2(110.0, 16.0)
-	hp_bg.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	hp_bg.color = Color(0.24, 0.10, 0.12, 0.95)
-	top_hb.add_child(hp_bg)
+	var bars_vb: VBoxContainer = VBoxContainer.new()
+	bars_vb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bars_vb.add_theme_constant_override("separation", 4)
+	top_hb.add_child(bars_vb)
 
+	var hp_bg: ColorRect = ColorRect.new()
+	hp_bg.custom_minimum_size = Vector2(104.0, 11.0)
+	hp_bg.color = Color(0.24, 0.10, 0.12, 0.95)
+	bars_vb.add_child(hp_bg)
 	hud_hp_fill = ColorRect.new()
-	hud_hp_fill.color = Color(0.88, 0.26, 0.30, 1.0)
+	hud_hp_fill.color = Color(0.90, 0.26, 0.30, 1.0)
 	hud_hp_fill.anchor_right = 1.0
 	hud_hp_fill.anchor_bottom = 1.0
 	hp_bg.add_child(hud_hp_fill)
 
+	var mp_bg: ColorRect = ColorRect.new()
+	mp_bg.custom_minimum_size = Vector2(104.0, 9.0)
+	mp_bg.color = Color(0.10, 0.16, 0.28, 0.95)
+	bars_vb.add_child(mp_bg)
+	hud_mp_fill = ColorRect.new()
+	hud_mp_fill.color = Color(0.26, 0.68, 0.98, 1.0)
+	hud_mp_fill.anchor_right = 1.0
+	hud_mp_fill.anchor_bottom = 1.0
+	mp_bg.add_child(hud_mp_fill)
+
 	hud_top_lbl = Label.new()
 	hud_top_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hud_top_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	hud_top_lbl.add_theme_font_size_override("font_size", 15)
+	hud_top_lbl.add_theme_font_size_override("font_size", 14)
 	hud_top_lbl.add_theme_color_override("font_color", Color(1.0, 0.95, 0.84))
 	top_hb.add_child(hud_top_lbl)
 
 	var btn_shop: Button = Button.new()
-	btn_shop.text = "Shop / Bag"
-	btn_shop.custom_minimum_size = Vector2(104.0, 36.0)
+	btn_shop.text = "Shop/Bag"
+	btn_shop.custom_minimum_size = Vector2(92.0, 34.0)
 	_style_button(btn_shop, Color(0.56, 0.36, 0.16, 0.95), Color(0.98, 0.78, 0.42))
 	btn_shop.pressed.connect(_open_shop_modal)
 	top_hb.add_child(btn_shop)
 
 	var btn_log: Button = Button.new()
 	btn_log.text = "Fish Log"
-	btn_log.custom_minimum_size = Vector2(92.0, 36.0)
+	btn_log.custom_minimum_size = Vector2(84.0, 34.0)
 	_style_button(btn_log, Color(0.14, 0.42, 0.56, 0.95), Color(0.52, 0.88, 0.98))
 	btn_log.pressed.connect(_open_fish_log_modal)
 	top_hb.add_child(btn_log)
 
+	btn_mute = Button.new()
+	btn_mute.text = "SFX On"
+	btn_mute.custom_minimum_size = Vector2(72.0, 34.0)
+	_style_button(btn_mute, Color(0.18, 0.34, 0.28, 0.92), Color(0.52, 0.84, 0.68))
+	btn_mute.pressed.connect(_on_toggle_mute)
+	top_hb.add_child(btn_mute)
+
 	var btn_out: Button = Button.new()
-	btn_out.text = "Account"
-	btn_out.custom_minimum_size = Vector2(82.0, 36.0)
+	btn_out.text = "Islands"
+	btn_out.custom_minimum_size = Vector2(78.0, 34.0)
 	_style_button(btn_out, Color(0.24, 0.18, 0.30, 0.92), Color(0.68, 0.62, 0.82))
 	btn_out.pressed.connect(_on_logout_pressed)
 	top_hb.add_child(btn_out)
 
+	# Live Status Tracker Strip (Forge / Animals / Crops / Sprinklers — just like Tidebound!)
+	hud_tracker_lbl = Label.new()
+	hud_tracker_lbl.anchor_left = 0.0
+	hud_tracker_lbl.anchor_right = 1.0
+	hud_tracker_lbl.anchor_top = 0.0
+	hud_tracker_lbl.offset_left = 18.0
+	hud_tracker_lbl.offset_top = 68.0
+	hud_tracker_lbl.offset_bottom = 92.0
+	hud_tracker_lbl.add_theme_font_size_override("font_size", 13)
+	hud_tracker_lbl.add_theme_color_override("font_color", Color(0.86, 0.96, 0.88))
+	hud_tracker_lbl.add_theme_color_override("font_outline_color", Color(0.06, 0.06, 0.10, 0.95))
+	hud_tracker_lbl.add_theme_constant_override("outline_size", 3)
+	hud_root.add_child(hud_tracker_lbl)
+
 	# Toast Banner
 	hud_toast_lbl = Label.new()
-	hud_toast_lbl.anchor_left = 0.18
-	hud_toast_lbl.anchor_right = 0.82
+	hud_toast_lbl.anchor_left = 0.16
+	hud_toast_lbl.anchor_right = 0.84
 	hud_toast_lbl.anchor_top = 0.0
-	hud_toast_lbl.offset_top = 74.0
-	hud_toast_lbl.offset_bottom = 112.0
+	hud_toast_lbl.offset_top = 96.0
+	hud_toast_lbl.offset_bottom = 132.0
 	hud_toast_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud_toast_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hud_toast_lbl.add_theme_font_size_override("font_size", 15)
@@ -482,13 +621,41 @@ func _build_hud_ui() -> void:
 	hud_toast_lbl.add_theme_constant_override("outline_size", 4)
 	hud_root.add_child(hud_toast_lbl)
 
-	# Fishing Tug-of-War HUD (visible only while fishing)
+	# Bottom Center Hotbar (Weapon / Plant / Water / Rod / Place Sprinkler)
+	var hb_panel: PanelContainer = PanelContainer.new()
+	hb_panel.anchor_left = 0.5
+	hb_panel.anchor_right = 0.5
+	hb_panel.anchor_top = 1.0
+	hb_panel.anchor_bottom = 1.0
+	hb_panel.offset_left = -215.0
+	hb_panel.offset_right = 215.0
+	hb_panel.offset_top = -68.0
+	hb_panel.offset_bottom = -12.0
+	hb_panel.add_theme_stylebox_override("panel", _make_panel_style(Color(0.09, 0.08, 0.14, 0.84), Color(0.86, 0.70, 0.40, 0.85), 14))
+	hud_root.add_child(hb_panel)
+
+	var hb_row: HBoxContainer = HBoxContainer.new()
+	hb_row.add_theme_constant_override("separation", 6)
+	hb_panel.add_child(hb_row)
+	hotbar_btns.clear()
+	var hb_labels: Array = ["Blade", "Seeds", "Water", "Rod", "Sprink"]
+	for i in range(hb_labels.size()):
+		var b: Button = Button.new()
+		b.text = str(hb_labels[i])
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size = Vector2(72.0, 36.0)
+		b.pressed.connect(_on_hotbar_pressed.bind(i))
+		hb_row.add_child(b)
+		hotbar_btns.append(b)
+	_refresh_hotbar_styles()
+
+	# Fishing Tug-of-War HUD
 	fish_hud = PanelContainer.new()
 	fish_hud.anchor_left = 0.28
 	fish_hud.anchor_right = 0.72
 	fish_hud.anchor_top = 0.0
-	fish_hud.offset_top = 108.0
-	fish_hud.offset_bottom = 196.0
+	fish_hud.offset_top = 126.0
+	fish_hud.offset_bottom = 214.0
 	fish_hud.visible = false
 	fish_hud.add_theme_stylebox_override("panel", _make_panel_style(Color(0.08, 0.14, 0.22, 0.90), Color(0.42, 0.86, 0.98, 0.95), 14))
 	hud_root.add_child(fish_hud)
@@ -521,7 +688,7 @@ func _build_hud_ui() -> void:
 	fish_tens_fill.anchor_bottom = 1.0
 	tbg.add_child(fish_tens_fill)
 
-	# Bottom-Right Action Controls (Touch-friendly)
+	# Bottom-Right Action Controls
 	btn_act = Button.new()
 	btn_act.text = "ACT"
 	btn_act.anchor_left = 1.0
@@ -538,7 +705,7 @@ func _build_hud_ui() -> void:
 	hud_root.add_child(btn_act)
 
 	btn_fish = Button.new()
-	btn_fish.text = "CAST"
+	btn_fish.text = "CAST ROD"
 	btn_fish.anchor_left = 1.0
 	btn_fish.anchor_right = 1.0
 	btn_fish.anchor_top = 1.0
@@ -583,7 +750,7 @@ func _build_hud_ui() -> void:
 	btn_dash.pressed.connect(_on_dash_pressed)
 	hud_root.add_child(btn_dash)
 
-	# Modal Panel (Shop / Bag / Fish Log)
+	# Modal Panel
 	modal_panel = PanelContainer.new()
 	modal_panel.anchor_left = 0.16
 	modal_panel.anchor_right = 0.84
@@ -623,16 +790,45 @@ func _build_hud_ui() -> void:
 	scroll.add_child(modal_list)
 
 # ---------------------------------------------------------------------------
-# Auth & Character Creation Flow
+# Auth, Cloud Islands Picker & Character Creation Flow
 # ---------------------------------------------------------------------------
 
 func _set_flow_state(st: String) -> void:
 	flow_state = st
 	login_panel.visible = (st == "login")
+	islands_panel.visible = (st == "islands")
 	create_panel.visible = (st == "create")
 	hud_root.visible = (st == "play")
 	if st != "play":
 		modal_panel.visible = false
+
+func _on_toggle_mute() -> void:
+	audio_muted = not audio_muted
+	btn_mute.text = "Muted" if audio_muted else "SFX On"
+	if bgm_player != null:
+		bgm_player.volume_db = -80.0 if audio_muted else -12.0
+
+func _on_hotbar_pressed(idx: int) -> void:
+	selected_hotbar = idx
+	_refresh_hotbar_styles()
+	if idx == 4:
+		if sprinkler_bag > 0 and zone == WorldData.ZONE_HOME:
+			sprinkler_bag -= 1
+			placed_sprinklers.append(player_pos)
+			_play_sfx("harvest")
+			_spawn_float(player_pos, "Sprinkler Placed!", Color(0.45, 0.92, 1.0))
+			_show_toast("Reef Sprinkler placed! Nearby garden plots now auto-water.")
+			_save_player_save()
+		elif sprinkler_bag <= 0:
+			_show_toast("Buy a Reef Sprinkler (160g) at Mira's Stall to place here!")
+
+func _refresh_hotbar_styles() -> void:
+	for i in range(hotbar_btns.size()):
+		var b: Button = hotbar_btns[i] as Button
+		if i == selected_hotbar:
+			_style_button(b, Color(0.76, 0.48, 0.18, 0.98), Color(1.0, 0.90, 0.56))
+		else:
+			_style_button(b, Color(0.16, 0.16, 0.24, 0.90), Color(0.46, 0.46, 0.60))
 
 func _on_resume_pressed() -> void:
 	var saved_sess: Dictionary = auth_client.load_saved_session()
@@ -655,11 +851,79 @@ func _on_auth_failed(err_msg: String) -> void:
 
 func _on_auth_succeeded(sess: Dictionary) -> void:
 	session = sess
-	if _load_player_save():
-		_set_flow_state("play")
-		_show_toast("Welcome back, " + player_name + "! Your island awaits.")
+	var token: String = str(sess.get("access_token", ""))
+	if str(sess.get("mode", "")) == "supabase" and not token.is_empty():
+		_set_flow_state("islands")
+		islands_status_lbl.text = "Loading cloud islands for " + str(sess.get("email", "")) + "..."
+		for ch in islands_list_box.get_children():
+			ch.queue_free()
+		auth_client.fetch_cloud_islands(token)
 	else:
-		_set_flow_state("create")
+		if _load_player_save():
+			_set_flow_state("play")
+			_show_toast("Welcome back, " + player_name + "!")
+		else:
+			_set_flow_state("create")
+
+func _on_cloud_islands_loaded(islands: Array) -> void:
+	cloud_islands = islands
+	for ch in islands_list_box.get_children():
+		ch.queue_free()
+	if islands.is_empty():
+		islands_status_lbl.text = "No cloud islands found yet — start a new island below!"
+	else:
+		islands_status_lbl.text = "Found %d Tidebound cloud island(s) — tap to launch in Isometric Edition!" % islands.size()
+	for isl in islands:
+		var d: Dictionary = isl as Dictionary
+		var row: HBoxContainer = HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		islands_list_box.add_child(row)
+
+		var lbl: Label = Label.new()
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lbl.text = "%s  •  %s  •  Lv %d  •  Day %d  •  %dg" % [
+			str(d["name"]), str(d["cls"]), int(d["level"]), int(d["day"]), int(d["gold"])
+		]
+		lbl.add_theme_font_size_override("font_size", 14)
+		lbl.add_theme_color_override("font_color", Color(1.0, 0.95, 0.84))
+		row.add_child(lbl)
+
+		var btn: Button = Button.new()
+		btn.text = "Play Island"
+		btn.custom_minimum_size = Vector2(118.0, 40.0)
+		_style_button(btn, Color(0.76, 0.48, 0.18, 0.96), Color(1.0, 0.86, 0.48))
+		btn.pressed.connect(_on_load_cloud_island.bind(d))
+		row.add_child(btn)
+
+	if _load_player_save():
+		var loc_btn: Button = Button.new()
+		loc_btn.text = "Continue Local Iso Save: %s (Lv %d · Day %d · %dg)" % [player_name, player_level, player_day, gold]
+		loc_btn.custom_minimum_size = Vector2(0.0, 42.0)
+		_style_button(loc_btn, Color(0.20, 0.38, 0.56, 0.95), Color(0.56, 0.84, 1.0))
+		loc_btn.pressed.connect(func() -> void: _set_flow_state("play"))
+		islands_list_box.add_child(loc_btn)
+
+func _on_load_cloud_island(d: Dictionary) -> void:
+	player_name = str(d.get("name", "Tidewalker"))
+	player_class = str(d.get("cls", "Tide Warrior"))
+	player_level = maxi(1, int(d.get("level", 1)))
+	player_day = maxi(1, int(d.get("day", 1)))
+	gold = maxi(0, int(d.get("gold", 150)))
+	max_hp = 100.0 + float(player_level - 1) * 5.0 + (30.0 if player_class == "Tide Warrior" else 0.0)
+	max_mp = 80.0 + (40.0 if player_class == "Tide Mage" else 10.0)
+	hp = max_hp
+	mp = max_mp
+	owned_gear["bamboo_rod"] = bool(d.get("rod", false))
+	owned_gear["boat_rig"] = (player_level >= 5)
+	owned_gear["coral_blade"] = (player_level >= 10)
+	zone = WorldData.ZONE_HOME
+	player_pos = WorldData.HOME_SPAWN
+	dog_pos = Vector2(470.0, 640.0)
+	farm_plots = WorldData.create_farm_plots()
+	_save_player_save()
+	_set_flow_state("play")
+	_play_sfx("catch")
+	_show_toast("Loaded %s (%s · Lv %d · Day %d) into Tidebound Iso!" % [player_name, player_class, player_level, player_day])
 
 func _on_select_class(cls_name: String) -> void:
 	player_class = cls_name
@@ -687,8 +951,12 @@ func _refresh_create_selection_styles() -> void:
 func _on_begin_journey_pressed() -> void:
 	var n: String = create_name_edit.text.strip_edges()
 	player_name = n if not n.is_empty() else "Tidewalker"
-	max_hp = 125.0 if player_class == "Warrior" else 100.0
+	player_level = 1
+	player_day = 1
+	max_hp = 130.0 if player_class == "Tide Warrior" else 100.0
+	max_mp = 120.0 if player_class == "Tide Mage" else 80.0
 	hp = max_hp
+	mp = max_mp
 	gold = 35
 	zone = WorldData.ZONE_HOME
 	player_pos = WorldData.HOME_SPAWN
@@ -696,21 +964,26 @@ func _on_begin_journey_pressed() -> void:
 	owned_gear = {"bamboo_rod": false, "boat_rig": false, "coral_blade": false, "tide_rod": false}
 	seeds = {"turnip": 3, "carrot": 0, "pumpkin": 0}
 	harvested = {"turnip": 0, "carrot": 0, "pumpkin": 0, "egg": 0}
+	sprinkler_bag = 0
+	placed_sprinklers.clear()
 	fish_bag = []
 	discovered_hotspots = {}
 	fish_log = {}
 	farm_plots = WorldData.create_farm_plots()
 	_save_player_save()
 	_set_flow_state("play")
-	_show_toast("Mira: Welcome " + player_name + "! Farm your plots or brave the Crystal Cave to earn gold for your Fishing Rod!")
+	_show_toast("Mira: Welcome " + player_name + "! Farm your beds, use the Forge, or brave the Crystal Cave to earn gold!")
 
 func _on_logout_pressed() -> void:
 	_save_player_save()
 	modal_panel.visible = false
 	_cancel_fishing()
-	_set_flow_state("login")
-	login_resume_btn.visible = true
-	login_resume_btn.text = "Continue as " + str(session.get("email", player_name))
+	if not cloud_islands.is_empty():
+		_set_flow_state("islands")
+	else:
+		_set_flow_state("login")
+		login_resume_btn.visible = true
+		login_resume_btn.text = "Continue as " + str(session.get("email", player_name))
 
 func _get_save_path() -> String:
 	var uid: String = str(session.get("user_id", "guest_local"))
@@ -722,23 +995,27 @@ func _save_player_save() -> void:
 		return
 	var plots_data: Array = []
 	for p in farm_plots:
-		plots_data.append({
-			"id": p["id"],
-			"crop": p["crop"],
-			"stage": p["stage"],
-			"watered": p["watered"],
-			"timer": p["timer"]
-		})
+		plots_data.append({"id": p["id"], "crop": p["crop"], "stage": p["stage"], "watered": p["watered"], "timer": p["timer"]})
+	var sp_data: Array = []
+	for sp in placed_sprinklers:
+		var v: Vector2 = sp as Vector2
+		sp_data.append([v.x, v.y])
 	var payload: Dictionary = {
 		"player_name": player_name,
 		"player_class": player_class,
+		"player_level": player_level,
+		"player_day": player_day,
 		"cape_color_id": cape_color_id,
 		"gold": gold,
 		"hp": hp,
 		"max_hp": max_hp,
+		"mp": mp,
+		"max_mp": max_mp,
 		"owned_gear": owned_gear,
 		"seeds": seeds,
 		"harvested": harvested,
+		"sprinkler_bag": sprinkler_bag,
+		"placed_sprinklers": sp_data,
 		"fish_bag": fish_bag,
 		"discovered_hotspots": discovered_hotspots,
 		"fish_log": fish_log,
@@ -762,11 +1039,22 @@ func _load_player_save() -> bool:
 		return false
 	var d: Dictionary = parsed as Dictionary
 	player_name = str(d.get("player_name", "Tidewalker"))
-	player_class = str(d.get("player_class", "Warrior"))
+	player_class = str(d.get("player_class", "Tide Warrior"))
+	player_level = maxi(1, int(d.get("player_level", 1)))
+	player_day = maxi(1, int(d.get("player_day", 1)))
 	cape_color_id = str(d.get("cape_color_id", "teal"))
 	gold = int(d.get("gold", 35))
 	max_hp = float(d.get("max_hp", 100.0))
 	hp = clampf(float(d.get("hp", max_hp)), 10.0, max_hp)
+	max_mp = float(d.get("max_mp", 80.0))
+	mp = clampf(float(d.get("mp", max_mp)), 0.0, max_mp)
+	sprinkler_bag = int(d.get("sprinkler_bag", 0))
+	placed_sprinklers.clear()
+	if d.has("placed_sprinklers") and typeof(d["placed_sprinklers"]) == TYPE_ARRAY:
+		for item in (d["placed_sprinklers"] as Array):
+			if typeof(item) == TYPE_ARRAY and (item as Array).size() >= 2:
+				var arr: Array = item as Array
+				placed_sprinklers.append(Vector2(float(arr[0]), float(arr[1])))
 	if d.has("owned_gear") and typeof(d["owned_gear"]) == TYPE_DICTIONARY:
 		owned_gear = (d["owned_gear"] as Dictionary).duplicate()
 	if d.has("seeds") and typeof(d["seeds"]) == TYPE_DICTIONARY:
@@ -798,12 +1086,8 @@ func _load_player_save() -> bool:
 # ---------------------------------------------------------------------------
 
 func _unhandled_input(event: InputEvent) -> void:
-	if flow_state != "play" or modal_panel.visible:
+	if flow_state != "play" or modal_panel.visible or fish_state != "idle":
 		return
-	# When fishing, ignore off-button taps completely so only the dedicated button controls fishing!
-	if fish_state != "idle":
-		return
-
 	var vp_w: float = get_viewport_rect().size.x
 	if event is InputEventScreenTouch:
 		var te: InputEventScreenTouch = event as InputEventScreenTouch
@@ -835,22 +1119,19 @@ func _process(delta: float) -> void:
 	game_time += delta
 	time_of_day = fmod(time_of_day + delta * 0.018, 24.0)
 
-	# Update shaders
-	var wmat: ShaderMaterial = water_bg.material as ShaderMaterial
-	if wmat != null:
+	if water_bg != null and water_bg.material != null:
+		var wmat: ShaderMaterial = water_bg.material as ShaderMaterial
 		wmat.set_shader_parameter("time_of_day", time_of_day)
-		wmat.set_shader_parameter("is_dungeon", 1.0 if zone == WorldData.ZONE_DUNGEON else 0.0)
-	var amat: ShaderMaterial = atmo_rect.material as ShaderMaterial
-	if amat != null:
+		wmat.set_shader_parameter("is_dungeon", 1.0 if (zone == WorldData.ZONE_DUNGEON or zone == WorldData.ZONE_HOUSE) else 0.0)
+	if atmo_rect != null and atmo_rect.material != null:
+		var amat: ShaderMaterial = atmo_rect.material as ShaderMaterial
 		amat.set_shader_parameter("time_of_day", time_of_day)
-		amat.set_shader_parameter("dungeon_mode", 1.0 if zone == WorldData.ZONE_DUNGEON else 0.0)
+		amat.set_shader_parameter("dungeon_mode", 1.0 if (zone == WorldData.ZONE_DUNGEON or zone == WorldData.ZONE_HOUSE) else 0.0)
 
-	# Animate fireflies
 	for ff in fireflies:
 		ff["phase"] = float(ff["phase"]) + delta * float(ff["speed"])
 
 	if flow_state != "play":
-		# Gentle scenic camera pan over Saltwater Isle behind login/create screen
 		camera.position = Vector2(780.0 + sin(game_time * 0.18) * 110.0, 490.0 + cos(game_time * 0.14) * 45.0)
 		camera.zoom = camera.zoom.lerp(Vector2(1.02, 1.02), delta * 3.0)
 		world_canvas.queue_redraw()
@@ -866,7 +1147,8 @@ func _process(delta: float) -> void:
 		if toast_timer <= 0.0:
 			hud_toast_lbl.text = ""
 
-	_update_farm_and_coop(delta)
+	mp = minf(max_mp, mp + delta * 4.5)
+	_update_farm_coop_and_machines(delta)
 	_update_player(delta)
 	_update_fishing(delta)
 	_update_dungeon_enemies(delta)
@@ -876,7 +1158,14 @@ func _process(delta: float) -> void:
 
 	world_canvas.queue_redraw()
 
-func _update_farm_and_coop(delta: float) -> void:
+func _update_farm_coop_and_machines(delta: float) -> void:
+	# Sprinklers auto-water nearby plots!
+	for sp in placed_sprinklers:
+		var sp_pos: Vector2 = sp as Vector2
+		for p in farm_plots:
+			if str(p["crop"]) != "" and (p["pos"] as Vector2).distance_to(sp_pos) <= 185.0:
+				p["watered"] = true
+
 	var crops: Dictionary = WorldData.get_crops()
 	for p in farm_plots:
 		var cid: String = str(p["crop"])
@@ -888,6 +1177,15 @@ func _update_farm_and_coop(delta: float) -> void:
 				p["stage"] = 2
 			elif float(p["timer"]) >= grow_sec * 0.45:
 				p["stage"] = 1
+
+	# Island Forge Smelt Timer
+	if forge_active and not forge_ready:
+		forge_timer -= delta
+		if forge_timer <= 0.0:
+			forge_timer = 0.0
+			forge_ready = true
+			_play_sfx("forge_ding")
+			_show_toast("Forge Ready! Collect your Reef Ingot (+55g) at the anvil!")
 
 	for ch in chickens:
 		if not bool(ch["egg_ready"]):
@@ -922,7 +1220,7 @@ func _update_player(delta: float) -> void:
 		if move_in.length() < 0.05 and joy_active:
 			move_in = joy_vec
 
-	var base_speed: float = 215.0 if player_class == "Ranger" else 188.0
+	var base_speed: float = 215.0 if player_class == "Reef Ranger" else 188.0
 	if dash_timer > 0.0:
 		dash_timer -= delta
 		move_in = dash_dir
@@ -946,8 +1244,7 @@ func _update_player(delta: float) -> void:
 	else:
 		player_walk_phase = 0.0
 
-	# Loyal orange Shiba pet follows player smoothly on islands
-	if zone != WorldData.ZONE_DUNGEON:
+	if zone == WorldData.ZONE_HOME or zone == WorldData.ZONE_ATOLL:
 		var desired_dog: Vector2 = player_pos + Vector2(-58.0 if player_facing.x >= 0.0 else 58.0, 14.0)
 		if dog_pos.distance_to(desired_dog) > 22.0:
 			dog_pos = dog_pos.lerp(desired_dog, clampf(delta * 3.2, 0.0, 1.0))
@@ -958,8 +1255,10 @@ func _update_camera(delta: float) -> void:
 	if fish_state != "idle":
 		target_pos = player_pos.lerp(fish_cast_pos, 0.45)
 		target_zoom = 1.56
-	elif zone == WorldData.ZONE_DUNGEON:
+	elif zone == WorldData.ZONE_DUNGEON or zone == WorldData.ZONE_HOUSE:
 		target_zoom = 1.15
+		if zone == WorldData.ZONE_HOUSE:
+			target_pos = Vector2(800.0, 505.0)
 
 	if shake_amt > 0.0:
 		shake_amt = maxf(0.0, shake_amt - delta * 26.0)
@@ -983,26 +1282,40 @@ func _update_vfx(delta: float) -> void:
 			slash_vfx.remove_at(i)
 
 # ---------------------------------------------------------------------------
-# Context Action System (Farming, Coop Eggs, Shop, Boat, Dungeon Portals)
+# Context Action System (House Interior, Forge, Farming, Eggs, Shop, Boat, Cave)
 # ---------------------------------------------------------------------------
 
 func _get_context_action() -> Dictionary:
+	if zone == WorldData.ZONE_HOUSE:
+		if player_pos.distance_to(WorldData.HOUSE_EXIT_DOOR) < 95.0:
+			return {"label": "EXIT HOUSE", "kind": "exit_house"}
+		if player_pos.distance_to(WorldData.HOUSE_BED_POS) < 115.0:
+			return {"label": "SLEEP (NEXT DAY)", "kind": "sleep"}
+		if player_pos.distance_to(WorldData.HOUSE_HEARTH_POS) < 115.0:
+			return {"label": "WARM HEARTH", "kind": "hearth"}
+		return {"label": "", "kind": ""}
+
 	if zone == WorldData.ZONE_HOME:
+		if player_pos.distance_to(WorldData.HOME_COTTAGE_DOOR) < 85.0:
+			return {"label": "ENTER HOUSE", "kind": "enter_house"}
 		if player_pos.distance_to(WorldData.HOME_CAVE_PORTAL) < 95.0:
 			return {"label": "ENTER CAVE", "kind": "enter_dungeon"}
 		if player_pos.distance_to(WorldData.HOME_STALL_POS) < 95.0:
 			return {"label": "MIRA'S SHOP", "kind": "shop"}
 		if player_pos.distance_to(WorldData.HOME_BOAT_INTERACT) < 105.0:
 			return {"label": "SAIL ATOLL", "kind": "sail_atoll"}
-		if player_pos.distance_to(WorldData.HOME_COTTAGE_DOOR) < 82.0:
-			return {"label": "REST (+HP)", "kind": "rest"}
+		if player_pos.distance_to(WorldData.HOME_FORGE_POS) < 80.0:
+			if forge_ready:
+				return {"label": "COLLECT BAR", "kind": "forge_collect"}
+			elif not forge_active:
+				return {"label": "SMELT BAR", "kind": "forge_start"}
+			else:
+				return {"label": "SMELTING...", "kind": "forge_wait"}
 
-		# Direct egg collection near chickens or coop (no tedious pet menu!)
 		for ch in chickens:
 			if bool(ch["egg_ready"]) and (player_pos.distance_to(ch["pos"] as Vector2) < 95.0 or player_pos.distance_to(WorldData.HOME_COOP_POS) < 95.0):
 				return {"label": "GET EGG", "kind": "egg"}
 
-		# Nearest farm plot
 		var best_plot: Dictionary = {}
 		var best_d: float = 78.0
 		for p in farm_plots:
@@ -1039,16 +1352,51 @@ func _on_act_pressed() -> void:
 	var act: Dictionary = _get_context_action()
 	var kind: String = str(act.get("kind", ""))
 	if kind == "":
-		_show_toast("Walk near farm beds, Mira's Stall, chickens, cave, or pier!")
+		_show_toast("Walk near cottage door, forge, farm beds, Mira's Stall, chickens, cave, or pier!")
 		return
 
-	if kind == "shop":
-		_open_shop_modal()
-	elif kind == "rest":
+	if kind == "enter_house":
+		zone = WorldData.ZONE_HOUSE
+		player_pos = WorldData.HOUSE_SPAWN
+		_show_toast("Stepped inside your cozy cottage. Rest in bed to advance the day!")
+	elif kind == "exit_house":
+		zone = WorldData.ZONE_HOME
+		player_pos = WorldData.HOME_COTTAGE_DOOR + Vector2(0.0, 32.0)
+		_show_toast("Stepped outside onto Saltwater Isle.")
+	elif kind == "sleep":
+		player_day += 1
+		time_of_day = 7.0
 		hp = max_hp
-		_spawn_float(player_pos, "Full HP!", Color(0.45, 0.96, 0.56))
-		_show_toast("Rested in your cozy cottage. Health fully restored!")
+		mp = max_mp
+		for p in farm_plots:
+			if str(p["crop"]) != "" and bool(p["watered"]):
+				p["stage"] = 2
+		_play_sfx("catch")
+		_spawn_float(player_pos, "Day " + str(player_day) + "!", Color(1.0, 0.92, 0.56))
+		_show_toast("Good morning! Day %d — HP/MP restored & watered crops matured!" % player_day)
 		_save_player_save()
+	elif kind == "hearth":
+		hp = max_hp
+		mp = max_mp
+		_play_sfx("harvest")
+		_spawn_float(player_pos, "Warmed & Restored!", Color(1.0, 0.72, 0.36))
+	elif kind == "forge_start":
+		forge_active = true
+		forge_ready = false
+		forge_timer = 22.0
+		_play_sfx("forge_ding")
+		_spawn_float(WorldData.HOME_FORGE_POS, "Smelting (22s)...", Color(1.0, 0.66, 0.28))
+		_show_toast("Forge started! Come back in 22s to collect your Reef Ingot (+55g).")
+	elif kind == "forge_collect":
+		forge_active = false
+		forge_ready = false
+		gold += 55
+		_play_sfx("coin")
+		_spawn_float(WorldData.HOME_FORGE_POS, "+55g Reef Ingot!", Color(1.0, 0.92, 0.36))
+		_show_toast("Collected Reef Ingot for +55g!")
+		_save_player_save()
+	elif kind == "shop":
+		_open_shop_modal()
 	elif kind == "egg":
 		var count: int = 0
 		for ch in chickens:
@@ -1057,6 +1405,7 @@ func _on_act_pressed() -> void:
 				ch["egg_timer"] = 0.0
 				count += 1
 		harvested["egg"] = int(harvested.get("egg", 0)) + count
+		_play_sfx("harvest")
 		_spawn_float(player_pos, "+%d Fresh Egg" % count, Color(1.0, 0.95, 0.65))
 		_show_toast("Collected %d Fresh Egg(s)! Sell at Mira's Stall." % count)
 		_save_player_save()
@@ -1075,11 +1424,13 @@ func _on_act_pressed() -> void:
 		p["stage"] = 0
 		p["watered"] = true
 		p["timer"] = 0.0
+		_play_sfx("harvest")
 		_spawn_float(p["pos"] as Vector2, "Planted & Watered!", Color(0.55, 0.94, 0.65))
 		_save_player_save()
 	elif kind == "water":
 		var p: Dictionary = act["plot"] as Dictionary
 		p["watered"] = true
+		_play_sfx("harvest")
 		_spawn_float(p["pos"] as Vector2, "Watered!", Color(0.45, 0.85, 1.0))
 	elif kind == "harvest":
 		var p: Dictionary = act["plot"] as Dictionary
@@ -1089,6 +1440,7 @@ func _on_act_pressed() -> void:
 		p["stage"] = 0
 		p["watered"] = false
 		p["timer"] = 0.0
+		_play_sfx("harvest")
 		var cname: String = str((WorldData.get_crops().get(cid, {}) as Dictionary).get("name", cid))
 		_spawn_float(p["pos"] as Vector2, "+1 " + cname, Color(1.0, 0.86, 0.42))
 		_show_toast("Harvested " + cname + "! Sell at Mira's Stall for gold.")
@@ -1122,7 +1474,7 @@ func _on_act_pressed() -> void:
 		_save_player_save()
 
 # ---------------------------------------------------------------------------
-# Immersive Tug-of-War Fishing (Dedicated Button + Haptics + Hidden Hotspots)
+# Immersive Tug-of-War Fishing
 # ---------------------------------------------------------------------------
 
 func _on_fish_btn_down() -> void:
@@ -1145,7 +1497,6 @@ func _on_fish_btn_down() -> void:
 		fish_status_lbl.text = "Line cast... wait for a bite!"
 		_vibrate(35)
 	elif fish_state == "bite":
-		# Hook the fish!
 		fish_state = "fight"
 		fish_progress = 0.34
 		fish_tension = 0.22
@@ -1153,6 +1504,7 @@ func _on_fish_btn_down() -> void:
 		fish_thrash_timer = randf_range(1.1, 2.0)
 		fish_reeling = true
 		_vibrate(110)
+		_play_sfx("bite")
 		shake_amt = 6.0
 		_spawn_float(fish_cast_pos, "HOOKED!", Color(1.0, 0.90, 0.35))
 	elif fish_state == "fight":
@@ -1167,9 +1519,8 @@ func _cancel_fishing() -> void:
 	fish_hud.visible = false
 
 func _roll_fish_for_spot() -> Dictionary:
-	# Check hidden hotspots!
 	var rod_bonus: float = 0.22 if bool(owned_gear.get("tide_rod", false)) else 0.0
-	var class_bonus: float = 0.12 if player_class == "Ranger" else 0.0
+	var class_bonus: float = 0.12 if player_class == "Reef Ranger" else 0.0
 	for hs in WorldData.get_hotspots():
 		if str(hs["zone"]) == zone:
 			var hpos: Vector2 = hs["pos"] as Vector2
@@ -1179,20 +1530,10 @@ func _roll_fish_for_spot() -> Dictionary:
 					discovered_hotspots[hid] = str(hs["name"])
 					_show_toast("NEW HOTSPOT DISCOVERED: " + str(hs["name"]) + "!")
 				if randf() < (0.58 + rod_bonus + class_bonus):
-					return {
-						"name": str(hs["fish"]),
-						"value": int(hs["value"]),
-						"difficulty": float(hs["difficulty"]),
-						"hotspot": str(hs["name"])
-					}
+					return {"name": str(hs["fish"]), "value": int(hs["value"]), "difficulty": float(hs["difficulty"]), "hotspot": str(hs["name"])}
 	var pool: Array = WorldData.get_common_fish(zone)
 	var pick: Dictionary = pool[randi() % pool.size()] as Dictionary
-	return {
-		"name": str(pick["name"]),
-		"value": int(pick["value"]),
-		"difficulty": float(pick["difficulty"]),
-		"hotspot": ""
-	}
+	return {"name": str(pick["name"]), "value": int(pick["value"]), "difficulty": float(pick["difficulty"]), "hotspot": ""}
 
 func _update_fishing(delta: float) -> void:
 	if fish_state == "idle":
@@ -1211,19 +1552,17 @@ func _update_fishing(delta: float) -> void:
 			fish_bite_window = 1.65
 			fish_status_lbl.text = "BITE! TAP HOOK! NOW!"
 			_vibrate(175)
+			_play_sfx("bite")
 			shake_amt = 5.0
 			_spawn_float(fish_cast_pos, "BITE!!", Color(1.0, 0.85, 0.25))
-
 	elif fish_state == "bite":
 		fish_bite_window -= delta
 		if fish_bite_window <= 0.0:
 			_show_toast("The fish slipped off the hook!")
 			_cancel_fishing()
-
 	elif fish_state == "fight":
 		var diff: float = float(fish_current.get("difficulty", 1.0))
 		var rod_power: float = 1.32 if bool(owned_gear.get("tide_rod", false)) else 1.0
-
 		fish_thrash_timer -= delta
 		if fish_thrash_timer <= 0.0:
 			fish_thrashing = not fish_thrashing
@@ -1250,14 +1589,10 @@ func _update_fishing(delta: float) -> void:
 
 		fish_tension = clampf(fish_tension, 0.0, 1.0)
 		fish_progress = clampf(fish_progress, 0.0, 1.0)
-
 		fish_prog_fill.anchor_right = fish_progress
 		fish_tens_fill.anchor_right = fish_tension
 		fish_tens_fill.color = Color(0.98, 0.22, 0.22) if fish_tension > 0.72 else Color(0.98, 0.72, 0.24)
-		if fish_thrashing:
-			fish_status_lbl.text = "FISH THRASHING! LET GO!"
-		else:
-			fish_status_lbl.text = "HOLD REEL! Pull it in!"
+		fish_status_lbl.text = "FISH THRASHING! LET GO!" if fish_thrashing else "HOLD REEL! Pull it in!"
 
 		if fish_tension >= 1.0:
 			_vibrate(140)
@@ -1272,6 +1607,7 @@ func _update_fishing(delta: float) -> void:
 			fish_bag.append({"name": fname, "value": fval})
 			fish_log[fname] = int(fish_log.get(fname, 0)) + 1
 			_vibrate(95)
+			_play_sfx("catch")
 			_spawn_float(player_pos, "Caught " + fname + "!", Color(0.45, 0.98, 0.72))
 			_show_toast("Caught " + fname + " (worth " + str(fval) + "g at Mira's Stall)!")
 			_cancel_fishing()
@@ -1282,27 +1618,23 @@ func _vibrate(ms: int) -> void:
 		Input.vibrate_handheld(ms)
 
 # ---------------------------------------------------------------------------
-# Dungeon Combat (High Risk, High Gold Reward!)
+# Dungeon Combat
 # ---------------------------------------------------------------------------
 
 func _on_attack_pressed() -> void:
-	if flow_state != "play" or modal_panel.visible or fish_state != "idle":
-		return
-	if attack_cd > 0.0:
+	if flow_state != "play" or modal_panel.visible or fish_state != "idle" or attack_cd > 0.0:
 		return
 	attack_cd = 0.34
+	_play_sfx("slash")
 	var has_coral: bool = bool(owned_gear.get("coral_blade", false))
 	var dmg: float = 28.0 if has_coral else 14.0
-	if player_class == "Warrior":
+	if player_class == "Tide Warrior":
 		dmg += 5.0
 	var reach: float = 115.0 if has_coral else 92.0
 	var slash_pos: Vector2 = player_pos + player_facing.normalized() * 44.0
 	slash_vfx.append({
-		"pos": slash_pos,
-		"angle": player_facing.angle(),
-		"radius": reach * 0.55,
-		"life": 0.18,
-		"max_life": 0.18,
+		"pos": slash_pos, "angle": player_facing.angle(), "radius": reach * 0.55,
+		"life": 0.18, "max_life": 0.18,
 		"color": Color(0.45, 0.96, 1.0) if has_coral else Color(1.0, 0.92, 0.62)
 	})
 	if zone != WorldData.ZONE_DUNGEON:
@@ -1322,9 +1654,10 @@ func _on_attack_pressed() -> void:
 			_spawn_float(epos, "-" + str(int(dmg)), Color(1.0, 0.82, 0.36))
 			if float(e["hp"]) <= 0.0:
 				var bounty: int = int(e["gold"])
-				if player_class == "Mage":
+				if player_class == "Tide Mage":
 					bounty = int(round(float(bounty) * 1.15))
 				gold += bounty
+				_play_sfx("coin")
 				_spawn_float(epos, "+" + str(bounty) + "g!", Color(1.0, 0.92, 0.30))
 				_show_toast("Defeated " + str(e["name"]) + " for +" + str(bounty) + "g!")
 				enemies.remove_at(i)
@@ -1337,14 +1670,14 @@ func _on_attack_pressed() -> void:
 		_show_toast("Crystal Sea-Cave cleared! Step on the green rune circle to exit.")
 
 func _on_dash_pressed() -> void:
-	if flow_state != "play" or modal_panel.visible or fish_state != "idle":
+	if flow_state != "play" or modal_panel.visible or fish_state != "idle" or dash_cd > 0.0 or mp < 12.0:
 		return
-	if dash_cd > 0.0:
-		return
+	mp -= 12.0
 	dash_cd = 1.15
 	dash_timer = 0.18
 	dash_dir = player_facing.normalized()
 	hurt_invuln = 0.28
+	_play_sfx("slash")
 	_spawn_float(player_pos, "DASH!", Color(0.65, 0.85, 1.0))
 
 func _update_dungeon_enemies(delta: float) -> void:
@@ -1390,7 +1723,6 @@ func _open_shop_modal() -> void:
 	_clear_modal_list()
 	modal_title.text = "Mira's Harbor Stall  •  Gold: " + str(gold) + "g"
 
-	# Sell All Harvest & Fish Button
 	var sell_total: int = _compute_sell_value()
 	var sell_btn: Button = Button.new()
 	if sell_total > 0:
@@ -1454,6 +1786,7 @@ func _on_sell_all_pressed() -> void:
 	gold += earned
 	harvested = {"turnip": 0, "carrot": 0, "pumpkin": 0, "egg": 0}
 	fish_bag.clear()
+	_play_sfx("coin")
 	_save_player_save()
 	_show_toast("Sold everything for +" + str(earned) + "g!")
 	_open_shop_modal()
@@ -1461,17 +1794,22 @@ func _on_sell_all_pressed() -> void:
 func _on_buy_item(item: Dictionary) -> void:
 	var cost: int = int(item["cost"])
 	if gold < cost:
-		_show_toast("Not enough gold! Earn more by farming or clearing the Crystal Cave.")
+		_show_toast("Not enough gold! Earn more by farming, smelting, or clearing the Crystal Cave.")
 		return
 	gold -= cost
 	var iid: String = str(item["id"])
-	if str(item["type"]) == "gear":
+	var itype: String = str(item["type"])
+	if itype == "gear":
 		owned_gear[iid] = true
 		_show_toast("Purchased " + str(item["name"]) + "!")
+	elif itype == "placeable":
+		sprinkler_bag += 1
+		_show_toast("Bought Reef Sprinkler! Tap 'Sprink' on the bottom hotbar near your farm to place it.")
 	else:
 		var ck: String = str(item["crop"])
 		seeds[ck] = int(seeds.get(ck, 0)) + int(item.get("qty", 3))
 		_show_toast("Bought " + str(item["name"]) + "!")
+	_play_sfx("coin")
 	_save_player_save()
 	_open_shop_modal()
 
@@ -1522,16 +1860,42 @@ func _open_fish_log_modal() -> void:
 
 func _update_hud() -> void:
 	hud_hp_fill.anchor_right = clampf(hp / maxf(1.0, max_hp), 0.0, 1.0)
+	hud_mp_fill.anchor_right = clampf(mp / maxf(1.0, max_mp), 0.0, 1.0)
 	var zname: String = "Saltwater Isle"
 	if zone == WorldData.ZONE_ATOLL:
 		zname = "Coral Reef Atoll"
 	elif zone == WorldData.ZONE_DUNGEON:
 		zname = "Crystal Sea-Cave"
+	elif zone == WorldData.ZONE_HOUSE:
+		zname = "Cottage Interior"
 	var hr: int = int(floor(time_of_day))
 	var mn: int = int(floor((time_of_day - float(hr)) * 60.0))
-	hud_top_lbl.text = "%s (%s)  •  %dg  •  %s  •  %02d:%02d" % [player_name, player_class, gold, zname, hr, mn]
+	hud_top_lbl.text = "%s · %s · Lv %d · Day %d · %dg · %s · %02d:%02d" % [
+		player_name, player_class, player_level, player_day, gold, zname, hr, mn
+	]
 
-	# Action button label
+	# Live Status Trackers (Forge, Animals, Crops, Sprinklers)
+	var eggs_ready: int = 0
+	for ch in chickens:
+		if bool(ch["egg_ready"]):
+			eggs_ready += 1
+	var crops_ready: int = 0
+	for p in farm_plots:
+		if str(p["crop"]) != "" and int(p["stage"]) >= 2:
+			crops_ready += 1
+	var trackers: Array = []
+	if forge_ready:
+		trackers.append("Forge Ready (+55g)")
+	elif forge_active:
+		trackers.append("Forge: %ds" % int(ceil(forge_timer)))
+	if eggs_ready > 0:
+		trackers.append("Animals Ready: %d" % eggs_ready)
+	if crops_ready > 0:
+		trackers.append("Crops Ready: %d" % crops_ready)
+	if placed_sprinklers.size() > 0:
+		trackers.append("Sprinklers Active: %d" % placed_sprinklers.size())
+	hud_tracker_lbl.text = "  •  ".join(trackers)
+
 	var act: Dictionary = _get_context_action()
 	var alabel: String = str(act.get("label", ""))
 	if alabel != "" and fish_state == "idle":
@@ -1541,7 +1905,6 @@ func _update_hud() -> void:
 		btn_act.text = "ACT"
 		btn_act.modulate = Color(0.75, 0.75, 0.75, 0.65)
 
-	# Dedicated Fishing button
 	var has_rod: bool = bool(owned_gear.get("bamboo_rod", false)) or bool(owned_gear.get("tide_rod", false))
 	var water_check: Dictionary = WorldData.get_nearby_water_cast(zone, player_pos)
 	if fish_state == "cast":
@@ -1559,7 +1922,6 @@ func _update_hud() -> void:
 	else:
 		btn_fish.visible = false
 
-	# Combat buttons visible in dungeon (or subtly available)
 	btn_atk.visible = (zone == WorldData.ZONE_DUNGEON and fish_state == "idle")
 	btn_dash.visible = (zone == WorldData.ZONE_DUNGEON and fish_state == "idle")
 
@@ -1571,14 +1933,13 @@ func _spawn_float(pos: Vector2, text: String, col: Color) -> void:
 	floating_texts.append({"pos": pos + Vector2(0.0, -30.0), "text": text, "color": col, "life": 1.15})
 
 # ---------------------------------------------------------------------------
-# World Rendering (100% Real 32-Bit Pixel-Art Maps & Y-Sorted PNG Sprites!)
+# World Rendering (Real 32-Bit Pixel-Art Maps, Y-Sorted PNG Sprites & Interior)
 # ---------------------------------------------------------------------------
 
 func _draw_sprite_grounded(tex: Texture2D, foot_pos: Vector2, scale_val: float, flip_x: bool = false, tint: Color = Color.WHITE, shadow_rx: float = 28.0) -> void:
 	if tex == null:
 		return
 	var sz: Vector2 = tex.get_size() * scale_val
-	# Soft elliptical contact shadow
 	if shadow_rx > 0.0:
 		var pts: PackedVector2Array = PackedVector2Array()
 		for i in range(16):
@@ -1592,13 +1953,42 @@ func _draw_sprite_grounded(tex: Texture2D, foot_pos: Vector2, scale_val: float, 
 		dst.size.x = -dst.size.x
 	world_canvas.draw_texture_rect(tex, dst, false, tint)
 
-func _on_world_draw() -> void:
-	# 1. Full 1600x900 illustrated 32-bit pixel-art map
-	var map_tex: Texture2D = tex_maps.get(zone, tex_maps.get("home")) as Texture2D
-	if map_tex != null:
-		world_canvas.draw_texture_rect(map_tex, Rect2(0.0, 0.0, WorldData.MAP_W, WorldData.MAP_H), false)
+func _draw_house_interior() -> void:
+	# Cozy Witchbrook Cottage Interior room
+	world_canvas.draw_rect(Rect2(0.0, 0.0, WorldData.MAP_W, WorldData.MAP_H), Color(0.08, 0.06, 0.10))
+	# Back wooden wall
+	world_canvas.draw_rect(Rect2(440.0, 210.0, 720.0, 140.0), Color(0.32, 0.22, 0.16))
+	world_canvas.draw_rect(Rect2(440.0, 342.0, 720.0, 8.0), Color(0.20, 0.13, 0.09))
+	# Warm plank floor
+	world_canvas.draw_rect(Rect2(440.0, 350.0, 720.0, 390.0), Color(0.48, 0.34, 0.22))
+	for y in range(370, 740, 26):
+		world_canvas.draw_line(Vector2(440.0, float(y)), Vector2(1160.0, float(y)), Color(0.38, 0.26, 0.16, 0.65), 2.0)
+	# Woven teal & gold centerpiece rug
+	world_canvas.draw_rect(Rect2(640.0, 445.0, 320.0, 165.0), Color(0.14, 0.44, 0.48))
+	world_canvas.draw_rect(Rect2(654.0, 459.0, 292.0, 137.0), Color(0.86, 0.68, 0.34), false, 4.0)
+	# Cozy Bed (upper-left)
+	world_canvas.draw_rect(Rect2(490.0, 330.0, 136.0, 88.0), Color(0.38, 0.24, 0.14))
+	world_canvas.draw_rect(Rect2(500.0, 342.0, 116.0, 66.0), Color(0.76, 0.28, 0.30))
+	world_canvas.draw_rect(Rect2(504.0, 346.0, 42.0, 26.0), Color(0.96, 0.92, 0.84))
+	# Glowing Stone Hearth (upper-right)
+	world_canvas.draw_rect(Rect2(975.0, 260.0, 130.0, 135.0), Color(0.36, 0.36, 0.42))
+	world_canvas.draw_rect(Rect2(1002.0, 322.0, 76.0, 66.0), Color(0.12, 0.08, 0.10))
+	var fl_r: float = 20.0 + sin(game_time * 9.0) * 3.5
+	world_canvas.draw_circle(Vector2(1040.0, 366.0), fl_r, Color(1.0, 0.56, 0.18, 0.92))
+	world_canvas.draw_circle(Vector2(1040.0, 362.0), fl_r * 0.55, Color(1.0, 0.90, 0.45, 0.95))
+	world_canvas.draw_circle(Vector2(1040.0, 370.0), 95.0, Color(1.0, 0.68, 0.28, 0.16))
+	# Welcome Doormat (bottom-center)
+	world_canvas.draw_rect(Rect2(745.0, 705.0, 110.0, 34.0), Color(0.72, 0.52, 0.28))
+	world_canvas.draw_rect(Rect2(745.0, 705.0, 110.0, 34.0), Color(0.94, 0.78, 0.44), false, 2.0)
 
-	# 2. Interactive Farm Plot Overlay Badges (subtle, integrated on garden beds)
+func _on_world_draw() -> void:
+	if zone == WorldData.ZONE_HOUSE:
+		_draw_house_interior()
+	else:
+		var map_tex: Texture2D = tex_maps.get(zone, tex_maps.get("home")) as Texture2D
+		if map_tex != null:
+			world_canvas.draw_texture_rect(map_tex, Rect2(0.0, 0.0, WorldData.MAP_W, WorldData.MAP_H), false)
+
 	if zone == WorldData.ZONE_HOME:
 		var crops: Dictionary = WorldData.get_crops()
 		for p in farm_plots:
@@ -1615,9 +2005,23 @@ func _on_world_draw() -> void:
 				else:
 					world_canvas.draw_circle(ppos + Vector2(0.0, -6.0), 4.0, Color(0.45, 0.88, 1.0, 0.72))
 
-	# 3. Collect Y-Sorted Entities
-	var draw_list: Array = []
+		# Placed Reef Sprinklers (with animated water spray ring)
+		for sp in placed_sprinklers:
+			var sp_pos: Vector2 = sp as Vector2
+			world_canvas.draw_circle(sp_pos, 10.0, Color(0.28, 0.62, 0.74))
+			world_canvas.draw_circle(sp_pos, 5.0, Color(0.92, 0.78, 0.40))
+			var spray_r: float = 18.0 + fmod(game_time * 36.0, 32.0)
+			world_canvas.draw_arc(sp_pos, spray_r, 0.0, TAU, 18, Color(0.54, 0.92, 1.0, 0.48), 2.0)
 
+		# Island Forge Anvil Marker (with warm glowing embers)
+		var fpos: Vector2 = WorldData.HOME_FORGE_POS
+		world_canvas.draw_rect(Rect2(fpos.x - 16.0, fpos.y - 12.0, 32.0, 14.0), Color(0.28, 0.28, 0.34))
+		world_canvas.draw_circle(fpos + Vector2(0.0, -6.0), 22.0, Color(1.0, 0.56, 0.18, 0.24 if forge_active else 0.12))
+		if forge_ready:
+			world_canvas.draw_circle(fpos + Vector2(0.0, -24.0 + sin(game_time * 6.0) * 3.0), 7.0, Color(1.0, 0.88, 0.32))
+
+	# Collect Y-Sorted Entities
+	var draw_list: Array = []
 	if zone == WorldData.ZONE_HOME:
 		draw_list.append({"y": WorldData.HOME_COTTAGE_POS.y, "kind": "cottage"})
 		draw_list.append({"y": WorldData.HOME_COOP_POS.y, "kind": "coop"})
@@ -1636,7 +2040,6 @@ func _on_world_draw() -> void:
 	draw_list.append({"y": player_pos.y, "kind": "player"})
 	draw_list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["y"]) < float(b["y"]))
 
-	# 4. Draw Y-Sorted Real PNG Sprites
 	for item in draw_list:
 		var k: String = str(item["kind"])
 		if k == "cottage":
@@ -1665,7 +2068,6 @@ func _on_world_draw() -> void:
 			var etint: Color = Color(1.6, 0.7, 0.7, 1.0) if float(e["hit_flash"]) > 0.0 else Color.WHITE
 			var ebob: float = absf(sin(game_time * 4.2 + epos.x)) * 4.0
 			_draw_sprite_grounded(tex_sprites[ekind] as Texture2D, epos + Vector2(0.0, -ebob), float(e["scale"]), player_pos.x < epos.x, etint, 30.0)
-			# Monster HP Bar
 			var bw: float = 78.0 if bool(e.get("is_boss", false)) else 48.0
 			var by: float = epos.y - (118.0 if bool(e.get("is_boss", false)) else 76.0)
 			var ratio: float = clampf(float(e["hp"]) / maxf(1.0, float(e["max_hp"])), 0.0, 1.0)
@@ -1675,15 +2077,12 @@ func _on_world_draw() -> void:
 			var pbob: float = absf(sin(player_walk_phase)) * 4.5
 			var ptint: Color = Color(1.5, 0.65, 0.65, 1.0) if hurt_invuln > 0.45 else Color.WHITE
 			var cape_col: Color = CAPE_COLORS.get(cape_color_id, Color.TEAL) as Color
-			# Subtle cloak aura ring under feet matching chosen cape color
 			world_canvas.draw_arc(player_pos, 22.0, 0.0, TAU, 24, Color(cape_col.r, cape_col.g, cape_col.b, 0.45), 2.5)
 			_draw_sprite_grounded(tex_sprites["player"] as Texture2D, player_pos + Vector2(0.0, -pbob), 0.36, player_facing.x < 0.0, ptint, 22.0)
 
-	# 5. Fishing Rod Bend, Vibrating Line & Fighting Fish Visuals
 	if fish_state != "idle":
 		_draw_fishing_vfx()
 
-	# 6. Sword Slash VFX
 	for sv in slash_vfx:
 		var p: Vector2 = sv["pos"] as Vector2
 		var ang: float = float(sv["angle"])
@@ -1693,10 +2092,9 @@ func _on_world_draw() -> void:
 		col.a = alpha * 0.85
 		world_canvas.draw_arc(p, rad, ang - 1.1, ang + 1.1, 18, col, 7.0 * alpha)
 
-	# 7. Warm Witchbrook Lantern Glows & Drifting Fireflies
-	_draw_warm_glows_and_fireflies()
+	if zone != WorldData.ZONE_HOUSE:
+		_draw_warm_glows_and_fireflies()
 
-	# 8. Floating Combat / Gold / Harvest Texts
 	var font: Font = ThemeDB.fallback_font
 	for ft in floating_texts:
 		var pos: Vector2 = ft["pos"] as Vector2
@@ -1715,21 +2113,18 @@ func _draw_fishing_vfx() -> void:
 	elif fish_state == "fight":
 		bend = 22.0 + fish_tension * 34.0 + (sin(game_time * 28.0) * 6.0 if fish_thrashing else 0.0)
 
-	# Curved bamboo/tidebreaker rod
 	var rod_mid: Vector2 = hand + Vector2(dir_to_cast.x * 26.0, -34.0 + bend * 0.35)
 	var rod_tip: Vector2 = hand + Vector2(dir_to_cast.x * 52.0, -46.0 + bend)
 	var rod_col: Color = Color(0.36, 0.86, 0.96) if bool(owned_gear.get("tide_rod", false)) else Color(0.76, 0.56, 0.28)
 	world_canvas.draw_line(hand, rod_mid, rod_col, 4.0)
 	world_canvas.draw_line(rod_mid, rod_tip, rod_col.lightened(0.15), 3.0)
 
-	# Fish / Bobber position pulls closer as fish_progress rises, and jerks away when thrashing!
 	var live_pos: Vector2 = fish_cast_pos
 	if fish_state == "fight":
 		live_pos = fish_cast_pos.lerp(player_pos + dir_to_cast * 45.0, fish_progress * 0.65)
 		if fish_thrashing:
 			live_pos += Vector2(sin(game_time * 32.0) * 14.0, cos(game_time * 26.0) * 9.0)
 
-	# Vibrating taut fishing line
 	var line_col: Color = Color(0.95, 0.95, 0.98, 0.85)
 	if fish_state == "fight":
 		line_col = Color(1.0, 0.32, 0.25, 0.95) if fish_tension > 0.72 else Color(1.0, 0.86, 0.45, 0.92)
@@ -1741,18 +2136,15 @@ func _draw_fishing_vfx() -> void:
 	world_canvas.draw_line(rod_tip, line_mid, line_col, 2.0)
 	world_canvas.draw_line(line_mid, live_pos, line_col, 2.0)
 
-	# Water ripple rings & thrashing fish splashes
 	var r1: float = 10.0 + fmod(fish_splash_phase * 4.5, 22.0)
 	world_canvas.draw_arc(live_pos, r1, 0.0, TAU, 20, Color(0.88, 0.98, 1.0, 0.65), 2.0)
 	if fish_state == "fight":
 		var r2: float = 14.0 + fmod(fish_splash_phase * 7.0, 28.0)
 		world_canvas.draw_arc(live_pos, r2, 0.0, TAU, 20, Color(0.60, 0.95, 1.0, 0.55), 2.5)
-		# Animated leaping/fighting fish fin silhouette
 		var leap_y: float = -absf(sin(game_time * 12.0)) * (16.0 if fish_thrashing else 7.0)
 		world_canvas.draw_circle(live_pos + Vector2(0.0, leap_y), 7.5, Color(0.22, 0.72, 0.88, 0.95))
 		world_canvas.draw_circle(live_pos + Vector2(8.0, leap_y - 2.0), 4.5, Color(0.95, 0.86, 0.42, 0.95))
 	else:
-		# Classic red & white bobber
 		var bob_y: float = sin(game_time * 5.0) * 3.0 + (8.0 if fish_state == "bite" else 0.0)
 		world_canvas.draw_circle(live_pos + Vector2(0.0, bob_y), 5.5, Color(0.95, 0.24, 0.22))
 		world_canvas.draw_circle(live_pos + Vector2(0.0, bob_y - 2.5), 3.0, Color.WHITE)
