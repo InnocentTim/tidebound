@@ -49,6 +49,22 @@ jobs:
         run: |
           SDK_PATH="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           echo "Using Android SDK at: $SDK_PATH"
+          ls -la "$SDK_PATH/build-tools" || true
+
+          if [ -n "$ANDROID_KEYSTORE_B64" ]; then
+            echo "$ANDROID_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+            KS_PATH="$RUNNER_TEMP/release.jks"
+            KS_USER="$ANDROID_KEY_ALIAS"
+            KS_PASS="$ANDROID_KEYSTORE_PASSWORD"
+          else
+            keytool -genkeypair -keystore "$RUNNER_TEMP/debug.jks" -alias androiddebugkey \
+              -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android \
+              -dname "CN=TideboundIso"
+            KS_PATH="$RUNNER_TEMP/debug.jks"
+            KS_USER="androiddebugkey"
+            KS_PASS="android"
+          fi
+
           mkdir -p "$HOME/.config/godot"
           cat > "$HOME/.config/godot/editor_settings-4.3.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
@@ -56,27 +72,19 @@ jobs:
           [resource]
           export/android/android_sdk_path = "${SDK_PATH}"
           export/android/java_sdk_path = "${JAVA_HOME}"
+          export/android/debug_keystore = "${KS_PATH}"
+          export/android/debug_keystore_user = "${KS_USER}"
+          export/android/debug_keystore_pass = "${KS_PASS}"
           EOF
           sed -i 's/^          //' "$HOME/.config/godot/editor_settings-4.3.tres"
 
-          if [ -n "$ANDROID_KEYSTORE_B64" ]; then
-            echo "$ANDROID_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/release.jks"
-            keytool -list -keystore "$RUNNER_TEMP/release.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" | grep -i "$ANDROID_KEY_ALIAS"
-            {
-              echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RUNNER_TEMP/release.jks"
-              echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=$ANDROID_KEY_ALIAS"
-              echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD"
-            } >> "$GITHUB_ENV"
-          else
-            keytool -genkeypair -keystore "$RUNNER_TEMP/debug.jks" -alias androiddebugkey \
-              -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android \
-              -dname "CN=TideboundIso"
-            {
-              echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RUNNER_TEMP/debug.jks"
-              echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=androiddebugkey"
-              echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=android"
-            } >> "$GITHUB_ENV"
-          fi
+          # Append release keystore credentials only on the CI runner (never committed)
+          cat >> godot/export_presets.cfg <<EOF
+          keystore/release="${KS_PATH}"
+          keystore/release_user="${KS_USER}"
+          keystore/release_password="${KS_PASS}"
+          EOF
+          sed -i 's/^          //' godot/export_presets.cfg
 
       - name: Import project & export Pure Android APK
         run: |
