@@ -56,15 +56,31 @@ var fish_bag: Array = []
 var discovered_hotspots: Dictionary = {}
 var fish_log: Dictionary = {}
 
-# World Entities
+# World Entities & 1:1 Decoded Layout
+var active_layout: Dictionary = {}
+var raw_cloud_save: Dictionary = {}
+var iso_renderer: IsoRenderer = IsoRenderer.new()
+var build_editor: BuildEditor = BuildEditor.new()
+var farm_life: FarmLifeSystem = FarmLifeSystem.new()
+var npc_quests: NpcQuestSystem = NpcQuestSystem.new()
+var grotto: GrottoSystem = GrottoSystem.new()
+var inv: Dictionary = {}
+var dmg_buff_timer: float = 0.0
+var build_mode: bool = false
+var build_cat: String = "Farm"
+var build_selected_id: String = "soil"
+var build_remove_mode: bool = false
+var build_hover_tile: Vector2i = Vector2i.ZERO
 var player_pos: Vector2 = WorldData.HOME_SPAWN
-var player_facing: Vector2 = Vector2(1.0, 0.0)
+var player_facing: Vector2 = Vector2(0.0, 1.0)
+var player_facing_dir: String = "down"
 var player_walk_phase: float = 0.0
+var player_is_moving: bool = false
+var attack_anim_timer: float = 0.0
+var attack_anim_duration: float = 0.26
+var door_cd: float = 0.0
 var dog_pos: Vector2 = Vector2(470.0, 640.0)
-var chickens: Array = [
-	{"pos": Vector2(375.0, 600.0), "home": Vector2(375.0, 600.0), "dir": 1.0, "egg_ready": true, "egg_timer": 0.0},
-	{"pos": Vector2(425.0, 625.0), "home": Vector2(425.0, 625.0), "dir": -1.0, "egg_ready": true, "egg_timer": 0.0}
-]
+var chickens: Array = []
 var farm_plots: Array = []
 var enemies: Array = []
 var fireflies: Array = []
@@ -94,11 +110,11 @@ var fish_reeling: bool = false
 var fish_haptic_cd: float = 0.0
 var fish_splash_phase: float = 0.0
 
-# Touch Joystick State
-var joy_touch_id: int = -1
-var joy_origin: Vector2 = Vector2(145.0, 560.0)
-var joy_vec: Vector2 = Vector2.ZERO
-var joy_active: bool = false
+# Touch, Tap-to-Move & Gamepad Controls
+var touch_controls: TouchControls = null
+var tap_target_pos: Vector2 = Vector2.ZERO
+var tap_moving: bool = false
+var tap_auto_interact: bool = false
 
 # UI References
 var login_panel: Control = null
@@ -130,6 +146,13 @@ var btn_act: Button = null
 var btn_fish: Button = null
 var btn_atk: Button = null
 var btn_dash: Button = null
+var btn_skill: Button = null
+var btn_build: Button = null
+var btn_quests: Button = null
+var btn_animals: Button = null
+var build_bar: PanelContainer = null
+var build_cat_row: HBoxContainer = null
+var build_item_row: HBoxContainer = null
 
 var modal_panel: PanelContainer = null
 var modal_title: Label = null
@@ -162,6 +185,7 @@ func _ready() -> void:
 
 	_setup_scene_layers()
 	_build_ui()
+	_apply_layout(TideboundSaveDecoder.build_default_layout())
 
 	var saved_sess: Dictionary = auth_client.load_saved_session()
 	if not saved_sess.is_empty() and str(saved_sess.get("user_id", "")) != "":
@@ -229,6 +253,7 @@ func _setup_scene_layers() -> void:
 
 	water_bg = ColorRect.new()
 	water_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	water_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var water_mat: ShaderMaterial = ShaderMaterial.new()
 	water_mat.shader = load("res://shaders/water.gdshader") as Shader
 	water_bg.material = water_mat
@@ -534,14 +559,17 @@ func _build_hud_ui() -> void:
 
 	var bars_vb: VBoxContainer = VBoxContainer.new()
 	bars_vb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bars_vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bars_vb.add_theme_constant_override("separation", 4)
 	top_hb.add_child(bars_vb)
 
 	var hp_bg: ColorRect = ColorRect.new()
 	hp_bg.custom_minimum_size = Vector2(104.0, 11.0)
+	hp_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hp_bg.color = Color(0.24, 0.10, 0.12, 0.95)
 	bars_vb.add_child(hp_bg)
 	hud_hp_fill = ColorRect.new()
+	hud_hp_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud_hp_fill.color = Color(0.90, 0.26, 0.30, 1.0)
 	hud_hp_fill.anchor_right = 1.0
 	hud_hp_fill.anchor_bottom = 1.0
@@ -549,9 +577,11 @@ func _build_hud_ui() -> void:
 
 	var mp_bg: ColorRect = ColorRect.new()
 	mp_bg.custom_minimum_size = Vector2(104.0, 9.0)
+	mp_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	mp_bg.color = Color(0.10, 0.16, 0.28, 0.95)
 	bars_vb.add_child(mp_bg)
 	hud_mp_fill = ColorRect.new()
+	hud_mp_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud_mp_fill.color = Color(0.26, 0.68, 0.98, 1.0)
 	hud_mp_fill.anchor_right = 1.0
 	hud_mp_fill.anchor_bottom = 1.0
@@ -559,6 +589,7 @@ func _build_hud_ui() -> void:
 
 	hud_top_lbl = Label.new()
 	hud_top_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hud_top_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud_top_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hud_top_lbl.add_theme_font_size_override("font_size", 14)
 	hud_top_lbl.add_theme_color_override("font_color", Color(1.0, 0.95, 0.84))
@@ -573,14 +604,35 @@ func _build_hud_ui() -> void:
 
 	var btn_log: Button = Button.new()
 	btn_log.text = "Fish Log"
-	btn_log.custom_minimum_size = Vector2(84.0, 34.0)
+	btn_log.custom_minimum_size = Vector2(78.0, 34.0)
 	_style_button(btn_log, Color(0.14, 0.42, 0.56, 0.95), Color(0.52, 0.88, 0.98))
 	btn_log.pressed.connect(_open_fish_log_modal)
 	top_hb.add_child(btn_log)
 
+	btn_build = Button.new()
+	btn_build.text = "Build"
+	btn_build.custom_minimum_size = Vector2(68.0, 34.0)
+	_style_button(btn_build, Color(0.32, 0.28, 0.48, 0.95), Color(0.76, 0.70, 0.98))
+	btn_build.pressed.connect(_toggle_build_mode)
+	top_hb.add_child(btn_build)
+
+	btn_quests = Button.new()
+	btn_quests.text = "Quests"
+	btn_quests.custom_minimum_size = Vector2(74.0, 34.0)
+	_style_button(btn_quests, Color(0.46, 0.34, 0.16, 0.95), Color(0.98, 0.84, 0.48))
+	btn_quests.pressed.connect(_open_quests_orders_modal)
+	top_hb.add_child(btn_quests)
+
+	btn_animals = Button.new()
+	btn_animals.text = "Animals"
+	btn_animals.custom_minimum_size = Vector2(78.0, 34.0)
+	_style_button(btn_animals, Color(0.20, 0.44, 0.30, 0.95), Color(0.58, 0.92, 0.68))
+	btn_animals.pressed.connect(_open_animals_modal)
+	top_hb.add_child(btn_animals)
+
 	btn_mute = Button.new()
 	btn_mute.text = "SFX On"
-	btn_mute.custom_minimum_size = Vector2(72.0, 34.0)
+	btn_mute.custom_minimum_size = Vector2(70.0, 34.0)
 	_style_button(btn_mute, Color(0.18, 0.34, 0.28, 0.92), Color(0.52, 0.84, 0.68))
 	btn_mute.pressed.connect(_on_toggle_mute)
 	top_hb.add_child(btn_mute)
@@ -594,6 +646,7 @@ func _build_hud_ui() -> void:
 
 	# Live Status Tracker Strip (Forge / Animals / Crops / Sprinklers — just like Tidebound!)
 	hud_tracker_lbl = Label.new()
+	hud_tracker_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud_tracker_lbl.anchor_left = 0.0
 	hud_tracker_lbl.anchor_right = 1.0
 	hud_tracker_lbl.anchor_top = 0.0
@@ -608,6 +661,7 @@ func _build_hud_ui() -> void:
 
 	# Toast Banner
 	hud_toast_lbl = Label.new()
+	hud_toast_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hud_toast_lbl.anchor_left = 0.16
 	hud_toast_lbl.anchor_right = 0.84
 	hud_toast_lbl.anchor_top = 0.0
@@ -750,6 +804,56 @@ func _build_hud_ui() -> void:
 	btn_dash.pressed.connect(_on_dash_pressed)
 	hud_root.add_child(btn_dash)
 
+	btn_skill = Button.new()
+	btn_skill.text = "SKILL"
+	btn_skill.anchor_left = 1.0
+	btn_skill.anchor_right = 1.0
+	btn_skill.anchor_top = 1.0
+	btn_skill.anchor_bottom = 1.0
+	btn_skill.offset_left = -162.0
+	btn_skill.offset_right = -24.0
+	btn_skill.offset_top = -292.0
+	btn_skill.offset_bottom = -216.0
+	btn_skill.visible = false
+	btn_skill.add_theme_font_size_override("font_size", 16)
+	_style_button(btn_skill, Color(0.16, 0.42, 0.72, 0.96), Color(0.58, 0.88, 1.0))
+	btn_skill.pressed.connect(_on_skill_pressed)
+	hud_root.add_child(btn_skill)
+
+	# Bottom Build Editor Dock (shown when Build Mode is toggled ON)
+	build_bar = PanelContainer.new()
+	build_bar.anchor_left = 0.08
+	build_bar.anchor_right = 0.92
+	build_bar.anchor_top = 1.0
+	build_bar.anchor_bottom = 1.0
+	build_bar.offset_top = -170.0
+	build_bar.offset_bottom = -74.0
+	build_bar.visible = false
+	build_bar.add_theme_stylebox_override("panel", _make_panel_style(Color(0.08, 0.08, 0.14, 0.92), Color(0.76, 0.68, 0.98, 0.92), 14))
+	hud_root.add_child(build_bar)
+
+	var bvb: VBoxContainer = VBoxContainer.new()
+	bvb.add_theme_constant_override("separation", 6)
+	build_bar.add_child(bvb)
+
+	var cat_scroll: ScrollContainer = ScrollContainer.new()
+	cat_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	cat_scroll.custom_minimum_size = Vector2(0.0, 34.0)
+	bvb.add_child(cat_scroll)
+
+	build_cat_row = HBoxContainer.new()
+	build_cat_row.add_theme_constant_override("separation", 6)
+	cat_scroll.add_child(build_cat_row)
+
+	var item_scroll: ScrollContainer = ScrollContainer.new()
+	item_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	item_scroll.custom_minimum_size = Vector2(0.0, 40.0)
+	bvb.add_child(item_scroll)
+
+	build_item_row = HBoxContainer.new()
+	build_item_row.add_theme_constant_override("separation", 6)
+	item_scroll.add_child(build_item_row)
+
 	# Modal Panel
 	modal_panel = PanelContainer.new()
 	modal_panel.anchor_left = 0.16
@@ -789,6 +893,18 @@ func _build_hud_ui() -> void:
 	modal_list.add_theme_constant_override("separation", 8)
 	scroll.add_child(modal_list)
 
+	# Multi-touch Virtual Thumbstick + Tap-to-Move + Keyboard/Gamepad Controller (Samsung DeX)
+	touch_controls = TouchControls.new()
+	touch_controls.enabled = false
+	touch_controls.blocked_controls = [top_bar, hb_panel, build_bar, btn_act, btn_fish, btn_atk, btn_dash, btn_skill, modal_panel, fish_hud]
+	touch_controls.world_tapped.connect(_on_world_tapped)
+	touch_controls.act_pressed.connect(_on_act_pressed)
+	touch_controls.attack_pressed.connect(_on_attack_pressed)
+	touch_controls.dash_pressed.connect(_on_dash_pressed)
+	touch_controls.fish_down.connect(_on_fish_btn_down)
+	touch_controls.fish_up.connect(_on_fish_btn_up)
+	hud_root.add_child(touch_controls)
+
 # ---------------------------------------------------------------------------
 # Auth, Cloud Islands Picker & Character Creation Flow
 # ---------------------------------------------------------------------------
@@ -799,8 +915,16 @@ func _set_flow_state(st: String) -> void:
 	islands_panel.visible = (st == "islands")
 	create_panel.visible = (st == "create")
 	hud_root.visible = (st == "play")
+	tap_moving = false
+	tap_auto_interact = false
+	if touch_controls != null:
+		touch_controls.enabled = (st == "play")
+		touch_controls.reset()
 	if st != "play":
 		modal_panel.visible = false
+		build_mode = false
+		if build_bar != null:
+			build_bar.visible = false
 
 func _on_toggle_mute() -> void:
 	audio_muted = not audio_muted
@@ -903,27 +1027,83 @@ func _on_cloud_islands_loaded(islands: Array) -> void:
 		loc_btn.pressed.connect(func() -> void: _set_flow_state("play"))
 		islands_list_box.add_child(loc_btn)
 
+func _get_landmark(key: String, fallback: Vector2) -> Vector2:
+	if active_layout.has("landmarks") and typeof(active_layout["landmarks"]) == TYPE_DICTIONARY:
+		var lm: Dictionary = active_layout["landmarks"] as Dictionary
+		if lm.has(key) and lm[key] is Vector2:
+			return lm[key] as Vector2
+	return fallback
+
+func _sync_camera_limits() -> void:
+	if camera == null:
+		return
+	if zone == WorldData.ZONE_HOME and active_layout.has("world_rect"):
+		var wr: Rect2 = active_layout["world_rect"] as Rect2
+		camera.limit_left = int(wr.position.x)
+		camera.limit_top = int(wr.position.y)
+		camera.limit_right = int(wr.position.x + wr.size.x)
+		camera.limit_bottom = int(wr.position.y + wr.size.y)
+	else:
+		camera.limit_left = 0
+		camera.limit_top = 0
+		camera.limit_right = int(WorldData.MAP_W)
+		camera.limit_bottom = int(WorldData.MAP_H)
+
+func _apply_layout(layout: Dictionary) -> void:
+	active_layout = layout
+	if iso_renderer != null:
+		iso_renderer.invalidate_cache()
+	if layout.has("farm_plots") and typeof(layout["farm_plots"]) == TYPE_ARRAY:
+		farm_plots = layout["farm_plots"] as Array
+	placed_sprinklers.clear()
+	if layout.has("sprinklers") and typeof(layout["sprinklers"]) == TYPE_ARRAY:
+		for sp_var in (layout["sprinklers"] as Array):
+			if sp_var is Dictionary:
+				var spd: Dictionary = sp_var as Dictionary
+				if spd.has("pos") and spd["pos"] is Vector2:
+					placed_sprinklers.append(spd["pos"] as Vector2)
+	var spawn_p: Vector2 = _get_landmark("spawn", WorldData.HOME_SPAWN)
+	player_pos = spawn_p
+	dog_pos = spawn_p + Vector2(-56.0, 14.0)
+	chickens.clear()
+	if farm_life.animals.is_empty():
+		farm_life.init_defaults(layout)
+	npc_quests.init_for_layout(layout)
+	if camera != null:
+		_sync_camera_limits()
+		camera.position = player_pos
+
 func _on_load_cloud_island(d: Dictionary) -> void:
-	player_name = str(d.get("name", "Tidewalker"))
-	player_class = str(d.get("cls", "Tide Warrior"))
-	player_level = maxi(1, int(d.get("level", 1)))
-	player_day = maxi(1, int(d.get("day", 1)))
-	gold = maxi(0, int(d.get("gold", 150)))
-	max_hp = 100.0 + float(player_level - 1) * 5.0 + (30.0 if player_class == "Tide Warrior" else 0.0)
+	var raw_dict: Dictionary = {}
+	if d.has("raw") and typeof(d["raw"]) == TYPE_DICTIONARY:
+		raw_dict = d["raw"] as Dictionary
+	raw_cloud_save = raw_dict.duplicate(true)
+	var decoded: Dictionary = TideboundSaveDecoder.decode_save_dict(raw_dict) if not raw_dict.is_empty() else TideboundSaveDecoder.build_default_layout()
+	player_name = str(d.get("name", decoded.get("name", "Tidewalker")))
+	player_class = str(d.get("cls", decoded.get("cls", "Tide Warrior")))
+	player_level = maxi(1, int(d.get("level", decoded.get("level", 1))))
+	player_day = maxi(1, int(d.get("day", decoded.get("day", 1))))
+	gold = maxi(0, int(d.get("gold", decoded.get("gold", 150))))
+	owned_gear["bamboo_rod"] = bool(d.get("rod", decoded.get("rod", false)))
+	owned_gear["boat_rig"] = (player_level >= 5)
+	owned_gear["coral_blade"] = (player_level >= 10)
+	time_of_day = clampf(float(decoded.get("time_min", 1032.0)) / 60.0, 0.0, 23.99)
+	zone = WorldData.ZONE_HOME
+	_apply_layout(decoded)
+	max_hp = 100.0 + float(player_level - 1) * 5.0 + (30.0 if player_class == "Tide Warrior" else 0.0) + npc_quests.get_hp_bonus()
 	max_mp = 80.0 + (40.0 if player_class == "Tide Mage" else 10.0)
 	hp = max_hp
 	mp = max_mp
-	owned_gear["bamboo_rod"] = bool(d.get("rod", false))
-	owned_gear["boat_rig"] = (player_level >= 5)
-	owned_gear["coral_blade"] = (player_level >= 10)
-	zone = WorldData.ZONE_HOME
-	player_pos = WorldData.HOME_SPAWN
-	dog_pos = Vector2(470.0, 640.0)
-	farm_plots = WorldData.create_farm_plots()
 	_save_player_save()
 	_set_flow_state("play")
 	_play_sfx("catch")
-	_show_toast("Loaded %s (%s · Lv %d · Day %d) into Tidebound Iso!" % [player_name, player_class, player_level, player_day])
+	var st_info: Dictionary = decoded.get("stats", {}) as Dictionary
+	var total_deco: int = int(st_info.get("ground", 0)) + int(st_info.get("objects", 0)) + int(st_info.get("plots", 0)) + int(st_info.get("sprinklers", 0))
+	_show_toast("Loaded %s (%s · %d tiles/objs · %d plots · %d furn)" % [
+		player_name, str(decoded.get("isle", "meadow")),
+		total_deco, int(st_info.get("plots", 0)),
+		int(st_info.get("furniture", 0))
+	])
 
 func _on_select_class(cls_name: String) -> void:
 	player_class = cls_name
@@ -958,18 +1138,24 @@ func _on_begin_journey_pressed() -> void:
 	hp = max_hp
 	mp = max_mp
 	gold = 35
+	raw_cloud_save = {}
 	zone = WorldData.ZONE_HOME
-	player_pos = WorldData.HOME_SPAWN
-	dog_pos = Vector2(470.0, 640.0)
 	owned_gear = {"bamboo_rod": false, "boat_rig": false, "coral_blade": false, "tide_rod": false}
 	seeds = {"turnip": 3, "carrot": 0, "pumpkin": 0}
 	harvested = {"turnip": 0, "carrot": 0, "pumpkin": 0, "egg": 0}
+	inv = {}
+	dmg_buff_timer = 0.0
 	sprinkler_bag = 0
-	placed_sprinklers.clear()
 	fish_bag = []
 	discovered_hotspots = {}
 	fish_log = {}
-	farm_plots = WorldData.create_farm_plots()
+	var starter_layout: Dictionary = TideboundSaveDecoder.build_default_layout()
+	farm_life = FarmLifeSystem.new()
+	npc_quests = NpcQuestSystem.new()
+	grotto = GrottoSystem.new()
+	_apply_layout(starter_layout)
+	max_hp = 100.0 + float(player_level - 1) * 5.0 + (30.0 if player_class == "Tide Warrior" else 0.0) + npc_quests.get_hp_bonus()
+	hp = max_hp
 	_save_player_save()
 	_set_flow_state("play")
 	_show_toast("Mira: Welcome " + player_name + "! Farm your beds, use the Forge, or brave the Crystal Cave to earn gold!")
@@ -1019,7 +1205,12 @@ func _save_player_save() -> void:
 		"fish_bag": fish_bag,
 		"discovered_hotspots": discovered_hotspots,
 		"fish_log": fish_log,
-		"plots": plots_data
+		"plots": plots_data,
+		"raw_cloud_save": raw_cloud_save,
+		"inv": inv,
+		"farm_life": farm_life.to_save_dict(),
+		"npc_quests": npc_quests.to_save_dict(),
+		"grotto_max_floor": grotto.max_floor_reached
 	}
 	var f: FileAccess = FileAccess.open(_get_save_path(), FileAccess.WRITE)
 	if f != null:
@@ -1067,7 +1258,24 @@ func _load_player_save() -> bool:
 		discovered_hotspots = (d["discovered_hotspots"] as Dictionary).duplicate()
 	if d.has("fish_log") and typeof(d["fish_log"]) == TYPE_DICTIONARY:
 		fish_log = (d["fish_log"] as Dictionary).duplicate()
-	farm_plots = WorldData.create_farm_plots()
+	if d.has("inv") and typeof(d["inv"]) == TYPE_DICTIONARY:
+		inv = (d["inv"] as Dictionary).duplicate()
+	else:
+		inv = {}
+	grotto.max_floor_reached = maxi(1, int(d.get("grotto_max_floor", 1)))
+	if d.has("raw_cloud_save") and typeof(d["raw_cloud_save"]) == TYPE_DICTIONARY:
+		raw_cloud_save = (d["raw_cloud_save"] as Dictionary).duplicate(true)
+	else:
+		raw_cloud_save = {}
+	var restored_layout: Dictionary = TideboundSaveDecoder.decode_save_dict(raw_cloud_save) if not raw_cloud_save.is_empty() else TideboundSaveDecoder.build_default_layout()
+	zone = WorldData.ZONE_HOME
+	_apply_layout(restored_layout)
+	if d.has("farm_life") and typeof(d["farm_life"]) == TYPE_DICTIONARY:
+		farm_life.from_save_dict(d["farm_life"] as Dictionary, restored_layout)
+	if d.has("npc_quests") and typeof(d["npc_quests"]) == TYPE_DICTIONARY:
+		npc_quests.from_save_dict(d["npc_quests"] as Dictionary)
+	max_hp = 100.0 + float(player_level - 1) * 5.0 + (30.0 if player_class == "Tide Warrior" else 0.0) + npc_quests.get_hp_bonus()
+	hp = clampf(hp, 10.0, max_hp)
 	if d.has("plots") and typeof(d["plots"]) == TYPE_ARRAY:
 		var saved_plots: Array = d["plots"] as Array
 		for i in range(mini(farm_plots.size(), saved_plots.size())):
@@ -1076,40 +1284,112 @@ func _load_player_save() -> bool:
 			farm_plots[i]["stage"] = int(sp.get("stage", 0))
 			farm_plots[i]["watered"] = bool(sp.get("watered", false))
 			farm_plots[i]["timer"] = float(sp.get("timer", 0.0))
-	zone = WorldData.ZONE_HOME
-	player_pos = WorldData.HOME_SPAWN
-	dog_pos = Vector2(470.0, 640.0)
 	return true
 
 # ---------------------------------------------------------------------------
-# Input (Touch Virtual Joystick + Keyboard)
+# Input (TouchControls: Thumbstick + Tap-to-Move + Keyboard + Gamepad DeX)
 # ---------------------------------------------------------------------------
 
-func _unhandled_input(event: InputEvent) -> void:
+func _on_world_tapped(screen_pos: Vector2) -> void:
 	if flow_state != "play" or modal_panel.visible or fish_state != "idle":
 		return
-	var vp_w: float = get_viewport_rect().size.x
-	if event is InputEventScreenTouch:
-		var te: InputEventScreenTouch = event as InputEventScreenTouch
-		if te.pressed:
-			if te.position.x < vp_w * 0.52 and joy_touch_id == -1:
-				joy_touch_id = te.index
-				joy_origin = te.position
-				joy_vec = Vector2.ZERO
-				joy_active = true
+	var world_pos: Vector2 = world_canvas.get_global_transform_with_canvas().affine_inverse() * screen_pos
+	if build_mode and (zone == WorldData.ZONE_HOME or zone == WorldData.ZONE_HOUSE):
+		var is_house: bool = (zone == WorldData.ZONE_HOUSE)
+		var tile: Vector2i = Vector2i.ZERO
+		if is_house:
+			var origin: Vector2 = IsoRenderer.get_house_origin(active_layout)
+			var ts: float = IsoRenderer.house_tile_size()
+			tile = Vector2i(floori((world_pos.x - origin.x) / ts), floori((world_pos.y - origin.y) / ts))
 		else:
-			if te.index == joy_touch_id:
-				joy_touch_id = -1
-				joy_vec = Vector2.ZERO
-				joy_active = false
-	elif event is InputEventScreenDrag:
-		var de: InputEventScreenDrag = event as InputEventScreenDrag
-		if de.index == joy_touch_id:
-			var delta: Vector2 = de.position - joy_origin
-			var max_r: float = 68.0
-			if delta.length() > max_r:
-				delta = delta.normalized() * max_r
-			joy_vec = delta / max_r
+			tile = TideboundSaveDecoder.world_to_tile(world_pos)
+		build_hover_tile = tile
+		if build_remove_mode:
+			var rres: Dictionary = BuildEditor.remove_indoor(active_layout, raw_cloud_save, tile.x, tile.y) if is_house else BuildEditor.remove_outdoor(active_layout, raw_cloud_save, tile.x, tile.y)
+			if bool(rres.get("ok", false)):
+				var refund: int = int(rres.get("refund", 0))
+				gold += refund
+				if not is_house:
+					farm_plots = active_layout.get("farm_plots", farm_plots) as Array
+					iso_renderer.invalidate_cache()
+				_play_sfx("harvest")
+				_spawn_float(world_pos, "Removed (+%dg)" % refund, Color(1.0, 0.78, 0.56))
+				_save_player_save()
+			else:
+				_show_toast("Nothing removable there (cannot remove the last bed).")
+		elif build_selected_id != "":
+			var info: Dictionary = BuildEditor.get_item_info(is_house, build_selected_id)
+			var cost: int = int(info.get("cost", 0))
+			if gold < cost:
+				_show_toast("Need %dg to place %s!" % [cost, str(info.get("name", build_selected_id))])
+				return
+			var pres: Dictionary = BuildEditor.place_indoor(active_layout, raw_cloud_save, build_selected_id, tile.x, tile.y) if is_house else BuildEditor.place_outdoor(active_layout, raw_cloud_save, build_selected_id, tile.x, tile.y)
+			if bool(pres.get("ok", false)):
+				gold -= int(pres.get("cost", cost))
+				if not is_house:
+					farm_plots = active_layout.get("farm_plots", farm_plots) as Array
+					if build_selected_id == "sprink" or build_selected_id == "sprink2":
+						placed_sprinklers.append(Vector2(float(tile.x) * TideboundSaveDecoder.TILE_W, float(tile.y) * TideboundSaveDecoder.TILE_H))
+					if build_selected_id in ["cobble", "brick", "plank", "dirt", "sand", "pond", "bridge"]:
+						iso_renderer.invalidate_cache()
+				_play_sfx("coin")
+				_spawn_float(world_pos, "Placed %s!" % str(info.get("name", build_selected_id)), Color(0.56, 0.98, 0.68))
+				_save_player_save()
+			else:
+				_show_toast("Cannot place there: %s" % str(pres.get("reason", "blocked")))
+		return
+	tap_target_pos = world_pos
+	tap_moving = true
+	tap_auto_interact = true
+
+func _enter_house() -> void:
+	zone = WorldData.ZONE_HOUSE
+	var room_sz: Vector2i = active_layout.get("house_room_size", Vector2i(10, 7)) as Vector2i
+	var origin: Vector2 = IsoRenderer.get_house_origin(active_layout)
+	var ts: float = IsoRenderer.house_tile_size()
+	player_pos = origin + Vector2(float(room_sz.x) * 0.5 * ts, (float(room_sz.y) - 0.85) * ts)
+	player_facing = Vector2(0.0, -1.0)
+	player_facing_dir = "up"
+	door_cd = 0.65
+	tap_moving = false
+	tap_auto_interact = false
+	if build_mode:
+		build_cat = "Furniture"
+		build_remove_mode = false
+		_select_first_build_item(true)
+		_refresh_build_bar()
+	if touch_controls != null:
+		touch_controls.reset()
+	_sync_camera_limits()
+	_show_toast("Stepped inside your cozy cottage. Rest in bed to advance the day!")
+
+func _exit_house() -> void:
+	zone = WorldData.ZONE_HOME
+	player_pos = _get_landmark("door", WorldData.HOME_COTTAGE_DOOR) + Vector2(0.0, 44.0)
+	player_facing = Vector2(0.0, 1.0)
+	player_facing_dir = "down"
+	door_cd = 0.65
+	tap_moving = false
+	tap_auto_interact = false
+	if build_mode:
+		build_cat = "Farm"
+		build_remove_mode = false
+		_select_first_build_item(false)
+		_refresh_build_bar()
+	if touch_controls != null:
+		touch_controls.reset()
+	_sync_camera_limits()
+	_show_toast("Stepped outside onto your island.")
+
+func _is_pos_walkable(pos: Vector2) -> bool:
+	if zone == WorldData.ZONE_HOME and not active_layout.is_empty():
+		return TideboundSaveDecoder.is_walkable_world(active_layout, pos)
+	if zone == WorldData.ZONE_HOUSE and not active_layout.is_empty():
+		var origin: Vector2 = IsoRenderer.get_house_origin(active_layout)
+		var ts: float = IsoRenderer.house_tile_size()
+		var local_tile: Vector2 = (pos - origin) / ts
+		return TideboundSaveDecoder.is_house_walkable(active_layout, local_tile)
+	return WorldData.is_walkable(zone, pos)
 
 # ---------------------------------------------------------------------------
 # Main Loop
@@ -1131,8 +1411,14 @@ func _process(delta: float) -> void:
 	for ff in fireflies:
 		ff["phase"] = float(ff["phase"]) + delta * float(ff["speed"])
 
+	if touch_controls != null:
+		touch_controls.enabled = (flow_state == "play")
+		touch_controls.modal_active = modal_panel.visible
+		touch_controls.fishing_active = (fish_state != "idle")
+
 	if flow_state != "play":
-		camera.position = Vector2(780.0 + sin(game_time * 0.18) * 110.0, 490.0 + cos(game_time * 0.14) * 45.0)
+		var focus_pt: Vector2 = _get_landmark("spawn", Vector2(780.0, 490.0))
+		camera.position = Vector2(focus_pt.x + sin(game_time * 0.18) * 110.0, focus_pt.y + cos(game_time * 0.14) * 45.0)
 		camera.zoom = camera.zoom.lerp(Vector2(1.02, 1.02), delta * 3.0)
 		world_canvas.queue_redraw()
 		return
@@ -1148,7 +1434,14 @@ func _process(delta: float) -> void:
 			hud_toast_lbl.text = ""
 
 	mp = minf(max_mp, mp + delta * 4.5)
+	if dmg_buff_timer > 0.0:
+		dmg_buff_timer = maxf(0.0, dmg_buff_timer - delta)
 	_update_farm_coop_and_machines(delta)
+	if zone == WorldData.ZONE_HOME and not active_layout.is_empty():
+		var fl_events: Array = farm_life.tick(delta, active_layout, player_pos, inv)
+		if fl_events.size() > 0:
+			_show_toast(str(fl_events[0]))
+		npc_quests.update(delta, active_layout, time_of_day)
 	_update_player(delta)
 	_update_fishing(delta)
 	_update_dungeon_enemies(delta)
@@ -1171,8 +1464,8 @@ func _update_farm_coop_and_machines(delta: float) -> void:
 		var cid: String = str(p["crop"])
 		if cid != "" and bool(p["watered"]) and int(p["stage"]) < 2:
 			p["timer"] = float(p["timer"]) + delta
-			var info: Dictionary = crops.get(cid, {}) as Dictionary
-			var grow_sec: float = float(info.get("grow_sec", 20.0))
+			var info: Dictionary = crops.get(cid, TideboundSaveDecoder.get_crop_meta(cid)) as Dictionary
+			var grow_sec: float = float(info.get("grow_sec", info.get("secs", 20.0)))
 			if float(p["timer"]) >= grow_sec:
 				p["stage"] = 2
 			elif float(p["timer"]) >= grow_sec * 0.45:
@@ -1187,38 +1480,37 @@ func _update_farm_coop_and_machines(delta: float) -> void:
 			_play_sfx("forge_ding")
 			_show_toast("Forge Ready! Collect your Reef Ingot (+55g) at the anvil!")
 
-	for ch in chickens:
-		if not bool(ch["egg_ready"]):
-			ch["egg_timer"] = float(ch["egg_timer"]) + delta
-			if float(ch["egg_timer"]) >= 28.0:
-				ch["egg_ready"] = true
-				ch["egg_timer"] = 0.0
-		var home_p: Vector2 = ch["home"] as Vector2
-		var target_x: float = home_p.x + sin(game_time * 0.7 + home_p.x) * 24.0
-		var cur: Vector2 = ch["pos"] as Vector2
-		ch["dir"] = 1.0 if target_x >= cur.x else -1.0
-		ch["pos"] = Vector2(lerpf(cur.x, target_x, delta * 1.4), home_p.y + cos(game_time * 0.9 + home_p.y) * 8.0)
-
 func _update_player(delta: float) -> void:
 	if attack_cd > 0.0:
 		attack_cd -= delta
+	if attack_anim_timer > 0.0:
+		attack_anim_timer = maxf(0.0, attack_anim_timer - delta)
 	if dash_cd > 0.0:
 		dash_cd -= delta
 	if hurt_invuln > 0.0:
 		hurt_invuln -= delta
+	if door_cd > 0.0:
+		door_cd = maxf(0.0, door_cd - delta)
 
 	var move_in: Vector2 = Vector2.ZERO
 	if fish_state == "idle" and not modal_panel.visible:
-		if Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
-			move_in.x -= 1.0
-		if Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
-			move_in.x += 1.0
-		if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
-			move_in.y -= 1.0
-		if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
-			move_in.y += 1.0
-		if move_in.length() < 0.05 and joy_active:
-			move_in = joy_vec
+		if touch_controls != null:
+			move_in = touch_controls.get_move_vector()
+		if move_in.length() > 0.08:
+			# Manual stick/keyboard/gamepad movement cancels tap-to-move.
+			tap_moving = false
+			tap_auto_interact = false
+		elif tap_moving and not build_mode:
+			var to_tap: Vector2 = tap_target_pos - player_pos
+			if to_tap.length() <= 16.0:
+				tap_moving = false
+				if tap_auto_interact:
+					tap_auto_interact = false
+					var ctx: Dictionary = _get_context_action()
+					if str(ctx.get("kind", "")) != "":
+						_on_act_pressed()
+			else:
+				move_in = to_tap.normalized()
 
 	var base_speed: float = 215.0 if player_class == "Reef Ranger" else 188.0
 	if dash_timer > 0.0:
@@ -1229,20 +1521,65 @@ func _update_player(delta: float) -> void:
 	if move_in.length() > 0.08:
 		var dir: Vector2 = move_in.normalized()
 		player_facing = dir
+		if touch_controls != null:
+			player_facing_dir = touch_controls.get_facing_4dir(dir)
+		else:
+			player_facing_dir = ("right" if dir.x >= 0.0 else "left") if absf(dir.x) > absf(dir.y) else ("down" if dir.y >= 0.0 else "up")
+		player_is_moving = true
 		player_walk_phase += delta * 11.0
 		var step: Vector2 = dir * base_speed * delta
 		var next_xy: Vector2 = player_pos + step
-		if WorldData.is_walkable(zone, next_xy):
+		var moved: bool = false
+		if _is_pos_walkable(next_xy):
 			player_pos = next_xy
+			moved = true
 		else:
 			var try_x: Vector2 = player_pos + Vector2(step.x, 0.0)
 			var try_y: Vector2 = player_pos + Vector2(0.0, step.y)
-			if WorldData.is_walkable(zone, try_x):
+			if _is_pos_walkable(try_x):
 				player_pos = try_x
-			elif WorldData.is_walkable(zone, try_y):
+				moved = true
+			elif _is_pos_walkable(try_y):
 				player_pos = try_y
+				moved = true
+		if not moved and tap_moving:
+			tap_moving = false
+			if tap_auto_interact:
+				tap_auto_interact = false
+				var ctx_b: Dictionary = _get_context_action()
+				if str(ctx_b.get("kind", "")) != "":
+					_on_act_pressed()
+		if build_mode and not active_layout.is_empty():
+			var front: Vector2 = player_pos + player_facing.normalized() * 40.0
+			if zone == WorldData.ZONE_HOUSE:
+				var origin: Vector2 = IsoRenderer.get_house_origin(active_layout)
+				var ts: float = IsoRenderer.house_tile_size()
+				build_hover_tile = Vector2i(floori((front.x - origin.x) / ts), floori((front.y - origin.y) / ts))
+			elif zone == WorldData.ZONE_HOME:
+				build_hover_tile = TideboundSaveDecoder.world_to_tile(front)
 	else:
+		player_is_moving = false
 		player_walk_phase = 0.0
+
+	# Walk-into-door entry/exit between island and cottage interior
+	if door_cd <= 0.0 and player_is_moving and fish_state == "idle" and not modal_panel.visible:
+		if zone == WorldData.ZONE_HOME and player_facing_dir == "up":
+			var doors: Array = active_layout.get("house_doors", []) as Array
+			var near_door: bool = player_pos.distance_to(_get_landmark("door", WorldData.HOME_COTTAGE_DOOR)) < 38.0
+			if not near_door:
+				for dv in doors:
+					if dv is Vector2 and player_pos.distance_to(dv as Vector2) < 38.0:
+						near_door = true
+						break
+			if near_door:
+				_enter_house()
+		elif zone == WorldData.ZONE_HOUSE and player_facing_dir == "down":
+			var rsz: Vector2i = active_layout.get("house_room_size", Vector2i(10, 7)) as Vector2i
+			var origin: Vector2 = IsoRenderer.get_house_origin(active_layout)
+			var ts: float = IsoRenderer.house_tile_size()
+			var exit_pos: Vector2 = origin + Vector2(float(rsz.x) * 0.5 * ts, (float(rsz.y) - 0.15) * ts)
+			if player_pos.distance_to(exit_pos) < 42.0:
+				_exit_house()
 
 	if zone == WorldData.ZONE_HOME or zone == WorldData.ZONE_ATOLL:
 		var desired_dog: Vector2 = player_pos + Vector2(-58.0 if player_facing.x >= 0.0 else 58.0, 14.0)
@@ -1287,37 +1624,82 @@ func _update_vfx(delta: float) -> void:
 
 func _get_context_action() -> Dictionary:
 	if zone == WorldData.ZONE_HOUSE:
-		if player_pos.distance_to(WorldData.HOUSE_EXIT_DOOR) < 95.0:
+		var rsz: Vector2i = active_layout.get("house_room_size", Vector2i(10, 7)) as Vector2i
+		var origin: Vector2 = IsoRenderer.get_house_origin(active_layout)
+		var ts: float = IsoRenderer.house_tile_size()
+		var exit_pos: Vector2 = origin + Vector2(float(rsz.x) * 0.5 * ts, (float(rsz.y) - 0.15) * ts)
+		if player_pos.distance_to(exit_pos) < 88.0:
 			return {"label": "EXIT HOUSE", "kind": "exit_house"}
-		if player_pos.distance_to(WorldData.HOUSE_BED_POS) < 115.0:
-			return {"label": "SLEEP (NEXT DAY)", "kind": "sleep"}
-		if player_pos.distance_to(WorldData.HOUSE_HEARTH_POS) < 115.0:
-			return {"label": "WARM HEARTH", "kind": "hearth"}
+		var placed: Array = active_layout.get("house_placed", []) as Array
+		for pv in placed:
+			if pv is Dictionary:
+				var pd: Dictionary = pv as Dictionary
+				var pt: String = str(pd.get("t", ""))
+				if pt == "bed":
+					var bed_p: Vector2 = origin + Vector2((float(pd.get("x", 1)) + float(pd.get("w", 2)) * 0.5) * ts, (float(pd.get("y", 1)) + float(pd.get("h", 2)) * 0.5) * ts)
+					if player_pos.distance_to(bed_p) < 105.0:
+						return {"label": "SLEEP (NEXT DAY)", "kind": "sleep"}
+		if player_pos.distance_to(origin + Vector2(float(rsz.x) * 0.5 * ts, 1.5 * ts)) < 95.0:
+			return {"label": "REST / WARM UP", "kind": "hearth"}
 		return {"label": "", "kind": ""}
 
 	if zone == WorldData.ZONE_HOME:
-		if player_pos.distance_to(WorldData.HOME_COTTAGE_DOOR) < 85.0:
+		var door_p: Vector2 = _get_landmark("door", WorldData.HOME_COTTAGE_DOOR)
+		if player_pos.distance_to(door_p) < 92.0:
 			return {"label": "ENTER HOUSE", "kind": "enter_house"}
-		if player_pos.distance_to(WorldData.HOME_CAVE_PORTAL) < 95.0:
-			return {"label": "ENTER CAVE", "kind": "enter_dungeon"}
-		if player_pos.distance_to(WorldData.HOME_STALL_POS) < 95.0:
+		var doors: Array = active_layout.get("house_doors", []) as Array
+		for dv in doors:
+			if dv is Vector2 and player_pos.distance_to(dv as Vector2) < 82.0:
+				return {"label": "ENTER HOUSE", "kind": "enter_house"}
+		if player_pos.distance_to(_get_landmark("cave", WorldData.HOME_CAVE_PORTAL)) < 105.0:
+			return {"label": "ENTER GROTTO", "kind": "enter_dungeon"}
+		if player_pos.distance_to(_get_landmark("stall", WorldData.HOME_STALL_POS)) < 105.0:
 			return {"label": "MIRA'S SHOP", "kind": "shop"}
-		if player_pos.distance_to(WorldData.HOME_BOAT_INTERACT) < 105.0:
+		if player_pos.distance_to(_get_landmark("boat_interact", WorldData.HOME_BOAT_INTERACT)) < 115.0:
 			return {"label": "SAIL ATOLL", "kind": "sail_atoll"}
-		if player_pos.distance_to(WorldData.HOME_FORGE_POS) < 80.0:
+		if player_pos.distance_to(_get_landmark("forge", WorldData.HOME_FORGE_POS)) < 92.0:
 			if forge_ready:
 				return {"label": "COLLECT BAR", "kind": "forge_collect"}
 			elif not forge_active:
 				return {"label": "SMELT BAR", "kind": "forge_start"}
 			else:
 				return {"label": "SMELTING...", "kind": "forge_wait"}
+		if active_layout.has("landmarks") and (active_layout["landmarks"] as Dictionary).has("stove"):
+			if player_pos.distance_to(_get_landmark("stove", Vector2(-9999, -9999))) < 92.0:
+				return {"label": "COOK MEAL", "kind": "cook"}
+		if active_layout.has("landmarks") and (active_layout["landmarks"] as Dictionary).has("bin"):
+			if player_pos.distance_to(_get_landmark("bin", Vector2(-9999, -9999))) < 92.0:
+				return {"label": "SHIP ALL", "kind": "ship_bin"}
 
-		for ch in chickens:
-			if bool(ch["egg_ready"]) and (player_pos.distance_to(ch["pos"] as Vector2) < 95.0 or player_pos.distance_to(WorldData.HOME_COOP_POS) < 95.0):
-				return {"label": "GET EGG", "kind": "egg"}
+		# Nearby NPC
+		var near_npc: String = npc_quests.get_nearest_npc(player_pos, 84.0)
+		if near_npc != "":
+			var ninfo: Dictionary = NpcQuestSystem.NPCS.get(near_npc, {}) as Dictionary
+			return {"label": "TALK: " + str(ninfo.get("name", near_npc)).to_upper(), "kind": "npc", "npc_id": near_npc}
+
+		# Nearby Animal (collect / feed / pet)
+		var anim_act: Dictionary = farm_life.get_nearest_animal_action(player_pos, 80.0)
+		if bool(anim_act.get("ok", false)):
+			return {"label": str(anim_act["label"]).to_upper(), "kind": "animal", "index": int(anim_act["index"])}
+
+		# Nearby Machine / Beehive / Order Board in decoded objects
+		var objs: Array = active_layout.get("objects", []) as Array
+		for ov in objs:
+			if ov is Dictionary:
+				var od: Dictionary = ov as Dictionary
+				var ot: String = str(od.get("t", ""))
+				var op: Vector2 = od.get("foot_pos", od.get("pos", Vector2(-9999, -9999))) as Vector2
+				if player_pos.distance_to(op) < 76.0:
+					if ot == "oboard":
+						return {"label": "ORDER BOARD", "kind": "orders"}
+					elif bool(od.get("mach", false)) or ot == "beehive" or FarmLifeSystem.MACHINE_RECIPES.has(ot):
+						var mkey: String = "%d,%d" % [int(od.get("x", 0)), int(od.get("y", 0))]
+						var mst: Dictionary = farm_life.get_machine_status(mkey)
+						var mlabel: String = "COLLECT " + ot.to_upper() if bool(mst.get("ready", false)) else ot.to_upper()
+						return {"label": mlabel, "kind": "machine", "key": mkey, "mach_id": ot}
 
 		var best_plot: Dictionary = {}
-		var best_d: float = 78.0
+		var best_d: float = 82.0
 		for p in farm_plots:
 			var d: float = player_pos.distance_to(p["pos"] as Vector2)
 			if d < best_d:
@@ -1338,9 +1720,11 @@ func _get_context_action() -> Dictionary:
 		if player_pos.distance_to(WorldData.ATOLL_BOAT_INTERACT) < 110.0:
 			return {"label": "SAIL HOME", "kind": "sail_home"}
 		if player_pos.distance_to(WorldData.ATOLL_CAVE_PORTAL) < 95.0:
-			return {"label": "ENTER CAVE", "kind": "enter_dungeon"}
+			return {"label": "ENTER GROTTO", "kind": "enter_dungeon"}
 
 	elif zone == WorldData.ZONE_DUNGEON:
+		if grotto.is_near_stairs(player_pos):
+			return {"label": "DESCEND B%d" % (grotto.current_floor + 1), "kind": "descend_grotto"}
 		if player_pos.distance_to(WorldData.DUNGEON_EXIT_PORTAL) < 100.0:
 			return {"label": "EXIT CAVE", "kind": "exit_dungeon"}
 
@@ -1352,28 +1736,25 @@ func _on_act_pressed() -> void:
 	var act: Dictionary = _get_context_action()
 	var kind: String = str(act.get("kind", ""))
 	if kind == "":
-		_show_toast("Walk near cottage door, forge, farm beds, Mira's Stall, chickens, cave, or pier!")
+		_show_toast("Walk near cottage door, NPCs, animals, machines, stove, shop, forge, cave, or pier!")
 		return
 
 	if kind == "enter_house":
-		zone = WorldData.ZONE_HOUSE
-		player_pos = WorldData.HOUSE_SPAWN
-		_show_toast("Stepped inside your cozy cottage. Rest in bed to advance the day!")
+		_enter_house()
 	elif kind == "exit_house":
-		zone = WorldData.ZONE_HOME
-		player_pos = WorldData.HOME_COTTAGE_DOOR + Vector2(0.0, 32.0)
-		_show_toast("Stepped outside onto Saltwater Isle.")
+		_exit_house()
 	elif kind == "sleep":
 		player_day += 1
 		time_of_day = 7.0
 		hp = max_hp
 		mp = max_mp
+		npc_quests.on_new_day()
 		for p in farm_plots:
 			if str(p["crop"]) != "" and bool(p["watered"]):
 				p["stage"] = 2
 		_play_sfx("catch")
 		_spawn_float(player_pos, "Day " + str(player_day) + "!", Color(1.0, 0.92, 0.56))
-		_show_toast("Good morning! Day %d — HP/MP restored & watered crops matured!" % player_day)
+		_show_toast("Good morning! Day %d — HP/MP restored, new daily orders & crops matured!" % player_day)
 		_save_player_save()
 	elif kind == "hearth":
 		hp = max_hp
@@ -1385,30 +1766,52 @@ func _on_act_pressed() -> void:
 		forge_ready = false
 		forge_timer = 22.0
 		_play_sfx("forge_ding")
-		_spawn_float(WorldData.HOME_FORGE_POS, "Smelting (22s)...", Color(1.0, 0.66, 0.28))
+		_spawn_float(_get_landmark("forge", WorldData.HOME_FORGE_POS), "Smelting (22s)...", Color(1.0, 0.66, 0.28))
 		_show_toast("Forge started! Come back in 22s to collect your Reef Ingot (+55g).")
 	elif kind == "forge_collect":
 		forge_active = false
 		forge_ready = false
 		gold += 55
 		_play_sfx("coin")
-		_spawn_float(WorldData.HOME_FORGE_POS, "+55g Reef Ingot!", Color(1.0, 0.92, 0.36))
+		_spawn_float(_get_landmark("forge", WorldData.HOME_FORGE_POS), "+55g Reef Ingot!", Color(1.0, 0.92, 0.36))
 		_show_toast("Collected Reef Ingot for +55g!")
 		_save_player_save()
 	elif kind == "shop":
 		_open_shop_modal()
-	elif kind == "egg":
-		var count: int = 0
-		for ch in chickens:
-			if bool(ch["egg_ready"]):
-				ch["egg_ready"] = false
-				ch["egg_timer"] = 0.0
-				count += 1
-		harvested["egg"] = int(harvested.get("egg", 0)) + count
-		_play_sfx("harvest")
-		_spawn_float(player_pos, "+%d Fresh Egg" % count, Color(1.0, 0.95, 0.65))
-		_show_toast("Collected %d Fresh Egg(s)! Sell at Mira's Stall." % count)
-		_save_player_save()
+	elif kind == "cook":
+		_open_cooking_modal()
+	elif kind == "ship_bin":
+		var sv: int = _compute_sell_value()
+		if sv <= 0:
+			_show_toast("Nothing to ship! Harvest crops, collect eggs/milk/wool, or craft goods first.")
+		else:
+			_on_sell_all_pressed()
+	elif kind == "orders":
+		_open_quests_orders_modal()
+	elif kind == "npc":
+		_open_npc_modal(str(act["npc_id"]))
+	elif kind == "animal":
+		var ares: Dictionary = farm_life.interact_animal(int(act["index"]), inv)
+		if bool(ares.get("ok", false)):
+			_play_sfx("harvest")
+			_spawn_float(player_pos, str(ares["msg"]), Color(1.0, 0.95, 0.65))
+			_show_toast(str(ares["msg"]))
+			_save_player_save()
+		else:
+			_show_toast(str(ares.get("msg", "")))
+	elif kind == "machine":
+		var mkey: String = str(act["key"])
+		var mid: String = str(act["mach_id"])
+		var mst: Dictionary = farm_life.get_machine_status(mkey)
+		if bool(mst.get("ready", false)):
+			var col_r: Dictionary = farm_life.collect_machine(mkey, inv)
+			if bool(col_r.get("ok", false)):
+				_play_sfx("harvest")
+				_spawn_float(player_pos, "+%d %s" % [int(col_r["out_qty"]), str(col_r["out_item"]).capitalize()], Color(0.56, 0.98, 0.68))
+				_show_toast("Collected %d× %s!" % [int(col_r["out_qty"]), str(col_r["out_item"]).capitalize()])
+				_save_player_save()
+		else:
+			_open_machine_modal(mkey, mid)
 	elif kind == "plant":
 		var p: Dictionary = act["plot"] as Dictionary
 		var chosen: String = ""
@@ -1424,26 +1827,28 @@ func _on_act_pressed() -> void:
 		p["stage"] = 0
 		p["watered"] = true
 		p["timer"] = 0.0
+		npc_quests.add_stat("planted", 1)
 		_play_sfx("harvest")
 		_spawn_float(p["pos"] as Vector2, "Planted & Watered!", Color(0.55, 0.94, 0.65))
 		_save_player_save()
 	elif kind == "water":
 		var p: Dictionary = act["plot"] as Dictionary
 		p["watered"] = true
+		npc_quests.add_stat("watered", 1)
 		_play_sfx("harvest")
 		_spawn_float(p["pos"] as Vector2, "Watered!", Color(0.45, 0.85, 1.0))
 	elif kind == "harvest":
 		var p: Dictionary = act["plot"] as Dictionary
 		var cid: String = str(p["crop"])
-		harvested[cid] = int(harvested.get(cid, 0)) + 1
+		inv[cid] = int(inv.get(cid, 0)) + 1
 		p["crop"] = ""
 		p["stage"] = 0
 		p["watered"] = false
 		p["timer"] = 0.0
 		_play_sfx("harvest")
-		var cname: String = str((WorldData.get_crops().get(cid, {}) as Dictionary).get("name", cid))
+		var cname: String = str((WorldData.get_crops().get(cid, TideboundSaveDecoder.get_crop_meta(cid)) as Dictionary).get("name", cid.capitalize()))
 		_spawn_float(p["pos"] as Vector2, "+1 " + cname, Color(1.0, 0.86, 0.42))
-		_show_toast("Harvested " + cname + "! Sell at Mira's Stall for gold.")
+		_show_toast("Harvested " + cname + "! Sell, cook, gift, or process in machines.")
 		_save_player_save()
 	elif kind == "sail_atoll":
 		if not bool(owned_gear.get("boat_rig", false)):
@@ -1452,25 +1857,29 @@ func _on_act_pressed() -> void:
 		zone = WorldData.ZONE_ATOLL
 		player_pos = WorldData.ATOLL_SPAWN
 		dog_pos = player_pos + Vector2(-48.0, 12.0)
+		tap_moving = false
+		_sync_camera_limits()
 		_show_toast("Arrived at Coral Reef Atoll! Discover 3 rare reef fishing hotspots!")
 		_save_player_save()
 	elif kind == "sail_home":
 		zone = WorldData.ZONE_HOME
-		player_pos = WorldData.HOME_BOAT_INTERACT
+		player_pos = _get_landmark("boat_interact", WorldData.HOME_BOAT_INTERACT)
 		dog_pos = player_pos + Vector2(-48.0, 12.0)
-		_show_toast("Sailed back to Saltwater Isle!")
+		tap_moving = false
+		_sync_camera_limits()
+		_show_toast("Sailed back to your island!")
 		_save_player_save()
 	elif kind == "enter_dungeon":
-		zone = WorldData.ZONE_DUNGEON
-		player_pos = WorldData.DUNGEON_SPAWN
-		enemies = WorldData.create_dungeon_enemies()
-		_show_toast("Entered Crystal Sea-Cave! Defeat monsters & the Golem Boss for big gold!")
+		_open_grotto_picker_modal()
+	elif kind == "descend_grotto":
+		_enter_grotto_floor(grotto.current_floor + 1)
 	elif kind == "exit_dungeon":
 		zone = WorldData.ZONE_HOME
-		player_pos = WorldData.HOME_CAVE_PORTAL + Vector2(20.0, 55.0)
+		player_pos = _get_landmark("cave", WorldData.HOME_CAVE_PORTAL) + Vector2(20.0, 55.0)
 		dog_pos = player_pos + Vector2(-45.0, 16.0)
-		enemies.clear()
-		_show_toast("Returned safely to Saltwater Isle!")
+		tap_moving = false
+		_sync_camera_limits()
+		_show_toast("Returned safely to your island!")
 		_save_player_save()
 
 # ---------------------------------------------------------------------------
@@ -1484,7 +1893,7 @@ func _on_fish_btn_down() -> void:
 		if not bool(owned_gear.get("bamboo_rod", false)) and not bool(owned_gear.get("tide_rod", false)):
 			_show_toast("Buy a Bamboo Fishing Rod (120g) at Mira's Stall first!")
 			return
-		var check: Dictionary = WorldData.get_nearby_water_cast(zone, player_pos)
+		var check: Dictionary = TideboundSaveDecoder.get_nearby_water_cast(active_layout, player_pos) if (zone == WorldData.ZONE_HOME and not active_layout.is_empty()) else WorldData.get_nearby_water_cast(zone, player_pos)
 		if not bool(check.get("can_fish", false)):
 			_show_toast("Walk up to any beach shoreline or wooden pier to cast!")
 			return
@@ -1621,15 +2030,45 @@ func _vibrate(ms: int) -> void:
 # Dungeon Combat
 # ---------------------------------------------------------------------------
 
+func _apply_grotto_attack_result(res: Dictionary) -> void:
+	if bool(res.get("hit_any", false)):
+		hitstop_timer = 0.035
+		shake_amt = 7.0
+		_vibrate(40)
+	var gold_g: int = int(res.get("gold_gained", 0))
+	if gold_g > 0:
+		if player_class == "Tide Mage":
+			gold_g = int(round(float(gold_g) * 1.15))
+		gold += gold_g
+		_play_sfx("coin")
+		_spawn_float(player_pos + Vector2(0.0, -40.0), "+%dg!" % gold_g, Color(1.0, 0.92, 0.30))
+	var drops: Dictionary = res.get("drops", {}) as Dictionary
+	for dk in drops.keys():
+		var qty: int = int(drops[dk])
+		inv[dk] = int(inv.get(dk, 0)) + qty
+		_spawn_float(player_pos + Vector2(0.0, -60.0), "+%d %s" % [qty, str(dk).capitalize()], Color(0.58, 0.96, 0.72))
+	if bool(res.get("boss_killed", false)):
+		npc_quests.add_stat("boss_wins", 1)
+		_grant_xp(80)
+		_show_toast("BOSS DEFEATED! Floor B%d cleared — descend via the glowing stairs!" % grotto.current_floor)
+	elif bool(res.get("cleared_now", false)):
+		_grant_xp(35)
+		_show_toast("Grotto B%d cleared! Step into the cyan stairs to descend to B%d!" % [grotto.current_floor, grotto.current_floor + 1])
+	if gold_g > 0 or not drops.is_empty():
+		_save_player_save()
+
 func _on_attack_pressed() -> void:
 	if flow_state != "play" or modal_panel.visible or fish_state != "idle" or attack_cd > 0.0:
 		return
 	attack_cd = 0.34
+	attack_anim_timer = attack_anim_duration
 	_play_sfx("slash")
 	var has_coral: bool = bool(owned_gear.get("coral_blade", false))
-	var dmg: float = 28.0 if has_coral else 14.0
+	var dmg: float = (28.0 if has_coral else 16.0) + npc_quests.get_damage_bonus()
 	if player_class == "Tide Warrior":
 		dmg += 5.0
+	if dmg_buff_timer > 0.0:
+		dmg *= 1.30
 	var reach: float = 115.0 if has_coral else 92.0
 	var slash_pos: Vector2 = player_pos + player_facing.normalized() * 44.0
 	slash_vfx.append({
@@ -1639,35 +2078,37 @@ func _on_attack_pressed() -> void:
 	})
 	if zone != WorldData.ZONE_DUNGEON:
 		return
+	var res: Dictionary = grotto.apply_player_attack(slash_pos, player_facing, reach, dmg, false, player_class)
+	_apply_grotto_attack_result(res)
 
-	var hit_any: bool = false
-	for i in range(enemies.size() - 1, -1, -1):
-		var e: Dictionary = enemies[i] as Dictionary
-		var epos: Vector2 = e["pos"] as Vector2
-		if epos.distance_to(slash_pos) <= reach:
-			hit_any = true
-			e["hp"] = float(e["hp"]) - dmg
-			e["hit_flash"] = 0.16
-			var kb: Vector2 = (epos - player_pos).normalized() * 28.0
-			if WorldData.is_walkable(zone, epos + kb):
-				e["pos"] = epos + kb
-			_spawn_float(epos, "-" + str(int(dmg)), Color(1.0, 0.82, 0.36))
-			if float(e["hp"]) <= 0.0:
-				var bounty: int = int(e["gold"])
-				if player_class == "Tide Mage":
-					bounty = int(round(float(bounty) * 1.15))
-				gold += bounty
-				_play_sfx("coin")
-				_spawn_float(epos, "+" + str(bounty) + "g!", Color(1.0, 0.92, 0.30))
-				_show_toast("Defeated " + str(e["name"]) + " for +" + str(bounty) + "g!")
-				enemies.remove_at(i)
-				_save_player_save()
-	if hit_any:
-		hitstop_timer = 0.035
-		shake_amt = 7.0
-		_vibrate(40)
-	if enemies.is_empty():
-		_show_toast("Crystal Sea-Cave cleared! Step on the green rune circle to exit.")
+func _on_skill_pressed() -> void:
+	if flow_state != "play" or modal_panel.visible or fish_state != "idle" or attack_cd > 0.0 or zone != WorldData.ZONE_DUNGEON:
+		return
+	if mp < 25.0:
+		_show_toast("Need 25 MP for class skill!")
+		return
+	mp -= 25.0
+	attack_cd = 0.45
+	attack_anim_timer = attack_anim_duration
+	_play_sfx("slash")
+	var has_coral: bool = bool(owned_gear.get("coral_blade", false))
+	var dmg: float = (34.0 if has_coral else 22.0) + npc_quests.get_damage_bonus()
+	if player_class == "Tide Mage":
+		dmg += 10.0
+	elif player_class == "Tide Warrior":
+		dmg += 8.0
+	if dmg_buff_timer > 0.0:
+		dmg *= 1.30
+	var reach: float = 165.0
+	var skill_col: Color = Color(0.45, 0.72, 1.0) if player_class == "Tide Mage" else (Color(1.0, 0.52, 0.28) if player_class == "Tide Warrior" else Color(0.42, 0.96, 0.76))
+	slash_vfx.append({
+		"pos": player_pos, "angle": 0.0, "radius": reach * 0.65,
+		"life": 0.28, "max_life": 0.28,
+		"color": skill_col
+	})
+	_spawn_float(player_pos, "SKILL!", skill_col)
+	var res: Dictionary = grotto.apply_player_attack(player_pos, player_facing, reach, dmg, true, player_class)
+	_apply_grotto_attack_result(res)
 
 func _on_dash_pressed() -> void:
 	if flow_state != "play" or modal_panel.visible or fish_state != "idle" or dash_cd > 0.0 or mp < 12.0:
@@ -1683,33 +2124,23 @@ func _on_dash_pressed() -> void:
 func _update_dungeon_enemies(delta: float) -> void:
 	if zone != WorldData.ZONE_DUNGEON:
 		return
-	for e in enemies:
-		if float(e["hit_flash"]) > 0.0:
-			e["hit_flash"] = float(e["hit_flash"]) - delta
-		var epos: Vector2 = e["pos"] as Vector2
-		var to_p: Vector2 = player_pos - epos
-		var dist: float = to_p.length()
-		if dist > 48.0 and dist < 540.0:
-			var step: Vector2 = to_p.normalized() * float(e["speed"]) * delta
-			if WorldData.is_walkable(zone, epos + step):
-				e["pos"] = epos + step
-		e["atk_cd"] = float(e["atk_cd"]) - delta
-		if dist < 56.0 and float(e["atk_cd"]) <= 0.0 and hurt_invuln <= 0.0:
-			e["atk_cd"] = 1.25
-			hurt_invuln = 0.65
-			var edmg: int = int(e["damage"])
-			hp = maxf(0.0, hp - float(edmg))
-			shake_amt = 10.0
-			_vibrate(95)
-			_spawn_float(player_pos, "-" + str(edmg) + " HP", Color(1.0, 0.30, 0.30))
-			if hp <= 0.0:
-				hp = max_hp * 0.6
-				zone = WorldData.ZONE_HOME
-				player_pos = WorldData.HOME_SPAWN
-				enemies.clear()
-				_show_toast("Knocked out in the cave! Rested back at your cottage.")
-				_save_player_save()
-				break
+	var ures: Dictionary = grotto.update(delta, player_pos, hurt_invuln)
+	if bool(ures.get("cleared_now", false)):
+		_show_toast("Grotto B%d cleared! Step into the cyan stairs to descend!" % grotto.current_floor)
+	var edmg: float = float(ures.get("player_damage", 0.0))
+	if edmg > 0.0 and hurt_invuln <= 0.0:
+		hurt_invuln = 0.65
+		hp = maxf(0.0, hp - edmg)
+		shake_amt = 10.0
+		_vibrate(95)
+		_spawn_float(player_pos, "-%d HP" % int(round(edmg)), Color(1.0, 0.30, 0.30))
+		if hp <= 0.0:
+			hp = max_hp * 0.6
+			zone = WorldData.ZONE_HOME
+			player_pos = _get_landmark("spawn", WorldData.HOME_SPAWN)
+			_sync_camera_limits()
+			_show_toast("Knocked out in Grotto B%d! Rested back at your cottage." % grotto.current_floor)
+			_save_player_save()
 
 # ---------------------------------------------------------------------------
 # Shop / Bag / Fish Log Modals
@@ -1766,6 +2197,15 @@ func _open_shop_modal() -> void:
 
 	modal_panel.visible = true
 
+const INV_SELL_PRICES: Dictionary = {
+	"turnip": 24, "carrot": 32, "pumpkin": 48, "sunfruit": 36, "corn": 30,
+	"tomato": 34, "strawberry": 45, "banana": 42, "coconut": 50, "orange": 44,
+	"pepper": 46, "aloe": 38, "egg": 26, "gegg": 80, "milk": 58, "wool": 92,
+	"jam": 95, "juice": 60, "cheese": 185, "cloth": 300, "honey": 85,
+	"gel": 14, "shell": 18, "wing": 22, "coral": 34, "core": 55, "fang": 48,
+	"pearl": 95, "ink": 40, "lantern": 75, "scale": 140, "heart": 220, "berry": 20, "fish": 32, "sardine": 20
+}
+
 func _compute_sell_value() -> int:
 	var total: int = 0
 	var crops: Dictionary = WorldData.get_crops()
@@ -1775,26 +2215,48 @@ func _compute_sell_value() -> int:
 			var info: Dictionary = crops.get(ck, {}) as Dictionary
 			total += qty * int(info.get("sell", 30))
 	total += int(harvested.get("egg", 0)) * 22
+	for ik in inv.keys():
+		var q: int = int(inv.get(ik, 0))
+		if q > 0 and INV_SELL_PRICES.has(ik):
+			total += q * int(INV_SELL_PRICES[ik])
 	for fb in fish_bag:
 		total += int((fb as Dictionary).get("value", 25))
-	return total
+	return int(round(float(total) * npc_quests.get_gold_multiplier()))
+
+func _count_sell_items() -> int:
+	var cnt: int = 0
+	for k in harvested.keys():
+		cnt += int(harvested[k])
+	for ik in inv.keys():
+		if INV_SELL_PRICES.has(ik):
+			cnt += int(inv[ik])
+	cnt += fish_bag.size()
+	return cnt
 
 func _on_sell_all_pressed() -> void:
 	var earned: int = _compute_sell_value()
 	if earned <= 0:
 		return
+	var shipped_cnt: int = _count_sell_items()
 	gold += earned
 	harvested = {"turnip": 0, "carrot": 0, "pumpkin": 0, "egg": 0}
+	for ik in inv.keys():
+		if INV_SELL_PRICES.has(ik):
+			inv[ik] = 0
 	fish_bag.clear()
+	npc_quests.add_stat("shipped", maxi(1, shipped_cnt))
 	_play_sfx("coin")
 	_save_player_save()
-	_show_toast("Sold everything for +" + str(earned) + "g!")
-	_open_shop_modal()
+	_show_toast("Sold everything for +%dg!" % earned)
+	if modal_panel.visible:
+		_open_shop_modal()
 
 func _on_buy_item(item: Dictionary) -> void:
 	var cost: int = int(item["cost"])
+	if str(item.get("type", "")) == "seed":
+		cost = maxi(1, int(round(float(cost) * npc_quests.get_seed_discount())))
 	if gold < cost:
-		_show_toast("Not enough gold! Earn more by farming, smelting, or clearing the Crystal Cave.")
+		_show_toast("Not enough gold! Earn more by farming, smelting, or clearing the Grotto.")
 		return
 	gold -= cost
 	var iid: String = str(item["id"])
@@ -1855,6 +2317,470 @@ func _open_fish_log_modal() -> void:
 	modal_panel.visible = true
 
 # ---------------------------------------------------------------------------
+# Milestone B: Build Editor, Quests/Orders, Animals, NPCs, Machines, Cooking, Grotto
+# ---------------------------------------------------------------------------
+
+func _toggle_build_mode() -> void:
+	if zone != WorldData.ZONE_HOME and zone != WorldData.ZONE_HOUSE:
+		_show_toast("Build mode works on your Island or inside your Cottage!")
+		return
+	build_mode = not build_mode
+	tap_moving = false
+	tap_auto_interact = false
+	if build_mode:
+		var is_house: bool = (zone == WorldData.ZONE_HOUSE)
+		var cats: Array[String] = BuildEditor.get_categories(is_house)
+		if not cats.has(build_cat):
+			build_cat = cats[0] if cats.size() > 0 else "Remove"
+		build_remove_mode = (build_cat == "Remove")
+		_select_first_build_item(is_house)
+		_refresh_build_bar()
+		if build_bar != null:
+			build_bar.visible = true
+		_show_toast("Build Mode ON — Tap any tile to %s!" % ("remove" if build_remove_mode else "place " + build_selected_id))
+	else:
+		if build_bar != null:
+			build_bar.visible = false
+		_show_toast("Build Mode closed.")
+
+func _select_first_build_item(is_house: bool) -> void:
+	if build_remove_mode:
+		build_selected_id = ""
+		return
+	for e_var in BuildEditor.get_catalog(is_house):
+		var e: Dictionary = e_var as Dictionary
+		if str(e.get("cat", "")) == build_cat:
+			build_selected_id = str(e.get("id", ""))
+			return
+
+func _refresh_build_bar() -> void:
+	if build_cat_row == null or build_item_row == null:
+		return
+	for ch in build_cat_row.get_children():
+		ch.queue_free()
+	for ch in build_item_row.get_children():
+		ch.queue_free()
+	var is_house: bool = (zone == WorldData.ZONE_HOUSE)
+	for cat in BuildEditor.get_categories(is_house):
+		var cb: Button = Button.new()
+		cb.text = cat
+		cb.custom_minimum_size = Vector2(78.0, 30.0)
+		var active: bool = (cat == build_cat)
+		_style_button(cb, Color(0.76, 0.48, 0.18, 0.98) if active else Color(0.18, 0.16, 0.28, 0.92), Color(1.0, 0.90, 0.56) if active else Color(0.56, 0.54, 0.72))
+		cb.pressed.connect(func() -> void:
+			build_cat = cat
+			build_remove_mode = (cat == "Remove")
+			_select_first_build_item(is_house)
+			_refresh_build_bar()
+		)
+		build_cat_row.add_child(cb)
+	if build_remove_mode:
+		var rl: Label = Label.new()
+		rl.text = "Tap any placed object, tile, plot, or furniture to remove it (50% refund)."
+		rl.add_theme_font_size_override("font_size", 13)
+		rl.add_theme_color_override("font_color", Color(1.0, 0.68, 0.68))
+		build_item_row.add_child(rl)
+		return
+	for e_var in BuildEditor.get_catalog(is_house):
+		var e: Dictionary = e_var as Dictionary
+		if str(e.get("cat", "")) != build_cat:
+			continue
+		var iid: String = str(e.get("id", ""))
+		var ib: Button = Button.new()
+		ib.text = "%s (%dg)" % [str(e.get("name", iid)), int(e.get("cost", 0))]
+		ib.custom_minimum_size = Vector2(104.0, 34.0)
+		var sel: bool = (iid == build_selected_id and not build_remove_mode)
+		_style_button(ib, Color(0.18, 0.54, 0.40, 0.98) if sel else Color(0.16, 0.20, 0.30, 0.92), Color(0.62, 1.0, 0.76) if sel else Color(0.52, 0.62, 0.78))
+		ib.pressed.connect(func() -> void:
+			build_selected_id = iid
+			build_remove_mode = false
+			_refresh_build_bar()
+		)
+		build_item_row.add_child(ib)
+
+func _grant_xp(amount: int) -> void:
+	if amount <= 0:
+		return
+	# Simple level up every 100 XP threshold via stats
+	var total_xp: int = int(npc_quests.stats.get("xp", 0)) + amount
+	npc_quests.stats["xp"] = total_xp
+	var target_lv: int = 1 + int(total_xp / 100)
+	if target_lv > player_level:
+		player_level = target_lv
+		max_hp = 100.0 + float(player_level - 1) * 5.0 + (30.0 if player_class == "Tide Warrior" else 0.0) + npc_quests.get_hp_bonus()
+		hp = max_hp
+		mp = max_mp
+		_spawn_float(player_pos, "LEVEL %d!" % player_level, Color(1.0, 0.92, 0.34))
+		_show_toast("Level Up! Now Lv %d!" % player_level)
+
+func _open_quests_orders_modal() -> void:
+	_clear_modal_list()
+	modal_title.text = "Quests & Order Board  •  Gold: %dg" % gold
+
+	var q_hdr: Label = Label.new()
+	q_hdr.text = "Island Quests:"
+	q_hdr.add_theme_font_size_override("font_size", 16)
+	q_hdr.add_theme_color_override("font_color", Color(1.0, 0.88, 0.48))
+	modal_list.add_child(q_hdr)
+
+	for q_var in npc_quests.get_quests():
+		var q: Dictionary = q_var as Dictionary
+		var row: HBoxContainer = HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		modal_list.add_child(row)
+		var lbl: Label = Label.new()
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		lbl.text = "%s (%d/%d) — %s (+%dg, +%d XP)" % [str(q["title"]), int(q["progress"]), int(q["goal"]), str(q["desc"]), int(q["gold_reward"]), int(q["xp_reward"])]
+		lbl.add_theme_font_size_override("font_size", 14)
+		row.add_child(lbl)
+		var b: Button = Button.new()
+		b.custom_minimum_size = Vector2(110.0, 38.0)
+		if bool(q["claimed"]):
+			b.text = "CLAIMED"
+			b.disabled = true
+			_style_button(b, Color(0.20, 0.34, 0.24, 0.8), Color(0.45, 0.72, 0.55))
+		elif bool(q["can_claim"]):
+			b.text = "CLAIM"
+			_style_button(b, Color(0.20, 0.62, 0.36, 0.96), Color(0.62, 1.0, 0.72))
+			var qid: String = str(q["id"])
+			b.pressed.connect(func() -> void:
+				var res: Dictionary = npc_quests.claim_quest(qid)
+				if bool(res.get("ok", false)):
+					gold += int(res["gold"])
+					_grant_xp(int(res["xp"]))
+					_play_sfx("coin")
+					_show_toast("Claimed '%s': +%dg!" % [str(res["title"]), int(res["gold"])])
+					_save_player_save()
+					_open_quests_orders_modal()
+			)
+		else:
+			b.text = "IN PROG"
+			b.disabled = true
+			_style_button(b, Color(0.22, 0.20, 0.30, 0.85), Color(0.50, 0.48, 0.62))
+		row.add_child(b)
+
+	var o_hdr: Label = Label.new()
+	o_hdr.text = "\nDaily Order Board (Deliver goods for Gold & NPC Hearts):"
+	o_hdr.add_theme_font_size_override("font_size", 16)
+	o_hdr.add_theme_color_override("font_color", Color(0.58, 0.92, 1.0))
+	modal_list.add_child(o_hdr)
+
+	var orders_list: Array = npc_quests.get_orders(inv)
+	for i in range(orders_list.size()):
+		var o: Dictionary = orders_list[i] as Dictionary
+		var row2: HBoxContainer = HBoxContainer.new()
+		row2.add_theme_constant_override("separation", 10)
+		modal_list.add_child(row2)
+		var olbl: Label = Label.new()
+		olbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		olbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		olbl.text = "%s wants %d× %s (Have: %d) — +%dg  \"%s\"" % [str(o["npc"]).capitalize(), int(o["qty"]), str(o["item"]).capitalize(), int(o["have"]), int(o["gold"]), str(o["note"])]
+		olbl.add_theme_font_size_override("font_size", 14)
+		row2.add_child(olbl)
+		var ob: Button = Button.new()
+		ob.custom_minimum_size = Vector2(110.0, 38.0)
+		ob.text = "DELIVER" if bool(o["can_complete"]) else "NEED MORE"
+		ob.disabled = not bool(o["can_complete"])
+		_style_button(ob, Color(0.74, 0.48, 0.18, 0.96) if bool(o["can_complete"]) else Color(0.22, 0.20, 0.30, 0.8), Color(1.0, 0.88, 0.48))
+		var idx: int = i
+		ob.pressed.connect(func() -> void:
+			var r: Dictionary = npc_quests.complete_order(idx, inv)
+			if bool(r.get("ok", false)):
+				gold += int(r["gold"])
+				_grant_xp(25)
+				_play_sfx("coin")
+				_show_toast("Order complete for %s! +%dg & +%d hearts!" % [str(r["npc"]).capitalize(), int(r["gold"]), int(r["pts"])])
+				_save_player_save()
+				_open_quests_orders_modal()
+		)
+		row2.add_child(ob)
+
+	modal_panel.visible = true
+
+func _open_animals_modal() -> void:
+	_clear_modal_list()
+	modal_title.text = "Livestock & Companions  •  Feed: %d  •  Gold: %dg" % [farm_life.feed_stock, gold]
+
+	var feed_btn: Button = Button.new()
+	feed_btn.text = "Buy 5 Animal Feed (40g)"
+	feed_btn.custom_minimum_size = Vector2(0.0, 42.0)
+	_style_button(feed_btn, Color(0.22, 0.56, 0.36, 0.96), Color(0.60, 0.98, 0.72))
+	feed_btn.pressed.connect(func() -> void:
+		if gold < 40:
+			_show_toast("Need 40g for feed!")
+			return
+		gold -= 40
+		farm_life.add_feed(5)
+		_play_sfx("coin")
+		_save_player_save()
+		_open_animals_modal()
+	)
+	modal_list.add_child(feed_btn)
+
+	var a_hdr: Label = Label.new()
+	a_hdr.text = "Adopt Livestock (Coop cap: %d · Barn cap: %d):" % [farm_life.get_capacity(active_layout, "hen"), farm_life.get_capacity(active_layout, "big")]
+	a_hdr.add_theme_font_size_override("font_size", 15)
+	a_hdr.add_theme_color_override("font_color", Color(1.0, 0.88, 0.48))
+	modal_list.add_child(a_hdr)
+
+	for ak in FarmLifeSystem.ANIMAL_DEFS.keys():
+		var adef: Dictionary = FarmLifeSystem.ANIMAL_DEFS[ak] as Dictionary
+		var row: HBoxContainer = HBoxContainer.new()
+		modal_list.add_child(row)
+		var lbl: Label = Label.new()
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lbl.text = "%s — Produces %s (%dg)" % [str(adef["name"]), str(adef["out"]).capitalize(), int(adef["sell"])]
+		lbl.add_theme_font_size_override("font_size", 14)
+		row.add_child(lbl)
+		var b: Button = Button.new()
+		b.text = "Buy %dg" % int(adef["cost"])
+		b.custom_minimum_size = Vector2(110.0, 38.0)
+		_style_button(b, Color(0.74, 0.46, 0.18, 0.96), Color(1.0, 0.86, 0.48))
+		var ak_s: String = str(ak)
+		b.pressed.connect(func() -> void:
+			var cost: int = int(adef["cost"])
+			if gold < cost:
+				_show_toast("Not enough gold!")
+				return
+			var res: Dictionary = farm_life.buy_animal(ak_s, active_layout)
+			if bool(res.get("ok", false)):
+				gold -= int(res["cost"])
+				npc_quests.add_stat("animals_bought", 1)
+				_play_sfx("coin")
+				_show_toast("Welcomed a new %s!" % str(adef["name"]))
+				_save_player_save()
+				_open_animals_modal()
+			else:
+				_show_toast(str(res.get("reason", "Cannot adopt")) + " — build a Coop/Barn in Build mode!")
+		)
+		row.add_child(b)
+
+	var c_hdr: Label = Label.new()
+	c_hdr.text = "\nAdopt Companions (Follow you & bring gifts!):"
+	c_hdr.add_theme_font_size_override("font_size", 15)
+	c_hdr.add_theme_color_override("font_color", Color(0.58, 0.92, 1.0))
+	modal_list.add_child(c_hdr)
+
+	for ck in FarmLifeSystem.COMPANION_DEFS.keys():
+		var cdef: Dictionary = FarmLifeSystem.COMPANION_DEFS[ck] as Dictionary
+		var rowc: HBoxContainer = HBoxContainer.new()
+		modal_list.add_child(rowc)
+		var clbl: Label = Label.new()
+		clbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		clbl.text = "%s — Brings %s gifts" % [str(cdef["name"]), str(cdef["gift"]).capitalize()]
+		clbl.add_theme_font_size_override("font_size", 14)
+		rowc.add_child(clbl)
+		var cb: Button = Button.new()
+		cb.text = "Adopt %dg" % int(cdef["cost"])
+		cb.custom_minimum_size = Vector2(118.0, 38.0)
+		_style_button(cb, Color(0.18, 0.48, 0.62, 0.96), Color(0.58, 0.92, 1.0))
+		var ck_s: String = str(ck)
+		cb.pressed.connect(func() -> void:
+			var cost: int = int(cdef["cost"])
+			if gold < cost:
+				_show_toast("Not enough gold!")
+				return
+			var res: Dictionary = farm_life.buy_companion(ck_s, player_pos)
+			if bool(res.get("ok", false)):
+				gold -= int(res["cost"])
+				_play_sfx("catch")
+				_show_toast("Adopted %s!" % str(cdef["name"]))
+				_save_player_save()
+				_open_animals_modal()
+		)
+		rowc.add_child(cb)
+
+	var r_hdr: Label = Label.new()
+	r_hdr.text = "\nYour Flock (%d animals · %d companions):" % [farm_life.animals.size(), farm_life.companions.size()]
+	r_hdr.add_theme_font_size_override("font_size", 14)
+	r_hdr.add_theme_color_override("font_color", Color(0.86, 0.94, 0.88))
+	modal_list.add_child(r_hdr)
+	for a_var in farm_life.animals:
+		var an: Dictionary = a_var as Dictionary
+		var al: Label = Label.new()
+		al.text = "• %s (%s) — %s  •  ♥ %d" % [str(an.get("name", "?")), str(an.get("kind", "hen")).capitalize(), str(an.get("state", "hungry")).capitalize(), int(an.get("love", 0))]
+		al.add_theme_font_size_override("font_size", 13)
+		modal_list.add_child(al)
+
+	modal_panel.visible = true
+
+func _open_npc_modal(npc_id: String) -> void:
+	_clear_modal_list()
+	var info: Dictionary = NpcQuestSystem.NPCS.get(npc_id, {}) as Dictionary
+	var nm: String = str(info.get("name", npc_id.capitalize()))
+	var res: Dictionary = npc_quests.talk_to(npc_id, player_day)
+	max_hp = 100.0 + float(player_level - 1) * 5.0 + (30.0 if player_class == "Tide Warrior" else 0.0) + npc_quests.get_hp_bonus()
+	modal_title.text = "%s (%s)  •  %d/10 Hearts" % [nm, str(info.get("role", "Villager")), int(res["hearts"])]
+
+	var speech: Label = Label.new()
+	speech.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	speech.text = str(res["line"])
+	if str(res.get("reward_msg", "")) != "":
+		speech.text += "\n★ " + str(res["reward_msg"])
+	speech.add_theme_font_size_override("font_size", 15)
+	speech.add_theme_color_override("font_color", Color(1.0, 0.95, 0.80))
+	modal_list.add_child(speech)
+
+	var g_hdr: Label = Label.new()
+	g_hdr.text = "\nGive a Gift from your Bag:"
+	g_hdr.add_theme_font_size_override("font_size", 15)
+	g_hdr.add_theme_color_override("font_color", Color(0.58, 0.96, 0.72))
+	modal_list.add_child(g_hdr)
+
+	var any_gift: bool = false
+	for ik in inv.keys():
+		var qty: int = int(inv[ik])
+		if qty <= 0:
+			continue
+		any_gift = true
+		var gb: Button = Button.new()
+		gb.text = "Gift %s (Have: %d)" % [str(ik).capitalize(), qty]
+		gb.custom_minimum_size = Vector2(0.0, 38.0)
+		_style_button(gb, Color(0.28, 0.42, 0.60, 0.95), Color(0.68, 0.88, 1.0))
+		var item_s: String = str(ik)
+		gb.pressed.connect(func() -> void:
+			var gres: Dictionary = npc_quests.gift_to(npc_id, item_s, inv)
+			_show_toast(str(gres.get("line", "")))
+			if bool(gres.get("ok", false)):
+				_play_sfx("catch")
+				_save_player_save()
+			_open_npc_modal(npc_id)
+		)
+		modal_list.add_child(gb)
+	if not any_gift:
+		var nl: Label = Label.new()
+		nl.text = "No giftable items in bag yet. Harvest crops, collect eggs, or loot the Grotto!"
+		modal_list.add_child(nl)
+
+	modal_panel.visible = true
+
+func _open_machine_modal(key: String, mach_id: String) -> void:
+	_clear_modal_list()
+	var st: Dictionary = farm_life.get_machine_status(key)
+	modal_title.text = "%s Machine" % mach_id.capitalize()
+	if bool(st.get("active", false)):
+		if bool(st.get("ready", false)):
+			var cb: Button = Button.new()
+			cb.text = "Collect %s!" % str(st.get("out", "item")).capitalize()
+			cb.custom_minimum_size = Vector2(0.0, 48.0)
+			_style_button(cb, Color(0.20, 0.60, 0.36, 0.96), Color(0.62, 1.0, 0.72))
+			cb.pressed.connect(func() -> void:
+				var r: Dictionary = farm_life.collect_machine(key, inv)
+				if bool(r.get("ok", false)):
+					_play_sfx("harvest")
+					_show_toast("Collected %d× %s!" % [int(r["out_qty"]), str(r["out_item"]).capitalize()])
+					_save_player_save()
+				modal_panel.visible = false
+			)
+			modal_list.add_child(cb)
+		else:
+			var wl: Label = Label.new()
+			wl.text = "Processing %s... %ds remaining." % [str(st.get("out", "item")).capitalize(), int(ceil(float(st.get("timer", 0.0))))]
+			wl.add_theme_font_size_override("font_size", 16)
+			modal_list.add_child(wl)
+		modal_panel.visible = true
+		return
+
+	var recipes: Array = farm_life.get_machine_recipes(mach_id, inv)
+	if recipes.is_empty():
+		var hl: Label = Label.new()
+		hl.text = "Automatic Beehive! Wait for golden honey."
+		modal_list.add_child(hl)
+	for rec_var in recipes:
+		var rec: Dictionary = rec_var as Dictionary
+		var rb: Button = Button.new()
+		rb.text = "%d× %s → %d× %s (%ds)" % [int(rec["in_qty"]), str(rec["in_item"]).capitalize(), int(rec["out_qty"]), str(rec["out_item"]).capitalize(), int(rec["secs"])]
+		rb.custom_minimum_size = Vector2(0.0, 42.0)
+		rb.disabled = not bool(rec["can_craft"])
+		_style_button(rb, Color(0.74, 0.46, 0.18, 0.96) if bool(rec["can_craft"]) else Color(0.22, 0.20, 0.30, 0.8), Color(1.0, 0.86, 0.48))
+		rb.pressed.connect(func() -> void:
+			if farm_life.start_machine(key, mach_id, rec, inv):
+				npc_quests.add_stat("machines_used", 1)
+				_play_sfx("forge_ding")
+				_show_toast("Started %s!" % mach_id.capitalize())
+				_save_player_save()
+				modal_panel.visible = false
+		)
+		modal_list.add_child(rb)
+	modal_panel.visible = true
+
+func _open_cooking_modal() -> void:
+	_clear_modal_list()
+	modal_title.text = "Island Stove  •  Cook Meals for HP/MP & Buffs"
+	for m_var in farm_life.get_cooking_recipes(inv):
+		var m: Dictionary = m_var as Dictionary
+		var row: HBoxContainer = HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		modal_list.add_child(row)
+		var lbl: Label = Label.new()
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		var need_parts: Array = []
+		for pair_v in (m["need"] as Array):
+			var p: Array = pair_v as Array
+			need_parts.append("%d× %s" % [int(p[1]), str(p[0]).capitalize()])
+		lbl.text = "%s — %s (Any: %s)" % [str(m["name"]), str(m["desc"]), ", ".join(need_parts)]
+		lbl.add_theme_font_size_override("font_size", 14)
+		row.add_child(lbl)
+		var cb: Button = Button.new()
+		cb.text = "COOK" if bool(m["can_cook"]) else "NEED"
+		cb.disabled = not bool(m["can_cook"])
+		cb.custom_minimum_size = Vector2(96.0, 38.0)
+		_style_button(cb, Color(0.76, 0.42, 0.16, 0.96) if bool(m["can_cook"]) else Color(0.22, 0.20, 0.30, 0.8), Color(1.0, 0.86, 0.48))
+		var mid: String = str(m["id"])
+		cb.pressed.connect(func() -> void:
+			var r: Dictionary = farm_life.cook_meal(mid, inv)
+			if bool(r.get("ok", false)):
+				hp = minf(max_hp, hp + float(r["hp_heal"]))
+				mp = minf(max_mp, mp + float(r["mp_heal"]))
+				if float(r["dmg_buff_sec"]) > 0.0:
+					dmg_buff_timer = maxf(dmg_buff_timer, float(r["dmg_buff_sec"]))
+				npc_quests.add_stat("cooked", 1)
+				_play_sfx("catch")
+				_show_toast("Cooked %s! +%d HP, +%d MP!" % [str(r["name"]), int(r["hp_heal"]), int(r["mp_heal"])])
+				_save_player_save()
+				_open_cooking_modal()
+		)
+		row.add_child(cb)
+	modal_panel.visible = true
+
+func _enter_grotto_floor(floor_num: int) -> void:
+	modal_panel.visible = false
+	zone = WorldData.ZONE_DUNGEON
+	player_pos = WorldData.DUNGEON_SPAWN
+	var info: Dictionary = grotto.enter_floor(floor_num)
+	npc_quests.add_stat("max_floor", grotto.current_floor, true)
+	tap_moving = false
+	_sync_camera_limits()
+	if bool(info.get("is_boss_floor", false)):
+		_show_toast("%s — BOSS: %s!" % [str(info["title"]), str(info["boss_name"])])
+	else:
+		_show_toast("Entered %s! Clear enemies to unlock the descent stairs." % str(info["title"]))
+	_save_player_save()
+
+func _open_grotto_picker_modal() -> void:
+	_clear_modal_list()
+	modal_title.text = "Grotto Descent  •  Deepest: B%d" % grotto.max_floor_reached
+	var floors: Array = [1]
+	for ck in [5, 10, 15, 20, 25]:
+		if grotto.max_floor_reached >= ck and not floors.has(ck):
+			floors.append(ck)
+	if not floors.has(grotto.max_floor_reached):
+		floors.append(grotto.max_floor_reached)
+	floors.sort()
+	for fn in floors:
+		var fnum: int = int(fn)
+		var fb: Button = Button.new()
+		var tag: String = " (BOSS)" if fnum % 5 == 0 else ""
+		fb.text = "Enter Grotto Floor B%d%s" % [fnum, tag]
+		fb.custom_minimum_size = Vector2(0.0, 46.0)
+		_style_button(fb, Color(0.56, 0.22, 0.34, 0.96) if fnum % 5 == 0 else Color(0.24, 0.30, 0.56, 0.96), Color(1.0, 0.68, 0.72) if fnum % 5 == 0 else Color(0.68, 0.84, 1.0))
+		fb.pressed.connect(_enter_grotto_floor.bind(fnum))
+		modal_list.add_child(fb)
+	modal_panel.visible = true
+
+# ---------------------------------------------------------------------------
 # HUD Update & Helpers
 # ---------------------------------------------------------------------------
 
@@ -1865,7 +2791,7 @@ func _update_hud() -> void:
 	if zone == WorldData.ZONE_ATOLL:
 		zname = "Coral Reef Atoll"
 	elif zone == WorldData.ZONE_DUNGEON:
-		zname = "Crystal Sea-Cave"
+		zname = "Grotto B%d" % grotto.current_floor
 	elif zone == WorldData.ZONE_HOUSE:
 		zname = "Cottage Interior"
 	var hr: int = int(floor(time_of_day))
@@ -1874,31 +2800,50 @@ func _update_hud() -> void:
 		player_name, player_class, player_level, player_day, gold, zname, hr, mn
 	]
 
-	# Live Status Trackers (Forge, Animals, Crops, Sprinklers)
-	var eggs_ready: int = 0
-	for ch in chickens:
-		if bool(ch["egg_ready"]):
-			eggs_ready += 1
+	# Live Status Trackers (Forge, Animals, Machines, Crops, Sprinklers, Buffs)
+	var animals_ready: int = 0
+	for av in farm_life.animals:
+		if str((av as Dictionary).get("state", "")) == "ready":
+			animals_ready += 1
+	var mach_ready: int = 0
+	for mk in farm_life.machine_jobs.keys():
+		if bool((farm_life.machine_jobs[mk] as Dictionary).get("ready", false)):
+			mach_ready += 1
 	var crops_ready: int = 0
 	for p in farm_plots:
 		if str(p["crop"]) != "" and int(p["stage"]) >= 2:
 			crops_ready += 1
 	var trackers: Array = []
+	if build_mode:
+		trackers.append("BUILD MODE: Tap tile to %s" % ("remove" if build_remove_mode else "place " + build_selected_id))
 	if forge_ready:
 		trackers.append("Forge Ready (+55g)")
 	elif forge_active:
 		trackers.append("Forge: %ds" % int(ceil(forge_timer)))
-	if eggs_ready > 0:
-		trackers.append("Animals Ready: %d" % eggs_ready)
+	if animals_ready > 0:
+		trackers.append("Animals Ready: %d" % animals_ready)
+	if mach_ready > 0:
+		trackers.append("Machines Ready: %d" % mach_ready)
 	if crops_ready > 0:
 		trackers.append("Crops Ready: %d" % crops_ready)
-	if placed_sprinklers.size() > 0:
-		trackers.append("Sprinklers Active: %d" % placed_sprinklers.size())
+	if dmg_buff_timer > 0.0:
+		trackers.append("Meal Buff: %ds" % int(ceil(dmg_buff_timer)))
+	if zone == WorldData.ZONE_DUNGEON and grotto.stairs_unlocked:
+		trackers.append("Stairs Open -> B%d" % (grotto.current_floor + 1))
+	elif placed_sprinklers.size() > 0:
+		trackers.append("Sprinklers: %d" % placed_sprinklers.size())
 	hud_tracker_lbl.text = "  •  ".join(trackers)
+
+	if btn_build != null:
+		btn_build.visible = (zone == WorldData.ZONE_HOME or zone == WorldData.ZONE_HOUSE)
+		if build_mode:
+			_style_button(btn_build, Color(0.20, 0.58, 0.36, 0.98), Color(0.62, 1.0, 0.72))
+		else:
+			_style_button(btn_build, Color(0.32, 0.28, 0.48, 0.95), Color(0.76, 0.70, 0.98))
 
 	var act: Dictionary = _get_context_action()
 	var alabel: String = str(act.get("label", ""))
-	if alabel != "" and fish_state == "idle":
+	if alabel != "" and fish_state == "idle" and not build_mode:
 		btn_act.text = alabel
 		btn_act.modulate = Color(1.0, 1.0, 1.0, 1.0)
 	else:
@@ -1906,7 +2851,7 @@ func _update_hud() -> void:
 		btn_act.modulate = Color(0.75, 0.75, 0.75, 0.65)
 
 	var has_rod: bool = bool(owned_gear.get("bamboo_rod", false)) or bool(owned_gear.get("tide_rod", false))
-	var water_check: Dictionary = WorldData.get_nearby_water_cast(zone, player_pos)
+	var water_check: Dictionary = TideboundSaveDecoder.get_nearby_water_cast(active_layout, player_pos) if (zone == WorldData.ZONE_HOME and not active_layout.is_empty()) else WorldData.get_nearby_water_cast(zone, player_pos)
 	if fish_state == "cast":
 		btn_fish.visible = true
 		btn_fish.text = "WAIT..."
@@ -1916,14 +2861,18 @@ func _update_hud() -> void:
 	elif fish_state == "fight":
 		btn_fish.visible = true
 		btn_fish.text = "LET GO!" if fish_thrashing else "HOLD REEL"
-	elif has_rod and bool(water_check.get("can_fish", false)):
+	elif has_rod and bool(water_check.get("can_fish", false)) and not build_mode:
 		btn_fish.visible = true
 		btn_fish.text = "CAST ROD"
 	else:
 		btn_fish.visible = false
 
-	btn_atk.visible = (zone == WorldData.ZONE_DUNGEON and fish_state == "idle")
-	btn_dash.visible = (zone == WorldData.ZONE_DUNGEON and fish_state == "idle")
+	var show_combat: bool = (zone == WorldData.ZONE_DUNGEON and fish_state == "idle")
+	btn_atk.visible = show_combat
+	btn_dash.visible = show_combat
+	if btn_skill != null:
+		btn_skill.visible = show_combat
+		btn_skill.modulate = Color(1.0, 1.0, 1.0, 1.0) if mp >= 25.0 else Color(0.65, 0.65, 0.75, 0.65)
 
 func _show_toast(msg: String) -> void:
 	hud_toast_lbl.text = msg
@@ -1981,104 +2930,96 @@ func _draw_house_interior() -> void:
 	world_canvas.draw_rect(Rect2(745.0, 705.0, 110.0, 34.0), Color(0.72, 0.52, 0.28))
 	world_canvas.draw_rect(Rect2(745.0, 705.0, 110.0, 34.0), Color(0.94, 0.78, 0.44), false, 2.0)
 
+func _draw_player_4dir_now() -> void:
+	var cape_col: Color = CAPE_COLORS.get(cape_color_id, Color.TEAL) as Color
+	var atk_prog: float = 0.0
+	if attack_anim_timer > 0.0:
+		atk_prog = clampf(1.0 - (attack_anim_timer / maxf(0.01, attack_anim_duration)), 0.01, 1.0)
+	var hit_flash: bool = (hurt_invuln > 0.45)
+	iso_renderer.draw_player_4dir(
+		world_canvas,
+		player_pos,
+		player_facing_dir,
+		player_walk_phase,
+		player_is_moving,
+		atk_prog,
+		cape_col,
+		player_class,
+		hit_flash,
+		tex_sprites
+	)
+
 func _on_world_draw() -> void:
+	var draw_player_cb: Callable = Callable(self, "_draw_player_4dir_now")
 	if zone == WorldData.ZONE_HOUSE:
-		_draw_house_interior()
+		if not active_layout.is_empty():
+			iso_renderer.draw_house_interior(world_canvas, active_layout, game_time, player_pos, draw_player_cb)
+			if build_mode:
+				build_editor.draw_build_overlay(world_canvas, active_layout, true, build_hover_tile, build_selected_id, build_remove_mode, game_time)
+		else:
+			_draw_house_interior()
+			_draw_player_4dir_now()
+		if tap_moving and not build_mode:
+			iso_renderer.draw_tap_marker(world_canvas, tap_target_pos, game_time)
+	elif zone == WorldData.ZONE_HOME and not active_layout.is_empty():
+		iso_renderer.draw_island_base(world_canvas, active_layout, game_time, time_of_day)
+		var extras: Array = []
+		extras.append({
+			"y": dog_pos.y,
+			"cb": func() -> void:
+				var dbob: float = absf(sin(game_time * 5.0)) * 2.5
+				_draw_sprite_grounded(tex_sprites["dog"] as Texture2D, dog_pos + Vector2(0.0, -dbob), 0.24, player_facing.x < 0.0, Color.WHITE, 16.0)
+		})
+		farm_life.append_draw_entities(extras, world_canvas, active_layout, tex_sprites, game_time)
+		npc_quests.append_draw_entities(extras, world_canvas, game_time)
+		iso_renderer.draw_structures_and_objects(
+			world_canvas,
+			active_layout,
+			player_pos,
+			tex_sprites,
+			game_time,
+			time_of_day,
+			draw_player_cb,
+			extras
+		)
+		# Forge ready indicator on decoded forge landmark
+		var fpos: Vector2 = _get_landmark("forge", WorldData.HOME_FORGE_POS)
+		if forge_ready:
+			world_canvas.draw_circle(fpos + Vector2(0.0, -48.0 + sin(game_time * 6.0) * 3.0), 8.0, Color(1.0, 0.88, 0.32))
+		if build_mode:
+			build_editor.draw_build_overlay(world_canvas, active_layout, false, build_hover_tile, build_selected_id, build_remove_mode, game_time)
+		elif tap_moving:
+			iso_renderer.draw_tap_marker(world_canvas, tap_target_pos, game_time)
 	else:
 		var map_tex: Texture2D = tex_maps.get(zone, tex_maps.get("home")) as Texture2D
 		if map_tex != null:
 			world_canvas.draw_texture_rect(map_tex, Rect2(0.0, 0.0, WorldData.MAP_W, WorldData.MAP_H), false)
-
-	if zone == WorldData.ZONE_HOME:
-		var crops: Dictionary = WorldData.get_crops()
-		for p in farm_plots:
-			var ppos: Vector2 = p["pos"] as Vector2
-			var cid: String = str(p["crop"])
-			if cid != "":
-				var st: int = int(p["stage"])
-				var cinfo: Dictionary = crops.get(cid, {}) as Dictionary
-				var ccol: Color = cinfo.get("color", Color.GOLD) as Color
-				if st >= 2:
-					var pulse: float = 0.65 + 0.35 * sin(game_time * 5.0 + ppos.x)
-					world_canvas.draw_circle(ppos + Vector2(0.0, -14.0), 10.0 * pulse, Color(1.0, 0.92, 0.45, 0.42))
-					world_canvas.draw_circle(ppos + Vector2(0.0, -14.0), 4.5, ccol)
-				else:
-					world_canvas.draw_circle(ppos + Vector2(0.0, -6.0), 4.0, Color(0.45, 0.88, 1.0, 0.72))
-
-		# Placed Reef Sprinklers (with animated water spray ring)
-		for sp in placed_sprinklers:
-			var sp_pos: Vector2 = sp as Vector2
-			world_canvas.draw_circle(sp_pos, 10.0, Color(0.28, 0.62, 0.74))
-			world_canvas.draw_circle(sp_pos, 5.0, Color(0.92, 0.78, 0.40))
-			var spray_r: float = 18.0 + fmod(game_time * 36.0, 32.0)
-			world_canvas.draw_arc(sp_pos, spray_r, 0.0, TAU, 18, Color(0.54, 0.92, 1.0, 0.48), 2.0)
-
-		# Island Forge Anvil Marker (with warm glowing embers)
-		var fpos: Vector2 = WorldData.HOME_FORGE_POS
-		world_canvas.draw_rect(Rect2(fpos.x - 16.0, fpos.y - 12.0, 32.0, 14.0), Color(0.28, 0.28, 0.34))
-		world_canvas.draw_circle(fpos + Vector2(0.0, -6.0), 22.0, Color(1.0, 0.56, 0.18, 0.24 if forge_active else 0.12))
-		if forge_ready:
-			world_canvas.draw_circle(fpos + Vector2(0.0, -24.0 + sin(game_time * 6.0) * 3.0), 7.0, Color(1.0, 0.88, 0.32))
-
-	# Collect Y-Sorted Entities
-	var draw_list: Array = []
-	if zone == WorldData.ZONE_HOME:
-		draw_list.append({"y": WorldData.HOME_COTTAGE_POS.y, "kind": "cottage"})
-		draw_list.append({"y": WorldData.HOME_COOP_POS.y, "kind": "coop"})
-		draw_list.append({"y": WorldData.HOME_STALL_POS.y, "kind": "stall"})
-		draw_list.append({"y": WorldData.HOME_BOAT_POS.y, "kind": "boat", "pos": WorldData.HOME_BOAT_POS})
-		draw_list.append({"y": dog_pos.y, "kind": "dog"})
-		for ch in chickens:
-			draw_list.append({"y": (ch["pos"] as Vector2).y, "kind": "chicken", "ref": ch})
-	elif zone == WorldData.ZONE_ATOLL:
-		draw_list.append({"y": WorldData.ATOLL_BOAT_POS.y, "kind": "boat", "pos": WorldData.ATOLL_BOAT_POS})
-		draw_list.append({"y": dog_pos.y, "kind": "dog"})
-	elif zone == WorldData.ZONE_DUNGEON:
-		for e in enemies:
-			draw_list.append({"y": (e["pos"] as Vector2).y, "kind": "enemy", "ref": e})
-
-	draw_list.append({"y": player_pos.y, "kind": "player"})
-	draw_list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["y"]) < float(b["y"]))
-
-	for item in draw_list:
-		var k: String = str(item["kind"])
-		if k == "cottage":
-			_draw_sprite_grounded(tex_sprites["cottage"] as Texture2D, WorldData.HOME_COTTAGE_POS, 1.05, false, Color.WHITE, 0.0)
-		elif k == "coop":
-			_draw_sprite_grounded(tex_sprites["coop"] as Texture2D, WorldData.HOME_COOP_POS, 0.52, false, Color.WHITE, 44.0)
-		elif k == "stall":
-			_draw_sprite_grounded(tex_sprites["stall"] as Texture2D, WorldData.HOME_STALL_POS, 0.56, false, Color.WHITE, 56.0)
-		elif k == "boat":
-			var bpos: Vector2 = item["pos"] as Vector2
-			var bob: float = sin(game_time * 2.2) * 3.5
-			_draw_sprite_grounded(tex_sprites["boat"] as Texture2D, bpos + Vector2(0.0, bob), 0.68, false, Color.WHITE, 0.0)
-		elif k == "dog":
-			var dbob: float = absf(sin(game_time * 5.0)) * 2.5
-			_draw_sprite_grounded(tex_sprites["dog"] as Texture2D, dog_pos + Vector2(0.0, -dbob), 0.28, player_facing.x < 0.0, Color.WHITE, 18.0)
-		elif k == "chicken":
-			var ch: Dictionary = item["ref"] as Dictionary
-			var cpos: Vector2 = ch["pos"] as Vector2
-			_draw_sprite_grounded(tex_sprites["chicken"] as Texture2D, cpos, 0.22, float(ch["dir"]) < 0.0, Color.WHITE, 14.0)
-			if bool(ch["egg_ready"]):
-				world_canvas.draw_circle(cpos + Vector2(0.0, -48.0 + sin(game_time * 4.5) * 3.0), 6.0, Color(1.0, 0.96, 0.72, 0.95))
-		elif k == "enemy":
-			var e: Dictionary = item["ref"] as Dictionary
-			var epos: Vector2 = e["pos"] as Vector2
-			var ekind: String = str(e["kind"])
-			var etint: Color = Color(1.6, 0.7, 0.7, 1.0) if float(e["hit_flash"]) > 0.0 else Color.WHITE
-			var ebob: float = absf(sin(game_time * 4.2 + epos.x)) * 4.0
-			_draw_sprite_grounded(tex_sprites[ekind] as Texture2D, epos + Vector2(0.0, -ebob), float(e["scale"]), player_pos.x < epos.x, etint, 30.0)
-			var bw: float = 78.0 if bool(e.get("is_boss", false)) else 48.0
-			var by: float = epos.y - (118.0 if bool(e.get("is_boss", false)) else 76.0)
-			var ratio: float = clampf(float(e["hp"]) / maxf(1.0, float(e["max_hp"])), 0.0, 1.0)
-			world_canvas.draw_rect(Rect2(epos.x - bw * 0.5, by, bw, 7.0), Color(0.12, 0.06, 0.10, 0.88))
-			world_canvas.draw_rect(Rect2(epos.x - bw * 0.5 + 1.0, by + 1.0, (bw - 2.0) * ratio, 5.0), Color(0.95, 0.26, 0.30))
-		elif k == "player":
-			var pbob: float = absf(sin(player_walk_phase)) * 4.5
-			var ptint: Color = Color(1.5, 0.65, 0.65, 1.0) if hurt_invuln > 0.45 else Color.WHITE
-			var cape_col: Color = CAPE_COLORS.get(cape_color_id, Color.TEAL) as Color
-			world_canvas.draw_arc(player_pos, 22.0, 0.0, TAU, 24, Color(cape_col.r, cape_col.g, cape_col.b, 0.45), 2.5)
-			_draw_sprite_grounded(tex_sprites["player"] as Texture2D, player_pos + Vector2(0.0, -pbob), 0.36, player_facing.x < 0.0, ptint, 22.0)
+		var draw_list: Array = []
+		if zone == WorldData.ZONE_ATOLL:
+			draw_list.append({"y": WorldData.ATOLL_BOAT_POS.y, "kind": "boat", "pos": WorldData.ATOLL_BOAT_POS})
+			draw_list.append({"y": dog_pos.y, "kind": "dog"})
+		elif zone == WorldData.ZONE_DUNGEON:
+			for e in grotto.enemies:
+				draw_list.append({"y": ((e as Dictionary)["pos"] as Vector2).y, "kind": "enemy", "ref": e})
+		draw_list.append({"y": player_pos.y, "kind": "player"})
+		draw_list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["y"]) < float(b["y"]))
+		for item in draw_list:
+			var k: String = str(item["kind"])
+			if k == "boat":
+				var bpos: Vector2 = item["pos"] as Vector2
+				var bob: float = sin(game_time * 2.2) * 3.5
+				_draw_sprite_grounded(tex_sprites["boat"] as Texture2D, bpos + Vector2(0.0, bob), 0.68, false, Color.WHITE, 0.0)
+			elif k == "dog":
+				var dbob: float = absf(sin(game_time * 5.0)) * 2.5
+				_draw_sprite_grounded(tex_sprites["dog"] as Texture2D, dog_pos + Vector2(0.0, -dbob), 0.28, player_facing.x < 0.0, Color.WHITE, 18.0)
+			elif k == "enemy":
+				grotto.draw_enemy(world_canvas, item["ref"] as Dictionary, tex_sprites, player_pos, game_time)
+			elif k == "player":
+				_draw_player_4dir_now()
+		if zone == WorldData.ZONE_DUNGEON:
+			grotto.draw_grotto_extras(world_canvas, game_time, ThemeDB.fallback_font)
+		if tap_moving:
+			iso_renderer.draw_tap_marker(world_canvas, tap_target_pos, game_time)
 
 	if fish_state != "idle":
 		_draw_fishing_vfx()
