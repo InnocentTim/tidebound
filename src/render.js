@@ -333,3 +333,32 @@ function drawWorld(){
     };
   }
 })();
+
+/* --- Batch 5: NPC & Animal Sheet Overlay --- */
+(function(){
+  const load = (p) => { const im = new Image(); im.src = p; return im; };
+  window.TB_SHEETS = window.TB_SHEETS || {};
+  window.TB_SHEETS.npcs = load('assets/sprites/npcs_sheet.png');
+  window.TB_SHEETS.animals = load('assets/sprites/animals_sheet.png');
+
+  const _origDrawNPC = (typeof drawNPC === 'function') ? drawNPC : null;
+  if (_origDrawNPC) {
+    const npcRows = { mira: 0, teo: 1, marco: 2 };
+    drawNPC = function(id) {
+      const im = window.TB_SHEETS.npcs;
+      const st = (typeof npcState !== 'undefined') ? npcState[id] : null;
+      const key = String(id || '').toLowerCase();
+      const row = Object.prototype.hasOwnProperty.call(npcRows, key) ? npcRows[key] : -1;
+      if (!im || !im.complete || !im.naturalWidth || !st || row < 0) {
+        return _origDrawNPC(id);
+      }
+      const cols = 4, cw = Math.floor(im.naturalWidth / cols), ch = Math.floor(im.naturalHeight / 3);
+      const t = (typeof time === 'number') ? time : performance.now() / 1000;
+      const col = st.moving ? (Math.floor(t * 6) % cols) : 0;
+      const prev = cx.imageSmoothingEnabled;
+      cx.imageSmoothingEnabled = false;
+      cx.drawImage(im, col * cw, row * ch, cw, ch, Math.round(st.x - 32), Math.round(st.y - 63), 64, 64);
+      cx.imageSmoothingEnabled = prev;
+    };
+  }
+})();
