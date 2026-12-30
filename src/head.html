@@ -156,6 +156,20 @@ body.pad #modal{padding-bottom:32px;box-sizing:border-box}body.pad .panel{max-he
 @media (min-width:800px) and (min-height:601px){.panel:has(.mst){width:min(94vw,760px)}}
 @media (orientation:landscape) and (min-height:601px){.bgk{display:grid;grid-template-columns:minmax(0,1fr) 262px;gap:12px;align-items:start}.bgk.one{display:block}.bgr{order:0}.ph.hst~.pb{min-width:0}}
 #boot{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:#071821;color:#fff3d6;padding:18px;box-sizing:border-box;text-align:center}#boot .bcard{max-width:360px;width:100%;padding:16px 18px;border-radius:12px;background:#102b3a;border:2px solid #4cc9f0;box-shadow:0 12px 36px rgba(0,0,0,.5)}#boot h2{margin:0 0 6px;font:900 18px system-ui;color:#ffe9a8}#boot p{margin:0;font:600 13px/1.45 system-ui;color:#cde4ee;word-break:break-word}#boot .bact{display:none;gap:8px;margin-top:12px;justify-content:center;flex-wrap:wrap}#boot.err .bcard{border-color:#ff8fab;background:#261326}#boot.err .bact{display:flex}
+
+/* Terrain sculpting: compact, touch-first controls that keep the island visible. */
+#drawer.terrain-mode{display:flex;flex-direction:column;gap:6px;max-height:36vh;overflow-y:auto;overflow-x:hidden;box-sizing:border-box;padding:7px 9px calc(7px + env(safe-area-inset-bottom));touch-action:pan-y}
+#drawer.terrain-mode .terrain-top{flex:none;margin:0;min-height:34px;font-weight:900;font-size:14px}
+#drawer.terrain-mode .terrain-panel{display:flex;flex-direction:column;gap:7px;min-width:0}
+#drawer.terrain-mode .terrain-hint{font-size:11px;line-height:1.25;color:#704b2a;margin:0}
+#drawer.terrain-mode .terrain-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#drawer.terrain-mode .terrain-tool{min-width:0;min-height:40px;padding:7px 4px;border:2px solid #b5835a;border-radius:9px;background:#fff1cf;color:#4a2c14;font:800 12px/1.15 inherit;cursor:pointer}
+#drawer.terrain-mode .terrain-tool.on,#drawer.terrain-mode .terrain-active{background:#d9f0b8!important;border-color:#4a8a26!important;color:#294b1e!important;box-shadow:inset 0 0 0 1px #fff8d8}
+#drawer.terrain-mode .terrain-controls{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#drawer.terrain-mode .terrain-controls .dbtns{gap:5px}
+#drawer.terrain-mode .terrain-controls .btn{min-height:34px;padding:5px 9px}
+#drawer.terrain-mode button:disabled{opacity:.45;filter:grayscale(.65)}
+@media (orientation:landscape){#drawer.terrain-mode{max-height:100vh;overflow-y:auto}}
 </style>
 </head>
 <body>
