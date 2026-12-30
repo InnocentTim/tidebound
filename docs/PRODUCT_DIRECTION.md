@@ -82,6 +82,14 @@ The art system must make the hierarchy clear:
 - Characters and creatures: expressive silhouettes and readable animation.
 - Interaction: subtle, contextual feedback rather than permanent floating clutter.
 
+## Controlled terrain sculpting
+
+Island terrain editing will use **controlled sculpting brushes**, not unrestricted Minecraft-style voxel digging. Players shape natural land with Raise, Lower, and Smooth tools, with small/medium/large brush sizes and a clear preview before committing. The intended result is gentle hills, overlooks, terraces, cut-in coves, beaches, and connected lagoons that retain Tidebound's handcrafted visual identity.
+
+The terrain system must use a compact editable height field over the existing authored island shape, three principal elevation bands with smooth transitions, deterministic brush falloff, sparse chunked save data, and chunk-local rendering updates. Water must respond to connected low areas and channels without a costly full fluid simulation. The island perimeter, critical structures, spawn points, navigation corridors, and parcel boundaries remain protected. Terrain, collision, navigation, structures, water, save state, and visitor replication must agree; a visual-only implementation is not acceptable.
+
+See [TERRAIN_SCULPTING.md](TERRAIN_SCULPTING.md) for the design, staged delivery plan, and acceptance criteria.
+
 ## Build order and acceptance gates
 
 ### Gate 1 — Foundation and regressions
@@ -108,6 +116,13 @@ The art system must make the hierarchy clear:
 ### Gate 5 — Prestige and lore loops
 - Ship contest snapshots and scoring, Grotto ladders, guild match records, and Titan verified records.
 - Expand lore through quest arcs, NPC schedules/dialogue, environmental clues, collectible histories, and faction consequences.
+
+### Gate 6 — Terrain sculpting
+- Complete the current terrain, save, collision, navigation, and visitor-replication audit.
+- Ship a gated visual prototype for Raise, Lower, and Smooth with a deterministic brush preview and natural terrain rendering.
+- Add sparse, persistent, owner-authoritative terrain edits with legacy-save fallback.
+- Add connected-water updates, then integrate foundations, retaining edges, pier support, and parcel permissions.
+- Do not enable the feature for normal players until all terrain acceptance criteria pass.
 
 ## QA standard
 
