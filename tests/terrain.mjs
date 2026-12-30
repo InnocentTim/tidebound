@@ -70,6 +70,19 @@ try {
   });
   check(!!point, 'a safe visible island brush position exists', point);
   if (point) {
+    // A stationary mobile tap must apply one terrain stamp without crashing the page.
+    await page.touchscreen.tap(point.x, point.y);
+    await page.waitForTimeout(450);
+    const afterTap = await page.evaluate(() => ({
+      deltas: Object.keys((HM.terrainByIsland || {})[island.type] || {}).length,
+      undo: TERRAIN_UNDO.length,
+      started,
+      buildMode
+    }));
+    check(afterTap.deltas > 0 && afterTap.undo > 0, 'a single mobile tap applies a terrain stamp', afterTap);
+    check(!page.isClosed(), 'page remains alive after a single terrain tap');
+    if (afterTap.undo > 0) await undo.click();
+    await page.waitForTimeout(150);
     await page.mouse.move(point.x, point.y);
     await page.mouse.down();
     await page.mouse.move(point.x2, point.y2, { steps: 4 });
