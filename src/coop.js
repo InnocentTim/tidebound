@@ -52,7 +52,7 @@ function coSend(){const sc={island:0,house:1,dungeon:2}[scene],busy=scene==='dun
 
 /* ---------- visiting an island ---------- */
 function isleCode(){const pl=S.plots.map(p=>p.c?E36(CROPK.indexOf(p.c),1)+E36(plotReady(p)?9:Math.min(8,Math.floor(p.d/CROPS[p.c].secs*4)*2),1)+(p.big!==undefined?(p.big===gk(p.x,p.y)?2:3):p.w?1:0):'---').join('');
-  return JSON.stringify([S.isle,S.st,0,0,S.mk?1:0,ownSea()])+'|'+pl+'|'+S.deco.slice(0,4500).map(o=>E36(DECOK.indexOf(o.t),2)+E36(o.x,2)+E36(o.y,2)+E36((o.v||0)+36*(o.r||0)+144*((o.u||0)+(o.dk?3:0)),2)).join('')+'|'+roofCode()+'|'+cotCode()+'|'+showCode()+'|'+useCode();}
+  return JSON.stringify([S.isle,S.st,0,0,S.mk?1:0,ownSea(),terrainEncode(S.isle)])+'|'+pl+'|'+S.deco.slice(0,4500).map(o=>E36(DECOK.indexOf(o.t),2)+E36(o.x,2)+E36(o.y,2)+E36((o.v||0)+36*(o.r||0)+144*((o.u||0)+(o.dk?3:0)),2)).join('')+'|'+roofCode()+'|'+cotCode()+'|'+showCode()+'|'+useCode();}
 /* the roofs: one wall of every house that has its own, with colour, shape and covering */
 function roofCode(){const l=[],seen=new Set();if(HM===S){findHouses();for(const h of HOUSES){const o=h.walls.find(w=>w.rc!==undefined);if(o&&!seen.has(o)){seen.add(o);l.push(E36(o.x,2)+E36(o.y,2)+E36(o.rc||0,1)+E36(o.rs||0,1)+E36(o.rm||0,1));}}}return l.slice(0,40).join('');}
 const hashOf=s=>{let h=7;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return(h>>>0).toString(36);};
@@ -64,7 +64,7 @@ function coVisit(id){const o=CO.peers.get(id);if(!o)return;if(o.old){toast(`${o.
 function coReceive(o,dt){const l=o.il;if(CO.going){CO.goT-=dt;if(CO.goT<=0){CO.going=null;CO.want=null;toast('No answer. Is the game open on their screen?');return;}}
   if(!l||typeof l.v!=='string')return;if(l.v!==CO.parts.v&&l.v!==CO.want[1])CO.parts={v:l.v,n:0,a:[]};if(typeof l.d!=='string'||l.v!==CO.parts.v||CO.parts.done)return;const n=Math.round(num(l.n,1,60,1));CO.parts.n=n;CO.parts.a[Math.round(num(l.i,0,59,0))]=l.d.slice(0,1400);
   for(let i=0;i<n;i++)if(CO.parts.a[i]===undefined)return;const h=isleFrom(CO.parts.a.slice(0,n).join(''),o);CO.parts.done=1;if(!h){return;}CO.want=[o.id,l.v];coShow(h,o);}
-function isleFrom(c,o){try{const a=c.split('|'),q=JSON.parse(a[0]);if(!ISLES[q[0]])return null;const h={isle:q[0],st:{},mk:!!q[4],deco:[],name:o.nm,sea:Math.round(num(q[5],0,3,1))};
+function isleFrom(c,o){try{const a=c.split('|'),q=JSON.parse(a[0]);if(!ISLES[q[0]])return null;const h={isle:q[0],st:{},mk:!!q[4],deco:[],name:o.nm,sea:Math.round(num(q[5],0,3,1)),terrainByIsland:{[q[0]]:terrainDecode(q[6]||'')}};
     for(const k in ST){const p=q[1]&&q[1][k];if(Array.isArray(p)){const r=Math.round(num(p[2],0,3,0)),d=sdim(k,r);h.st[k]=[Math.round(num(p[0],0,IW-d.w,1)),Math.round(num(p[1],0,IH-d.h,1))];if(r)h.st[k].push(r);}else h.st[k]=ST[k].store?null:ISLES[h.isle].st[k].slice();}
     for(let i=0;i+8<=a[2].length;i+=8){const t=DECOK[D36(a[2],i,2)],x=D36(a[2],i+2,2),y=D36(a[2],i+4,2),vr=D36(a[2],i+6,2),v=vr%36,r=Math.floor(vr/36)&3,xt=Math.floor(vr/144);if(t&&x<IW&&y<IH){const o={t,x,y};if(v&&okCol(t,v))o.v=v;if(r)o.r=r;if(DECO[t].g&&xt%3)o.u=xt%3;if(xt>2)o.dk=1;h.deco.push(o);}}
     for(let i=0;a[3]&&i+7<=a[3].length;i+=7){const x=D36(a[3],i,2),y=D36(a[3],i+2,2),w=h.deco.find(q=>isKit(q)&&q.x===x&&q.y===y);if(w){w.rc=D36(a[3],i+4,1)%ROOFC.length;w.rs=D36(a[3],i+5,1)%ROOFS_.length;w.rm=D36(a[3],i+6,1)%ROOFM.length;}}

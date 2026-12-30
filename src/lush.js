@@ -49,7 +49,7 @@ function lushPath(g,x,y,R,N,E,So,Wt,kind){const box=(g,c,a,b,w,h)=>{const X=px3(
   side(!E,{a:N?1:0,b:So?1:0,r:(t,o,d,c)=>box(g,c,x+T-d,y+t,d,PS)},lawn(1,0));side(!So,{a:Wt?1:0,b:E?1:0,r:(t,o,d,c)=>{box(g,c===q[3]?q[1]:c,x+t,y+T-d,PS,d);if(c===G[1]||c===G[0])box(g,G[1],x+t,y+T-d,PS,PS);}},lawn(0,1));}
 /* the whole island, painted pixel by pixel from the distance to the sea */
 function buildIsland(){
-  seaSync();const Y=ISLES[island.type],C=Y.pal,HL=C.hl||'#fff27a',HL2=C.hl2||'#fffbc0',SH=C.sh||'#0e3f4a',w=Math.ceil((island.w+M*2)/PS),h=Math.ceil((island.h+M*2)/PS),c=makeCanvas(w,h),g=c.getContext('2d'),im=g.createImageData(w,h),d=im.data,N=vnoise(Y.seed+9),N2=vnoise(Y.seed+31),R=rand(Y.seed+7),pick=a=>a[Math.floor(R()*a.length)];
+  seaSync();const Y=ISLES[island.type],C=Y.pal,HL=C.hl||'#fff27a',HL2=C.hl2||'#fffbc0',SH=C.sh||'#0e3f4a',w=Math.ceil((island.w+M*2)/PS),h=Math.ceil((island.h+M*2)/PS),c=makeCanvas(w,h),g=c.getContext('2d'),im=g.createImageData(w,h),d=im.data,N=vnoise(Y.seed+9),N2=vnoise(Y.seed+31),R=rand(Y.seed+7),TD=terrainField(),pick=a=>a[Math.floor(R()*a.length)];
   const mx=(a,b,k)=>hexRgb(mixHex(a,b,k)),sand=hexRgb(C.sand),sandL=mx(C.sand,'#ffffff',0.35),sandD=mx(C.sand,C.wet,0.6),wet=hexRgb(C.wet),wetD=mx(C.wet,'#5a4a50',0.18),G=[mx(C.grass,SH,0.2),hexRgb(C.grass),hexRgb(C.alt),mx(C.alt,HL,0.24)],Gs=[mx(C.grass,SH,0.46),mx(C.grass,SH,0.32),mx(C.grass,SH,0.12),mx(C.alt,SH,0.14)],Gl=[mx(C.grass,HL,0.16),mx(C.grass,HL,0.36),mx(C.alt,HL,0.42),mx(C.alt,HL2,0.62)];
   const earth=[mx(C.bank,'#1c1024',0.5),mx(C.bank,'#1c1024',0.22),hexRgb(C.bank),mx(C.bank,'#ffd9a0',0.3)],edge=mx(C.dark,'#0e2f45',0.3);
   const hash=(x,y)=>{let n=(x*73856093^y*19349663)|0;n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967295;},put=(i,j,q,a)=>{if(i<0||j<0||i>=w||j>=h)return;const k=(j*w+i)*4;d[k]=q[0];d[k+1]=q[1];d[k+2]=q[2];d[k+3]=a===undefined?255:a;},Z=new Int8Array(w*h).fill(-1);
@@ -62,6 +62,14 @@ function buildIsland(){
     else if(z<0){const u=N(x/30+5,y/12);col=z>-5?sandD:u>0.5&&((j+Math.round(N(x/20,2)*3))%5===0)?sandD:r<0.035?sandD:r>0.965?sandL:n>0.3&&r>0.5?sandL:sand;}
     else if(z<face){const t=z/face,br=(i+((j>>1)&1?2:0))%5,s=hash(((i+((j>>1)&1?2:0))/5)|0,j>>1);col=face<9?(z<3?earth[0]:earth[2]):t<0.14?earth[0]:t>0.84?earth[0]:s<0.42?(br===0?earth[0]:(j&1)?earth[1]:mx('#a49c98',C.bank,0.35)):(r<0.2?earth[1]:r>0.9?earth[3]:earth[2]);}
     else{const e=z-face,u=N(x/88+9,y/70)*0.8+N(x/26,y/20)*0.42+(hash(i,j>>1)-0.5)*0.16,L=u<-0.42?0:u<0.16?1:u<0.6?2:3;Z[j*w+i]=L;col=e<3?Gl[1]:G[L];if(e>=3&&r<0.05)col=Gs[L];else if(e>=3&&r>0.975)col=Gl[L];if(e<-1)col=edge;}
+    const th=terrainHeightAt(x,y,TD),sl=terrainSlopeAt(x,y,TD);
+    if(th!==0){
+      const high=th>0,amt=clamp(Math.abs(th)/3.2,0,0.58),tint=hexRgb(high?'#a8d985':'#bd9368');
+      const shadeK=clamp(0.5-(high?1:-1)*(sampleF(FLD,x-12,y,)-sampleF(FLD,x+12,y,))*0.002,0.25,0.78);
+      for(let c0=0;c0<3;c0++)col[c0]=Math.round(col[c0]*(1-amt)+tint[c0]*amt);
+      if(sl>0.13){const rock=hexRgb(high?'#8d806d':'#9b704e'),f=clamp((sl-0.13)*1.6,0,0.62);for(let c0=0;c0<3;c0++)col[c0]=Math.round(col[c0]*(1-f)+rock[c0]*f);}
+      if(shadeK<0.38)for(let c0=0;c0<3;c0++)col[c0]=Math.round(col[c0]*0.86);
+    }
     put(i,j,col,a);}
   /* blades of grass, thicker in some places. Each tuft: dark at the foot, light at the tips */
   const LV=(i,j)=>i<0||j<0||i>=w||j>=h?-1:Z[j*w+i];const tuft=(i,j,k,L)=>{const B=[[-2,2,-1],[-1,k,0],[0,k+1,0],[1,k,0],[2,2,1]];for(const [a,len,lean] of B){if(hash(i+a,j+L)<0.22)continue;for(let q=0;q<len;q++)put(i+a+(q>len*0.6?lean:0),j-q,q===0?Gs[L]:q>=len-1?Gl[L]:q>len*0.45?G[Math.min(3,L+1)]:Gs[Math.min(3,L+1)]);}};
