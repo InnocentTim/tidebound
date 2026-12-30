@@ -9,6 +9,7 @@ on:
       - "tools/**"
       - "android/**"
       - "build-site.sh"
+      - "wrangler.toml"
       - ".github/workflows/web-android-apk.yml"
 
 permissions:
@@ -28,6 +29,18 @@ jobs:
           node --check /tmp/tb_all.js
           sh build-site.sh
           ls -lh public/
+
+      - name: Deploy isolated Batch 6 Workers Preview
+        if: github.ref == 'refs/heads/batch-6/visual-restoration-harbor'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::Preview deploy skipped. Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets to enable it."
+          else
+            npx --yes wrangler@4.135.0 preview --name batch-6 --json
+          fi
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
