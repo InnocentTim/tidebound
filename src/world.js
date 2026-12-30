@@ -366,7 +366,7 @@ function mainAct(){const I=island;let b=null;const see=(k,d,r)=>{if(d<r&&(!b||d<
 function getAct(){const no=buildMode||dead||P.hp<=0||scene==='dungeon'||handOn(),a=!no&&(secretAct()||xAct()||fwAct())||getAct1()||(no?null:wedAct()||duoAct()||funAct()||useAct()||palAct());return actInside(a)?a:null;}
 function getAct1(){if(sitting())return useAct();
   if(P.hp<=0||dead||buildMode)return null;if(handOn())return{hand:1,l:HAND.er?'Pick up':'Place',f:handAct};
-  if(scene==='island'){if(away())return landAct();
+  if(scene==='island'){if(BOATMOVE)return{l:'Place boat',x:P.x+(P.fx||0)*60,y:P.y-58,f:boatPlace};if(away())return landAct();
     const guest=HM!==S;{const f=festAct(guest)||bellAct()||deepAct();if(f)return f;}if(!guest||coHelpOK()){const b=bedAct(guest);if(b)return b;}
     {const b=barnAct(guest),m=b&&b.f===openOrders&&mainAct();if(b&&!(m&&(guideWants(m.k)||m.d<Math.hypot(b.x-P.x,b.y+86-P.y))))return b;}
     const I=island;
