@@ -3,7 +3,7 @@ name: Build Web Android Debug APK (TWA)
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, batch-6/visual-restoration-harbor]
     paths:
       - "src/**"
       - "tools/**"
