@@ -5,7 +5,7 @@ let LAND=null,LPL=null,SONG=null;
 /* on any wild island: Lost Isle, the quarry, the old forest */
 const away=()=>LAND!==null&&HM===LAND,atLost=()=>away()&&LAND.isle==='lost',LANDS={};
 const lost=()=>S.lost;
-function fixLost(s,fresh){const l=s.lost&&typeof s.lost==='object'?s.lost:{},A=v=>Array.isArray(v)?v:[],N=v=>+v>0&&isFinite(+v)?Math.floor(+v):0;s.lost={b:l.b?1:0,g:[...new Set(A(l.g))].filter(k=>GSH[k]),p:[...new Set(A(l.p))].filter(k=>PARROTS[k]),cut:l.cut&&typeof l.cut==='object'?l.cut:{},mx:[0,1,2].map(i=>Math.min(10,N(A(l.mx)[i]))),hw:Math.min(3,N(l.hw)),hd:[0,1,2].map(i=>N(A(l.hd)[i])),bl:[0,1].map(i=>Math.min(5,N(A(l.bl)[i]))),fr:N(l.fr),n:N(l.n)};
+function fixLost(s,fresh){const l=s.lost&&typeof s.lost==='object'?s.lost:{},A=v=>Array.isArray(v)?v:[],N=v=>+v>0&&isFinite(+v)?Math.floor(+v):0;s.lost={b:l.b?1:0,g:[...new Set(A(l.g))].filter(k=>GSH[k]),p:[...new Set(A(l.p))].filter(k=>PARROTS[k]),cut:l.cut&&typeof l.cut==='object'?l.cut:{},mx:[0,1,2].map(i=>Math.min(10,N(A(l.mx)[i]))),hw:Math.min(3,N(l.hw)),hd:[0,1,2].map(i=>N(A(l.hd)[i])),bl:[0,1].map(i=>Math.min(5,N(A(l.bl)[i]))),fr:N(l.fr),n:N(l.n),boat:l.boat&&typeof l.boat==='object'?Object.fromEntries(Object.entries(l.boat).filter(([k,v])=>['home','lost','away'].includes(k)&&v&&Number.isFinite(v.x)&&Number.isFinite(v.y)).map(([k,v])=>[k,{x:Math.round(v.x),y:Math.round(v.y)}])):{}};
   s.pots=A(s.pots).filter(q=>q&&(ISLES[q.i])&&isFinite(q.x)&&isFinite(q.y)).slice(0,40).map(q=>({i:q.i,x:+q.x,y:+q.y,r:+q.r>0?+q.r:0,g:q.g?1:0}));if(!s.n32){s.n32=1;if(!fresh)s.new32=1;}}
 
 /* ---------- golden shells (GSH, GSN, PARROTS live in landdata.js so fixLost can use them at boot) ---------- */
