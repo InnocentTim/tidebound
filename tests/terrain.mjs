@@ -70,7 +70,7 @@ try {
   });
   check(!!point, 'a safe visible island brush position exists', point);
   if (point) {
-    // A stationary mobile tap must apply one terrain stamp without crashing the page.
+    // Regression: a stationary mobile tap must apply one terrain stamp without crashing the page.
     await page.touchscreen.tap(point.x, point.y);
     await page.waitForTimeout(450);
     const afterTap = await page.evaluate(() => ({
