@@ -41,6 +41,23 @@ function drawWater(){
   /* animated pixel glints: golden at sunset/sunrise, silver moonlight at night, bright aqua by day */
   const hi=dn.dusk>0.3||dn.dawn>0.3?'#ffe9a8':dn.night>0.45?'#c8e2ff':'#d8f4ff',lo=dn.dusk>0.3||dn.dawn>0.3?'#f4a261':dn.night>0.45?'#5d8db8':'#7cc4de';
   for(let i=0;i<42;i++){const sx=((i*263+Math.floor(time*6)*(i%3===0?1:0))%1600)-240,sy=((i*157)%1300)-220,tw=Math.sin(time*2.8+i*1.3)*0.5+0.5;if(tw>0.72){cx.fillStyle=tw>0.88?hi:lo;cx.fillRect(sx,sy,tw>0.9?6:3,3);}}
+  /* deeper, slow-moving bands give the sea a sense of volume without changing its pixel grid */
+  const band=dn.night>0.45?'rgba(105,177,211,0.075)':dn.dusk>0.25?'rgba(255,210,154,0.10)':'rgba(137,226,236,0.09)';
+  cx.fillStyle=band;
+  for(let i=0;i<9;i++){const y=y0+((i*151+time*13)%Math.max(1,h));const x=x0+((i*97+Math.sin(time*0.7+i)*26)%Math.max(1,w));const len=34+(i%4)*19;cx.fillRect(Math.round(x/PS)*PS,Math.round(y/PS)*PS,len,PS);}
+  /* the harbor has calmer, brighter water close to the pier; reflections stay behind the deck */
+  const pr=island&&island.pier;
+  if(pr){
+    const halo=cx.createRadialGradient(pr.x,pr.y+70,8,pr.x,pr.y+70,190);
+    halo.addColorStop(0,dn.night>0.45?'rgba(112,177,214,0.17)':'rgba(125,231,224,0.18)');
+    halo.addColorStop(0.58,'rgba(74,188,202,0.075)');halo.addColorStop(1,'rgba(74,188,202,0)');
+    cx.fillStyle=halo;cx.fillRect(pr.x-195,pr.y-125,390,390);
+    for(let i=0;i<7;i++){const phase=(time*0.7+i/7)%1,rx=24+phase*118,ry=5+phase*13,a=(1-phase)*0.24;
+      cx.strokeStyle=dn.night>0.45?`rgba(190,222,255,${a.toFixed(3)})`:`rgba(221,255,246,${a.toFixed(3)})`;
+      cx.lineWidth=PS;cx.beginPath();cx.ellipse(pr.x+Math.sin(time*0.35+i)*9,pr.y+72,rx,ry,0,0,Math.PI*2);cx.stroke();}
+  }
+  /* short broken highlights read as hand-placed pixel caustics, not smooth noise */
+  for(let i=0;i<24;i++){const x=x0+((i*211+time*(i%2?8:-5))%Math.max(1,w)),y=y0+((i*89+Math.sin(time*1.2+i)*11)%Math.max(1,h));const a=0.12+0.12*(0.5+0.5*Math.sin(time*2+i));cx.globalAlpha=a;cx.fillStyle=hi;cx.fillRect(Math.round(x/PS)*PS,Math.round(y/PS)*PS,PS*(1+i%3),PS); }cx.globalAlpha=1;
 }
 function drawChimneySmoke(){const h=island&&island.house;if(!h||VIN||flatOn()||!HM.st.house||turnedNow('house')||!stSeen('house'))return;const bx=h.x+h.w*0.72,by=h.y+6;for(let i=0;i<5;i++){const u=(time*0.24+i*0.2)%1,px=bx+Math.sin(u*5+i)*9+u*16,py=by-u*52,r=3.5+u*6.5,a=(1-u)*0.34;cx.fillStyle=`rgba(248,242,232,${a.toFixed(2)})`;cx.beginPath();cx.arc(px,py,r,0,7);cx.fill();}}
 /* waves that roll in and fade on the sand */
