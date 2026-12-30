@@ -38,13 +38,13 @@ const fishStay=()=>{const n=FEVE?FEVE.l.length:0;return n>=10?6:n>=6?4:n>=3?2:0;
 function rollFish(zone){const dn=dayInfo(),pool=[],spot=FISHING&&FISHING.z&&FISHING.z[zone],density=spot?fishDensityAt(spot[0],spot[1]):0.5;if(zone!==undefined){const o=oldNow(zone);if(o&&Math.random()<OLDP)return o;}for(const k in FISH){const f=FISH[k];if(f.old||f.lv>fishLv()||f.lost&&!atLost())continue;if(f.day&&dn.isNight)continue;if(f.night&&!dn.isNight&&!rareOn('lure'))continue;if(f.rain&&!S.rain||f.sea>=0&&f.sea!==ownSea())continue;if(f.legend&&!(S.grouper&&S.min<9*60))continue;
     pool.push([k,f.w*(zone===undefined||f.zn<0?1:f.zn===zone?2:0.45)*(f.zn===zone?0.72+density*0.8:1.12-density*0.35)*(f.diff>0.5&&pk('fish',3,1)?1.9:1)*(f.diff>0.5&&pot('pfish')?1.6:1)*(f.diff>0.5&&S.rew.soraya4?1.3:1)*(hookOn('lead')&&(f.rhy==='heavy'||f.rhy==='dive')?1.7:1)*(hookOn('feather')&&f.diff<0.5?1.5:1)]);}
   let r=Math.random()*pool.reduce((a,b)=>a+b[1],0);for(const [k,w] of pool){r-=w;if(r<=0)return k;}return'sardine';}
-/* where the three rings lie: along your line of sight, as far as there is water */
+/* the three cast distances: shallow, mid-water and far out */
 function fishZones(){const q=FISHAT||{x:island.pier.x,y:island.pier.y+150},dx=q.x-P.x,dy=q.y-P.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,wet=l=>!tileLand(Math.floor((P.x+ux*l)/T),Math.floor((P.y+uy*l)/T)),a=FISHAT?L:Math.min(L,84),o=[[P.x+ux*a,P.y+uy*a]];
   for(const e of [a+48,a+100]){const l=wet(e)&&wet(e-20)&&wet(e+14)?e:0;o.push(l?[P.x+ux*l,P.y+uy*l]:[o[o.length-1][0]+ux*8,o[o.length-1][1]+uy*8]);}return o;}
 function startFishing(){if(!S.rod){toast('You need a fishing rod. Talk to Teo the fisherman!');return;}if(P.en<6){toast('Too tired to cast. Eat something or rest.');return;}
   joy.id=null;joy.dx=joy.dy=0;const q=FISHAT||{x:island.pier.x,y:island.pier.y+150},dx=q.x-P.x,dy=q.y-P.y;P.moving=false;if(Math.abs(dy)>Math.abs(dx)){P.fx=0;P.fy=dy>0?1:-1;}else{P.fx=dx<0?-1:1;P.fy=0;}
   if(!FEVE||Math.hypot(FEVE.x-P.x,FEVE.y-P.y)>60||FEVE.d!==S.day)FEVE={x:P.x,y:P.y,d:S.day,l:[]};FCARD=null;
-  const z=fishZones();FISHING={phase:'cast',t:0,u:0,zone:1,z,x:P.x,y:P.y,cam:FISHING?FISHING.cam:0,hold:FISHING?FISHING.hold:false,bub:-1,sh:[0,1,2].map(i=>({r:7+i*5,a:Math.random()*6.28,v:(0.25+Math.random()*0.3)*(i%2?1:-1),z:i}))};}
+  const z=fishZones();FISHING={phase:'cast',t:0,u:0,zone:1,z,x:P.x,y:P.y,cam:FISHING?FISHING.cam:0,hold:FISHING?FISHING.hold:false};}
 function fishThrow(z){const F=FISHING;P.en-=6;F.zone=clamp(z,0,fishFar()?2:1);F.phase='fly';F.t=0.42;[F.tx,F.ty]=F.z[F.zone];P.swing=0.16;tone(420,0.12,'triangle',0.04,260);F.fish=rollFish(F.zone);}
 function fishSink(){const F=FISHING;F.phase='wait';F.x=F.tx;F.y=F.ty;SFX.splash();fishVibe(15);emit(F.x,F.y,8,['#bfe9ff','#ffffff'],70,0.45,3,240);const near=[...CO.peers.values()].some(o=>o.fi&&Math.hypot(o.x-P.x,o.y-P.y)<4*T);
   F.density=fishDensityAt(F.tx,F.ty);F.t=Math.max(3,rnd(5,13)*(1.42-F.density*0.62)*(S.bait?0.6:1)*(pk('fish',6,0)?0.5:1)*(wishOn('sea')?0.75:1)*(pot('pfish')?0.6:1)*(fishDusk()?0.75:1)*(near?0.8:1)*(capeOn('fish')?0.85:1)*(hookOn('feather')?0.75:1));F.bon=rollBonus();F.yel=0;F.t0=F.t;F.nib=F.t>4?[F.t*0.45,...(Math.random()<0.5?[F.t*0.22]:[])].filter(q=>q>0.9):[];}
@@ -91,7 +91,6 @@ function drawOceanLife(){if(scene!=='island'||VIN)return;const sx=280,sy=230,x0=
 }
 
 function drawBobber(){const F=FISHING;if(!F||!F.z)return;const lit=F.phase==='cast';
-  for(const s of F.sh){if(s.z===2&&!fishFar()&&F.phase!=='reel')continue;s.a+=s.v*0.016;const [zx,zy]=F.z[Math.min(s.z,F.z.length-1)],x=zx+Math.cos(s.a)*34,y=zy+Math.sin(s.a*1.3)*13;if(F.phase!=='reel')fishShade(x,y,s.r+(FEVE&&s.z===1?fishStay()*0.8:0),s.a+1.57,0.3);}
   if(lit)return;
   if(F.phase==='done')return;const [rx,ry]=rodTip(),x=F.x,q=F.q,t=q?q.t:0;let y=F.y;
   if(F.phase==='wait'){const u=time*0.6%1;fring(x,y+3,5+u*14,`rgba(235,250,255,${(0.5*(1-u)).toFixed(2)})`,1.5);y+=Math.sin(time*2.2)*1.5+(F.dip>0?4*Math.sin(F.dip/0.55*Math.PI):0);if(F.t<F.t0*0.5||F.dip>0){const k=clamp(F.t/(F.t0*0.5),0,1);fishShade(x+Math.cos(time)*46*k+6,y+8+Math.sin(time*1.4)*10*k,fishR(F.fish),time+1.57,0.42);}}
