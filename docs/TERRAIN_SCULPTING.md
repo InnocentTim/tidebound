@@ -115,6 +115,22 @@ The first pass through the current branch confirms these integration boundaries:
 
 ### Consequence
 
-Do not expose a terrain brush in the normal build menu yet. A brush that only changes the cached picture would be a visual lie; a brush that writes to `gGround` would only raise floor tiles; and a brush that edits the base field without updating save, collision, navigation, water, and visitor snapshots would break the island.
+The initial brush must be backed by a shared terrain-delta API, not the `gGround` floor-tile layer or a visual-only overlay. The preview implementation now uses that separate height-delta field; it does not mutate the authored coast field.
 
-The safe first playable slice is a gated prototype backed by one shared terrain-delta API, followed by persistent owner data and visitor snapshots before public enablement. The visible milestone is still the target: a sculpted natural hill/overlook with a convincing earth-and-rock edge, smooth transitions, and a refined brush preview.
+The first playable prototype is available on the isolated development preview. It is deliberately not a finished terrain release: connected-water simulation, height-aware collision/navigation, foundation support, and full multiplayer stress validation remain gated follow-up work.
+
+
+## Implemented preview prototype
+
+The current Batch 7 preview includes:
+
+- Raise, Lower, and Smooth brushes with small, medium, and large footprints.
+- Deterministic soft falloff on the existing 10-pixel island field, stored as sparse quarter-level deltas with three positive elevation bands and shallow negative cuts.
+- A live brush footprint preview, owner-only editing, and up to eight undo strokes.
+- Per-island save data with a legacy-safe empty default.
+- Versioned compact terrain data in the existing island-visit snapshot, so visitors see the owner's sculpted land without gaining edit rights.
+- A rebuilt premium island canvas after each committed stroke, with height tinting and exposed earth/rock shading.
+
+### Explicit prototype limits
+
+This preview is a real saved and shared height-field sculpting prototype, but it is not yet the complete terrain-and-water system. Lowering currently creates a visible depression; it does not open a water channel or flood a basin. Existing top-down movement remains on the current island plane, and foundations, retaining walls, vertical pathfinding, and height-aware structure support are not yet integrated. Keep the feature on the preview branch until those systems and mobile/multiplayer stress tests are complete.
