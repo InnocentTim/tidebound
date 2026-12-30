@@ -45,7 +45,7 @@ function boatDraw(fixed,f){const B=bossPad(64,72,32,62,0.86);
   /* the water it lies in */
   for(const [x,n,k] of [[-24,9,0],[-10,12,1],[5,10,2],[17,9,3]]){const o=[0,1,2,1][(f+k)%4];B.line('sea',2,[[x+o,3],[x+n+o,3]]);B.line('sea',3,[[x+2+o,2],[x+n-3+o,2]]);}B.line('sea',1,[[-15,4],[17,4]]);B.line('sea',2,[[-8+f,5],[4+f,5]]);
   return B.done(BPAL);}
-function drawBoat(x,y,fixed){const f=beat(4,3);putBoss0(tpic('boat'+(fixed?1:0)+f,()=>boatDraw(fixed?1:0,f)),x,y+[0,0,PS,PS][beat(4,1.6)]);}
+function drawBoat(x,y,fixed){const f=beat(4,3),phase=(x*0.013+y*0.017)+(fixed?0.9:0),swell=Math.sin(time*1.55+phase)+0.32*Math.sin(time*2.2+phase*1.7),bob=swell*2.5,roll=Math.sin(time*0.92+phase)*0.045;cx.save();cx.translate(x,y+bob);cx.rotate(roll);putBoss0(tpic('boat'+(fixed?1:0)+f,()=>boatDraw(fixed?1:0,f)),0,[0,PS,2*PS,PS][beat(4,1.6)]);cx.restore();}
 
 /* ---------- the way into Fire Mountain: a giant face cut into the rock, and its mouth is the door ---------- */
 function peakDraw(f){const B=bossPad(100,78,50,70,0.88);

@@ -1,6 +1,6 @@
 /* ================= PIXEL: the rules every picture in the game follows =================
-   A tile is 16 by 16 pixels, a character 16 by 32. Every picture has the same pixel size, and the finished screen is only
-   ever enlarged 2, 4 or 8 times, without smoothing. Pixels are hard: no soft edges. At most 12 colours in one picture,
+   A tile is still authored on a 16 by 16 design grid and a character on a 16 by 32 grid, but the world now renders at a finer hybrid pixel density.
+   Detail pixels are smaller on screen while silhouettes, palette discipline and crisp edges remain intact. At most 12 colours in one picture,
    never pure black or white. Light comes from the upper left; shade leans to blue and purple, light to yellow. */
 const MAXC=12;
 /* pure black and pure white get a hue, everything else stays */

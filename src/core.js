@@ -1,7 +1,7 @@
 'use strict';
 /* ================= CORE: canvas, helpers, storage, sound, sprites ================= */
 const cv=document.getElementById('c'),MAINCX=cv.getContext('2d');let cx=MAINCX;
-const PS=2.5,pix=document.createElement('canvas'),pcx=pix.getContext('2d');
+const PS=1.5,pix=document.createElement('canvas'),pcx=pix.getContext('2d');
 const light=document.createElement('canvas'),lx=light.getContext('2d');
 let W=0,H=0,DPR=1;
 /* the screen is drawn at its real sharpness, and one pixel of the game is exactly 2, 4 or 8 of its dots (1 only for the view from the sky) */
