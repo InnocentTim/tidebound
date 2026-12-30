@@ -10,6 +10,7 @@ on:
       - "android/**"
       - "build-site.sh"
       - "wrangler.toml"
+      - "wrangler.preview.toml"
       - ".github/workflows/web-android-apk.yml"
 
 permissions:
