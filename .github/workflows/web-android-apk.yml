@@ -31,6 +31,23 @@ jobs:
           sh build-site.sh
           ls -lh public/
 
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Run terrain and legacy fishing regression smoke
+        run: |
+          node tests/serve.mjs public &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID" EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8080/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          node tests/terrain.mjs
+
       - name: Deploy isolated Batch 6 Workers Preview
         if: github.ref == 'refs/heads/batch-6/visual-restoration-harbor'
         env:
