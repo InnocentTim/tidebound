@@ -90,9 +90,48 @@ function drawPier(){const p=island.pier,x0=p.x-0.6*T,dn=dayInfo(),warm=Math.max(
   /* gentle animated water ripples around the pier pilings and moored boat */
   for(let k=0;k<3;k++){const u=(time*0.42+k*0.33)%1,a=(1-u)*0.36;cx.strokeStyle=`rgba(220,248,255,${a.toFixed(2)})`;cx.lineWidth=1.5;cx.beginPath();cx.ellipse(p.x,p.y+28+k*36,18+u*22,6+u*7,0,0,7);cx.stroke();}
   cx.fillStyle='rgba(8,30,50,0.3)';cx.fillRect(px3(x0+6),px3(p.y-10),54,114);
-  drawArt(iart('pier',72,140,g=>{const w=50;for(const x of [-29,24]){for(const y of [-96,-54,-10]){box(g,'#3f2814',x,y-14,7,24);}}for(let i=0,y=-134;y<-10;y+=11.5,i++){const c=['#b98a58','#a87848','#c4965f','#b08050'][i%4];box(g,'#5b3a1e',-w/2,y,w,11.5);box(g,c,-w/2,y,w,9);box(g,shade(c,0.28),-w/2,y,w,2.6);box(g,shade(c,-0.22),-w/2+8+(i*17)%30,y+4,8,2.4);box(g,'#4a2f18',-w/2+3,y+4,2.6,2.6);box(g,'#4a2f18',w/2-6,y+4,2.6,2.6);}
-    for(const x of [-30,23]){for(const y of [-104,-62,-18]){box(g,'#6b4526',x,y-8,8,26);box(g,'#a9744a',x,y-8,3,26);box(g,'#d9b27c',x,y-10,8,4);}}strk(g,'#e8d3a0',2.4,-26,-106,-24,-88,-26,-66);strk(g,'#e8d3a0',2.4,-26,-64,-24,-44,-26,-22);}),p.x,p.y+114);
+  const H=TIDE_ART.harbor;
+  drawArt(iart('pier',72,140,g=>{
+    const w=52;
+    /* dark cross-beams and the heavy pilings that carry the deck */
+    box(g,H.ink,-31,-124,62,9);box(g,H.timberDark,-29,-124,58,6);
+    for(const x of [-28,23])for(const y of [-100,-54,-8]){
+      box(g,H.ink,x-1,y-15,9,29);box(g,H.timberDark,x,y-14,7,27);
+      box(g,H.timberLight,x+1,y-13,2,23);box(g,H.timberDark,x+5,y-9,2,20);
+      box(g,H.ironDark,x-0.5,y-15,8,3);box(g,H.timberSun,x+1,y-15,4,1.5);
+    }
+    /* individual deck boards: varied timber, cut ends, grain and iron fasteners */
+    const boards=[H.timberMid,H.timber,H.timberLight,H.timberMid,H.timberDark];
+    for(let i=0,y=-134;y<-10;y+=11.5,i++){
+      const c=boards[i%boards.length],left=-w/2+(i%3===0?0:1);
+      box(g,H.ink,left-1,y-1,w+2,12);
+      box(g,c,left,y,w,9);
+      box(g,tone2(c,0.2),left,y,w,2);
+      box(g,tone2(c,-0.25),left,y+7,w,2);
+      box(g,H.timberDark,left+5+(i*13)%25,y+4,11+(i%3)*4,1.2);
+      box(g,tone2(c,0.32),left+7+(i*13)%25,y+3,7+(i%3)*3,1);
+      for(const x of [left+3,left+w-5]){
+        box(g,H.ironDark,x,y+3,2.8,2.8);
+        box(g,H.ironLight,x,y+3,1,1);
+      }
+      if(i%3===1)box(g,H.timberSun,left+18,y+1,9,1);
+    }
+    /* outer mooring posts, caps and hand-worn rope lashings */
+    for(const x of [-30,23]){
+      for(const y of [-104,-62,-18]){
+        box(g,H.ink,x-1,y-9,9,28);box(g,H.timberDark,x,y-8,7,26);
+        box(g,H.timberLight,x+1,y-8,2,22);box(g,H.timberSun,x-1,y-10,9,3);
+        box(g,H.ironDark,x+5,y-6,2,17);
+      }
+    }
+    strk(g,H.rope,2.4,-26,-106,-24,-88,-26,-66);
+    strk(g,H.rope,2.4,-26,-64,-24,-44,-26,-22);
+    for(const [x,y] of [[-22,-112],[20,-112]]){
+      box(g,H.ironDark,x-3,y,7,4);box(g,H.ironLight,x-2,y,4,1);
+      strk(g,H.rope,1.6,[x,y+2],[x+3,y-3],[x+6,y+2]);
+    }
+  }),p.x,p.y+114);
   /* warm lanterns perched on the outer pier posts */
   for(const [lx,ly] of [[p.x-26,p.y+86],[p.x+27,p.y+86]]){box(cx,'#4a2f18',lx-3,ly-10,6,9);box(cx,warm>0.12?'#ffe694':'#d4b483',lx-2,ly-8,4,5);if(warm>0.12){cx.fillStyle=`rgba(255,214,120,${(0.32*warm).toFixed(2)})`;cx.fillRect(lx-4,ly+16+Math.sin(time*3+lx)*2,8,3);cx.fillRect(lx-2,ly+22+Math.sin(time*2.6+lx)*2,5,2);}}
-  if(HM===S||atLost()){const q=boatAt();{const u=(time*0.5)%1;cx.strokeStyle=`rgba(225,250,255,${((1-u)*0.45).toFixed(2)})`;cx.lineWidth=1.5;cx.beginPath();cx.ellipse(q.x,q.y+2,24+u*16,8+u*6,0,0,7);cx.stroke();}drawBoat(q.x,q.y,atLost()||!!S.lost.b);}else if(!away()){const bx=p.x+58,by=p.y+70+Math.sin(time*1.5)*2,u=(time*0.48)%1;cx.strokeStyle=`rgba(225,250,255,${((1-u)*0.42).toFixed(2)})`;cx.lineWidth=1.5;cx.beginPath();cx.ellipse(bx,by-2,24+u*16,8+u*5,0,0,7);cx.stroke();drawArt(iart('boat',70,58,g=>{poly(g,'#8c2f22',-30,-18,30,-18,21,0,-21,0);poly(g,'#e76f51',-30,-20,30,-20,24,-6,-24,-6);box(g,'#fff4e0',-30,-21,60,4);box(g,'#ffb59e',-26,-15,40,2.4);box(g,'#6b4526',-3,-54,5,34);poly(g,'#fff4e0',3,-54,24,-26,3,-26);poly(g,'#e9d8b4',3,-36,16,-36,24,-26,3,-26);poly(g,'#4cc9f0',-4,-54,-15,-50,-4,-46);}),bx,by);}
+  if(HM===S||atLost()){const q=boatAt();{const u=(time*0.5)%1;cx.strokeStyle=`rgba(225,250,255,${((1-u)*0.45).toFixed(2)})`;cx.lineWidth=1.5;cx.beginPath();cx.ellipse(q.x,q.y+2,24+u*16,8+u*6,0,0,7);cx.stroke();}drawBoat(q.x,q.y,atLost()||!!S.lost.b);}else if(!away()){const bx=p.x+58,by=p.y+70+Math.sin(time*1.5)*2,u=(time*0.48)%1;cx.strokeStyle=`rgba(225,250,255,${((1-u)*0.42).toFixed(2)})`;cx.lineWidth=1.5;cx.beginPath();cx.ellipse(bx,by-2,24+u*16,8+u*5,0,0,7);cx.stroke();drawBoat(bx,by,1);}
   drawArt(iart('fishsign',44,52,g=>{box(g,'#6b4526',-3,-30,6,30);box(g,'#a9744a',-3,-30,2.4,30);box(g,'#6b4526',-19,-48,38,24);box(g,'#d9b27c',-17,-46,34,18);box(g,'#eed2a0',-17,-46,34,3);ell(g,-2,-37,8,5,'#3a86b8');ell(g,-3,-38.5,5,2.4,'#8ed1ee');poly(g,'#3a86b8',5,-37,12,-42,12,-32);}),x0-52,p.y-10);}

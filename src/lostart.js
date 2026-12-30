@@ -7,7 +7,14 @@ const LPAL={
   sail:['#5c3350','#d8a679','#f7e2b0','#fff6d8'],red:['#5c1238','#b4233f','#ef5340','#ff9c62'],sea:['#1b4f8a','#2f8fd0','#6fd0ea','#d9fbf0'],
   rock:[LINK,'#46305e','#76506e','#c08a72'],lava:['#6b1030','#d8321f','#ff8a1f','#ffe26a'],moss:['#173a3a','#2c7a4a','#5fb84c','#c4e86a']};
 /* the boat has so many parts that they share colours */
-const BPAL={wood:[LINK,'#7a3b2a','#b96a35','#eeb062'],dark:[LINK,'#7a3b2a','#7a3b2a','#b96a35'],hull:[LINK,'#17607f','#22a2a6','#8ee6c0'],sail:['#7a3b2a','#eeb062','#f7e2b0','#fff6d8'],red:['#7a3b2a','#b4233f','#ef5340','#ef5340'],sea:['#17607f','#22a2a6','#8ee6c0','#fff6d8']};
+const BPAL={
+  wood:[TIDE_ART.ink,TIDE_ART.harbor.timberDark,TIDE_ART.harbor.timberMid,TIDE_ART.harbor.timberLight],
+  dark:[TIDE_ART.ink,TIDE_ART.harbor.deep,TIDE_ART.harbor.shadow,TIDE_ART.harbor.iron],
+  hull:[TIDE_ART.ink,TIDE_ART.harbor.hullDark,TIDE_ART.harbor.hull,TIDE_ART.harbor.hullLight],
+  sail:[TIDE_ART.ink,TIDE_ART.harbor.sailShade,TIDE_ART.harbor.sail,TIDE_ART.harbor.sailLight],
+  red:[TIDE_ART.ink,TIDE_ART.harbor.coralDark,TIDE_ART.harbor.coral,TIDE_ART.harbor.coralLight],
+  sea:[TIDE_ART.harbor.waterDark,TIDE_ART.harbor.water,TIDE_ART.harbor.waterLight,TIDE_ART.harbor.foam]
+};
 const beatOf=(t,n,fps)=>Math.floor(t*fps)%n;
 
 /* ---------- Teo's sailing boat. x, y: the water line under its middle ---------- */
