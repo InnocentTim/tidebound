@@ -9,6 +9,11 @@ function loadSave(){
   if(!s){s=newSave();const old=SKEY===plKey0&&!PLIST.length&&store.get('tb_bossmem',null);if(old&&old.attempts){s.mem.warden=Object.assign(freshMem(),old);s.mem.warden.use=Object.assign(freshMem().use,old.use||{});s.migrated=true;}}
   const fresh=!store.get(SKEY,null),d=newSave();if(!fresh&&!s.v)s.v=2;for(const k in d)if(s[k]===undefined)s[k]=d[k];for(const k in d.stats)if(s.stats[k]===undefined)s.stats[k]=d.stats[k];
   for(const k in d.mem)if(!s.mem[k])s.mem[k]=freshMem();
+  /* One-time retirement of the old fishing-spot furniture. Refund its original 40-gold price. */
+  let retiredFishingSpots=0;
+  const stripFishingSpots=h=>{if(!h||!Array.isArray(h.deco))return;h.deco=h.deco.filter(o=>{if(o&&o.t==='rodrack'){retiredFishingSpots++;return false;}return true;});};
+  stripFishingSpots(s);for(const h of Object.values(s.isles||{}))stripFishingSpots(h);
+  if(retiredFishingSpots)s.gold=(Number(s.gold)||0)+retiredFishingSpots*40;
   s.placed=s.placed.filter(p=>p&&FURN[p.t]);if(!s.placed.some(p=>p.t==='bed')&&!(s.furn.bed>0)&&!(s.deco||[]).some(o=>o&&o.t==='f_bed')&&!Object.values(s.isles||{}).some(h=>h&&(h.deco||[]).some(o=>o.t==='f_bed')))s.placed.push({t:'bed',x:1,y:1});
   if((s.v||2)<3){const D0={sunfruit:2,aloe:3,pepper:3,papaya:5,starfruit:6};for(const p of s.plots||[])if(p.c)p.d=Math.min(1,p.d/D0[p.c])*CROPS[p.c].secs;
     if(s.forgeJob)s.forgeJob={kind:s.forgeJob.kind,id:s.forgeJob.id,ready:Date.now(),total:1};}
@@ -387,7 +392,7 @@ function getAct1(){if(sitting())return useAct();
     if((!VIN||stSeen('bin'))&&awayFrom([I.bin.x-27,I.bin.y-12,54,28])<36)return{l:'Ship crops',x:I.bin.x,y:I.bin.y-38,in:1,f:openShip};
     if((!VIN||stSeen('stall'))&&awayFrom([I.stall.x-58,I.stall.y-36,116,38])<42)return{l:'Shop',x:I.stall.x,y:I.stall.y-78,in:1,f:()=>openShop('seeds')};
     if((!VIN||stSeen('cave'))&&dist(P,{x:I.cave.x,y:I.cave.y+58})<54)return{l:'Grotto',x:I.cave.x,y:I.cave.y-66,in:1,f:openElevator};
-    if(!guest)return deckFishAct()||digAct()||herbAct()||wildAct()||potAct();
+    if(!guest)return digAct()||herbAct()||wildAct()||potAct();
   } else if(scene==='house'){
     const R=room();if(dist(P,R.door)<40)return{l:'Go outside',x:R.door.x,y:R.door.y-40,f:()=>{SFX.door();goIsland();}};
     const bed=HM===S&&S.placed.find(p=>p.t==='bed');if(bed){const r=furnRect(bed);if(P.x>r.x-28&&P.x<r.x+r.w+28&&P.y>r.y-28&&P.y<r.y+r.h+28)return{l:'Sleep',x:r.x+r.w/2,y:r.y-12,f:openSleep};}

@@ -11,7 +11,7 @@ function terrainData(){
 }
 function terrainField(){const d=terrainData();if(TERRAIN_CACHE&&TERRAIN_CACHE.owner===HM&&TERRAIN_CACHE.type===island.type&&TERRAIN_CACHE.source===d)return TERRAIN_CACHE.field;const f=new Float32Array(FW*FH);for(const k in d){const i=+k,v=d[k];if(Number.isInteger(i)&&i>=0&&i<f.length&&Number.isFinite(v))f[i]=v;}TERRAIN_CACHE={owner:HM,type:island.type,source:d,field:f};return f;}
 function terrainRadius(){return TERRAIN_RADII[TERRAIN_SIZE]||88;}
-function terrainCanEdit(){return HM===S&&scene==='island'&&buildMode;}
+function terrainCanEdit(){return !!HM&&HM===S&&scene==='island'&&buildMode;}
 function terrainVal(d,k){const v=d&&d[k];return Number.isFinite(v)?v:0;}
 function terrainHeightAt(x,y,d=terrainField()){
   const a=clamp(x/FC,0,FW-1.001),b=clamp(y/FC,0,FH-1.001),i=a|0,j=b|0,u=a-i,v=b-j,k=j*FW+i;
@@ -23,6 +23,7 @@ function terrainSlopeAt(x,y,d=terrainField()){
   const dx=(terrainHeightAt(x+FC,y,d)-terrainHeightAt(x-FC,y,d))*0.5,dy=(terrainHeightAt(x,y+FC,d)-terrainHeightAt(x,y-FC,d))*0.5;return Math.hypot(dx,dy);
 }
 function terrainProtected(x,y){
+  if(!Number.isFinite(x)||!Number.isFinite(y)||!island||!P||!Array.isArray(SOLID))return true;
   if(x<210||y<170||x>island.w-210||y>island.h-170||coast(x,y)<24)return true;
   if(Math.hypot(x-P.x,y-P.y)<76)return true;
   if(Math.hypot(x-island.pier.x,y-(island.pier.y+30))<112)return true;
@@ -53,8 +54,10 @@ function terrainStroke(a,b){
   const d=terrainData(),before=Object.assign({},d),radius=terrainRadius(),dist=Math.hypot(b.x-a.x,b.y-a.y),steps=Math.max(1,Math.ceil(dist/Math.max(12,radius*0.28)));
   let changed=0;for(let i=0;i<=steps;i++){const t=i/steps;changed+=terrainStamp(d,a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,TERRAIN_TOOL,radius);}
   if(!changed){toast('That spot is protected or already at its limit.');return;}
+  try{TERRAIN_CACHE=null;buildIsland();gCv=null;save();}
+  catch(e){for(const k of Object.keys(d))delete d[k];Object.assign(d,before);TERRAIN_CACHE=null;console.error('Tidebound terrain rebuild failed; stroke rolled back',e);toast('Terrain could not rebuild. Your changes were rolled back.');return;}
   TERRAIN_UNDO.push({owner:HM,type:island.type,before});if(TERRAIN_UNDO.length>8)TERRAIN_UNDO.shift();
-  TERRAIN_CACHE=null;buildIsland();gCv=null;save();toast(TERRAIN_TOOL==='raise'?'Land raised.':TERRAIN_TOOL==='lower'?'Land lowered.':'Terrain smoothed.');
+  toast(TERRAIN_TOOL==='raise'?'Land raised.':TERRAIN_TOOL==='lower'?'Land lowered.':'Terrain smoothed.');
 }
 function terrainUndo(){
   if(!TERRAIN_UNDO.length){toast('No terrain stroke to undo.');return;}
@@ -71,7 +74,7 @@ function terrainDecode(code){
 }
 function drawTerrainPreview(){
   if(gCat!=='terrain'||!TERRAIN_PREVIEW||!terrainCanEdit())return;
-  const p=TERRAIN_PREVIEW,r=terrainRadius();cx.save();cx.beginPath();cx.ellipse(p.x,p.y,r,r,0,0,Math.PI*2);
+  if(!cx||!terrainCanEdit())return;const p=TERRAIN_PREVIEW,r=terrainRadius();if(!p||!Number.isFinite(p.x)||!Number.isFinite(p.y))return;cx.save();cx.beginPath();cx.ellipse(p.x,p.y,r,r,0,0,Math.PI*2);
   cx.fillStyle=TERRAIN_TOOL==='lower'?'rgba(235,128,93,0.12)':TERRAIN_TOOL==='smooth'?'rgba(115,190,205,0.14)':'rgba(168,220,125,0.14)';cx.fill();
   cx.setLineDash([8,5]);cx.lineWidth=2.2;cx.strokeStyle=TERRAIN_TOOL==='lower'?'#f2a083':TERRAIN_TOOL==='smooth'?'#a7e1e8':'#d7f0a5';cx.stroke();cx.setLineDash([]);
   cx.beginPath();cx.arc(p.x,p.y,3.5,0,Math.PI*2);cx.fillStyle='#fff5d8';cx.fill();cx.restore();
