@@ -1,7 +1,7 @@
 /* ================= TERRAIN: controlled, persistent island sculpting =================
    Sparse quarter-level height deltas over the authored island. The authored coast remains
    immutable; edits are deterministic, bounded, saved per island, and shared with visitors. */
-let TERRAIN_TOOL='raise',TERRAIN_SIZE=1,TERRAIN_PREVIEW=null,TERRAIN_UNDO=[];
+let TERRAIN_TOOL='raise',TERRAIN_SIZE=1,TERRAIN_PREVIEW=null,TERRAIN_UNDO=[],TERRAIN_CACHE=null;
 const TERRAIN_RADII=[48,88,132],TERRAIN_MAX=12,TERRAIN_MIN=-8;
 function terrainData(){
   if(!HM.terrainByIsland||typeof HM.terrainByIsland!=='object')HM.terrainByIsland={};
@@ -9,7 +9,7 @@ function terrainData(){
   if(!HM.terrainByIsland[k]||typeof HM.terrainByIsland[k]!=='object')HM.terrainByIsland[k]={};
   return HM.terrainByIsland[k];
 }
-function terrainField(){return terrainData();}
+function terrainField(){const d=terrainData();if(TERRAIN_CACHE&&TERRAIN_CACHE.owner===HM&&TERRAIN_CACHE.type===island.type&&TERRAIN_CACHE.source===d)return TERRAIN_CACHE.field;const f=new Float32Array(FW*FH);for(const k in d){const i=+k,v=d[k];if(Number.isInteger(i)&&i>=0&&i<f.length&&Number.isFinite(v))f[i]=v;}TERRAIN_CACHE={owner:HM,type:island.type,source:d,field:f};return f;}
 function terrainRadius(){return TERRAIN_RADII[TERRAIN_SIZE]||88;}
 function terrainCanEdit(){return HM===S&&scene==='island'&&buildMode;}
 function terrainVal(d,k){const v=d&&d[k];return Number.isFinite(v)?v:0;}
@@ -19,9 +19,8 @@ function terrainHeightAt(x,y,d=terrainField()){
   return ((p*(1-u)+q*u)*(1-v)+(r*(1-u)+s*u)*v)*0.25;
 }
 function terrainSlopeAt(x,y,d=terrainField()){
-  const dx=(terrainHeightAt(x+FC,y,d)-terrainHeightAt(x-FC,y,d))*0.5;
-  const dy=(terrainHeightAt(x,y+FC,d)-terrainHeightAt(x,y-FC,d))*0.5;
-  return Math.hypot(dx,dy);
+  if(d instanceof Float32Array){const i=clamp(Math.round(x/FC),1,FW-2),j=clamp(Math.round(y/FC),1,FH-2),k=j*FW+i;return Math.hypot((d[k+1]-d[k-1])*0.125,(d[k+FW]-d[k-FW])*0.125);}
+  const dx=(terrainHeightAt(x+FC,y,d)-terrainHeightAt(x-FC,y,d))*0.5,dy=(terrainHeightAt(x,y+FC,d)-terrainHeightAt(x,y-FC,d))*0.5;return Math.hypot(dx,dy);
 }
 function terrainProtected(x,y){
   if(x<210||y<170||x>island.w-210||y>island.h-170||coast(x,y)<24)return true;
@@ -55,14 +54,14 @@ function terrainStroke(a,b){
   let changed=0;for(let i=0;i<=steps;i++){const t=i/steps;changed+=terrainStamp(d,a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,TERRAIN_TOOL,radius);}
   if(!changed){toast('That spot is protected or already at its limit.');return;}
   TERRAIN_UNDO.push(before);if(TERRAIN_UNDO.length>8)TERRAIN_UNDO.shift();
-  buildIsland();gCv=null;save();toast(TERRAIN_TOOL==='raise'?'Land raised.':TERRAIN_TOOL==='lower'?'Land lowered.':'Terrain smoothed.');
+  TERRAIN_CACHE=null;buildIsland();gCv=null;save();toast(TERRAIN_TOOL==='raise'?'Land raised.':TERRAIN_TOOL==='lower'?'Land lowered.':'Terrain smoothed.');
 }
 function terrainUndo(){
   if(!TERRAIN_UNDO.length){toast('No terrain stroke to undo.');return;}
-  const d=terrainData(),old=TERRAIN_UNDO.pop();for(const k of Object.keys(d))delete d[k];Object.assign(d,old);buildIsland();gCv=null;save();renderGarden();toast('Terrain stroke undone.');
+  const d=terrainData(),old=TERRAIN_UNDO.pop();for(const k of Object.keys(d))delete d[k];Object.assign(d,old);TERRAIN_CACHE=null;buildIsland();gCv=null;save();renderGarden();toast('Terrain stroke undone.');
 }
 function terrainEncode(type=island.type){
-  const d=HM.terrainByIsland&&HM.terrainByIsland[type];if(!d)return'';
+  const d=S.terrainByIsland&&S.terrainByIsland[type];if(!d)return'';
   return Object.keys(d).map(Number).filter(k=>Number.isInteger(k)&&k>=0&&k<FW*FH&&Number.isInteger(d[k])&&d[k]>=TERRAIN_MIN&&d[k]<=TERRAIN_MAX).sort((a,b)=>a-b).slice(0,4000).map(k=>k.toString(36).padStart(4,'0')+(d[k]+12).toString(36)).join('');
 }
 function terrainDecode(code){
