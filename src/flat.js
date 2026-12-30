@@ -10,7 +10,7 @@ function flatToggle(){const on=!flatOn();UIP.flat=on;saveUI();SFX.click();gGhost
 const FLATC={ink:'#33200f',wall:'#7a4a26',glass:'#8fdcff',door:'#ffd166',item:'#e8c898',tree:'#3f8f46',tree2:'#6cbd55',stone:'#8b929c',fence:'#a9744a'};
 const fbox=(x,y,w,h,c)=>{cx.fillStyle=c;cx.fillRect(x,y,w,h);};
 /* one piece as blocks. o may also be a piece that is only planned */
-function flatPiece(o,a){const d=dd(o),X=o.x*T,Y=o.y*T,w=d.w*T,h=d.h*T,C=FLATC,p=PS;cx.globalAlpha=a||1;
+function flatPiece(o,a){if(o&&o.t==='rodrack')return;const d=dd(o),X=o.x*T,Y=o.y*T,w=d.w*T,h=d.h*T,C=FLATC,p=PS;cx.globalAlpha=a||1;
   if(isKit(o)){const c=WCOL[o.v||0],nb=(i,j)=>isKit(gObj.get(gk(o.x+i,o.y+j)))||PENDK.has(gk(o.x+i,o.y+j)),side=nb(0,-1)&&nb(0,1)||(nb(0,-1)||nb(0,1))&&!(nb(-1,0)||nb(1,0));
     fbox(X,Y,T,T,C.wall);fbox(X+p*3,Y+p*3,T-p*6,T-p*6,c);fbox(X+p*3,Y+p*3,T-p*6,p,shade(c,0.35));
     if(!nb(0,-1))fbox(X,Y,T,p,C.ink);if(!nb(0,1))fbox(X,Y+T-p,T,p,C.ink);if(!nb(-1,0))fbox(X,Y,p,T,C.ink);if(!nb(1,0))fbox(X+T-p,Y,p,T,C.ink);

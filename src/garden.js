@@ -206,7 +206,7 @@ function gMask(o){const jg=DECO[o.t].jg,s=(a,b)=>{const q=gObj.get(gk(o.x+a,o.y+
 function behind(x,y,w,h){return scene==='island'&&P.y<y-6&&P.y>y-h+12&&Math.abs(P.x-x)<w*0.42;}
 /* the sails of a windmill: in front, seen from the edge, or behind the tower */
 function spinBlades(o,d,x,y){const e=(o.r||0)&1,s=o.r===3?-1:1,bx=x+(e?s*40:0),by=y+d.blades[1];cx.save();cx.translate(bx,by);if(e)cx.scale(0.28*s,1);cx.rotate(beat(8,4)*Math.PI/16);for(let k=0;k<4;k++){cx.rotate(Math.PI/2);cx.fillStyle='#6b4a2f';cx.fillRect(-2.5,0,5,62);cx.fillStyle='#fff3d6';cx.fillRect(2,14,15,46);cx.fillStyle='#d9c39a';for(let q=0;q<5;q++)cx.fillRect(2,14+q*11,15,3);}cx.restore();circle(bx,by,6,'#c98f5b');}
-function drawDeco(o,a){if(flatOn())return flatPiece(o,a);if(isKit(o))return drawWall(o,a);const d=dd(o);if(d.rug)return drawRug(o,a);if(d.top)return drawTop(o,a);if(d.hang){drawArt(decoArt(o.t,o.v||0,0),(o.x+d.w/2)*T,(o.y+1)*T-28);if(o.fi)boardDraw(o,(o.x+d.w/2)*T,(o.y+1)*T-28);return;}if(d.furn){cx.globalAlpha=a||1;drawFurnR(d.furn,o.x*T,o.y*T,d.w*T,d.h*T,o.r||0,o.mf);cx.globalAlpha=1;return;}let x=(o.x+d.w/2)*T;const y=(o.y+d.h)*T-(d.flat?0:5);a=a||(d.ah>84&&behind(x,y,d.aw,d.ah)?0.42:1);cx.globalAlpha=a;
+function drawDeco(o,a){if(o&&o.t==='rodrack')return;if(flatOn())return flatPiece(o,a);if(isKit(o))return drawWall(o,a);const d=dd(o);if(d.rug)return drawRug(o,a);if(d.top)return drawTop(o,a);if(d.hang){drawArt(decoArt(o.t,o.v||0,0),(o.x+d.w/2)*T,(o.y+1)*T-28);if(o.fi)boardDraw(o,(o.x+d.w/2)*T,(o.y+1)*T-28);return;}if(d.furn){cx.globalAlpha=a||1;drawFurnR(d.furn,o.x*T,o.y*T,d.w*T,d.h*T,o.r||0,o.mf);cx.globalAlpha=1;return;}let x=(o.x+d.w/2)*T;const y=(o.y+d.h)*T-(d.flat?0:5);a=a||(d.ah>84&&behind(x,y,d.aw,d.ah)?0.42:1);cx.globalAlpha=a;
   const cut=WILD[o.t]&&isCut(o);if(cut){drawArt(stumpArt(o.t),x,y);cx.globalAlpha=1;return;}if(d.bridge){brDraw(o,a);return;}if(d.step){stairDraw(o,a);return;}{const k=SHK.get(o);if(k>time)x+=Math.sin(time*70)*2.4;}
   if(d.brew){drawCauldron(x,y-6,o.v||0);cx.globalAlpha=1;return;}
   if(!d.flat&&!d.join){shadow(x+4,y-3,Math.max(13,d.w*T*0.46),d.w>1?11:6);}
@@ -228,18 +228,36 @@ function gardenCollide(P){const i=Math.floor(P.x/T),j=Math.floor(P.y/T);for(let 
 /* ---------- build mode ---------- */
 const HOMECATS=['last','own','kit','room','level','rug','wallit','top','store','base','light'];
 function startGarden(quiet){if(scene!=='island')return;handOff();if(HM!==S){toast('You are visiting. Build on your own island.');return;}buildMode=true;gCam={x:P.x,y:P.y};gTool='pan';if(INS.on&&!HOMECATS.includes(gCat))gCat='room';HOLDIN=false;gSel=null;gPick=null;gRot=0;gGhost=null;gZoom=clamp(zoom,0.36,3.3);selClear();stickUp();joy.id=null;$('#drawer').style.display='block';renderGarden();updateTopbar();if(!quiet)toast('Tap a piece on the island to move it, or pick something new from the list. Small pieces are drawn with your finger, two fingers slide the map.');}
-function renderGarden(){const d=$('#drawer');if(!buildMode||scene!=='island')return;const lk=gCat==='room'?gCat+gSub:gCat,old=d.querySelector('.dlist'),sc=old&&old.dataset.cat===lk?old.scrollLeft:0,sy=old&&old.dataset.cat===lk?old.scrollTop:0,dy=d.scrollTop;flatAuto();listClass();d.innerHTML='';{const k=$('#kitsw');if(k)k.remove();}const lv=gLevel();
+function renderGarden(){const d=$('#drawer');if(!buildMode||scene!=='island')return;
+  /* Terrain is an isolated editing surface: do not run the furniture-list layout path. */
+  if(gCat==='terrain'){
+    try{
+      d.innerHTML='';d.classList.remove('mini');d.classList.add('terrain-mode');
+      const top=el('div','dtop terrain-top','⛰️ Shape land'),done=el('button','btn sm','Done');
+      done.type='button';done.onclick=()=>endBuild();top.appendChild(done);d.appendChild(top);
+      const panel=el('div','terrain-panel'),hint=el('div','terrain-hint','Drag across the island to shape it. Changes save automatically.');
+      panel.appendChild(hint);
+      const tools=el('div','terrain-tools'),current=typeof TERRAIN_TOOL==='undefined'?'raise':TERRAIN_TOOL;
+      const addTool=(label,value)=>{const b=el('button','terrain-tool'+(current===value?' on':''),label);b.type='button';b.disabled=false;b.setAttribute('aria-pressed',current===value?'true':'false');b.onclick=()=>{if(typeof TERRAIN_TOOL!=='undefined')TERRAIN_TOOL=value;SFX.click();renderGarden();};tools.appendChild(b);};
+      addTool('⛰️ Raise','raise');addTool('🪨 Lower','lower');addTool('〰️ Smooth','smooth');panel.appendChild(tools);
+      const controls=el('div','terrain-controls'),sizes=el('div','dbtns'),size=typeof TERRAIN_SIZE==='undefined'?1:TERRAIN_SIZE;
+      for(const [i,n] of ['Small','Medium','Large'].entries()){const b=el('button','btn sm'+(size===i?' terrain-active':' ghost'),n);b.type='button';b.disabled=false;b.setAttribute('aria-pressed',size===i?'true':'false');b.onclick=()=>{if(typeof TERRAIN_SIZE!=='undefined')TERRAIN_SIZE=i;renderGarden();};sizes.appendChild(b);}
+      controls.appendChild(sizes);
+      const undo=el('button','btn sm ghost','↶ Undo');undo.type='button';undo.disabled=!(typeof TERRAIN_UNDO!=='undefined'&&TERRAIN_UNDO.length);undo.onclick=()=>{if(typeof terrainUndo==='function')terrainUndo();};controls.appendChild(undo);
+      panel.appendChild(controls);d.appendChild(panel);renderGarden.h=d.offsetHeight;return;
+    }catch(err){console.error('Tidebound terrain menu failed to render',err);d.innerHTML='';d.classList.remove('terrain-mode');const msg=el('div','note','Terrain tools could not open. Please reopen Build.');d.appendChild(msg);renderGarden.h=d.offsetHeight;return;}
+  }
+  d.classList.remove('terrain-mode');
+  const lk=gCat==='room'?gCat+gSub:gCat,old=d.querySelector('.dlist'),sc=old&&old.dataset.cat===lk?old.scrollLeft:0,sy=old&&old.dataset.cat===lk?old.scrollTop:0,dy=d.scrollTop;flatAuto();listClass();d.innerHTML='';{const k=$('#kitsw');if(k)k.remove();}const lv=gLevel();
   if(gPick&&(gPick.grp?gPick.grp.some(o=>!S.deco.includes(o)):gPick.st?!S.st[gPick.st]:!S.deco.includes(gPick.o)))gPick=null;
-  d.classList.toggle('terrain-mode',gCat==='terrain');
   {const mini=land()&&gMini();if(mini!==!!renderGarden.mini){if(gCam&&renderGarden.mini!==undefined)gCam.x+=(mini?146:-146)/zoom;renderGarden.mini=mini;}d.classList.toggle('mini',gMini());}
   if(gTool==='area'&&!gPick){selBar(d);renderGarden.h=d.offsetHeight;return;}
   if(gPick){const t=el('div','dtop pickbar',`<span>✥ <b>${pickName(gPick)}</b><small>Tap a new spot, or drag it</small></span>`),q=el('div','dbtns');const K=(l,f,c)=>{const b=el('button','btn sm'+(c||''),l);b.onclick=()=>{audio();f();};q.appendChild(b);return b;};
     if(gPick.kind==='house'){K('☝️ One piece',()=>{const o=gPick.tap||gPick.grp[0];SFX.click();gPick={o};renderGarden();},' ghost');}else if(gPick.o&&isKit(gPick.o)&&(findHouses(),HWALL.has(gk(gPick.o.x,gPick.o.y))))K('🏠 Whole house',()=>{SFX.click();const o=gPick.o;gPick=houseGroup(HWALL.get(gk(o.x,o.y)));gPick.tap=o;renderGarden();});
     K('↻ Turn',pickTurn);if(gPick.kind==='area')K('⬚ Change',selAgain,' ghost').title='Add more, or take some away';if(gPick.o&&!DECO[gPick.o.t].made&&!DECO[gPick.o.t].furn&&DECO[gPick.o.t].lv<=lv)K('➕ Same again',()=>{const o=gPick.o;SFX.click();HOLDIN=false;gPick=null;gSel=o.t;gVar=o.v||0;gRot=o.r||0;gOwn=false;gTool='place';gAuto();if(DECO[o.t].cat)gCat=DECO[o.t].cat;renderGarden();toast(`Tap where the next one goes: ${DECO[o.t].n}.`);});if(gPick.kind==='house'){const w=()=>gPick.grp.filter(isKit);{const pb=K('🎨 Paint',()=>looks(pb,'hwall',w()[0].v||0,v=>paintWalls(w(),v)));}K('🏠 Roof',()=>openRoof(w()[0]));K('🛏️ Wake here',()=>{const o=w()[0];findHouses();const h=HWALL.get(gk(o.x,o.y));if(h)wakeHouse(h);renderGarden();},' ghost');}
     if(gPick.o&&DECO[gPick.o.t].vars>1&&(gPick.o.v||0)<DECO[gPick.o.t].vars){const pb=K('🎨',()=>{const o=gPick.o;if(isKit(o)){looks(pb,o.t,o.v||0,v=>{findHouses();const h=HWALL.get(gk(o.x,o.y));paintWalls(h&&gPaintAll?h.walls:[o],v);});return;}looks(pb,o.t,o.v||0,v=>{if(v)o.v=v;else delete o.v;if(DECO[o.t].g)groundDirty(o.x,o.y);save();});});}if(!gPick.st||ST[gPick.st].store)K('🧽 Put away',pickAway,' ghost');if(gPick.o&&isKit(gPick.o)&&(findHouses(),HWALL.has(gk(gPick.o.x,gPick.o.y)))){K('🏠 Roof',()=>openRoof(gPick.o));K(gPaintAll?'All walls':'One wall',()=>{gPaintAll=!gPaintAll;SFX.click();renderGarden();},' ghost').title='What the paint button colours';}K('↩',()=>{gUndoLast();renderGarden();},' ghost').disabled=!gUndo.length;K('✓ OK',()=>{SFX.click();gPick=null;if(HOLDIN)endBuild();else renderGarden();});K('🏗️ More',()=>{SFX.click();HOLDIN=false;gPick=null;renderGarden();},' ghost').title='Open the whole list';t.appendChild(q);d.appendChild(t);renderGarden.h=d.offsetHeight;return;}
-  const top=el('div','dtop'+(gCat==='terrain'?' terrain-top':''),gCat==='terrain'?'⛰️ Shape land':'<span id="gstat">'+gStat()+'</span>');
-  if(gCat==='terrain'){const dn=el('button','btn sm','Done');dn.type='button';dn.onclick=()=>endBuild();top.appendChild(dn);d.appendChild(top);}
-  else{
+  const top=el('div','dtop','<span id="gstat">'+gStat()+'</span>');
+  {
     const bs=el('div','dbtns');const B=(t,f,on,off)=>{const b=el('button','btn sm'+(on?'':' ghost'),t);b.disabled=!!off;b.onclick=()=>{audio();f();};bs.appendChild(b);return b;};
     B('✋',()=>{gTool='pan';gSel=null;gGhost=null;SFX.click();renderGarden();},gTool==='pan').title='Look around and pick things';if(gTool!=='pan')B('🖌️',()=>{gPaint=!gPaint;S.nobrush=gPaint?0:1;SFX.click();toast(gPaint?'Paint is on: your finger draws a line of pieces. Two fingers slide the map.':'Paint is off: tap to place, drag to slide the map.');renderGarden();},gPaint).title='Paint with your finger';B('🧽',()=>{gTool='erase';gSel=null;gGhost=null;SFX.click();toast('Tap things to put them away. You get the full price back. The house can be put away too.');renderGarden();},gTool==='erase').title='Pick up';
     B(gTool==='pan'?'⬚ Select':'⬚',()=>selStart(),false).title='Choose many pieces at once';
