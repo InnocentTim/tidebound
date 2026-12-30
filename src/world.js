@@ -2,7 +2,7 @@
 const freshMem=()=>({attempts:0,wins:0,use:{},lastDeath:null,feared:null});
 function newSave(){return{v:6,day:1,name:'',isle:'meadow',isles:{},st:null,min:360,gold:150,inv:{seed_sunfruit:6},furn:{},placed:[{t:'bed',x:1,y:1}],house:0,
   weapon:'driftwood',armor:'straw',weapons:['driftwood'],armors:['straw'],
-  level:1,xp:0,mk:false,maxFloor:0,quests:[],lost:{b:0,g:[],p:[],cut:{},mx:[0,0,0],hw:0,hd:[0,0,0],bl:[0,0],fr:0,n:0},pots:[],rail:{b:0,cr:0,cd:0,el:0,ed:0,ore:{},big:{},cut:{}},stats:{days:1,deaths:0,kills:0,shipped:0,planted:0,watered:0,cooked:0,earned:0},
+  level:1,xp:0,mk:false,maxFloor:0,quests:[],lost:{b:0,g:[],p:[],cut:{},mx:[0,0,0],hw:0,hd:[0,0,0],bl:[0,0],fr:0,n:0,boat:{}},pots:[],rail:{b:0,cr:0,cd:0,el:0,ed:0,ore:{},big:{},cut:{}},stats:{days:1,deaths:0,kills:0,shipped:0,planted:0,watered:0,cooked:0,earned:0},
   mem:{warden:freshMem(),serpent:freshMem(),mother:freshMem(),keeper:freshMem(),titan:freshMem()},rain:false,rested:0,ending:false,seedSel:'sunfruit',met:false,spells:[],spell:null,offs:[],off:null,fr:{},talked:{},gifted:{},rew:{},rod:false,cls:null,sharp:0,blessing:0,can:0,reforge:0,forgeJob:null,log:[],tick:0,deco:[],gardenLv:0};}
 function loadSave(){
   let s=store.get(SKEY,null);
