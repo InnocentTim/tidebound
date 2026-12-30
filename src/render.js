@@ -305,63 +305,12 @@ function drawWorld(){
   return dn;
 }
 
-/* --- HD Sprite & Sheet Overlay (256x256, 4x4 grid, 64x64 frames) --- */
-(function(){
-  const load = (p) => { const im = new Image(); im.src = p; return im; };
-  window.TB_SHEETS = {
-    playerWalk: load('assets/sprites/player_walk.png'),
-    terrain:    load('assets/tilesets/terrain_shore_tileset.png'),
-    buildings:  load('assets/tilesets/buildings_sheet.png'),
-    props:      load('assets/tilesets/props_trees_sheet.png')
-  };
-  const _origDrawArtsPlayer = (typeof drawArtsPlayer === 'function') ? drawArtsPlayer : null;
-  if (_origDrawArtsPlayer) {
-    drawArtsPlayer = function() {
-      const im = window.TB_SHEETS.playerWalk;
-      if (!im || !im.complete || !im.naturalWidth) return _origDrawArtsPlayer();
-      const d = (P.dir !== undefined ? P.dir : P.face);
-      const map = { down:0, left:1, right:2, up:3, s:0, a:1, d:2, w:3 };
-      let row = 0;
-      if (typeof d === 'string' && d.toLowerCase() in map) row = map[d.toLowerCase()];
-      else if (typeof d === 'number') row = Math.max(0, Math.min(3, d|0));
-      const moving = !!(P.moving || P.walk || (Math.hypot(P.vx||0, P.vy||0) > 0.1));
-      const _pt = (typeof time === 'number' ? time : performance.now()/1000);
-      const _pbob = moving ? 0 : Math.round(Math.sin(_pt * 2.8) * 1);
-      const col = moving ? (Math.floor(_pt * 8) % 4) : 0;
-      const prev = cx.imageSmoothingEnabled;
-      cx.imageSmoothingEnabled = false;
-      cx.drawImage(im, col * 64, row * 64, 64, 64, Math.round(P.x - 32), Math.round(P.y - 63 + _pbob), 64, 64);
-      cx.imageSmoothingEnabled = prev;
-    };
-  }
-})();
-
-/* --- Batch 5: NPC & Animal Sheet Overlay --- */
-(function(){
-  const load = (p) => { const im = new Image(); im.src = p; return im; };
-  window.TB_SHEETS = window.TB_SHEETS || {};
-  window.TB_SHEETS.npcs = load('assets/sprites/npcs_sheet.png');
-  window.TB_SHEETS.animals = load('assets/sprites/animals_sheet.png');
-
-  const _origDrawNPC = (typeof drawNPC === 'function') ? drawNPC : null;
-  if (_origDrawNPC) {
-    const npcRows = { mira: 0, teo: 1, marco: 2 };
-    drawNPC = function(id) {
-      const im = window.TB_SHEETS.npcs;
-      const st = (typeof npcState !== 'undefined') ? npcState[id] : null;
-      const key = String(id || '').toLowerCase();
-      const row = Object.prototype.hasOwnProperty.call(npcRows, key) ? npcRows[key] : -1;
-      if (!im || !im.complete || !im.naturalWidth || !st || row < 0) {
-        return _origDrawNPC(id);
-      }
-      const cols = 4, cw = Math.floor(im.naturalWidth / cols), ch = Math.floor(im.naturalHeight / 3);
-      const t = (typeof time === 'number') ? time : performance.now() / 1000;
-      const bob = st.moving ? 0 : Math.round(Math.sin(t * 2.5 + (key.charCodeAt(0) || 0)) * 1);
-      const col = st.moving ? (Math.floor(t * 6) % cols) : 0;
-      const prev = cx.imageSmoothingEnabled;
-      cx.imageSmoothingEnabled = false;
-      cx.drawImage(im, col * cw, row * ch, cw, ch, Math.round(st.x - 32), Math.round(st.y - 63 + bob), 64, 64);
-      cx.imageSmoothingEnabled = prev;
-    };
-  }
-})();
+/* --- Batch 4/5 sprite integration rollback: preserve the native renderers. ---
+ * drawArtsPlayer() is the player's combat/effect overlay, not the player body.
+ * Replacing it with a sprite-sheet draw suppressed shields, parry, elemental,
+ * aiming and companion effects. drawNPC() also owns shadows, habit poses,
+ * accessories and interaction/name indicators; replacing it hid those layers.
+ * Keep the original character renderers active until sprite sheets are integrated
+ * at the body-sprite layer with the original overlays retained.
+ */
+window.TB_SHEETS = window.TB_SHEETS || {};
