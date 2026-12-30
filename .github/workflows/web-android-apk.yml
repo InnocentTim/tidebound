@@ -39,7 +39,7 @@ jobs:
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
             echo "::notice::Preview deploy skipped. Add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets to enable it."
           else
-            npx --yes wrangler@4.135.0 preview --name batch-6 --json
+            npx --yes wrangler@4.135.0 deploy --config wrangler.preview.toml
           fi
 
       - name: Set up JDK 21
@@ -56,7 +56,7 @@ jobs:
       - name: Build installable debug APK (no keystore secrets required)
         working-directory: android
         run: |
-          gradle assembleDebug --no-daemon -PAPP_HOST="tidebound.prikichi.workers.dev"
+          gradle assembleDebug --no-daemon -PAPP_HOST="tidebound-batch-6.prikichi.workers.dev"
           ls -lh app/build/outputs/apk/debug/
 
       - name: Upload Tidebound-Web-Debug-APK artifact
@@ -66,4 +66,4 @@ jobs:
           path: android/app/build/outputs/apk/debug/*.apk
           retention-days: 30
 
-# Batch 6 preview deployment retry after Cloudflare secrets were configured.
+
