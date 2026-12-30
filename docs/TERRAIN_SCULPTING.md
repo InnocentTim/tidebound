@@ -100,3 +100,21 @@ The feature is not ready to ship until all of the following are true:
 ## Visual quality bar
 
 A successful first screenshot should show a recognizable Tidebound island with a newly shaped, gentle hill or overlook, layered soil/rock at its edge, and a naturally blended shoreline. The brush preview should look like a refined landscaping tool—not a debug circle or generic editor gizmo. The player should immediately understand what the brush will change and feel confident committing the edit.
+
+## Current engine audit (December 2026)
+
+The first pass through the current branch confirms these integration boundaries:
+
+- `src/isle.js` builds each island's authored base shape as a `Float32Array` field on a 10-pixel sample grid (`FC = 10`). `sampleF` bilinearly samples that field, and `coast(x,y)` currently reads it directly.
+- `src/lush.js` rasterizes the island into a cached canvas in `buildIsland()`. Its shoreline, sand, exposed bank, and grass bands are derived from the signed-distance field. A terrain edit therefore needs dirty-chunk rendering; rebuilding this entire canvas on every brush movement would be the wrong approach.
+- `src/garden.js` already has touch-friendly drag/brush input for placing and erasing build pieces. That interaction model can inform sculpting, but it edits the `gGround` placement layer, not the natural island height field.
+- `src/build.js` has `liftTile` and `lower` for placed ground pieces only. They change a piece's `u` value (currently capped at two levels) and draw tile faces. They are not a natural-terrain system and will not be repurposed as one.
+- `src/world.js` saves the owning player object through the existing save/profile flow. The island save model currently stores island type, structures, and decorations; there is no terrain-delta format or terrain migration path yet.
+- `src/coop.js` serializes a visiting island through the `isleCode` / `isleFrom` exchange. That snapshot currently reconstructs island layout and decoration data, not edited terrain. Visitor terrain replication must be added deliberately.
+- `src/isle.js` also owns the geometry used by shoreline checks, structure placement, and island navigation. The renderer, `coast()`, collision, route validation, and water/fishing systems must all consume the same edited terrain source.
+
+### Consequence
+
+Do not expose a terrain brush in the normal build menu yet. A brush that only changes the cached picture would be a visual lie; a brush that writes to `gGround` would only raise floor tiles; and a brush that edits the base field without updating save, collision, navigation, water, and visitor snapshots would break the island.
+
+The safe first playable slice is a gated prototype backed by one shared terrain-delta API, followed by persistent owner data and visitor snapshots before public enablement. The visible milestone is still the target: a sculpted natural hill/overlook with a convincing earth-and-rock edge, smooth transitions, and a refined brush preview.
