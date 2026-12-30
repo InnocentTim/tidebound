@@ -11,7 +11,7 @@ const TIDE_ART=(()=>{
     waterDark:"#1d5c78",water:"#3b91a2",waterLight:"#83c8c1",foam:"#d8eee1"
   });
   return Object.freeze({
-    name:"Tidebound: Saltwater Breeze",revision:7,
+    name:"Tidebound: Saltwater Breeze",revision:7,ink:harbor.ink,
     philosophy:"Handcrafted tropical pixel art; recognizable shapes, richer materials, consistent warm light and cool shadows.",
     scale:Object.freeze({world:"existing",detail:"selective 2x clusters",anchor:"bottom-center",collision:"world-space; never derived from sprite bounds"}),
     rules:Object.freeze({outline:"deep blue-green, reserved for silhouette and contact edges",light:"upper-left warm key light",shadow:"cool blue-green, stepped rather than blurred",texture:"intentional clusters following material grain; avoid random noise",palette:"small shared ramps per material"}),

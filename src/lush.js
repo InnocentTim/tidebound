@@ -128,7 +128,7 @@ function drawPier(){const p=island.pier,x0=p.x-0.6*T,dn=dayInfo(),warm=Math.max(
     strk(g,H.rope,2.4,-26,-64,-24,-44,-26,-22);
     for(const [x,y] of [[-22,-112],[20,-112]]){
       box(g,H.ironDark,x-3,y,7,4);box(g,H.ironLight,x-2,y,4,1);
-      strk(g,H.rope,1.6,[x,y+2],[x+3,y-3],[x+6,y+2]);
+      strk(g,H.rope,1.6,x,y+2,x+3,y-3,x+6,y+2);
     }
   }),p.x,p.y+114);
   /* warm lanterns perched on the outer pier posts */
