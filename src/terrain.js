@@ -53,12 +53,12 @@ function terrainStroke(a,b){
   const d=terrainData(),before=Object.assign({},d),radius=terrainRadius(),dist=Math.hypot(b.x-a.x,b.y-a.y),steps=Math.max(1,Math.ceil(dist/Math.max(12,radius*0.28)));
   let changed=0;for(let i=0;i<=steps;i++){const t=i/steps;changed+=terrainStamp(d,a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,TERRAIN_TOOL,radius);}
   if(!changed){toast('That spot is protected or already at its limit.');return;}
-  TERRAIN_UNDO.push(before);if(TERRAIN_UNDO.length>8)TERRAIN_UNDO.shift();
+  TERRAIN_UNDO.push({owner:HM,type:island.type,before});if(TERRAIN_UNDO.length>8)TERRAIN_UNDO.shift();
   TERRAIN_CACHE=null;buildIsland();gCv=null;save();toast(TERRAIN_TOOL==='raise'?'Land raised.':TERRAIN_TOOL==='lower'?'Land lowered.':'Terrain smoothed.');
 }
 function terrainUndo(){
   if(!TERRAIN_UNDO.length){toast('No terrain stroke to undo.');return;}
-  const d=terrainData(),old=TERRAIN_UNDO.pop();for(const k of Object.keys(d))delete d[k];Object.assign(d,old);TERRAIN_CACHE=null;buildIsland();gCv=null;save();renderGarden();toast('Terrain stroke undone.');
+  const entry=TERRAIN_UNDO[TERRAIN_UNDO.length-1];if(entry.owner!==HM||entry.type!==island.type){toast('Undo is available on the island where that stroke was made.');return;}TERRAIN_UNDO.pop();const d=terrainData(),old=entry.before;for(const k of Object.keys(d))delete d[k];Object.assign(d,old);TERRAIN_CACHE=null;buildIsland();gCv=null;save();renderGarden();toast('Terrain stroke undone.');
 }
 function terrainEncode(type=island.type){
   const d=S.terrainByIsland&&S.terrainByIsland[type];if(!d)return'';
