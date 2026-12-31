@@ -41,6 +41,23 @@ function drawWater(){
   /* animated pixel glints: golden at sunset/sunrise, silver moonlight at night, bright aqua by day */
   const hi=dn.dusk>0.3||dn.dawn>0.3?'#ffe9a8':dn.night>0.45?'#c8e2ff':'#d8f4ff',lo=dn.dusk>0.3||dn.dawn>0.3?'#f4a261':dn.night>0.45?'#5d8db8':'#7cc4de';
   for(let i=0;i<42;i++){const sx=((i*263+Math.floor(time*6)*(i%3===0?1:0))%1600)-240,sy=((i*157)%1300)-220,tw=Math.sin(time*2.8+i*1.3)*0.5+0.5;if(tw>0.72){cx.fillStyle=tw>0.88?hi:lo;cx.fillRect(sx,sy,tw>0.9?6:3,3);}}
+  /* deeper, slow-moving bands give the sea a sense of volume without changing its pixel grid */
+  const band=dn.night>0.45?'rgba(105,177,211,0.075)':dn.dusk>0.25?'rgba(255,210,154,0.10)':'rgba(137,226,236,0.09)';
+  cx.fillStyle=band;
+  for(let i=0;i<9;i++){const y=y0+((i*151+time*13)%Math.max(1,h));const x=x0+((i*97+Math.sin(time*0.7+i)*26)%Math.max(1,w));const len=34+(i%4)*19;cx.fillRect(Math.round(x/PS)*PS,Math.round(y/PS)*PS,len,PS);}
+  /* the harbor has calmer, brighter water close to the pier; reflections stay behind the deck */
+  const pr=island&&island.pier;
+  if(pr){
+    const halo=cx.createRadialGradient(pr.x,pr.y+70,8,pr.x,pr.y+70,190);
+    halo.addColorStop(0,dn.night>0.45?'rgba(112,177,214,0.17)':'rgba(125,231,224,0.18)');
+    halo.addColorStop(0.58,'rgba(74,188,202,0.075)');halo.addColorStop(1,'rgba(74,188,202,0)');
+    cx.fillStyle=halo;cx.fillRect(pr.x-195,pr.y-125,390,390);
+    for(let i=0;i<7;i++){const phase=(time*0.7+i/7)%1,rx=24+phase*118,ry=5+phase*13,a=(1-phase)*0.24;
+      cx.strokeStyle=dn.night>0.45?`rgba(190,222,255,${a.toFixed(3)})`:`rgba(221,255,246,${a.toFixed(3)})`;
+      cx.lineWidth=PS;cx.beginPath();cx.ellipse(pr.x+Math.sin(time*0.35+i)*9,pr.y+72,rx,ry,0,0,Math.PI*2);cx.stroke();}
+  }
+  /* short broken highlights read as hand-placed pixel caustics, not smooth noise */
+  for(let i=0;i<24;i++){const x=x0+((i*211+time*(i%2?8:-5))%Math.max(1,w)),y=y0+((i*89+Math.sin(time*1.2+i)*11)%Math.max(1,h));const a=0.12+0.12*(0.5+0.5*Math.sin(time*2+i));cx.globalAlpha=a;cx.fillStyle=hi;cx.fillRect(Math.round(x/PS)*PS,Math.round(y/PS)*PS,PS*(1+i%3),PS); }cx.globalAlpha=1;
 }
 function drawChimneySmoke(){const h=island&&island.house;if(!h||VIN||flatOn()||!HM.st.house||turnedNow('house')||!stSeen('house'))return;const bx=h.x+h.w*0.72,by=h.y+6;for(let i=0;i<5;i++){const u=(time*0.24+i*0.2)%1,px=bx+Math.sin(u*5+i)*9+u*16,py=by-u*52,r=3.5+u*6.5,a=(1-u)*0.34;cx.fillStyle=`rgba(248,242,232,${a.toFixed(2)})`;cx.beginPath();cx.arc(px,py,r,0,7);cx.fill();}}
 /* waves that roll in and fade on the sand */
@@ -274,7 +291,7 @@ function drawWorld(){
   cx=pcx;pcx.setTransform(1/PX,0,0,1/PX,0,0);pcx.imageSmoothingEnabled=false;deferText=true;textQ.length=0;
   cx.fillStyle=scene==='island'?'#13618f':scene==='house'?'#1c110c':'#0b0812';cx.fillRect(0,0,W+PX*4,H+PX*4);
   cx.save();worldT();const ents=[];
-  if(scene==='island'){if(VIN)drawInside(VIN);else{drawWater();drawBG(islandBG);drawFoam();drawGround();drawPier();drawDigs();drawFarm();}cropEnts(ents);barnEnts(ents);{const I=island,E=(y,d)=>ents.push({y,d});const X=(k,y,d)=>!HM.st[k]||!stSeen(k)?0:turnedNow(k)?E((HM.st[k][1]+sd(k).h)*T-8,()=>drawTurned(k)):E(y,d);if(I.house)X('house',I.house.y+I.house.h-4,drawHouseOut);if(!VIN&&ISLES[I.type].mount)E((ISLES[I.type].mount.y+ISLES[I.type].mount.ry)*T-6,drawMount);X('forge',I.forge.y+I.forge.h-2,drawForge);if(HM.st.forge&&!turnedNow('forge')&&stSeen('forge'))E(I.forge.y+I.forge.h+4,drawAnvil);if(I.nbench)X('nbench',I.nbench.y+2,drawNanaBench);X('cave',I.cave.y+40,atLost()?()=>drawPeak(I.cave.x,I.cave.y+48):drawCave);landEnts(ents);if(I.stove)X('stove',I.stove.y+16,drawStove);X('bin',I.bin.y+14,drawBin);if(HM===S&&washN()&&inSpot(washAt().x,washAt().y))E(washAt().y,drawWash);X('stall',I.stall.y,drawStall);}gardenEnts(ents);houseEnts(ents);kidEnts(ents);palEnts(ents);xEnts(ents);funEnts(ents);secretEnts(ents);for(const id in NPCS)if(npcState[id].vis&&inSpot(npcState[id].x,npcState[id].y))ents.push({y:npcState[id].y,d:()=>drawNPC(id)});}
+  if(scene==='island'){if(VIN)drawInside(VIN);else{drawWater();drawBG(islandBG);drawOceanLife();drawFoam();drawGround();drawPier();drawDigs();drawFarm();}cropEnts(ents);barnEnts(ents);{const I=island,E=(y,d)=>ents.push({y,d});const X=(k,y,d)=>!HM.st[k]||!stSeen(k)?0:turnedNow(k)?E((HM.st[k][1]+sd(k).h)*T-8,()=>drawTurned(k)):E(y,d);if(I.house)X('house',I.house.y+I.house.h-4,drawHouseOut);if(!VIN&&ISLES[I.type].mount)E((ISLES[I.type].mount.y+ISLES[I.type].mount.ry)*T-6,drawMount);X('forge',I.forge.y+I.forge.h-2,drawForge);if(HM.st.forge&&!turnedNow('forge')&&stSeen('forge'))E(I.forge.y+I.forge.h+4,drawAnvil);if(I.nbench)X('nbench',I.nbench.y+2,drawNanaBench);X('cave',I.cave.y+40,atLost()?()=>drawPeak(I.cave.x,I.cave.y+48):drawCave);landEnts(ents);if(I.stove)X('stove',I.stove.y+16,drawStove);X('bin',I.bin.y+14,drawBin);if(HM===S&&washN()&&inSpot(washAt().x,washAt().y))E(washAt().y,drawWash);X('stall',I.stall.y,drawStall);}gardenEnts(ents);houseEnts(ents);kidEnts(ents);palEnts(ents);xEnts(ents);funEnts(ents);secretEnts(ents);for(const id in NPCS)if(npcState[id].vis&&inSpot(npcState[id].x,npcState[id].y))ents.push({y:npcState[id].y,d:()=>drawNPC(id)});}
   else if(scene==='house'){drawBack();drawHouseInterior();houseEntities(ents);palEnts(ents);wedEnts(ents);}
   else if(D){drawBG(D.bg);const exitOn=!D.boss||!D.boss.alive;drawPortal(D.exit,'76,201,240','HOME',exitOn);if(VF(D.floor))volcDraw(ents);if(!noDown(D.floor))drawPortal(D.down,'199,125,255',VF(D.floor)?`LEVEL ${vLvl(D.floor)+1}`:`B${D.floor+1}`,D.cleared);if(D.wells)for(const w of D.wells)ents.push({y:w.y,d:()=>drawWell(w.el,true,w.x,w.y)});
     if(D.hall)hallEnts(ents);drawZones();drawFoeRings();drawRings();if(D.boss&&D.boss.alive&&D.boss.kind==='keeper')drawEar(D.boss);brewEnts(ents);cartEnts(ents);if(D.gongs)for(const z of D.gongs)ents.push({y:z.y,d:()=>drawGong(z)});if(D.chest)drawChest(D.chest);for(const o of D.rocks)if(o.x>camX-90&&o.x<camX+W/zoom+90&&o.y>camY-60&&o.y<camY+H/zoom+130)ents.push({y:o.y,d:()=>drawProp(o)});for(const n of D.nodes)if(n.hp>0)ents.push({y:n.y,d:()=>drawNode(n)});for(const m of D.mobs)if(m.hp>0)ents.push({y:m.y,d:()=>{drawMob(m);if(!hid(m))drawStatus(m);}});
@@ -305,63 +322,12 @@ function drawWorld(){
   return dn;
 }
 
-/* --- HD Sprite & Sheet Overlay (256x256, 4x4 grid, 64x64 frames) --- */
-(function(){
-  const load = (p) => { const im = new Image(); im.src = p; return im; };
-  window.TB_SHEETS = {
-    playerWalk: load('assets/sprites/player_walk.png'),
-    terrain:    load('assets/tilesets/terrain_shore_tileset.png'),
-    buildings:  load('assets/tilesets/buildings_sheet.png'),
-    props:      load('assets/tilesets/props_trees_sheet.png')
-  };
-  const _origDrawArtsPlayer = (typeof drawArtsPlayer === 'function') ? drawArtsPlayer : null;
-  if (_origDrawArtsPlayer) {
-    drawArtsPlayer = function() {
-      const im = window.TB_SHEETS.playerWalk;
-      if (!im || !im.complete || !im.naturalWidth) return _origDrawArtsPlayer();
-      const d = (P.dir !== undefined ? P.dir : P.face);
-      const map = { down:0, left:1, right:2, up:3, s:0, a:1, d:2, w:3 };
-      let row = 0;
-      if (typeof d === 'string' && d.toLowerCase() in map) row = map[d.toLowerCase()];
-      else if (typeof d === 'number') row = Math.max(0, Math.min(3, d|0));
-      const moving = !!(P.moving || P.walk || (Math.hypot(P.vx||0, P.vy||0) > 0.1));
-      const _pt = (typeof time === 'number' ? time : performance.now()/1000);
-      const _pbob = moving ? 0 : Math.round(Math.sin(_pt * 2.8) * 1);
-      const col = moving ? (Math.floor(_pt * 8) % 4) : 0;
-      const prev = cx.imageSmoothingEnabled;
-      cx.imageSmoothingEnabled = false;
-      cx.drawImage(im, col * 64, row * 64, 64, 64, Math.round(P.x - 32), Math.round(P.y - 63 + _pbob), 64, 64);
-      cx.imageSmoothingEnabled = prev;
-    };
-  }
-})();
-
-/* --- Batch 5: NPC & Animal Sheet Overlay --- */
-(function(){
-  const load = (p) => { const im = new Image(); im.src = p; return im; };
-  window.TB_SHEETS = window.TB_SHEETS || {};
-  window.TB_SHEETS.npcs = load('assets/sprites/npcs_sheet.png');
-  window.TB_SHEETS.animals = load('assets/sprites/animals_sheet.png');
-
-  const _origDrawNPC = (typeof drawNPC === 'function') ? drawNPC : null;
-  if (_origDrawNPC) {
-    const npcRows = { mira: 0, teo: 1, marco: 2 };
-    drawNPC = function(id) {
-      const im = window.TB_SHEETS.npcs;
-      const st = (typeof npcState !== 'undefined') ? npcState[id] : null;
-      const key = String(id || '').toLowerCase();
-      const row = Object.prototype.hasOwnProperty.call(npcRows, key) ? npcRows[key] : -1;
-      if (!im || !im.complete || !im.naturalWidth || !st || row < 0) {
-        return _origDrawNPC(id);
-      }
-      const cols = 4, cw = Math.floor(im.naturalWidth / cols), ch = Math.floor(im.naturalHeight / 3);
-      const t = (typeof time === 'number') ? time : performance.now() / 1000;
-      const bob = st.moving ? 0 : Math.round(Math.sin(t * 2.5 + (key.charCodeAt(0) || 0)) * 1);
-      const col = st.moving ? (Math.floor(t * 6) % cols) : 0;
-      const prev = cx.imageSmoothingEnabled;
-      cx.imageSmoothingEnabled = false;
-      cx.drawImage(im, col * cw, row * ch, cw, ch, Math.round(st.x - 32), Math.round(st.y - 63 + bob), 64, 64);
-      cx.imageSmoothingEnabled = prev;
-    };
-  }
-})();
+/* --- Batch 4/5 sprite integration rollback: preserve the native renderers. ---
+ * drawArtsPlayer() is the player's combat/effect overlay, not the player body.
+ * Replacing it with a sprite-sheet draw suppressed shields, parry, elemental,
+ * aiming and companion effects. drawNPC() also owns shadows, habit poses,
+ * accessories and interaction/name indicators; replacing it hid those layers.
+ * Keep the original character renderers active until sprite sheets are integrated
+ * at the body-sprite layer with the original overlays retained.
+ */
+window.TB_SHEETS = window.TB_SHEETS || {};

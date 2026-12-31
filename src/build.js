@@ -1,12 +1,12 @@
 /* ================= BUILD: whole houses in one piece, decks over the sea, raised floors with stairs, and things on walls, tables and rugs ================= */
 addDeco({
   deck:{n:'Raised deck',cat:'sea',g:1,p:12,b:1,sea:1,vars:4},drail:{n:'Deck railing',cat:'sea',p:6,b:1,block:1,join:1,aw:56,ah:48,vars:4},bollard:{n:'Mooring post',cat:'sea',p:8,b:1,block:1,aw:40,ah:48},docklamp:{n:'Dock lantern',cat:'sea',p:30,b:4,block:1,aw:44,ah:86,glow:['255,210,130',150,-66]},
-  rodrack:{n:'Fishing spot',cat:'sea',p:40,b:4,block:1,aw:48,ah:66,rod:1},crabpot:{n:'Crab pots',cat:'sea',p:20,b:2,block:1,aw:50,ah:52},ring:{n:'Life ring post',cat:'sea',p:20,b:2,block:1,aw:42,ah:62},netrack:{n:'Drying nets',cat:'sea',w:2,h:1,p:30,b:3,block:1,aw:94,ah:64},
+  rodrack:{n:'Legacy fishing spot',cat:'legacy',p:0,b:0,block:1,aw:48,ah:66,rod:1,legacy:1},crabpot:{n:'Crab pots',cat:'sea',p:20,b:2,block:1,aw:50,ah:52},ring:{n:'Life ring post',cat:'sea',p:20,b:2,block:1,aw:42,ah:62},netrack:{n:'Drying nets',cat:'sea',w:2,h:1,p:30,b:3,block:1,aw:94,ah:64},
   rowboat:{n:'Rowing boat',cat:'sea',w:2,h:1,p:80,b:7,on:'pond',flat:1,block:1,aw:92,ah:46,vars:4},buoy:{n:'Buoy',cat:'sea',p:15,b:2,on:'pond',flat:1,block:1,aw:36,ah:50},
   lift:{n:'Raise the floor',cat:'level',p:4,b:0,tool:1,aw:46,ah:46},lower:{n:'Lower the floor',cat:'level',p:0,b:0,tool:1,made:'Tap a raised floor tile.',aw:46,ah:46},
   stair:{n:'Stairs',cat:'level',p:16,b:2,flat:1,step:1,aw:44,ah:74,vars:3},lrail:{n:'Log railing',cat:'level',p:6,b:1,block:1,join:1,aw:56,ah:52,vars:3}
 });
-Object.assign(RC,{deck:'wood:2',drail:'wood:1 x2',bollard:'wood:2 fiber:1',docklamp:'wood:2 cubar:1 coal:1',rodrack:'plank:2 cubar:1',crabpot:'wood:3 fiber:4',ring:'wood:2 cloth:1',netrack:'wood:3 fiber:8',rowboat:'plank:6 resin:4',buoy:'clay:3 resin:1',lift:'wood:1 x2',stair:'wood:3',lrail:'wood:1'});
+Object.assign(RC,{deck:'wood:2',drail:'wood:1 x2',bollard:'wood:2 fiber:1',docklamp:'wood:2 cubar:1 coal:1',crabpot:'wood:3 fiber:4',ring:'wood:2 cloth:1',netrack:'wood:3 fiber:8',rowboat:'plank:6 resin:4',buoy:'clay:3 resin:1',lift:'wood:1 x2',stair:'wood:3',lrail:'wood:1'});
 /* ---------- layers: ground, rugs, objects, things on tables, things on walls ---------- */
 let gHang=new Map(),gRug=new Map(),gTop=new Map();
 const layOf=d=>d.g?gGround:d.hang?gHang:d.rug?gRug:d.top?gTop:gObj;
@@ -40,10 +40,8 @@ function paintFaces(g,x,y){const o=gGround.get(gk(x,y));if(!o)return;const X=x*T
 const DECKC=['#c98d55','#8a5636','#e9d9bd','#9aa9ae'];
 function paintDeck(g,o,x,y,N,E,So,Wt,R){const c=DECKC[o.v||0];box(g,shade(c,-0.5),x,y,T,T);for(let j=0;j<4;j++){const q=shade(c,(R()-0.5)*0.16);box(g,q,x,y+j*10,T,8.6);box(g,shade(c,0.3),x,y+j*10,T,2.4);const s=x+4+Math.floor(R()*30);if(R()<0.6){box(g,shade(c,-0.5),s,y+j*10,2,9);box(g,shade(c,-0.35),s-4,y+j*10+4,2,2);box(g,shade(c,-0.35),s+4,y+j*10+4,2,2);}else box(g,shade(c,-0.14),s-3,y+j*10+5,11,2);}
   const d=(a,b)=>deckAt(o.x+a,o.y+b)||((q=>q&&q.t!=='pond'&&q.t!=='soil')(gGround.get(gk(o.x+a,o.y+b))));if(!d(-1,0)){box(g,shade(c,-0.55),x,y,2.5,T);box(g,shade(c,0.15),x+2.5,y,4,T);}if(!d(1,0)){box(g,shade(c,-0.55),x+T-2.5,y,2.5,T);box(g,shade(c,-0.18),x+T-6.5,y,4,T);}if(!d(0,-1)){box(g,shade(c,-0.55),x,y,T,2.5);box(g,shade(c,0.2),x,y+2.5,T,4);}}
-/* ---------- fishing from your own deck ---------- */
+/* fishing target: null means the natural island pier */
 let FISHAT=null;
-function deckFishAct(){let b=null;for(const o of HM.deco)if(o.t==='rodrack'&&dist(P,{x:(o.x+0.5)*T,y:(o.y+0.5)*T})<54)b=o;if(!b)return null;let w=null;for(let r=1;r<=3&&!w;r++)for(const [i,j] of [[0,1],[1,0],[-1,0],[0,-1]])if(!w&&!tileLand(b.x+i*r,b.y+j*r))w={x:(b.x+i*r+0.5)*T,y:(b.y+j*r+0.7)*T};
-  return{l:'Fish',x:(b.x+0.5)*T,y:b.y*T-22,f:()=>{if(!w){toast('The water is too far away from here. Put the fishing spot at the edge of a deck.');return;}FISHAT=w;startFishing();}};}
 /* ---------- things that hang and things that stand on tables ---------- */
 const TBL={otable:41,kcounter:41,ksink:0,kbar:43,f_table:36,picnic:44};
 const tblH=o=>o?DECO[o.t].tbl||TBL[o.t]||0:0;

@@ -6,7 +6,7 @@ function fixSec(s){const q=s.sec&&typeof s.sec==='object'?s.sec:{},i={};for(cons
 /* ---------- the spot: counted in steps from the end of the pier, so it can be told to somebody else ---------- */
 const SPOTC={};
 function secSpot(){const k=island.type;if(SPOTC[k])return SPOTC[k];const R=rand((ISLES[k].seed||7)*7919+5),px=Math.floor(island.pier.x/T),py=Math.floor(island.pier.y/T);for(let n=0;n<4000;n++){const x=2+Math.floor(R()*(IW-4)),y=2+Math.floor(R()*(IH-4)),X=(x+0.5)*T,Y=(y+0.5)*T;if(coast(X,Y)<34||Math.abs(x-px)<6||py-y<6||inMount(X,Y,30))continue;return SPOTC[k]={x:X,y:Y,n:py-y,e:x-px};}return SPOTC[k]={x:px*T,y:(py-8)*T,n:8,e:0};}
-const secOpen=()=>started&&scene==='island'&&(HM===S||away())&&!buildMode&&!S.sec.i[island.type];
+const secOpen=()=>started&&scene==='island'&&(HM===S||away())&&!buildMode&&SECL.includes(island.type)&&!S.sec.i[island.type];
 function secAct(){if(!secOpen())return null;const s=secSpot();return dist(P,s)<28?{l:'Dig?',x:s.x,y:s.y-34,f:()=>{const k=island.type;if(S.sec.i[k])return;S.sec.i[k]=1;P.toolT=P.toolM=0.36;P.toolK='pick';SFX.dig();const v=SECL.indexOf(k);S.bulbs['idol'+v]=(S.bulbs['idol'+v]||0)+1;emit(s.x,s.y,34,['#8b5e3c','#c9a566','#ffe066'],190,0.9,4,240);add('gem',2);setTimeout(()=>{SFX.level();showBanner('SOMETHING OLD','It was waiting for a long time. Look under 📦 Put away.','#90e0ef');},500);logIt('🗿','You dug up something old. Nobody can say what it is.');save();}}:null;}
 /* ---------- papers ---------- */
 /* two halves for the ground of every island, and a few about the nights */

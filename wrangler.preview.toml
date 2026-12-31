@@ -1,0 +1,29 @@
+# Isolated Batch 6 test Worker. A distinct script name gives it separate Durable Object namespaces.
+name = "tidebound-batch-6"
+main = "worker/index.js"
+compatibility_date = "2026-12-17"
+workers_dev = true
+
+[assets]
+directory = "public"
+run_worker_first = ["/co/*", "/market"]
+
+[vars]
+SUPABASE_URL = "https://pkfeqekujvqiyfqqzado.supabase.co"
+PREVIEW_MODE = "true"
+
+[[durable_objects.bindings]]
+name = "ROOM"
+class_name = "Room"
+
+[[durable_objects.bindings]]
+name = "MARKET"
+class_name = "Market"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["Market"]

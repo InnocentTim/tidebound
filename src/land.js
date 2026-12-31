@@ -5,7 +5,7 @@ let LAND=null,LPL=null,SONG=null;
 /* on any wild island: Lost Isle, the quarry, the old forest */
 const away=()=>LAND!==null&&HM===LAND,atLost=()=>away()&&LAND.isle==='lost',LANDS={};
 const lost=()=>S.lost;
-function fixLost(s,fresh){const l=s.lost&&typeof s.lost==='object'?s.lost:{},A=v=>Array.isArray(v)?v:[],N=v=>+v>0&&isFinite(+v)?Math.floor(+v):0;s.lost={b:l.b?1:0,g:[...new Set(A(l.g))].filter(k=>GSH[k]),p:[...new Set(A(l.p))].filter(k=>PARROTS[k]),cut:l.cut&&typeof l.cut==='object'?l.cut:{},mx:[0,1,2].map(i=>Math.min(10,N(A(l.mx)[i]))),hw:Math.min(3,N(l.hw)),hd:[0,1,2].map(i=>N(A(l.hd)[i])),bl:[0,1].map(i=>Math.min(5,N(A(l.bl)[i]))),fr:N(l.fr),n:N(l.n)};
+function fixLost(s,fresh){const l=s.lost&&typeof s.lost==='object'?s.lost:{},A=v=>Array.isArray(v)?v:[],N=v=>+v>0&&isFinite(+v)?Math.floor(+v):0;s.lost={b:l.b?1:0,g:[...new Set(A(l.g))].filter(k=>GSH[k]),p:[...new Set(A(l.p))].filter(k=>PARROTS[k]),cut:l.cut&&typeof l.cut==='object'?l.cut:{},mx:[0,1,2].map(i=>Math.min(10,N(A(l.mx)[i]))),hw:Math.min(3,N(l.hw)),hd:[0,1,2].map(i=>N(A(l.hd)[i])),bl:[0,1].map(i=>Math.min(5,N(A(l.bl)[i]))),fr:N(l.fr),n:N(l.n),boat:l.boat&&typeof l.boat==='object'?Object.fromEntries(Object.entries(l.boat).filter(([k,v])=>['home','lost','away'].includes(k)&&v&&Number.isFinite(v.x)&&Number.isFinite(v.y)).map(([k,v])=>[k,{x:Math.round(v.x),y:Math.round(v.y)}])):{}};
   s.pots=A(s.pots).filter(q=>q&&(ISLES[q.i])&&isFinite(q.x)&&isFinite(q.y)).slice(0,40).map(q=>({i:q.i,x:+q.x,y:+q.y,r:+q.r>0?+q.r:0,g:q.g?1:0}));if(!s.n32){s.n32=1;if(!fresh)s.new32=1;}}
 
 /* ---------- golden shells (GSH, GSN, PARROTS live in landdata.js so fixLost can use them at boot) ---------- */
@@ -47,13 +47,25 @@ let SAILT=0;
 function sail(){if(SAILT)return;SAILT=1;const out=!atLost();SFX.splash();tone(330,0.5,'sine',0.04,120);sleepFade=1.4;P.moving=false;setTimeout(()=>{SAILT=0;if(scene!=='island'||dead)return;if(out){landShow();goIsland({x:island.pier.x,y:island.pier.y-20});lost().n++;showBanner('LOST ISLE',lost().n===1?'Nobody has been here for a long time':`${lost().g.length} of ${GSN} golden shells found`,'#ffb45a');if(lost().n===1)logIt('🦜','You sailed to Lost Isle for the first time.');}
     else{landOff();goIsland({x:island.pier.x,y:island.pier.y-20});showBanner('HOME AGAIN','','#90e0ef');}SFX.splash();updateTopbar();checkQuests();save();},650);}
 const BOATC=[{plank:15,resin:8,fiber:50,febar:3},2000];
-function openBoat(){openPanel("Teo's old boat",b=>{note(b,sayBox('teo','<b>Teo</b><br>“My grandfather sailed her to an island nobody finds on a map. A mountain that burns, he said, and birds that talk. Mend her, and she is yours to use.”'));
-  row(b,{icon:'⛵',title:'Mend the boat',sub:'New planks, a new sail and tar for the seams. After that you can sail to Lost Isle and back as often as you like.'+costText(...BOATC),btns:[{l:'Mend it',off:!canPay(...BOATC),f:()=>{work('⛵ Mending the boat',1.6,'hammer',0.3,()=>{pay(...BOATC);lost().b=1;SFX.win();showBanner('SHE FLOATS!','Walk onto the pier to sail to Lost Isle','#90e0ef');logIt('⛵',"Teo's old boat is mended.");checkQuests();save();closePanel();});}}]});},openBoat);}
-const boatAt=()=>({x:island.pier.x+66,y:island.pier.y+84});
-function boatAct(){const I=island;if(VIN||Math.abs(P.x-I.pier.x)>0.85*T)return null;const byBoat=(P.y>=I.pier.y+14&&P.y<=I.pier.y+58)||(P.x>I.pier.x+4&&P.y>=I.pier.y+10&&P.y<=I.pier.y+90);if(!byBoat)return null;if(!atLost()&&HM!==S)return null;const b=boatAt();return{l:atLost()?'Sail home':lost().b?'Sail to Lost Isle':'Old boat',x:b.x,y:b.y-54,f:atLost()||lost().b?sail:openBoat};}
+let BOATMOVE=0;
+const boatKey=()=>atLost()?'lost':HM===S?'home':(LAND&&LAND.isle||'away');
+const boatAt=()=>{const q=lost();if(!q.boat||typeof q.boat!=='object')q.boat={};const p=q.boat[boatKey()];return p&&Number.isFinite(p.x)&&Number.isFinite(p.y)?{x:p.x,y:p.y}:{x:island.pier.x+66,y:island.pier.y+84};};
+function boatPlace(){const fx=P.fx||0,fy=P.fy||0,n=Math.hypot(fx,fy)||1,x=Math.round((P.x+fx/n*60)/PS)*PS,y=Math.round((P.y+fy/n*60)/PS)*PS;
+  if(x<48||y<48||x>island.w-48||y>island.h-48||tileLand(Math.floor(x/T),Math.floor(y/T))){toast('Face open water from the shore or pier to moor the boat.');return;}
+  const q=lost();if(!q.boat||typeof q.boat!=='object')q.boat={};q.boat[boatKey()]={x,y};BOATMOVE=0;SFX.place();save();toast('⛵ Boat moved. Its sailing point moved with it.');}
+function openBoat(){openPanel("Teo's old boat",b=>{
+  if(!lost().b){note(b,sayBox('teo','<b>Teo</b><br>“My grandfather sailed her to an island nobody finds on a map. A mountain that burns, he said, and birds that talk. Mend her, and she is yours to use.”'));
+    row(b,{icon:'⛵',title:'Mend the boat',sub:'New planks, a new sail and tar for the seams. After that you can sail to Lost Isle and back as often as you like.'+costText(...BOATC),btns:[{l:'Mend it',off:!canPay(...BOATC),f:()=>{work('⛵ Mending the boat',1.6,'hammer',0.3,()=>{pay(...BOATC);lost().b=1;SFX.win();showBanner('SHE FLOATS!','Your boat is ready to sail.','#90e0ef');logIt('⛵',"Teo's old boat is mended.");checkQuests();save();closePanel();});}}]});
+  }else{
+    note(b,'Your boat is ready. Its mooring can be moved to another stretch of open water.');
+    row(b,{icon:'⛵',title:atLost()?'Sail home':'Sail to Lost Isle',sub:'Set off from the boat’s current mooring.',btns:[{l:'Sail',f:()=>{closePanel();sail();}}]});
+    row(b,{icon:'↔️',title:'Move the boat',sub:'Pick it up, walk to another shore or pier edge, face the water and place it.',btns:[{l:'Pick up',f:()=>{BOATMOVE=1;closePanel();toast('Walk to a new shore or pier edge, face the water, then tap Place boat.');}}]});
+  }
+},openBoat);}
+function boatAct(){if(VIN||(!atLost()&&HM!==S))return null;const b=boatAt();if(Math.hypot(P.x-b.x,P.y-b.y)>92)return null;return{l:'Boat',x:b.x,y:b.y-54,f:openBoat};}
 
 /* ---------- what you can do there ---------- */
-function landAct(){if(!atLost())return railAct();const L=LPL,I=island;{const z=boatAct();if(z)return z;}
+function landAct(){if(BOATMOVE)return{l:'Place boat',x:P.x+(P.fx||0)*60,y:P.y-58,f:boatPlace};if(!atLost())return railAct();const L=LPL,I=island;{const z=boatAct();if(z)return z;}
   if(P.y>I.pier.y+58&&Math.abs(P.x-I.pier.x)<0.75*T)return{l:'Fish',x:I.pier.x,y:I.pier.y+60,f:()=>{FISHAT=null;startFishing();}};
   for(const k in L.birds){const q=L.birds[k];if(q&&dist(P,q)<52)return{l:PARROTS[k].n,x:q.x,y:q.y-74,f:()=>openParrot(k)};}
   for(const q of L.dig)if(!lost().g.includes('d'+q.i)&&dist(P,q)<40)return{l:'Dig',x:q.x,y:q.y-34,f:()=>{SFX.dig();P.toolT=P.toolM=0.36;P.toolK='pick';emit(q.x,q.y,20,['#f3dba6','#d9b877','#ffffff'],170,0.5,4,260);gsGive('d'+q.i,q.x,q.y);}};
